@@ -1,4 +1,5 @@
 // 구루 도감 카드용 순수 함수 (Top 3 매수·매도, 한 줄 요약, 포트폴리오 증감)
+import { periodQuarter } from './consensus.js';
 const isStock = (h) => (h.positionType || 'STOCK') === 'STOCK';
 const isBuyKind = (k) => k === 'new' || k === 'add';
 
@@ -79,3 +80,11 @@ export function searchGurus(query, gurus, limit = 5) {
     .slice(0, limit)
     .map(([g]) => g);
 }
+
+/** "Q3 2026 LIVE" 라벨 */
+export function liveLabel(period) {
+  const q = periodQuarter(period);
+  const m = String(q || '').match(/^(\d{4})-Q(\d)$/);
+  return m ? `Q${m[2]} ${m[1]} LIVE` : 'SEC LIVE';
+}
+

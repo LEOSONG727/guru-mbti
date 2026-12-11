@@ -1,4 +1,4 @@
-// 상단 네비게이션 셸: 구루 데이터 탐색이 메인, MBTI 테스트는 강조 탭/버튼으로 배치
+// 상단 네비게이션 셸 (v5 13F ARCADE): 구루 데이터 탐색이 메인, MBTI는 START 버튼으로 강조
 import React from 'react';
 import { Icon } from './ui.jsx';
 import { navigate } from '../lib/router.js';
@@ -16,17 +16,23 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
   const goMbti = () => navigate('mbti', savedMbti ? ['result'] : []);
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#F8F9FB] font-sans" style={{ color: theme.textStrong }}>
-      <header className="sticky top-0 z-40 backdrop-blur-md border-b bg-white/95 border-slate-200">
-        <div className="max-w-[1150px] mx-auto px-4 md:px-6 h-[60px] md:h-[64px] flex items-center justify-between gap-4">
-          <button onClick={() => navigate('home')} className="flex items-center gap-2.5 active:scale-[0.98] transition-transform shrink-0">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-slate-900">
-              <span className="text-white text-[15px]">📇</span>
-            </div>
-            <span className="text-[17px] md:text-[18px] font-black tracking-tight">GURU DEX</span>
+    <div className="min-h-screen w-full flex flex-col font-sans" style={{ color: theme.textStrong }}>
+      <header className="sticky top-0 z-40 bg-[#F6F2E9]/95 backdrop-blur-sm border-b-2 border-[#18181B]">
+        <div className="max-w-[1150px] mx-auto px-4 md:px-6 h-[62px] md:h-[68px] flex items-center justify-between gap-3">
+          <button onClick={() => navigate('home')} className="flex items-center gap-2.5 shrink-0" aria-label="13F ARCADE 홈">
+            <span className="w-9 h-9 rounded-md bg-[#18181B] flex items-center justify-center" style={{ boxShadow: '2px 2px 0 #F43F5E' }}>
+              <span className="font-arcade text-[11px] text-[#FDE68A] leading-none">13F</span>
+            </span>
+            <span className="flex flex-col items-start leading-none gap-1">
+              <span className="font-arcade text-[15px] md:text-[17px] text-zinc-900">13F ARCADE</span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F43F5E] arcade-blink" aria-hidden="true" />
+                <span className="font-arcade text-[9px] text-zinc-500">SEC LIVE</span>
+              </span>
+            </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-1 text-[13.5px] font-bold text-slate-500" aria-label="주요 메뉴">
+          <nav className="hidden md:flex items-center gap-2 text-[13px] font-extrabold" aria-label="주요 메뉴">
             {NAV.map((n) => {
               const active = n.match.includes(route.name);
               return (
@@ -34,7 +40,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
                   key={n.key}
                   onClick={() => navigate(n.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl transition ${active ? 'bg-slate-100 text-slate-900' : 'hover:text-slate-800 hover:bg-slate-50'}`}
+                  className={`flex items-center gap-1.5 h-9 px-3 rounded-lg border-2 transition ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-[#18181B]'}`}
                 >
                   <Icon name={n.icon} size={14} />
                   {n.label}
@@ -44,17 +50,13 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
           </nav>
 
           <div className="flex items-center gap-2 md:gap-3 shrink-0">
-            <button
-              onClick={goMbti}
-              className={`h-9 px-3.5 rounded-xl text-[12.5px] font-extrabold transition-all active:scale-[0.98] flex items-center gap-1.5 ${
-                isMbti ? 'ring-2 ring-offset-1 ring-slate-400' : ''
-              } text-white shadow-sm hover:shadow bg-rose-500 hover:bg-rose-600`}
-            >
-              <span>🧬</span>
-              <span>{savedMbti ? `내 유형 ${savedMbti}` : '투자성향 테스트'}</span>
+            <button onClick={goMbti} aria-pressed={isMbti} className="arcade-btn h-10 px-3 bg-[#E11D48] text-white text-[12.5px]" aria-label={savedMbti ? `내 유형 ${savedMbti}` : '내 구루 찾기 (MBTI)'}>
+              <span className="font-arcade text-[11px]">{savedMbti ? savedMbti : 'START'}</span>
+              <span className="hidden sm:inline">{savedMbti ? '내 구루 보기' : '내 구루 찾기 (MBTI)'}</span>
+              <span className="sm:hidden">{savedMbti ? '' : 'MBTI'}</span>
             </button>
             {user && (
-              <button onClick={onLogOut} className="hidden sm:flex text-[12px] font-bold text-slate-400 hover:text-slate-600 items-center gap-1" title={user.email}>
+              <button onClick={onLogOut} className="hidden sm:flex text-[12px] font-bold text-zinc-500 hover:text-zinc-800 items-center gap-1" title={user.email}>
                 <Icon name="log-out" size={13} />
                 <span>로그아웃</span>
               </button>
@@ -64,14 +66,15 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
       </header>
 
       {/* 모바일 하위 네비 */}
-      <nav className="md:hidden sticky top-[60px] z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2 flex gap-1.5 overflow-x-auto text-[12.5px] font-bold" aria-label="주요 메뉴">
+      <nav className="md:hidden sticky top-[62px] z-30 bg-[#F6F2E9]/95 backdrop-blur-sm border-b-2 border-[#18181B] px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar text-[12.5px] font-extrabold" aria-label="주요 메뉴">
         {NAV.map((n) => {
           const active = n.match.includes(route.name);
           return (
             <button
               key={n.key}
               onClick={() => navigate(n.key)}
-              className={`shrink-0 flex items-center gap-1 px-3 h-8 rounded-xl transition ${active ? 'bg-slate-100 text-slate-900' : 'text-slate-500'}`}
+              aria-current={active ? 'page' : undefined}
+              className={`shrink-0 flex items-center gap-1 px-3 h-8 rounded-lg border-2 ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600'}`}
             >
               <Icon name={n.icon} size={13} />
               {n.label}
@@ -82,16 +85,16 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
 
       <main className="flex-1 w-full">{children}</main>
 
-      <footer className="py-10 border-t bg-white border-slate-200">
-        <div className="max-w-[1150px] mx-auto px-6 flex flex-col md:flex-row md:items-center justify-between text-[11.5px] gap-4 text-slate-500">
+      <footer className="py-10 border-t-2 border-[#18181B] bg-[#FBF8F1]">
+        <div className="max-w-[1150px] mx-auto px-6 flex flex-col md:flex-row md:items-center justify-between text-[11.5px] gap-4 text-zinc-600">
           <div className="space-y-1">
-            <b>© 2026 GURU DEX · 구루 도감</b>
+            <b className="font-arcade text-[11px] text-zinc-900">© 2026 13F ARCADE · 구루 도감</b>
             <p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시 (CUSIP→티커 변환: OpenFIGI). 13F는 분기 종료 후 최대 45일 뒤 공시되며 미국 상장 롱 포지션·옵션만 포함합니다.</p>
             <p>본 서비스는 정보 제공 목적이며 특정 종목의 매매를 권유하는 투자 조언이 아닙니다.</p>
           </div>
           <div className="flex gap-4 font-bold shrink-0">
-            <button onClick={() => navigate('about')} className="hover:text-slate-800">서비스 소개</button>
-            <button onClick={() => navigate('styles')} className="hover:text-slate-800">16가지 투자성향</button>
+            <button onClick={() => navigate('about')} className="hover:text-zinc-900">서비스 소개</button>
+            <button onClick={() => navigate('styles')} className="hover:text-zinc-900">16가지 투자성향</button>
           </div>
         </div>
       </footer>

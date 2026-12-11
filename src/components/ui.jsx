@@ -106,8 +106,8 @@ export function SectorBadge({ sector }) {
   if (!sector) return null;
   const c = sectorColor(sector);
   return (
-    <span className="inline-flex items-center gap-1 text-[10.5px] font-bold px-1.5 py-0.5 rounded-md whitespace-nowrap" style={{ background: `${c}18`, color: c }}>
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: c }} />
+    <span className="inline-flex items-center gap-1 text-[10.5px] font-bold px-1.5 py-0.5 rounded-md whitespace-nowrap text-zinc-800" style={{ background: `${c}1F` }}>
+      <span className="w-2 h-2 rounded-[2px] border border-[#18181B]" style={{ background: c }} />
       {sector}
     </span>
   );

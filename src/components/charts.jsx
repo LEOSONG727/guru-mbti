@@ -6,9 +6,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { TRADE } from '../lib/guruFamily.js';
 import { shortQ, niceMax } from '../lib/chartUtils.js';
 
-const INK = '#0F172A';
-const MUTED = '#64748B';
-const GRID = '#E2E8F0';
+const INK = '#18181B';
+const MUTED = '#52525B';
+const GRID = '#E7E0D0';
 /** 컨테이너 실제 폭으로 그려 모바일에서도 글자 크기를 실제 px 로 유지 */
 function useWidth(fallback = 600) {
   const ref = useRef(null);
@@ -27,7 +27,7 @@ function Tooltip({ leftPct, topPct, children }) {
   const clamped = Math.min(Math.max(leftPct, 14), 86);
   return (
     <div
-      className="absolute pointer-events-none z-10 rounded-lg bg-slate-900 text-white text-[11.5px] font-semibold px-2.5 py-1.5 shadow-lg whitespace-nowrap"
+      className="absolute pointer-events-none z-10 rounded-md border-2 border-[#18181B] bg-[#18181B] text-white text-[11.5px] font-semibold px-2.5 py-1.5 whitespace-nowrap font-stat"
       style={{ left: `${clamped}%`, top: `${topPct}%`, transform: 'translate(-50%, -110%)' }}
     >
       {children}
@@ -38,10 +38,10 @@ function Tooltip({ leftPct, topPct, children }) {
 function DataTable({ rows, columns }) {
   return (
     <details className="mt-2 text-[12px]">
-      <summary className="cursor-pointer text-slate-400 font-bold select-none">표로 보기</summary>
-      <table className="mt-2 w-full text-left tabular-nums">
+      <summary className="cursor-pointer text-zinc-600 font-bold select-none">표로 보기</summary>
+      <table className="mt-2 w-full text-left font-stat">
         <thead>
-          <tr className="text-slate-400">
+          <tr className="text-zinc-500">
             {columns.map((c) => (
               <th key={c.key} className="py-1 pr-3 font-bold">
                 {c.label}
@@ -51,7 +51,7 @@ function DataTable({ rows, columns }) {
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-t border-slate-100 text-slate-700">
+            <tr key={i} className="border-t border-dashed border-zinc-300 text-zinc-800">
               {columns.map((c) => (
                 <td key={c.key} className="py-1 pr-3">
                   {c.format ? c.format(r[c.key], r) : r[c.key]}
@@ -80,7 +80,7 @@ export function WeightLineChart({ series, color = INK, height = 190 }) {
 
   return (
     <div className="relative" ref={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="분기별 포트폴리오 비중 추이">
+      <svg className="font-stat" viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="분기별 포트폴리오 비중 추이">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth="1" />
@@ -133,7 +133,7 @@ export function ShareChangeBars({ data, height = 210 }) {
 
   return (
     <div className="relative" ref={ref}>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="분기별 보유 주식 수 증감률">
+      <svg className="font-stat" viewBox={`0 0 ${W} ${H}`} width="100%" height={H} role="img" aria-label="분기별 보유 주식 수 증감률">
         <line x1={pad.l} x2={W - pad.r} y1={zero} y2={zero} stroke="#CBD5E1" strokeWidth="1" />
         <text x={pad.l - 6} y={zero + 4} fontSize="11" textAnchor="end" fill={MUTED}>
           0%
@@ -171,12 +171,12 @@ export function ShareChangeBars({ data, height = 210 }) {
           <div>주식 수 {Number(data[hover].shares || 0).toLocaleString('en-US')}주</div>
         </Tooltip>
       )}
-      <div className="flex gap-4 text-[11.5px] font-bold text-slate-500 mt-1">
+      <div className="flex gap-4 text-[11.5px] font-bold text-zinc-600 mt-1">
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm" style={{ background: TRADE.up }} /> 늘림(매수)
+          <span className="w-2.5 h-2.5 border border-[#18181B]" style={{ background: TRADE.up }} /> 늘림(매수)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm" style={{ background: TRADE.down }} /> 줄임(매도)
+          <span className="w-2.5 h-2.5 border border-[#18181B]" style={{ background: TRADE.down }} /> 줄임(매도)
         </span>
       </div>
       <DataTable
@@ -198,11 +198,11 @@ export function HoldingMixBars({ items, color = INK }) {
     <ul className="space-y-2.5" aria-label="섹터 비중">
       {items.map((it) => (
         <li key={it.name} className="grid grid-cols-[88px_1fr_48px] items-center gap-3 text-[12.5px]" title={`${it.name} ${it.value}%`}>
-          <span className="font-bold text-slate-600 truncate">{it.name}</span>
-          <span className="h-2.5 rounded-full bg-slate-100 overflow-hidden">
-            <span className="block h-full rounded-full" style={{ width: `${(it.value / max) * 100}%`, background: color }} />
+          <span className="font-bold text-zinc-700 truncate">{it.name}</span>
+          <span className="h-3 rounded-[2px] border border-[#18181B] bg-[#F4EFE3] overflow-hidden">
+            <span className="block h-full" style={{ width: `${(it.value / max) * 100}%`, background: color }} />
           </span>
-          <span className="text-right font-black tabular-nums text-slate-900">{it.value}%</span>
+          <span className="text-right font-black font-stat text-zinc-900">{it.value}%</span>
         </li>
       ))}
     </ul>

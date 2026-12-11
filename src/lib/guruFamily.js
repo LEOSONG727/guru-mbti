@@ -5,10 +5,10 @@
 // ─────────────────────────────────────────────────────────────
 
 export const FAMILIES = {
-  value: { key: 'value', label: '가치 투자', color: '#15803D', soft: '#F0FDF4', ring: '#BBF7D0' },
-  growth: { key: 'growth', label: '기술·성장', color: '#2563EB', soft: '#EFF6FF', ring: '#BFDBFE' },
-  macro: { key: 'macro', label: '연기금·매크로', color: '#D97706', soft: '#FFFBEB', ring: '#FDE68A' },
-  activist: { key: 'activist', label: '행동주의·초집중', color: '#E11D48', soft: '#FFF1F2', ring: '#FECDD3' },
+  value: { key: 'value', label: '가치 투자', title: '가치 거장', color: '#15803D', soft: '#F0FDF4', ring: '#BBF7D0', frame: '#D9F5E1' },
+  growth: { key: 'growth', label: '기술·성장', title: '성장 개척자', color: '#2563EB', soft: '#EFF6FF', ring: '#BFDBFE', frame: '#DCE8FD' },
+  macro: { key: 'macro', label: '연기금·매크로', title: '매크로 보스', color: '#D97706', soft: '#FFFBEB', ring: '#FDE68A', frame: '#FCEBC8', onColor: '#18181B' },
+  activist: { key: 'activist', label: '행동주의·초집중', title: '초집중 스나이퍼', color: '#E11D48', soft: '#FFF1F2', ring: '#FECDD3', frame: '#FDDDE3' },
 };
 export const FAMILY_ORDER = ['value', 'growth', 'macro', 'activist'];
 
@@ -28,6 +28,19 @@ export function guruFamily(guru) {
   if (code[0] === 'M') return FAMILIES.macro;
   if (code[2] === 'G') return FAMILIES.growth;
   return FAMILIES.value;
+}
+
+/** 도감 클래스 칭호: 기관(연기금 등)은 '연기금 보스', 그 외는 계열 칭호 */
+export function guruClassTitle(guru) {
+  if (guru?.category === 'institution') return '연기금 보스';
+  return guruFamily(guru).title;
+}
+
+/** Top5 집중도 → HP 바 세그먼트 (10칸) */
+export function concentrationSegments(top5, total = 10) {
+  const v = Number(top5);
+  if (!Number.isFinite(v) || v <= 0) return 0;
+  return Math.max(1, Math.min(total, Math.round((v / 100) * total)));
 }
 
 // 한국식 매매 컬러: 매수(신규·추가·콜) = 코랄 레드, 매도(축소·전량·풋) = 스카이 블루
