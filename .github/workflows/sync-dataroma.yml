@@ -1,0 +1,67 @@
+name: Sync Dataroma 13F
+
+on:
+  schedule:
+    # 매주 월요일 09:00 KST = 월요일 00:00 UTC
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '수집·검증만 하고 DB에 쓰지 않음'
+        type: boolean
+        default: false
+      guru:
+        description: '특정 구루 id만 동기화 (비우면 전체)'
+        type: string
+        default: ''
+
+concurrency:
+  group: sync-dataroma
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SYNC_DELAY_MS: '3000'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # 파서·가드 테스트가 깨지면 동기화 자체를 실행하지 않는다
+      - name: Unit tests
+        run: npm test
+
+      - name: Sync Dataroma → Supabase
+        env:
+          INPUT_GURU: ${{ inputs.guru }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=()
+          if [ -n "$INPUT_GURU" ]; then ARGS+=("$INPUT_GURU"); fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then ARGS+=("--dry-run"); fi
+          node scripts/sync_dataroma.js "${ARGS[@]}"
+
+      - name: Re-classify guru MBTI
+        if: ${{ inputs.dry_run != true }}
+        run: node scripts/classify_gurus.js
+
+      - name: Upload dry-run snapshot
+        if: ${{ inputs.dry_run == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dataroma-snapshot
+          path: scripts/out/*.json
+          retention-days: 7

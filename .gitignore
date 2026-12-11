@@ -29,3 +29,6 @@ dist-ssr
 !.env.example
 env_config.txt
 
+
+# sync dry-run snapshots
+scripts/out

@@ -29,7 +29,7 @@ export const fallbackAuth = {
     
     return { data: { user: mockUser, session: mockSession }, error: null };
   },
-  signIn: async (email, password) => {
+  signIn: async (email, _password) => {
     const mockUser = { id: 'mock-user-123', email, created_at: new Date().toISOString() };
     const mockSession = { access_token: 'mock-token', user: mockUser };
     localStorage.setItem('guru_mbti_user', JSON.stringify(mockUser));
