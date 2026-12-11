@@ -105,7 +105,7 @@ const EMBLEM_IDS = ['nps', 'bill-gates', 'andreas-halvorsen', 'philippe-laffont'
 
 describe('실사 초상 9명 (운영자 확인 Commons 목록)', () => {
   it('9명 모두 사진을 쓰고, 기존 기관 엠블럼 5개는 그대로 유지된다', () => {
-    for (const id of PHOTO_IDS) expect(portraitFor({ id }).photoUrl, id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^\s()\[\]]+$/);
+    for (const id of PHOTO_IDS) expect(portraitFor({ id }).photoUrl, id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^\s()[\]]+$/);
     for (const id of EMBLEM_IDS) expect(portraitFor({ id }).photoUrl, id).toBeNull();
     expect(Object.keys(GURU_PORTRAITS)).toHaveLength(14);
   });
@@ -113,7 +113,7 @@ describe('실사 초상 9명 (운영자 확인 Commons 목록)', () => {
   it('사진 경로 파일명과 출처 페이지 파일명이 같은 파일을 가리킨다 (마크다운 링크 잔여물·오타 방지)', () => {
     for (const id of PHOTO_IDS) {
       expect(photoMatchesSource(GURU_PORTRAITS[id]), id).toBe(true);
-      expect(GURU_PORTRAITS[id].credit.source, id).not.toMatch(/[\[\]\s]/);
+      expect(GURU_PORTRAITS[id].credit.source, id).not.toMatch(/[[\]\s]/);
     }
   });
 
