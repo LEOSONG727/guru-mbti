@@ -29,7 +29,7 @@ export function Icon({ name, size = 20, className = '', strokeWidth = 2, style }
 
 // 구루 아바타 (Wikipedia 썸네일 → 이니셜 fallback)
 const wikiCache = {};
-const AVATAR_COLORS = ['#4F46E5', '#7C3AED', '#0891B2', '#059669', '#DC2626', '#D97706', '#BE185D', '#0F766E'];
+const AVATAR_COLORS = ['#334155', '#15803D', '#2563EB', '#D97706', '#E11D48', '#0F766E', '#7C2D12', '#1E3A8A'];
 
 export function GuruAvatar({ guru, size = 48, className = '', fetchPhoto = true }) {
   const nameEn = guru?.nameEn || '';
@@ -81,12 +81,13 @@ export function GuruAvatar({ guru, size = 48, className = '', fetchPhoto = true 
   );
 }
 
+// 한국식 매매 시맨틱: 매수 = 코랄 레드/연분홍, 매도 = 스카이 블루/연파랑
 const ACTIVITY_STYLE = {
-  new: 'text-blue-700 bg-blue-50 border-blue-200/60',
-  add: 'text-emerald-700 bg-emerald-50 border-emerald-200/60',
-  reduce: 'text-rose-600 bg-rose-50 border-rose-200/60',
-  sell: 'text-white bg-rose-600 border-rose-600',
-  hold: 'text-slate-500 bg-slate-50 border-slate-200/60',
+  new: 'text-white bg-rose-600 border-rose-600',
+  add: 'text-rose-700 bg-rose-50 border-rose-200',
+  reduce: 'text-sky-700 bg-sky-50 border-sky-200',
+  sell: 'text-white bg-sky-600 border-sky-600',
+  hold: 'text-slate-500 bg-slate-50 border-slate-200',
 };
 
 export function ActivityBadge({ kind = 'hold', pct = null, size = 'sm' }) {
@@ -119,7 +120,7 @@ export function MbtiBadge({ code, withName = false, onClick }) {
   return (
     <Tag
       onClick={onClick}
-      className="inline-flex items-center gap-1 text-[10.5px] font-black px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100 whitespace-nowrap"
+      className="inline-flex items-center gap-1 text-[10.5px] font-black px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap"
       title={t?.name}
     >
       {t?.emoji && <span>{t.emoji}</span>}
@@ -143,8 +144,8 @@ export function TickerBox({ ticker, size = 40 }) {
 
 // ── v3: 옵션 포지션 배지 · SEC 신뢰 배지 ─────────────────────
 const POSITION_STYLE = {
-  PUT: { label: '풋옵션(하락 베팅)', cls: 'text-violet-700 bg-violet-50 border-violet-200' },
-  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-amber-700 bg-amber-50 border-amber-200' },
+  PUT: { label: '풋옵션(하락 베팅)', cls: 'text-sky-700 bg-sky-50 border-sky-300 border-dashed' },
+  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-rose-700 bg-rose-50 border-rose-300 border-dashed' },
 };
 
 export function PositionTypeBadge({ type }) {
@@ -192,4 +193,44 @@ export function SecTrustBadge({ periodOfReport, filingUrl, filingDate, compact =
       )}
     </span>
   );
+}
+
+// ── v4: 구루 도감 ─────────────────────────────────────────────
+export function FamilyChip({ family, size = 'sm' }) {
+  if (!family) return null;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 font-extrabold rounded-full whitespace-nowrap ${size === 'lg' ? 'text-[12px] px-2.5 py-1' : 'text-[10.5px] px-2 py-0.5'}`}
+      style={{ background: family.soft, color: family.color, boxShadow: `inset 0 0 0 1px ${family.ring}` }}
+    >
+      <span className="w-1.5 h-1.5 rounded-full" style={{ background: family.color }} />
+      {family.label}
+    </span>
+  );
+}
+
+export function LegacyBadge() {
+  return (
+    <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap" title="SEC 공식 공시가 아닌 예전 Dataroma 수집 데이터 — 컨센서스 집계에서 제외">
+      구 데이터
+    </span>
+  );
+}
+
+export function StaleBadge({ period }) {
+  return (
+    <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap" title={`최근 분기 13F 미제출 · 마지막 기준일 ${period || '-'}`}>
+      최근 공시 없음
+    </span>
+  );
+}
+
+const STREAK_STYLE = {
+  buying: 'text-rose-700 bg-rose-50 border-rose-200',
+  selling: 'text-sky-700 bg-sky-50 border-sky-200',
+  holding: 'text-slate-700 bg-slate-100 border-slate-200',
+};
+export function StreakBadge({ type, count }) {
+  const label = type === 'buying' ? `${count}분기 연속 매수` : type === 'selling' ? `${count}분기 연속 매도` : `${count}분기 보유`;
+  return <span className={`inline-flex items-center text-[11px] font-extrabold px-2 py-0.5 rounded-lg border whitespace-nowrap ${STREAK_STYLE[type]}`}>{label}</span>;
 }

@@ -4,9 +4,10 @@ import { Icon } from './ui.jsx';
 import { navigate } from '../lib/router.js';
 
 const NAV = [
+  { key: 'home', label: '홈', icon: 'home', match: ['home'] },
+  { key: 'gurus', label: '구루 도감', icon: 'users', match: ['gurus', 'guru'] },
   { key: 'consensus', label: '컨센서스', icon: 'bar-chart', match: ['consensus'] },
   { key: 'search', label: '종목 검색', icon: 'search', match: ['search', 'stock'] },
-  { key: 'gurus', label: '구루', icon: 'users', match: ['gurus', 'guru'] },
   { key: 'feed', label: '13F 피드', icon: 'list', match: ['feed'] },
 ];
 
@@ -15,14 +16,14 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
   const goMbti = () => navigate('mbti', savedMbti ? ['result'] : []);
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-slate-50 font-sans" style={{ color: theme.textStrong }}>
+    <div className="min-h-screen w-full flex flex-col bg-[#F8F9FB] font-sans" style={{ color: theme.textStrong }}>
       <header className="sticky top-0 z-40 backdrop-blur-md border-b bg-white/95 border-slate-200">
         <div className="max-w-[1150px] mx-auto px-4 md:px-6 h-[60px] md:h-[64px] flex items-center justify-between gap-4">
-          <button onClick={() => navigate('consensus')} className="flex items-center gap-2.5 active:scale-[0.98] transition-transform shrink-0">
-            <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent2})` }}>
-              <span className="text-white text-[15px]">🧬</span>
+          <button onClick={() => navigate('home')} className="flex items-center gap-2.5 active:scale-[0.98] transition-transform shrink-0">
+            <div className="w-8 h-8 rounded-xl flex items-center justify-center bg-slate-900">
+              <span className="text-white text-[15px]">📇</span>
             </div>
-            <span className="text-[17px] md:text-[18px] font-black tracking-tight">GURU DNA</span>
+            <span className="text-[17px] md:text-[18px] font-black tracking-tight">GURU DEX</span>
           </button>
 
           <nav className="hidden md:flex items-center gap-1 text-[13.5px] font-bold text-slate-500" aria-label="주요 메뉴">
@@ -33,7 +34,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
                   key={n.key}
                   onClick={() => navigate(n.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl transition ${active ? 'bg-indigo-50 text-indigo-700' : 'hover:text-slate-800 hover:bg-slate-50'}`}
+                  className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl transition ${active ? 'bg-slate-100 text-slate-900' : 'hover:text-slate-800 hover:bg-slate-50'}`}
                 >
                   <Icon name={n.icon} size={14} />
                   {n.label}
@@ -46,9 +47,8 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
             <button
               onClick={goMbti}
               className={`h-9 px-3.5 rounded-xl text-[12.5px] font-extrabold transition-all active:scale-[0.98] flex items-center gap-1.5 ${
-                isMbti ? 'ring-2 ring-offset-1 ring-indigo-300' : ''
-              } text-white shadow-sm hover:shadow`}
-              style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent2})` }}
+                isMbti ? 'ring-2 ring-offset-1 ring-slate-400' : ''
+              } text-white shadow-sm hover:shadow bg-rose-500 hover:bg-rose-600`}
             >
               <span>🧬</span>
               <span>{savedMbti ? `내 유형 ${savedMbti}` : '투자성향 테스트'}</span>
@@ -71,7 +71,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
             <button
               key={n.key}
               onClick={() => navigate(n.key)}
-              className={`shrink-0 flex items-center gap-1 px-3 h-8 rounded-xl transition ${active ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500'}`}
+              className={`shrink-0 flex items-center gap-1 px-3 h-8 rounded-xl transition ${active ? 'bg-slate-100 text-slate-900' : 'text-slate-500'}`}
             >
               <Icon name={n.icon} size={13} />
               {n.label}
@@ -85,7 +85,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
       <footer className="py-10 border-t bg-white border-slate-200">
         <div className="max-w-[1150px] mx-auto px-6 flex flex-col md:flex-row md:items-center justify-between text-[11.5px] gap-4 text-slate-500">
           <div className="space-y-1">
-            <b>© 2026 GURU DNA Lab.</b>
+            <b>© 2026 GURU DEX · 구루 도감</b>
             <p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시 (CUSIP→티커 변환: OpenFIGI). 13F는 분기 종료 후 최대 45일 뒤 공시되며 미국 상장 롱 포지션·옵션만 포함합니다.</p>
             <p>본 서비스는 정보 제공 목적이며 특정 종목의 매매를 권유하는 투자 조언이 아닙니다.</p>
           </div>

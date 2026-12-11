@@ -1,11 +1,13 @@
 # GURU DNA — 한국어 투자 구루 13F 데이터 사이트
 
-월가 구루와 국민연금의 **SEC EDGAR 공식 13F-HR** 포트폴리오를 한국어로 탐색하는 서비스입니다 (v3부터 SEC에서 직접 수집).
+월가 구루와 국민연금의 **SEC EDGAR 공식 13F-HR** 포트폴리오를 **구루 도감(트레이딩 카드)** 형태로 한국어로 넘겨보는 서비스입니다 (v3부터 SEC 직접 수집, v4부터 최근 4~6분기 히스토리).
 투자성향 MBTI 테스트는 바이럴 유입용 입구로 유지하고, 서비스 본체는 Supabase에 매주 자동 동기화되는 13F 데이터입니다.
 
 | 화면 | 경로 | 내용 |
 |---|---|---|
-| 구루 컨센서스 (홈) | `#/` | ① 동시 매수 Top 20 ② 동시 매도 Top 20 ③ 의견 대립 종목 + 🇰🇷 국민연금 퀵 필터 (보유 종목만 / 국민연금 vs 월가 구루) |
+| 홈 | `#/` | 히어로 통합 검색(기관·종목·티커) · 이번 분기 인기 종목(신규매수/추가매수/의견 대립 TOP 5) · 구루 도감 그리드(성향 필터, 카드별 Top 3 매수/매도) |
+| 구루 × 종목 히스토리 | `#/guru/:id/stock/:ticker` | 현재 비중·평가액·최초 보유 분기·역대 최고 비중 + 분기별 비중 라인 · 매수/매도 증감 막대 |
+| 컨센서스 전체 | `#/consensus` | ① 동시 매수 Top 20 ② 동시 매도 Top 20 ③ 의견 대립 종목 + 🇰🇷 국민연금 퀵 필터 (보유 종목만 / 국민연금 vs 월가 구루) |
 | 종목 역검색 | `#/search?q=엔비디아`, `#/stock/NVDA` | 티커/한글명/별칭 검색 → 보유 구루·비중·분기 변동 |
 | 구루 목록 / 상세 | `#/gurus`, `#/guru/warren-buffett` | SEC 신뢰 배지(기준일·원문 링크), 한국어 3줄 분기 요약, 억/만 달러 표기, 옵션(풋/콜) 별도 표시, MBTI 4축 근거 |
 | 13F 피드 | `#/feed` | 전체 구루 매수·매도 내역 필터 |
@@ -35,7 +37,10 @@ src/
   lib/router.js           # 해시 라우터
   lib/krFormat.js         # 억/만 달러 표기 · 조사 처리 · 한국어 3줄 요약 (결정론적 템플릿)
   data/koreanStockMeta.js # 티커 → 한글명·섹터·한 줄 설명·검색 별칭 (440종목)
-  components/DataromaViews.jsx  # 컨센서스·역검색·구루 목록/상세·MBTI Top5
+  components/GuruDex.jsx        # v4 홈(히어로 검색·인기 종목)·구루 도감 카드/그리드
+  components/GuruDetailV4.jsx   # v4 구루 상세 · 구루×종목 히스토리
+  components/charts.jsx         # 경량 SVG 차트 (비중 라인·증감 막대·Holding mix)
+  components/DataromaViews.jsx  # 컨센서스 전체·종목 역검색·MBTI Top5
   components/AppShell.jsx       # 상단 네비게이션
   components/MbtiScreens.jsx    # MBTI 테스트/결과/리포트 등 (실데이터 연동)
 supabase/migrations/      # 비파괴 마이그레이션 SQL
@@ -55,6 +60,16 @@ npm run verify          # lint + test + build 한 번에
 
 Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"오프라인 샘플 데이터 표시 중"** 배너와 원인이 표시되고, 일부 구루의 정적 샘플만 보여줍니다. 이 샘플은 별도 chunk로 분리되어 정상 운영 시에는 다운로드되지 않습니다.
 
+
+## v4: 구루 도감 디자인 · 4~6분기 히스토리
+
+- **도감 컬러 띠**: 가치 `#15803D` · 기술/성장 `#2563EB` · 연기금/매크로 `#D97706` · 행동주의/초집중 `#E11D48` (`src/lib/guruFamily.js`)
+- **한국식 매매 색**: 신규·추가·콜옵션 = 코랄 레드 / 축소·전량매도·풋옵션 = 스카이 블루
+- **컨센서스는 SEC 공식 공시만 집계.** 예전 Dataroma 데이터만 있는 구루는 `구 데이터` 배지로 구분하고 집계에서 제외
+- **히스토리 지표**(`scripts/lib/sec/history.js`): `buying_streak`, `selling_streak`, `holding_quarters`, `first_held_quarter`(+창 이전부터 여부), `peak_weight`(+분기)
+- 저장: `guru_quarterly_holdings`(분기별 전체 포지션), `guru_portfolios`(현재 행에 streak 요약), `gurus.prev_portfolio_value_usd`(직전 분기 대비 증감률)
+- 마이그레이션: `supabase/migrations/20261213000000_guru_dex_v4.sql` (v3 다음, 비파괴). **v4 마이그레이션 전에는 실동기화가 쓰기 전에 중단**됩니다.
+- 수집 분기 수: 기본 6, `SEC_HISTORY_QUARTERS` 환경변수로 조정 (현재·직전 분기는 필수, 그 이전은 최선 노력)
 
 ## SEC EDGAR 13F 동기화 (v3, 기본 수집원)
 

@@ -361,12 +361,14 @@ function fakeDb(existing = {}) {
     insertGurus: vi.fn(async () => {}),
     insertHoldings: vi.fn(async () => {}),
     deleteHoldingsExceptRun: vi.fn(async () => {}),
+    insertQuarterlyHoldings: vi.fn(async () => {}),
+    deleteQuarterlyExceptRun: vi.fn(async () => {}),
     upsertSecFilings: vi.fn(async () => {}),
     updateGuru: vi.fn(async () => {}),
     logRun: vi.fn(async () => {}),
   };
 }
-const WRITES = ['upsertCusipMap', 'insertGurus', 'insertHoldings', 'deleteHoldingsExceptRun', 'upsertSecFilings', 'updateGuru', 'logRun'];
+const WRITES = ['upsertCusipMap', 'insertGurus', 'insertHoldings', 'deleteHoldingsExceptRun', 'insertQuarterlyHoldings', 'deleteQuarterlyExceptRun', 'upsertSecFilings', 'updateGuru', 'logRun'];
 const expectNoWrites = (db) => WRITES.forEach((m) => expect(db[m], m).not.toHaveBeenCalled());
 const opts = { gurus: GURUS, runId: '00000000-0000-4000-8000-0000000000aa', now: new Date('2026-12-14T00:00:00Z') };
 const deps = (sec, db, figi = figiResponder(CUSIPS)) => ({ sec, db, figiFetch: figi, logger: silent, sleep: async () => {} });

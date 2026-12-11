@@ -1,5 +1,7 @@
 // 해시 기반 초경량 라우터 (딥링크·뒤로가기 지원, 서버 설정 불필요)
-//   #/                → consensus (홈)
+//   #/                → home (히어로 검색 · 인기 종목 · 구루 도감)
+//   #/consensus       → 컨센서스 전체 (동시 매수/매도/의견 대립 · 국민연금 비교)
+//   #/guru/:id/stock/:ticker → 구루 × 종목 분기별 히스토리
 //   #/search?q=NVDA   → 종목 역검색
 //   #/stock/NVDA      → 종목 상세(보유 구루)
 //   #/gurus           → 구루 목록
@@ -13,7 +15,7 @@ export function parseHash(hash) {
   const [pathPart, queryPart = ''] = raw.split('?');
   const segments = pathPart.split('/').filter(Boolean).map(decodeURIComponent);
   const query = Object.fromEntries(new URLSearchParams(queryPart));
-  const [head = 'consensus', ...rest] = segments;
+  const [head = 'home', ...rest] = segments;
   return { name: head, params: rest, query, path: pathPart || '/' };
 }
 

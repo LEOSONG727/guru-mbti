@@ -165,7 +165,7 @@ export function LandingScreen({ onStart, theme }) {
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {Object.entries(TYPES).map(([code, type]) => (
-            <div key={code} className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-indigo-200 hover:shadow-sm transition-all cursor-default">
+            <div key={code} className="p-4 rounded-2xl border border-slate-100 bg-white hover:border-slate-300 hover:shadow-sm transition-all cursor-default">
               <div className="flex items-center gap-2.5 mb-2">
                 <span className="text-2xl">{type.emoji}</span>
                 <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-lg" style={{ background: theme.accentSoft, color: theme.accent }}>{code}</span>
@@ -405,7 +405,7 @@ export function ResultScreen({ result, onContinue, theme }) {
       {/* Shareable visual card (screenshot-friendly) */}
       <div
         ref={shareCardRef}
-        className="rounded-[28px] p-6 md:p-8 relative overflow-hidden border border-indigo-100 shadow-lg"
+        className="rounded-[28px] p-6 md:p-8 relative overflow-hidden border border-slate-200 shadow-lg"
         style={{ background: `linear-gradient(135deg, ${theme.accent} 0%, ${theme.accent2} 100%)` }}
       >
         {/* Background decoration */}
@@ -589,7 +589,7 @@ export function ResultScreen({ result, onContinue, theme }) {
 
             <div className="relative space-y-5">
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-600 text-white">PREMIUM</span>
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-white">PREMIUM</span>
                 <span className="text-[12px] text-slate-400">회원가입 시 무료 즉시 해제</span>
               </div>
 
@@ -642,9 +642,9 @@ export function ResultScreen({ result, onContinue, theme }) {
           </div>
 
           {/* mind-dot quarterly update CTA */}
-          <div className="rounded-3xl p-5 border border-indigo-200/40 bg-indigo-50/10 space-y-3">
+          <div className="rounded-3xl p-5 border border-slate-300/40 bg-slate-100/10 space-y-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-base shrink-0">🔔</div>
+              <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-white text-base shrink-0">🔔</div>
               <div>
                 <div className="text-[13.5px] font-extrabold text-slate-800">매 분기 포트폴리오 업데이트 알림 받기</div>
                 <div className="text-[12px] text-slate-500 mt-0.5">구루들의 13F가 공시될 때마다 내 성향에 맞는 변화를 분석해 알려드립니다.</div>
@@ -654,7 +654,7 @@ export function ResultScreen({ result, onContinue, theme }) {
               href={import.meta.env.VITE_MIND_DOT_URL || "https://mind-dot.vercel.app"}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between w-full px-4 py-3 rounded-xl border border-indigo-300/50 bg-white hover:bg-indigo-50 transition text-[13px] font-bold text-indigo-700"
+              className="flex items-center justify-between w-full px-4 py-3 rounded-xl border border-slate-400/50 bg-white hover:bg-slate-100 transition text-[13px] font-bold text-slate-900"
             >
               <span>마인드닷에서 알림 설정하기</span>
               <Icon name="external-link" size={13} />
@@ -948,8 +948,8 @@ export function ReportScreen({ result, onRestart, theme }) {
             const groupHolders = s.holders.filter((h) => ids.has(h.guruId));
             const buyers = groupHolders.filter((h) => h.kind === "new" || h.kind === "add");
             return (
-              <button key={s.ticker} onClick={() => navigate("stock", [s.ticker])} className="w-full text-left p-4 rounded-2xl border border-slate-100 bg-slate-50 hover:border-indigo-200 flex items-center gap-3">
-                <span className="w-5 text-center text-[13px] font-black text-indigo-600">{i + 1}</span>
+              <button key={s.ticker} onClick={() => navigate("stock", [s.ticker])} className="w-full text-left p-4 rounded-2xl border border-slate-100 bg-slate-50 hover:border-slate-300 flex items-center gap-3">
+                <span className="w-5 text-center text-[13px] font-black text-slate-900">{i + 1}</span>
                 <TickerBox ticker={s.ticker} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -993,7 +993,7 @@ export function ReportScreen({ result, onRestart, theme }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             {groupGurus.map((guru) => (
-              <button key={guru.id} onClick={() => navigate("guru", [guru.id])} className="p-4 rounded-2xl border border-slate-200/60 text-left transition hover:border-indigo-300 active:scale-[0.98] space-y-2">
+              <button key={guru.id} onClick={() => navigate("guru", [guru.id])} className="p-4 rounded-2xl border border-slate-200/60 text-left transition hover:border-slate-400 active:scale-[0.98] space-y-2">
                 <div className="flex items-center gap-2.5">
                   <GuruAvatar guru={guru} size={36} />
                   <div className="min-w-0">
@@ -1009,7 +1009,7 @@ export function ReportScreen({ result, onRestart, theme }) {
         </section>
       </div>
 
-      <div className="rounded-[28px] overflow-hidden border border-indigo-200/40 shadow-sm" style={{ background: `linear-gradient(135deg, ${theme.accentSoft}, #f0f4ff)` }}>
+      <div className="rounded-[28px] overflow-hidden border border-slate-300/40 shadow-sm" style={{ background: `linear-gradient(135deg, ${theme.accentSoft}, #f0f4ff)` }}>
         <div className="p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-10">
           <div className="flex-1 space-y-2 text-center md:text-left">
             <div className="text-[10px] font-extrabold tracking-widest uppercase" style={{ color: theme.accent }}>MIND-DOT · 투자 인사이트 플랫폼</div>
@@ -1034,7 +1034,7 @@ export function AboutScreen({ theme, onStart }) {
     <div className="w-full max-w-[900px] mx-auto px-4 py-12 space-y-12 animate-slide-in-right">
       {/* Hero section */}
       <div className="text-center space-y-4">
-        <span className="px-3.5 py-1.5 rounded-full text-[12px] font-extrabold bg-indigo-50 text-indigo-700 tracking-wider uppercase">
+        <span className="px-3.5 py-1.5 rounded-full text-[12px] font-extrabold bg-slate-100 text-slate-900 tracking-wider uppercase">
           OUR MISSION & PHILOSOPHY
         </span>
         <h1 className="text-[28px] md:text-[40px] font-black tracking-tight text-slate-900 leading-tight">
@@ -1048,7 +1048,7 @@ export function AboutScreen({ theme, onStart }) {
       {/* 3 Core pillars */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
         <div className="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg font-bold">🎯</div>
+          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center text-lg font-bold">🎯</div>
           <h3 className="text-[15px] font-bold text-slate-800">1. 투자 DNA 진단</h3>
           <p className="text-[12.5px] text-slate-500 leading-relaxed">
             학술적 팩터 모형과 행동경제학 기반의 12개 질문을 통하여 매크로/기업 펀더멘털, 역발상/추세 선호 등 나의 투자 DNA 유형을 정밀 진단합니다.
@@ -1062,7 +1062,7 @@ export function AboutScreen({ theme, onStart }) {
           </p>
         </div>
         <div className="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-lg font-bold">🧬</div>
+          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center text-lg font-bold">🧬</div>
           <h3 className="text-[15px] font-bold text-slate-800">3. 13F 정밀 분석</h3>
           <p className="text-[12.5px] text-slate-500 leading-relaxed">
             워렌 버핏, 캐시 우드 등 대가들의 SEC 13F 공시 데이터를 실시간 쿼리하여 그들이 늘리고 있는 추가매수 비중과 전량 청산 내역을 투명하게 공개합니다.
@@ -1071,11 +1071,11 @@ export function AboutScreen({ theme, onStart }) {
       </div>
 
       {/* Quote Banner */}
-      <div className="rounded-[28px] p-8 text-center space-y-4 border border-indigo-100 bg-indigo-50/20">
+      <div className="rounded-[28px] p-8 text-center space-y-4 border border-slate-200 bg-slate-100/20">
         <p className="text-[15.5px] font-serif italic text-slate-700 leading-relaxed max-w-[680px] mx-auto">
           "투자는 똑똑한 사람보다는 감정을 잘 통제하는 사람이 이기는 게임이다. 시장의 변동성에 흔들리지 않는 대가들의 발자취가 가장 확실한 나침반입니다."
         </p>
-        <div className="text-[12px] font-bold text-indigo-600">— GURU DNA 리서치 센터</div>
+        <div className="text-[12px] font-bold text-slate-900">— GURU DNA 리서치 센터</div>
       </div>
 
       <div className="text-center pt-4">
@@ -1101,7 +1101,7 @@ export function StylesScreen({ theme }) {
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 space-y-8 animate-slide-in-right">
       <div className="space-y-2 text-center max-w-[700px] mx-auto">
-        <span className="text-[10px] font-extrabold tracking-wider text-indigo-600 uppercase">INVESTMENT TYPES DIRECTORY</span>
+        <span className="text-[10px] font-extrabold tracking-wider text-slate-900 uppercase">INVESTMENT TYPES DIRECTORY</span>
         <h1 className="text-[28px] md:text-[36px] font-black text-slate-900 leading-tight">
           16가지 <span style={{ color: theme.accent }}>글로벌 투자 DNA</span>
         </h1>
@@ -1114,16 +1114,16 @@ export function StylesScreen({ theme }) {
         {Object.entries(TYPES).map(([code, style]) => {
           const gurus = sourceList.filter(g => g.mbtiType === code);
           return (
-            <div key={code} className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between space-y-4 hover:border-indigo-200 transition">
+            <div key={code} className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between space-y-4 hover:border-slate-300 transition">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">{style.emoji}</span>
-                  <span className="text-[11px] font-black font-mono bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-black font-mono bg-slate-100 text-slate-900 px-2 py-0.5 rounded-md">
                     {code}
                   </span>
                 </div>
                 <h3 className="text-[15.5px] font-bold text-slate-800">{style.name}</h3>
-                <p className="text-[11px] font-medium text-indigo-600 line-clamp-1">"{style.tagline}"</p>
+                <p className="text-[11px] font-medium text-slate-900 line-clamp-1">"{style.tagline}"</p>
                 <p className="text-[12px] text-slate-500 leading-relaxed line-clamp-3">
                   {style.desc}
                 </p>
@@ -1132,7 +1132,7 @@ export function StylesScreen({ theme }) {
               <div className="pt-3 border-t border-slate-100 space-y-1">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wide block">소속 대표 거장</span>
                 {gurus.length > 0 ? (
-                  <button onClick={() => navigate("gurus", [], { mbti: code })} className="text-left text-[12px] font-bold text-slate-700 hover:text-indigo-600">
+                  <button onClick={() => navigate("gurus", [], { mbti: code })} className="text-left text-[12px] font-bold text-slate-700 hover:text-slate-900">
                     {gurus.slice(0, 6).map(g => g.nameKr).join(", ")}{gurus.length > 6 ? ` 외 ${gurus.length - 6}명` : ""} →
                   </button>
                 ) : (
@@ -1192,10 +1192,10 @@ export function Live13fScreen({ theme }) {
       <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-white p-4 rounded-[20px] border border-slate-100 shadow-sm">
         <div className="relative w-full md:w-[340px]">
           <Icon name="search" size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="구루, 티커, 종목명 (한글 가능)" className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 outline-none text-[13.5px] focus:border-indigo-400" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="구루, 티커, 종목명 (한글 가능)" className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 outline-none text-[13.5px] focus:border-slate-500" />
         </div>
         <div className="flex gap-2">
-          {[["buy", "🟢 매수/추가"], ["sell", "🔴 축소/매도"], ["all", "전체 변동"]].map(([k, label]) => (
+          {[["buy", "🔺 매수/추가"], ["sell", "🔻 축소/매도"], ["all", "전체 변동"]].map(([k, label]) => (
             <button key={k} onClick={() => setFilterAction(k)} className={`flex-1 md:flex-none h-10 px-4 rounded-xl text-[12.5px] font-bold border transition ${filterAction === k ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}>
               {label}
             </button>
@@ -1211,7 +1211,7 @@ export function Live13fScreen({ theme }) {
           return (
             <div key={`${h.guruId}-${h.ticker}-${h.positionType}`} className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-slate-50 last:border-0">
               <button onClick={() => navigate("guru", [h.guruId])} className="w-[30%] md:w-[26%] min-w-0 text-left">
-                <div className="text-[13px] font-extrabold text-slate-900 truncate hover:text-indigo-600">{g.nameKr}</div>
+                <div className="text-[13px] font-extrabold text-slate-900 truncate hover:text-slate-900">{g.nameKr}</div>
                 <div className="text-[11px] text-slate-400 truncate">{g.firmName}</div>
               </button>
               <button onClick={() => navigate("stock", [h.ticker])} className="flex items-center gap-2 flex-1 min-w-0 text-left">

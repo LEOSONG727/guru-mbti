@@ -29,7 +29,7 @@ async function main() {
   const userAgent = env.SEC_USER_AGENT || DEFAULT_SEC_UA;
   if (userAgent === DEFAULT_SEC_UA) console.warn('[SEC] SEC_USER_AGENT 미설정 — 기본값 사용. 실제 연락 가능한 이메일로 설정하세요.');
 
-  const { summary, snapshots, portfolioRows } = await runSecSync(
+  const { summary, snapshots, portfolioRows, quarterlyRows } = await runSecSync(
     { sec: createSecClient({ userAgent }), db },
     {
       gurus: SEC_GURUS,
@@ -38,6 +38,7 @@ async function main() {
       noFigi: args.has('--no-figi'),
       openFigiKey: env.OPENFIGI_API_KEY || null,
       allowShrink: args.has('--allow-shrink'),
+      historyQuarters: Number(env.SEC_HISTORY_QUARTERS || 6),
     },
   );
 
@@ -54,6 +55,8 @@ async function main() {
       stale: s.isStale,
       top5: s.top5,
       rows: portfolioRows.get(s.guru.id),
+      historyQuarters: s.loaded.length,
+      quarterlyRowCount: quarterlyRows.get(s.guru.id).length,
     }));
     fs.writeFileSync(file, JSON.stringify({ summary, perGuru }, null, 2));
     console.log(`[DRY-RUN] 스냅샷 저장: ${file}`);
