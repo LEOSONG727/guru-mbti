@@ -33,6 +33,9 @@ export function mapGuruRow(g) {
     top5Weight: g.top5_weight === null || g.top5_weight === undefined ? null : Number(g.top5_weight),
     prevTop5Weight: g.prev_top5_weight === null || g.prev_top5_weight === undefined ? null : Number(g.prev_top5_weight),
     isStale: Boolean(g.is_stale),
+    // v4
+    prevPortfolioValueUsd: numOrNull(g.prev_portfolio_value_usd),
+    historyQuarters: g.history_quarters ?? null,
   };
 }
 
@@ -63,6 +66,79 @@ export function mapHoldingRow(p) {
     periodOfReport: p.period_of_report || null,
     filingUrl: p.filing_url || null,
     source: p.source || null,
+    // v4 (4~6분기 히스토리 지표)
+    buyingStreak: p.buying_streak ?? null,
+    sellingStreak: p.selling_streak ?? null,
+    holdingQuarters: p.holding_quarters ?? null,
+    firstHeldQuarter: p.first_held_quarter || null,
+    firstHeldBeforeWindow: Boolean(p.first_held_before_window),
+    peakWeight: numOrNull(p.peak_weight),
+    peakWeightQuarter: p.peak_weight_quarter || null,
+    historyQuarters: p.history_quarters ?? null,
+  };
+}
+
+/** 분기 히스토리 행 → 앱 모델 */
+export function mapQuarterRow(r) {
+  const code = String(r.change_code || '').toUpperCase();
+  return {
+    guruId: r.guru_id,
+    period: r.period_of_report,
+    quarter: r.quarter,
+    ticker: normalizeTicker(r.ticker),
+    companyName: r.company_name,
+    positionType: r.position_type || 'STOCK',
+    shares: num(r.shares),
+    valueUsd: num(r.value_usd),
+    weight: num(r.weight),
+    changeCode: code || null,
+    kind: CODE_TO_KIND[code] || null,
+    pct: numOrNull(r.change_percent),
+    filingUrl: r.filing_url || null,
+  };
+}
+
+/** 구루×종목 분기 시계열 (과거→최신, 현물만) + 요약 지표 */
+export function buildTickerSeries(quarterRows, { positionType = 'STOCK' } = {}) {
+  const rows = quarterRows.filter((r) => r.positionType === positionType).sort((a, b) => (a.period < b.period ? -1 : 1));
+  const byPeriod = new Map();
+  for (const r of rows) {
+    const cur = byPeriod.get(r.period);
+    if (!cur || r.syncedAt > cur.syncedAt) byPeriod.set(r.period, r);
+  }
+  const series = [...byPeriod.values()];
+  const peak = series.reduce((best, r) => (r.weight > (best?.weight ?? -1) ? r : best), null);
+  return {
+    series,
+    peakWeight: peak?.weight ?? 0,
+    peakQuarter: peak?.quarter ?? null,
+    firstHeld: series.find((r) => r.shares > 0)?.quarter ?? null,
+    latest: series[series.length - 1] || null,
+  };
+}
+
+/** 이번 분기 지표별 Top N (신규매수 / 추가매수) */
+export function rankTopNew(stocks, limit = 5) {
+  return stocks
+    .filter((s) => s.newCount > 0)
+    .sort((a, b) => b.newCount - a.newCount || b.buyCount - a.buyCount || b.avgWeight - a.avgWeight || a.ticker.localeCompare(b.ticker))
+    .slice(0, limit);
+}
+export function rankTopAdd(stocks, limit = 5) {
+  return stocks
+    .filter((s) => s.addCount > 0)
+    .sort((a, b) => b.addCount - a.addCount || b.holderCount - a.holderCount || b.avgWeight - a.avgWeight || a.ticker.localeCompare(b.ticker))
+    .slice(0, limit);
+}
+
+/** Position Streaks: 연속 매수 / 연속 매도 / 장기 보유 (2분기 이상만) */
+export function positionStreaks(holdings, limit = 10) {
+  const stock = holdings.filter((h) => (h.positionType || 'STOCK') === 'STOCK');
+  const by = (key) => (a, b) => (b[key] || 0) - (a[key] || 0) || b.weight - a.weight;
+  return {
+    buying: stock.filter((h) => (h.buyingStreak || 0) >= 2).sort(by('buyingStreak')).slice(0, limit),
+    selling: stock.filter((h) => (h.sellingStreak || 0) >= 2).sort(by('sellingStreak')).slice(0, limit),
+    holding: stock.filter((h) => (h.holdingQuarters || 0) >= 2 && h.weight > 0).sort(by('holdingQuarters')).slice(0, limit),
   };
 }
 
@@ -74,10 +150,11 @@ export const optionPositions = (holdings) => holdings.filter((h) => !isStock(h) 
  * "이번 분기" 구루 컨센서스에 쓰는 보유분:
  *  - 현물만 / 기관(국민연금 등)·오래된(stale) 공시 제외
  */
-export function consensusHoldings(holdings, gurusById) {
+export function consensusHoldings(holdings, gurusById, { secOnly = holdings.some((h) => h.source === 'sec') } = {}) {
   return holdings.filter((h) => {
     const g = gurusById[h.guruId];
-    return isStock(h) && g?.category !== 'institution' && !g?.isStale;
+    if (secOnly && h.source !== 'sec') return false; // SEC 공식 공시가 있으면 구 데이터(Dataroma)는 집계 제외
+    return isStock(h) && g?.category !== 'institution' && !g?.isStale && !g?.isLegacy;
   });
 }
 

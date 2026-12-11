@@ -75,6 +75,24 @@ describe('Supabase 마이그레이션 (실제 Postgres/PGlite 에서 실행)', (
     expect(rows[0]).toEqual({ holder_count: 2, buy_count: 2, new_count: 1 }); // PUT 행(b 신규)은 제외 → a 신규 + b 추가
 
     await expect(db.exec("INSERT INTO guru_portfolios (guru_id, ticker, company_name, weight, change_type, position_type) VALUES ('a','X','X',1,'유지','SWAP')")).rejects.toThrow();
+
+    // ── v4: 분기 히스토리 + streak 컬럼 ──
+    const v4 = read('supabase/migrations/20261213000000_guru_dex_v4.sql');
+    expect(v4.replace(/--.*$/gm, '')).not.toMatch(/\bDROP\s+(TABLE|COLUMN)\b|\bTRUNCATE\b|\bDELETE\s+FROM\b|katalk/i);
+    await db.exec(v4);
+    await db.exec(v4); // 재실행 안전
+    await db.exec(`
+      INSERT INTO guru_quarterly_holdings (guru_id, period_of_report, quarter, cusip, ticker, position_type, shares, value_usd, weight, change_code)
+        VALUES ('b','2026-09-30','2026-Q3','67066G104','NVDA','STOCK',300,300,30,'ADD'), ('b','2026-09-30','2026-Q3','67066G104','NVDA','STOCK',300,300,30,'ADD'),
+               ('b','2025-06-30','2025-Q2','67066G104','NVDA','STOCK',50,35,3.5,NULL);
+      UPDATE guru_portfolios SET buying_streak=4, holding_quarters=4, first_held_quarter='2025-Q4', first_held_before_window=false, peak_weight=30, peak_weight_quarter='2026-Q3' WHERE guru_id='b' AND position_type='STOCK';
+      UPDATE gurus SET prev_portfolio_value_usd=1005, history_quarters=6 WHERE id='b';
+    `);
+    // 같은 키 중복 insert 허용 (insert(new run) → delete(old run) 교체 패턴)
+    expect((await db.query("SELECT COUNT(*)::int n FROM guru_quarterly_holdings WHERE guru_id='b'")).rows[0].n).toBe(3);
+    await expect(db.exec("INSERT INTO guru_quarterly_holdings (guru_id, period_of_report, ticker, position_type) VALUES ('b','2026-09-30','X','SWAP')")).rejects.toThrow();
+    expect((await db.query("SELECT buying_streak FROM guru_portfolios WHERE guru_id='b' AND position_type='STOCK'")).rows[0].buying_streak).toBe(4);
+    expect((await db.query('SELECT v FROM katalk_events')).rows[0].v).toBe('keep me');
     await db.close();
   }, 30000);
 });

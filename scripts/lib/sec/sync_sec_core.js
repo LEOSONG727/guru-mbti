@@ -19,6 +19,7 @@ import {
 } from './filings.js';
 import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
 import { createCusipResolver } from './openfigi.js';
+import { computePositionHistory } from './history.js';
 import { verifySecName } from '../../sec_gurus_cik.js';
 
 export const submissionsUrl = (cik) => `https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`;
@@ -93,6 +94,7 @@ export async function runSecSync(deps, opts) {
     noFigi = false,
     openFigiKey = null,
     allowShrink = false,
+    historyQuarters = 6, // v4: 최근 4~6개 분기 (현재+직전은 필수, 그 이전은 최선 노력)
     runId = globalThis.crypto.randomUUID(),
     now = new Date(),
     limits = SEC_LIMITS,
@@ -117,15 +119,27 @@ export async function runSecSync(deps, opts) {
       logger.warn(`[NAME ✗] ${guru.id}: SEC="${check.actual}" 기대 키워드 누락=${check.missing.join(', ')}`);
       continue; // 다른 구루도 모두 점검한 뒤 한꺼번에 보고
     }
-    const groups = pickRecentPeriods(subs, 2);
+    const groups = pickRecentPeriods(subs, Math.max(2, historyQuarters));
     if (!groups.length) throw new SyncGuardError(`[${guru.id}] 13F-HR 공시가 없습니다.`);
-    const curr = await loadPeriod(sec, guru, groups[0], logger);
-    const prev = groups[1] ? await loadPeriod(sec, guru, groups[1], logger) : null;
+    const loaded = [];
+    for (let k = 0; k < groups.length; k += 1) {
+      try {
+        loaded.push(await loadPeriod(sec, guru, groups[k], logger));
+      } catch (err) {
+        if (k < 2) throw err; // 현재·직전 분기는 엄격
+        logger.warn(`[HISTORY] ${guru.id} ${groups[k].period} 이전 히스토리 생략: ${err.message}`);
+        break; // 오래된 분기 문제는 히스토리만 잘라낸다
+      }
+    }
+    const [curr, prev = null] = loaded;
+    const history = computePositionHistory(loaded.map((l) => ({ period: l.period, positions: l.positions })));
     snapshots.push({
       guru,
       secName: subs.name,
       curr,
       prev,
+      loaded,
+      history,
       rows: diffQuarters(curr.positions, prev?.positions || null),
       top5: top5Weight(curr.positions),
       prevTop5: prev ? top5Weight(prev.positions) : null,
@@ -151,7 +165,7 @@ export async function runSecSync(deps, opts) {
   let figi = { map: new Map(), newRows: [], requested: 0, cacheHits: 0 };
   if (!noFigi) {
     const resolver = createCusipResolver({ fetchImpl: figiFetch, apiKey: openFigiKey, cache: db, sleep, logger, now: () => now.getTime() });
-    figi = await resolver(snapshots.flatMap((s) => s.rows.map((r) => r.cusip)));
+    figi = await resolver(snapshots.flatMap((s) => s.history.quarterRows.map((r) => r.cusip)));
     const stockRows = snapshots.flatMap((s) => s.rows.filter((r) => r.positionType === 'STOCK' && r.value > 0));
     const total = stockRows.reduce((a, r) => a + r.value, 0) || 1;
     const unresolved = stockRows.filter((r) => !figi.map.get(r.cusip)?.ticker).reduce((a, r) => a + r.value, 0);
@@ -174,6 +188,7 @@ export async function runSecSync(deps, opts) {
 
   const syncedAt = now.toISOString();
   const portfolioRows = new Map(snapshots.map((s) => [s.guru.id, toPortfolioRows(s, figi.map, { runId, syncedAt })]));
+  const quarterlyRows = new Map(snapshots.map((s) => [s.guru.id, toQuarterlyRows(s, figi.map, { runId, syncedAt })]));
   const summary = {
     runId,
     dryRun,
@@ -185,12 +200,16 @@ export async function runSecSync(deps, opts) {
     options: [...portfolioRows.values()].reduce((a, rows) => a + rows.filter((r) => r.position_type !== 'STOCK' && r.weight > 0).length, 0),
     soldOut: [...portfolioRows.values()].reduce((a, rows) => a + rows.filter((r) => r.change_code === 'SOLD').length, 0),
     cusips: { cacheHits: figi.cacheHits, requested: figi.requested, unresolved: figi.newRows.filter((r) => !r.resolved).length },
+    history: {
+      quarterlyRows: [...quarterlyRows.values()].reduce((a, r) => a + r.length, 0),
+      quartersPerGuru: Object.fromEntries(snapshots.map((s) => [s.guru.id, s.loaded.length])),
+    },
     nameChecks: nameChecks.map((c) => `${c.id}: ${c.actual}`),
   };
 
   if (dryRun || !db) {
     logger.log(`[DRY-RUN] 검증 통과 — DB 쓰기 생략.\n${JSON.stringify(summary, null, 2)}`);
-    return { summary, snapshots, portfolioRows };
+    return { summary, snapshots, portfolioRows, quarterlyRows };
   }
 
   // ── 3. 쓰기 ───────────────────────────────────────────
@@ -206,6 +225,8 @@ export async function runSecSync(deps, opts) {
       const rows = portfolioRows.get(s.guru.id);
       await db.insertHoldings(rows);
       await db.deleteHoldingsExceptRun(s.guru.id, runId);
+      await db.insertQuarterlyHoldings(quarterlyRows.get(s.guru.id));
+      await db.deleteQuarterlyExceptRun(s.guru.id, runId);
       await db.upsertSecFilings(
         [...s.curr.filingRecords, ...(s.prev?.filingRecords || [])].map((f) => ({ ...f, guru_id: s.guru.id, cik: s.guru.cik, sync_run_id: runId })),
       );
@@ -222,6 +243,8 @@ export async function runSecSync(deps, opts) {
         portfolio_value_usd: Math.round(s.curr.positions.filter((p) => p.positionType === 'STOCK').reduce((a, p) => a + p.value, 0)),
         top5_weight: s.top5,
         prev_top5_weight: s.prevTop5,
+        prev_portfolio_value_usd: s.prev ? Math.round(s.prev.positions.filter((p) => p.positionType === 'STOCK').reduce((a, p) => a + p.value, 0)) : null,
+        history_quarters: s.loaded.length,
         is_stale: s.isStale,
         last_synced_at: syncedAt,
       });
@@ -236,7 +259,7 @@ export async function runSecSync(deps, opts) {
     }
     throw err;
   }
-  return { summary, snapshots, portfolioRows };
+  return { summary, snapshots, portfolioRows, quarterlyRows };
 }
 
 const clamp = (n, max) => (n === null || n === undefined ? null : Math.max(-max, Math.min(max, n)));
@@ -246,8 +269,34 @@ const titleCase = (s) =>
     .replace(/\b([a-z])/g, (m) => m.toUpperCase())
     .replace(/\b(Inc|Corp|Co|Ltd|Plc|Lp|Llc|Sa|Nv|Ag|Se)\b\.?/g, (m) => m.replace(/^./, (c) => c.toUpperCase()));
 
+export function toQuarterlyRows(snapshot, figiMap, { runId, syncedAt }) {
+  const { guru, loaded, history } = snapshot;
+  const urlByPeriod = Object.fromEntries(loaded.map((l) => [l.period, l.filingUrl]));
+  return history.quarterRows.map((r) => {
+    const m = figiMap.get(r.cusip);
+    return {
+      guru_id: guru.id,
+      period_of_report: r.period,
+      quarter: periodToQuarter(r.period),
+      cusip: r.cusip,
+      ticker: m?.ticker || r.cusip,
+      company_name: titleCase(r.nameOfIssuer || m?.name || r.cusip).slice(0, 200),
+      position_type: r.positionType,
+      shares: Math.round(r.shares),
+      value_usd: Math.round(r.value),
+      weight: r.weight,
+      change_code: r.changeCode,
+      change_percent: r.changeCode === null ? null : r.changeCode === 'NEW' || r.changeCode === 'SOLD' ? 100 : clamp(Math.abs(r.changePct || 0), 99999.99),
+      filing_url: urlByPeriod[r.period] || null,
+      sync_run_id: runId,
+      synced_at: syncedAt,
+    };
+  });
+}
+
 export function toPortfolioRows(snapshot, figiMap, { runId, syncedAt }) {
   const { guru, curr, rows } = snapshot;
+  const metrics = snapshot.history?.metrics || new Map();
   let teaserSet = false;
   return rows.map((r) => {
     const m = figiMap.get(r.cusip);
@@ -277,6 +326,21 @@ export function toPortfolioRows(snapshot, figiMap, { runId, syncedAt }) {
       source: 'sec',
       sync_run_id: runId,
       synced_at: syncedAt,
+      ...streakColumns(metrics.get(r.key)),
     };
   });
+}
+
+function streakColumns(m) {
+  if (!m) return {};
+  return {
+    buying_streak: m.buyingStreak,
+    selling_streak: m.sellingStreak,
+    holding_quarters: m.holdingQuarters,
+    first_held_quarter: m.firstHeldQuarter,
+    first_held_before_window: m.firstHeldBeforeWindow,
+    peak_weight: m.peakWeight,
+    peak_weight_quarter: m.peakWeightQuarter,
+    history_quarters: m.historyQuarters,
+  };
 }

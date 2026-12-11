@@ -9,7 +9,9 @@ import {
   StylesScreen,
   Live13fScreen,
 } from "./components/MbtiScreens";
-import { ConsensusView, StockSearchView, GuruDirectoryView, GuruDetailView } from "./components/DataromaViews";
+import { ConsensusView, StockSearchView } from "./components/DataromaViews";
+import { HomeView, GuruDexGrid } from "./components/GuruDex";
+import { GuruDetailV4, StockHistoryView } from "./components/GuruDetailV4";
 import { AppShell } from "./components/AppShell";
 import { calculateType, TYPES } from "./data/mbtiData";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "./utils/supabase";
@@ -18,16 +20,16 @@ import { useHashRoute, navigate } from "./lib/router";
 
 // Brand theme: Premium Fintech Indigo & Deep Slate
 const BRAND_THEME = {
-  name: "Indigo",
-  bg: "#F9FAFB",
-  bg2: "#E2E8F0",
+  name: "GuruDex",
+  bg: "#F8F9FB",
+  bg2: "#E5E7EB",
   surface: "#FFFFFF",
-  accent: "#4F46E5",
-  accent2: "#7C3AED",
-  accentSoft: "#EEF2FF",
-  accent2Soft: "#F5F3FF",
-  accentLite: "#818CF8",
-  textStrong: "#1F2937",
+  accent: "#111827", // 잉크 (차가운 보라 대신 중립)
+  accent2: "#E11D48", // 코랄 포인트
+  accentSoft: "#F3F4F6",
+  accent2Soft: "#FFF1F2",
+  accentLite: "#9CA3AF",
+  textStrong: "#111827",
   textMute: "#6B7280",
 };
 
@@ -107,7 +109,7 @@ function App() {
     else await fallbackAuth.signOut();
     localStorage.removeItem("guru_mbti_temp_result");
     setUser(null);
-    navigate("consensus");
+    navigate("home");
   }
 
   function restart() {
@@ -144,6 +146,9 @@ function App() {
 
   let page;
   switch (route.name) {
+    case "consensus":
+      page = <ConsensusView key={route.query.nps || "all"} data={data} theme={BRAND_THEME} savedMbti={resultCode} initialNps={route.query.nps || "all"} />;
+      break;
     case "search":
       page = <StockSearchView data={data} query={route.query.q || ""} />;
       break;
@@ -151,10 +156,19 @@ function App() {
       page = <StockSearchView data={data} ticker={route.params[0]} />;
       break;
     case "gurus":
-      page = <GuruDirectoryView data={data} mbtiFilter={route.query.mbti || ""} />;
+      page = (
+        <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10">
+          {data.status === "ready" ? <GuruDexGrid data={data} limit={60} title={`구루 도감 · ${data.gurus.filter((g) => !g.isLegacy).length}곳`} /> : null}
+        </div>
+      );
       break;
     case "guru":
-      page = <GuruDetailView key={route.params[0]} data={data} guruId={route.params[0]} />;
+      page =
+        route.params[1] === "stock" && route.params[2] ? (
+          <StockHistoryView key={route.path} data={data} guruId={route.params[0]} ticker={route.params[2]} />
+        ) : (
+          <GuruDetailV4 key={route.params[0]} data={data} guruId={route.params[0]} />
+        );
       break;
     case "feed":
       page = <Live13fScreen theme={BRAND_THEME} />;
@@ -169,7 +183,7 @@ function App() {
       page = <AboutScreen theme={BRAND_THEME} onStart={() => goMbti("test")} />;
       break;
     default:
-      page = <ConsensusView data={data} theme={BRAND_THEME} savedMbti={resultCode} />;
+      page = <HomeView data={data} savedMbti={resultCode} />;
   }
 
   return (

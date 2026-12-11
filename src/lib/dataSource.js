@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../utils/supabase';
-import { mapGuruRow, mapHoldingRow, latestSnapshotOnly, buildStockIndex, datasetQuarter, consensusHoldings, datasetLatestPeriod } from './consensus.js';
+import { mapGuruRow, mapHoldingRow, mapQuarterRow, latestSnapshotOnly, buildStockIndex, datasetQuarter, consensusHoldings, datasetLatestPeriod } from './consensus.js';
 import { loadFallbackDataset } from './fallbackDataset.js';
 
 const PAGE = 1000; // PostgREST 기본 max-rows
@@ -35,10 +35,14 @@ export async function fetchLiveDataset(client) {
   };
 }
 
-export function finalizeDataset({ gurus, holdings, lastSyncedAt = null }, source, error = null) {
-  const gurusById = Object.fromEntries(gurus.map((g) => [g.id, g]));
+export function finalizeDataset({ gurus: rawGurus, holdings, lastSyncedAt = null }, source, error = null) {
   const holdingsByGuru = {};
   for (const h of holdings) (holdingsByGuru[h.guruId] ||= []).push(h);
+  // SEC 공식 공시가 하나라도 있으면, SEC 행이 없는 구루는 '구 데이터'(Dataroma 레거시)로 표시
+  const isSec = holdings.some((h) => h.source === 'sec');
+  const secGuruIds = new Set(holdings.filter((h) => h.source === 'sec').map((h) => h.guruId));
+  const gurus = rawGurus.map((g) => ({ ...g, isLegacy: isSec && !secGuruIds.has(g.id) }));
+  const gurusById = Object.fromEntries(gurus.map((g) => [g.id, g]));
   return {
     status: 'ready',
     source, // 'live' | 'fallback'
@@ -50,7 +54,7 @@ export function finalizeDataset({ gurus, holdings, lastSyncedAt = null }, source
     holdingsByGuru,
     stocks: buildStockIndex(holdings), // 검색·종목 상세용 (기관 포함 전체 현물)
     consensusStocks: buildStockIndex(consensusHoldings(holdings, gurusById)), // 구루 컨센서스용
-    isSec: holdings.some((h) => h.source === 'sec'),
+    isSec,
     latestPeriod: datasetLatestPeriod(gurus),
     npsId: gurus.find((g) => g.id === 'nps' && holdingsByGuru.nps?.length) ? 'nps' : null,
     quarter: datasetQuarter(gurus, holdings),
@@ -95,4 +99,30 @@ export function useGuruDataset() {
     };
   }, []);
   return data;
+}
+
+// ── v4: 구루 × 종목 분기 히스토리 (필요할 때만 조회) ──────────
+export async function fetchGuruTickerHistory(guruId, ticker, { client = supabase, configured = isSupabaseConfigured } = {}) {
+  if (!configured || !client) return { status: 'unavailable', rows: [] };
+  const { data, error } = await client
+    .from('guru_quarterly_holdings')
+    .select('*')
+    .eq('guru_id', guruId)
+    .eq('ticker', ticker)
+    .order('period_of_report', { ascending: true });
+  if (error) return { status: 'error', error: error.message, rows: [] };
+  return { status: 'ready', rows: data.map(mapQuarterRow) };
+}
+
+export function useGuruTickerHistory(guruId, ticker) {
+  const [state, setState] = useState({ status: 'loading', rows: [] });
+  useEffect(() => {
+    let alive = true;
+    setState({ status: 'loading', rows: [] });
+    fetchGuruTickerHistory(guruId, ticker).then((r) => alive && setState(r));
+    return () => {
+      alive = false;
+    };
+  }, [guruId, ticker]);
+  return state;
 }

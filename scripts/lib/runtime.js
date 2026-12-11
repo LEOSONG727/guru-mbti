@@ -111,12 +111,18 @@ export function createSupabaseDb(supabase) {
     },
     // ── SEC 13F (v3) 용 ──
     async assertSecSchemaReady() {
-      for (const [table, col] of [['guru_portfolios', 'position_type'], ['cusip_ticker_map', 'cusip'], ['sec_filings', 'accession_number'], ['gurus', 'is_stale']]) {
+      const checks = [
+        ['guru_portfolios', 'position_type', '20261212000000_sec_13f_v3.sql'],
+        ['cusip_ticker_map', 'cusip', '20261212000000_sec_13f_v3.sql'],
+        ['sec_filings', 'accession_number', '20261212000000_sec_13f_v3.sql'],
+        ['gurus', 'is_stale', '20261212000000_sec_13f_v3.sql'],
+        ['guru_quarterly_holdings', 'id', '20261213000000_guru_dex_v4.sql'],
+        ['guru_portfolios', 'buying_streak', '20261213000000_guru_dex_v4.sql'],
+      ];
+      for (const [table, col, file] of checks) {
         const res = await supabase.from(table).select(col).limit(1);
         if (res.error) {
-          throw new Error(
-            `v3 마이그레이션이 적용되지 않았습니다 (${table}.${col}). supabase/migrations/20261212000000_sec_13f_v3.sql 을 먼저 실행하세요. (${res.error.message})`,
-          );
+          throw new Error(`마이그레이션이 적용되지 않았습니다 (${table}.${col}). supabase/migrations/${file} 을 먼저 실행하세요. (${res.error.message})`);
         }
       }
     },
@@ -146,6 +152,17 @@ export function createSupabaseDb(supabase) {
       for (let i = 0; i < rows.length; i += 500) {
         must(await supabase.from('cusip_ticker_map').upsert(rows.slice(i, i + 500), { onConflict: 'cusip' }), 'cusip_ticker_map upsert');
       }
+    },
+    async insertQuarterlyHoldings(rows) {
+      for (let i = 0; i < rows.length; i += 500) {
+        must(await supabase.from('guru_quarterly_holdings').insert(rows.slice(i, i + 500)), 'guru_quarterly_holdings insert');
+      }
+    },
+    async deleteQuarterlyExceptRun(guruId, runId) {
+      must(
+        await supabase.from('guru_quarterly_holdings').delete().eq('guru_id', guruId).or(`sync_run_id.is.null,sync_run_id.neq.${runId}`),
+        'guru_quarterly_holdings 이전 스냅샷 삭제',
+      );
     },
     async upsertSecFilings(rows) {
       if (rows.length) must(await supabase.from('sec_filings').upsert(rows, { onConflict: 'accession_number' }), 'sec_filings upsert');

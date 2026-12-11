@@ -119,7 +119,8 @@ describe('데이터 소스', () => {
 
 describe('해시 라우터', () => {
   it('parse / build 왕복', () => {
-    expect(parseHash('')).toMatchObject({ name: 'consensus', params: [] });
+    expect(parseHash('')).toMatchObject({ name: 'home', params: [] });
+    expect(parseHash('#/guru/nps/stock/NVDA')).toMatchObject({ name: 'guru', params: ['nps', 'stock', 'NVDA'] });
     expect(parseHash('#/guru/warren-buffett')).toMatchObject({ name: 'guru', params: ['warren-buffett'] });
     expect(parseHash('#/search?q=%EC%97%94%EB%B9%84%EB%94%94%EC%95%84')).toMatchObject({ name: 'search', query: { q: '엔비디아' } });
     expect(buildHash('stock', ['BRK.B'])).toBe('#/stock/BRK.B');
