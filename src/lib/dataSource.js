@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../utils/supabase';
-import { mapGuruRow, mapHoldingRow, latestSnapshotOnly, buildStockIndex, datasetQuarter } from './consensus.js';
+import { mapGuruRow, mapHoldingRow, latestSnapshotOnly, buildStockIndex, datasetQuarter, consensusHoldings, datasetLatestPeriod } from './consensus.js';
 import { loadFallbackDataset } from './fallbackDataset.js';
 
 const PAGE = 1000; // PostgREST 기본 max-rows
@@ -48,7 +48,11 @@ export function finalizeDataset({ gurus, holdings, lastSyncedAt = null }, source
     gurusById,
     holdings,
     holdingsByGuru,
-    stocks: buildStockIndex(holdings),
+    stocks: buildStockIndex(holdings), // 검색·종목 상세용 (기관 포함 전체 현물)
+    consensusStocks: buildStockIndex(consensusHoldings(holdings, gurusById)), // 구루 컨센서스용
+    isSec: holdings.some((h) => h.source === 'sec'),
+    latestPeriod: datasetLatestPeriod(gurus),
+    npsId: gurus.find((g) => g.id === 'nps' && holdingsByGuru.nps?.length) ? 'nps' : null,
     quarter: datasetQuarter(gurus, holdings),
     lastSyncedAt: lastSyncedAt || gurus.map((g) => g.lastSyncedAt).filter(Boolean).sort().pop() || null,
   };

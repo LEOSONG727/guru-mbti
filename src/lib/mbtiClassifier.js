@@ -58,7 +58,8 @@ const toNum = (v) => {
  * weight <= 0 인 행(전량 매도 기록)은 제외한다.
  */
 export function computeMbtiMetrics(holdings = []) {
-  const live = holdings.filter((h) => toNum(h.weight) > 0);
+  // 옵션(Put/Call)은 명목가치라 성향 계산에서 제외 — 현물만
+  const live = holdings.filter((h) => toNum(h.weight) > 0 && (h.positionType || h.position_type || 'STOCK') === 'STOCK');
   const sorted = [...live].sort((a, b) => toNum(b.weight) - toNum(a.weight));
   const holdingsCount = sorted.length;
   const totalWeight = sorted.reduce((s, h) => s + toNum(h.weight), 0) || 1;

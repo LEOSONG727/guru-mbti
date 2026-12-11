@@ -41,4 +41,40 @@ describe('Supabase 마이그레이션 (실제 Postgres/PGlite 에서 실행)', (
                    INSERT INTO sync_runs (id, status) VALUES ('00000000-0000-4000-8000-000000000001','success');`);
     await db.close();
   }, 30000);
+
+  it('v3(SEC 13F): 비파괴·재실행 안전, 옵션 행은 컨센서스 뷰에서 제외, position_type 제약', async () => {
+    const db = new PGlite();
+    await db.exec('CREATE TABLE public.profiles (id uuid primary key); CREATE TABLE public.katalk_events (id int primary key, v text);');
+    await db.exec("INSERT INTO public.katalk_events VALUES (1, 'keep me');");
+    await db.exec(read('supabase_dataroma_schema.sql'));
+    await db.exec(read('supabase/migrations/20261211000000_dataroma_sync_v2.sql'));
+    await db.exec(`
+      INSERT INTO gurus (id, name_en, name_kr, firm_name, cik, mbti_type) VALUES ('a','A','에이','AF','1','FCVS'), ('b','B','비','BF','2','FCVS');
+      INSERT INTO guru_portfolios (guru_id, ticker, company_name, weight, change_type) VALUES ('a','NVDA','NVIDIA',10,'신규');
+    `);
+
+    const v3 = read('supabase/migrations/20261212000000_sec_13f_v3.sql');
+    expect(v3.replace(/--.*$/gm, '')).not.toMatch(/\bDROP\s+(TABLE|COLUMN)\b|\bTRUNCATE\b|\bDELETE\s+FROM\b|katalk/i);
+    await db.exec(v3);
+    await db.exec(v3); // 재실행 안전
+
+    // 기존 행은 기본값 STOCK / dataroma 로 채워짐, 다른 서비스 테이블 보존
+    const legacy = await db.query("SELECT position_type, source FROM guru_portfolios WHERE ticker='NVDA'");
+    expect(legacy.rows[0]).toEqual({ position_type: 'STOCK', source: 'dataroma' });
+    expect((await db.query('SELECT v FROM katalk_events')).rows[0].v).toBe('keep me');
+
+    await db.exec(`
+      INSERT INTO guru_portfolios (guru_id, ticker, company_name, weight, change_type, position_type, source, cusip, change_code)
+        VALUES ('b','NVDA','NVIDIA',5,'신규','PUT','sec','67066G104','NEW'), ('b','NVDA','NVIDIA',3,'추가','STOCK','sec','67066G104','ADD');
+      INSERT INTO cusip_ticker_map (cusip, ticker, resolved) VALUES ('67066G104','NVDA',true);
+      INSERT INTO sec_filings (accession_number, guru_id, cik, form_type, period_of_report, filing_date, filing_url)
+        VALUES ('0001-26-1','b','0000000002','13F-HR','2026-09-30','2026-11-14','https://www.sec.gov/x');
+      UPDATE gurus SET category='institution', is_stale=true, top5_weight=71.2, filing_url='https://www.sec.gov/x' WHERE id='b';
+    `);
+    const { rows } = await db.query("SELECT holder_count, buy_count, new_count FROM v_stock_consensus WHERE ticker='NVDA'");
+    expect(rows[0]).toEqual({ holder_count: 2, buy_count: 2, new_count: 1 }); // PUT 행(b 신규)은 제외 → a 신규 + b 추가
+
+    await expect(db.exec("INSERT INTO guru_portfolios (guru_id, ticker, company_name, weight, change_type, position_type) VALUES ('a','X','X',1,'유지','SWAP')")).rejects.toThrow();
+    await db.close();
+  }, 30000);
 });

@@ -3,7 +3,8 @@
 // 데이터는 useGuruDataset() (Supabase 우선) 에서만 가져온다.
 // ─────────────────────────────────────────────────────────────
 import React, { useEffect, useMemo, useState } from 'react';
-import { Icon, GuruAvatar, ActivityBadge, SectorBadge, MbtiBadge, TickerBox } from './ui.jsx';
+import { Icon, GuruAvatar, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, SecTrustBadge } from './ui.jsx';
+import { formatUsdKr, buildGuruSummary, isUnmappedCusip } from '../lib/krFormat.js';
 import {
   rankTopBuys,
   rankTopSells,
@@ -13,6 +14,10 @@ import {
   sortGuruHoldings,
   topPicksForGurus,
   quarterLabelKr,
+  rankDisputed,
+  npsComparison,
+  optionPositions,
+  periodQuarter,
 } from '../lib/consensus.js';
 import { classifyGuru, THRESHOLDS } from '../lib/mbtiClassifier.js';
 import { getStockMeta, sectorColor, normalizeTicker } from '../data/koreanStockMeta.js';
@@ -20,14 +25,6 @@ import { TYPES } from '../data/mbtiData.js';
 import { navigate } from '../lib/router.js';
 
 // ── 포맷터 ───────────────────────────────────────────────────
-function formatUsdCompact(v) {
-  if (v === null || v === undefined || !Number.isFinite(Number(v)) || Number(v) <= 0) return '-';
-  const n = Number(v);
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`;
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(1)}M`;
-  return `$${n.toLocaleString()}`;
-}
 const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const formatDate = (iso) => {
   if (!iso) return null;
@@ -35,6 +32,7 @@ const formatDate = (iso) => {
   return Number.isNaN(d.getTime()) ? null : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 };
 const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.companyName;
+const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 
 // ── 공용 상태 블록 ───────────────────────────────────────────
 export function LoadingBlock({ label = '구루 13F 데이터를 불러오는 중…' }) {
@@ -48,6 +46,17 @@ export function LoadingBlock({ label = '구루 13F 데이터를 불러오는 중
 
 export function DataStatusBanner({ data }) {
   if (data.status !== 'ready') return null;
+  if (data.source === 'live' && data.isSec) {
+    return (
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <SecTrustBadge periodOfReport={data.latestPeriod} compact />
+        <span className="text-[11.5px] font-semibold text-slate-500">
+          구루·기관 {data.gurus.length}곳 · 종목 {data.stocks.filter((s) => s.holderCount > 0).length}개
+          {formatDate(data.lastSyncedAt) && ` · 마지막 동기화 ${formatDate(data.lastSyncedAt)}`}
+        </span>
+      </div>
+    );
+  }
   if (data.source === 'live') {
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-semibold text-slate-500">
@@ -98,16 +107,50 @@ function GuruNames({ guruIds, gurusById, max = 3 }) {
 // ═════════════════════════════════════════════════════════════
 // 1. 구루 컨센서스 (홈)
 // ═════════════════════════════════════════════════════════════
+const isBuyK = (k) => k === 'new' || k === 'add';
+const isSellK = (k) => k === 'reduce' || k === 'sell';
+
+function DisputeRow({ s, rank, gurusById }) {
+  const buyers = s.holders.filter((h) => isBuyK(h.kind)).map((h) => gurusById[h.guruId]?.nameKr || h.guruId);
+  const sellers = s.holders.filter((h) => isSellK(h.kind)).map((h) => gurusById[h.guruId]?.nameKr || h.guruId);
+  const total = s.buyCount + s.sellCount || 1;
+  return (
+    <button onClick={() => navigate('stock', [s.ticker])} className="w-full text-left px-4 py-3 hover:bg-slate-50 transition border-b border-slate-100 last:border-0 space-y-2">
+      <div className="flex items-center gap-3">
+        <span className="w-6 text-center text-[13px] font-black tabular-nums text-amber-600">{rank}</span>
+        <TickerBox ticker={tickerText(s.ticker)} size={36} />
+        <div className="flex-1 min-w-0 flex items-center gap-1.5">
+          <span className="text-[14px] font-extrabold text-slate-900 truncate">{stockTitle(s)}</span>
+          <SectorBadge sector={s.sector} />
+        </div>
+        <span className="shrink-0 text-[12px] font-black tabular-nums">
+          <span className="text-emerald-600">매수 {s.buyCount}</span> <span className="text-slate-300">vs</span> <span className="text-rose-600">매도 {s.sellCount}</span>
+        </span>
+      </div>
+      <div className="pl-9 space-y-1">
+        <div className="h-1.5 rounded-full overflow-hidden flex bg-slate-100">
+          <div className="bg-emerald-500" style={{ width: `${(s.buyCount / total) * 100}%` }} />
+          <div className="bg-rose-500" style={{ width: `${(s.sellCount / total) * 100}%` }} />
+        </div>
+        <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-500">
+          <span className="truncate">🟢 {buyers.slice(0, 3).join(', ')}{buyers.length > 3 ? ` 외 ${buyers.length - 3}` : ''}</span>
+          <span className="truncate text-right">🔴 {sellers.slice(0, 3).join(', ')}{sellers.length > 3 ? ` 외 ${sellers.length - 3}` : ''}</span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 function ConsensusRow({ s, rank, mode, gurusById }) {
   const isBuy = mode === 'buy';
-  const actors = s.holders.filter((h) => (isBuy ? h.kind === 'new' || h.kind === 'add' : h.kind === 'reduce' || h.kind === 'sell'));
+  const actors = s.holders.filter((h) => (isBuy ? isBuyK(h.kind) : isSellK(h.kind)));
   return (
     <button
       onClick={() => navigate('stock', [s.ticker])}
       className="w-full text-left flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition border-b border-slate-100 last:border-0"
     >
       <span className={`w-6 text-center text-[13px] font-black tabular-nums ${rank <= 3 ? (isBuy ? 'text-emerald-600' : 'text-rose-600') : 'text-slate-300'}`}>{rank}</span>
-      <TickerBox ticker={s.ticker} size={40} />
+      <TickerBox ticker={tickerText(s.ticker)} size={40} />
       <div className="flex-1 min-w-0 space-y-0.5">
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="text-[14px] font-extrabold text-slate-900 truncate">{stockTitle(s)}</span>
@@ -129,11 +172,12 @@ function ConsensusRow({ s, rank, mode, gurusById }) {
 
 function RankingCard({ title, subtitle, items, mode, gurusById, emptyText }) {
   const isBuy = mode === 'buy';
+  const tone = mode === 'dispute' ? 'bg-amber-50 text-amber-600' : isBuy ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600';
   return (
     <section className="rounded-[24px] bg-white border border-slate-100 shadow-sm overflow-hidden">
       <header className="px-5 py-4 border-b border-slate-100 flex items-center gap-2.5">
-        <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isBuy ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
-          <Icon name={isBuy ? 'trending-up' : 'trending-down'} size={16} />
+        <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${tone}`}>
+          <Icon name={mode === 'dispute' ? 'scale' : isBuy ? 'trending-up' : 'trending-down'} size={16} />
         </div>
         <div>
           <h2 className="text-[15.5px] font-extrabold text-slate-900">{title}</h2>
@@ -141,7 +185,13 @@ function RankingCard({ title, subtitle, items, mode, gurusById, emptyText }) {
         </div>
       </header>
       {items.length ? (
-        items.map((s, i) => <ConsensusRow key={s.ticker} s={s} rank={i + 1} mode={mode} gurusById={gurusById} />)
+        items.map((s, i) =>
+          mode === 'dispute' ? (
+            <DisputeRow key={s.ticker} s={s} rank={i + 1} gurusById={gurusById} />
+          ) : (
+            <ConsensusRow key={s.ticker} s={s} rank={i + 1} mode={mode} gurusById={gurusById} />
+          ),
+        )
       ) : (
         <p className="px-5 py-10 text-center text-[13px] text-slate-400">{emptyText}</p>
       )}
@@ -149,15 +199,79 @@ function RankingCard({ title, subtitle, items, mode, gurusById, emptyText }) {
   );
 }
 
+const NPS_FILTERS = [
+  ['all', '전체 종목'],
+  ['nps', '국민연금 보유 종목만'],
+  ['overlap', '국민연금 vs 월가 구루'],
+];
+
+function NpsComparisonCard({ rows, gurusCount }) {
+  const ALIGN = {
+    same: ['같은 방향', 'text-emerald-700 bg-emerald-50'],
+    opposite: ['반대 방향', 'text-rose-700 bg-rose-50'],
+    neutral: ['-', 'text-slate-400 bg-slate-50'],
+  };
+  return (
+    <section className="rounded-[24px] bg-white border border-slate-100 shadow-sm overflow-hidden">
+      <header className="px-5 py-4 border-b border-slate-100">
+        <h2 className="text-[15.5px] font-extrabold text-slate-900">🇰🇷 국민연금 vs 월가 구루 {gurusCount}명 — 겹치는 종목</h2>
+        <p className="text-[11.5px] text-slate-400">국민연금의 이번 분기 변동과, 같은 종목을 보유한 구루들의 매수·매도를 나란히 비교합니다.</p>
+      </header>
+      <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2.5 bg-slate-50 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+        <span className="col-span-4">종목</span>
+        <span className="col-span-3">국민연금 (비중 · 변동)</span>
+        <span className="col-span-3">월가 구루 (보유 · 매수/매도)</span>
+        <span className="col-span-2 text-right">방향</span>
+      </div>
+      {rows.map((r) => (
+        <button key={r.ticker} onClick={() => navigate('stock', [r.ticker])} className="w-full text-left grid grid-cols-12 gap-x-3 gap-y-1.5 items-center px-4 md:px-5 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50">
+          <div className="col-span-12 md:col-span-4 flex items-center gap-2.5 min-w-0">
+            <TickerBox ticker={tickerText(r.ticker)} size={34} />
+            <span className="text-[13.5px] font-extrabold text-slate-900 truncate">{r.nameKr || r.companyName}</span>
+          </div>
+          <div className="col-span-5 md:col-span-3 flex items-center gap-2">
+            <span className="text-[13px] font-black tabular-nums">{pct(r.nps.weight, 2)}</span>
+            <ActivityBadge kind={r.nps.kind} pct={r.nps.pct} />
+          </div>
+          <div className="col-span-5 md:col-span-3 text-[12px] font-bold text-slate-500 tabular-nums">
+            보유 {r.guruHolderCount} · <span className="text-emerald-600">매수 {r.guruBuyCount}</span> / <span className="text-rose-600">매도 {r.guruSellCount}</span>
+          </div>
+          <div className="col-span-2 text-right">
+            <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${ALIGN[r.alignment][1]}`}>{ALIGN[r.alignment][0]}</span>
+          </div>
+        </button>
+      ))}
+      {rows.length === 0 && <p className="px-5 py-10 text-center text-[13px] text-slate-400">겹치는 종목이 없습니다.</p>}
+    </section>
+  );
+}
+
 export function ConsensusView({ data, theme, savedMbti }) {
   const [tab, setTab] = useState('buy');
-  const buys = useMemo(() => (data.status === 'ready' ? rankTopBuys(data.stocks, 20) : []), [data]);
-  const sells = useMemo(() => (data.status === 'ready' ? rankTopSells(data.stocks, 20) : []), [data]);
-  const held = useMemo(() => (data.status === 'ready' ? rankMostHeld(data.stocks, 10) : []), [data]);
-  if (data.status !== 'ready') return <LoadingBlock />;
+  const [npsFilter, setNpsFilter] = useState('all');
+  const ready = data.status === 'ready';
+  const base = useMemo(() => (ready ? data.consensusStocks || data.stocks : []), [data, ready]);
+  const npsTickers = useMemo(() => {
+    if (!ready || !data.npsId) return null;
+    return new Set((data.holdingsByGuru[data.npsId] || []).filter((h) => (h.positionType || 'STOCK') === 'STOCK' && h.weight > 0).map((h) => h.ticker));
+  }, [data, ready]);
+  const universe = useMemo(() => (npsFilter === 'nps' && npsTickers ? base.filter((s) => npsTickers.has(s.ticker)) : base), [base, npsFilter, npsTickers]);
+  const buys = useMemo(() => rankTopBuys(universe, 20), [universe]);
+  const sells = useMemo(() => rankTopSells(universe, 20), [universe]);
+  const disputed = useMemo(() => rankDisputed(universe, 20), [universe]);
+  const held = useMemo(() => rankMostHeld(universe, 10), [universe]);
+  const npsRows = useMemo(() => (ready && data.npsId ? npsComparison(data.holdings, base, data.npsId, 'overlap', 40) : []), [data, ready, base]);
+  if (!ready) return <LoadingBlock />;
 
-  const newBuys = data.holdings.filter((h) => h.kind === 'new').length;
-  const exits = data.holdings.filter((h) => h.kind === 'sell').length;
+  const consensusGuruIds = new Set(base.flatMap((s) => s.holders.map((h) => h.guruId)));
+  const curHoldings = data.holdings.filter((h) => consensusGuruIds.has(h.guruId) && (h.positionType || 'STOCK') === 'STOCK');
+  const newBuys = curHoldings.filter((h) => h.kind === 'new').length;
+  const exits = curHoldings.filter((h) => h.kind === 'sell').length;
+  const TABS = [
+    ['buy', '🟢 동시 매수'],
+    ['sell', '🔴 동시 매도'],
+    ['dispute', '⚖️ 의견 대립'],
+  ];
 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-6 md:py-8 space-y-6">
@@ -168,7 +282,7 @@ export function ConsensusView({ data, theme, savedMbti }) {
             월가 구루들이 <span className="text-indigo-600">지금 사고 파는</span> 종목
           </>
         }
-        desc="SEC 13F 공시를 기반으로 이번 분기 가장 많은 구루가 신규 매수·비중 확대한 종목과 매도한 종목을 집계합니다."
+        desc="SEC 13F 공시로 이번 분기 여러 구루가 함께 산 종목, 함께 판 종목, 의견이 갈린 종목을 집계합니다."
       >
         <button
           onClick={() => navigate('mbti', savedMbti ? ['result'] : [])}
@@ -188,8 +302,8 @@ export function ConsensusView({ data, theme, savedMbti }) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: '추적 구루', value: `${data.gurus.length}명`, icon: 'users' },
-          { label: '보유 종목', value: `${data.stocks.filter((s) => s.holderCount > 0).length}개`, icon: 'layers' },
+          { label: '집계 구루', value: `${consensusGuruIds.size}명`, icon: 'users' },
+          { label: '의견 대립 종목', value: `${rankDisputed(base, 9999).length}개`, icon: 'scale' },
           { label: '이번 분기 신규 매수', value: `${newBuys}건`, icon: 'sparkles' },
           { label: '이번 분기 전량 매도', value: `${exits}건`, icon: 'x-circle' },
         ].map((k) => (
@@ -202,63 +316,74 @@ export function ConsensusView({ data, theme, savedMbti }) {
         ))}
       </div>
 
-      {/* 모바일 탭 */}
-      <div className="lg:hidden flex gap-2 p-1 bg-slate-100 rounded-2xl">
-        {[
-          ['buy', '🟢 매수 Top 20'],
-          ['sell', '🔴 매도 Top 20'],
-        ].map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)} className={`flex-1 h-10 rounded-xl text-[13px] font-extrabold transition ${tab === k ? 'bg-white shadow text-slate-900' : 'text-slate-500'}`}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-        <div className={tab === 'buy' ? '' : 'hidden lg:block'}>
-          <RankingCard
-            title="가장 많이 산 종목 Top 20"
-            subtitle="신규 매수(New) + 비중 확대(Add) 구루 수 기준"
-            items={buys}
-            mode="buy"
-            gurusById={data.gurusById}
-            emptyText="이번 분기 매수 데이터가 없습니다."
-          />
-        </div>
-        <div className={tab === 'sell' ? '' : 'hidden lg:block'}>
-          <RankingCard
-            title="가장 많이 판 종목 Top 20"
-            subtitle="비중 축소(Reduce) + 전량 매도(Sell) 구루 수 기준"
-            items={sells}
-            mode="sell"
-            gurusById={data.gurusById}
-            emptyText="이번 분기 매도 데이터가 없습니다."
-          />
-        </div>
-      </div>
-
-      <section className="rounded-[24px] bg-white border border-slate-100 shadow-sm p-5 md:p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15.5px] font-extrabold text-slate-900">구루들이 가장 많이 보유한 종목</h2>
-          <button onClick={() => navigate('search')} className="text-[12.5px] font-bold text-indigo-600 flex items-center gap-1">
-            종목 검색 <Icon name="arrow-right" size={13} />
-          </button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {held.map((s) => (
-            <button key={s.ticker} onClick={() => navigate('stock', [s.ticker])} className="text-left p-3.5 rounded-2xl border border-slate-100 bg-slate-50 hover:border-indigo-200 hover:bg-white transition">
-              <div className="flex items-center justify-between">
-                <span className="font-mono font-black text-[13px] text-slate-900">{s.ticker}</span>
-                <span className="text-[11px] font-black text-indigo-600">{s.holderCount}명</span>
-              </div>
-              <div className="text-[12.5px] font-bold text-slate-700 truncate mt-1">{stockTitle(s)}</div>
-              <div className="mt-1.5">
-                <SectorBadge sector={s.sector} />
-              </div>
+      {data.npsId && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[12px] font-extrabold text-slate-400 mr-1">퀵 필터</span>
+          {NPS_FILTERS.map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setNpsFilter(k)}
+              aria-pressed={npsFilter === k}
+              className={`h-9 px-3.5 rounded-xl text-[12.5px] font-extrabold border transition ${npsFilter === k ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'}`}
+            >
+              {k !== 'all' && '🇰🇷 '}
+              {label}
             </button>
           ))}
         </div>
-      </section>
+      )}
+
+      {npsFilter === 'overlap' ? (
+        <NpsComparisonCard rows={npsRows} gurusCount={consensusGuruIds.size} />
+      ) : (
+        <>
+          {npsFilter === 'nps' && (
+            <p className="text-[12.5px] text-slate-500 -mt-2">국민연금이 보유한 {npsTickers?.size || 0}개 종목 중에서 월가 구루들의 이번 분기 움직임을 보여줍니다.</p>
+          )}
+          {/* 모바일·태블릿 탭 */}
+          <div className="xl:hidden flex gap-1 p-1 bg-slate-100 rounded-2xl">
+            {TABS.map(([k, label]) => (
+              <button key={k} onClick={() => setTab(k)} className={`flex-1 h-10 rounded-xl text-[12.5px] font-extrabold transition ${tab === k ? 'bg-white shadow text-slate-900' : 'text-slate-500'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+            <div className={tab === 'buy' ? '' : 'hidden xl:block'}>
+              <RankingCard title="① 동시 매수 Top 20" subtitle="신규 매수 + 비중 확대 구루 수" items={buys} mode="buy" gurusById={data.gurusById} emptyText="이번 분기 매수 데이터가 없습니다." />
+            </div>
+            <div className={tab === 'sell' ? '' : 'hidden xl:block'}>
+              <RankingCard title="② 동시 매도 Top 20" subtitle="비중 축소 + 전량 매도 구루 수" items={sells} mode="sell" gurusById={data.gurusById} emptyText="이번 분기 매도 데이터가 없습니다." />
+            </div>
+            <div className={tab === 'dispute' ? '' : 'hidden xl:block'}>
+              <RankingCard title="③ 구루 의견 대립" subtitle="같은 분기에 산 구루와 판 구루가 갈린 종목" items={disputed} mode="dispute" gurusById={data.gurusById} emptyText="의견이 갈린 종목이 없습니다." />
+            </div>
+          </div>
+
+          <section className="rounded-[24px] bg-white border border-slate-100 shadow-sm p-5 md:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15.5px] font-extrabold text-slate-900">구루들이 가장 많이 보유한 종목</h2>
+              <button onClick={() => navigate('search')} className="text-[12.5px] font-bold text-indigo-600 flex items-center gap-1">
+                종목 검색 <Icon name="arrow-right" size={13} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {held.map((s) => (
+                <button key={s.ticker} onClick={() => navigate('stock', [s.ticker])} className="text-left p-3.5 rounded-2xl border border-slate-100 bg-slate-50 hover:border-indigo-200 hover:bg-white transition">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-black text-[13px] text-slate-900">{tickerText(s.ticker)}</span>
+                    <span className="text-[11px] font-black text-indigo-600">{s.holderCount}명</span>
+                  </div>
+                  <div className="text-[12.5px] font-bold text-slate-700 truncate mt-1">{stockTitle(s)}</div>
+                  <div className="mt-1.5">
+                    <SectorBadge sector={s.sector} />
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }
@@ -340,7 +465,7 @@ export function StockSearchView({ data, query = '', ticker = null }) {
                 onClick={() => navigate('stock', [s.ticker])}
                 className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3.5 border-b border-slate-100 last:border-0 hover:bg-slate-50"
               >
-                <TickerBox ticker={s.ticker} />
+                <TickerBox ticker={tickerText(s.ticker)} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[14.5px] font-extrabold text-slate-900 truncate">{stockTitle(s)}</span>
@@ -380,7 +505,7 @@ function StockDetail({ stock: s, data }) {
     <div className="space-y-5">
       <section className="rounded-[24px] bg-white border border-slate-100 shadow-sm p-5 md:p-7 space-y-5">
         <div className="flex items-start gap-4">
-          <TickerBox ticker={s.ticker} size={56} />
+          <TickerBox ticker={tickerText(s.ticker)} size={56} />
           <div className="flex-1 min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[22px] md:text-[26px] font-black text-slate-900">{stockTitle(s)}</h2>
@@ -446,6 +571,30 @@ function StockDetail({ stock: s, data }) {
           );
         })}
       </section>
+
+      {(() => {
+        const opts = data.holdings.filter((h) => h.ticker === s.ticker && (h.positionType || 'STOCK') !== 'STOCK' && h.weight > 0);
+        if (!opts.length) return null;
+        return (
+          <section className="rounded-[24px] bg-white border border-violet-100 shadow-sm overflow-hidden">
+            <header className="px-5 py-4 border-b border-slate-100">
+              <h3 className="text-[15.5px] font-extrabold text-slate-900">옵션 포지션 (현물과 별도)</h3>
+              <p className="text-[11.5px] text-slate-400">13F 옵션 금액은 기초자산 명목가치 기준이며, 위 현물 보유 집계에는 포함하지 않습니다.</p>
+            </header>
+            {opts.map((h) => {
+              const g = data.gurusById[h.guruId] || { id: h.guruId, nameKr: h.guruId };
+              return (
+                <button key={`${h.guruId}-${h.positionType}`} onClick={() => navigate('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                  <GuruAvatar guru={g} size={34} fetchPhoto={false} />
+                  <span className="flex-1 min-w-0 text-[14px] font-extrabold text-slate-900 truncate">{g.nameKr}</span>
+                  <PositionTypeBadge type={h.positionType} />
+                  <span className="w-[92px] text-right text-[12px] font-bold text-slate-500 tabular-nums">{formatUsdKr(h.valueUsd)}</span>
+                </button>
+              );
+            })}
+          </section>
+        );
+      })()}
     </div>
   );
 }
@@ -505,8 +654,13 @@ export function GuruDirectoryView({ data, mbtiFilter = '' }) {
                   <div className="text-[15px] font-extrabold text-slate-900 truncate">{g.nameKr}</div>
                   <div className="text-[11.5px] text-slate-400 truncate">{g.firmName}</div>
                 </div>
-                <MbtiBadge code={g.mbtiType} />
+                {g.category === 'institution' ? (
+                  <span className="text-[10.5px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-100">기관</span>
+                ) : (
+                  <MbtiBadge code={g.mbtiType} />
+                )}
               </div>
+              {g.isStale && <div className="text-[11px] font-bold text-amber-600">⚠️ 최근 13F 미제출 · 마지막 기준일 {g.periodOfReport}</div>}
               <div className="flex gap-4 text-[12px] font-bold text-slate-500">
                 <span>
                   종목 <b className="text-slate-900">{stats.count}</b>
@@ -514,7 +668,7 @@ export function GuruDirectoryView({ data, mbtiFilter = '' }) {
                 <span>
                   Top5 <b className="text-slate-900">{pct(stats.top5Weight)}</b>
                 </span>
-                {g.portfolioValueUsd ? <span className="ml-auto text-slate-900">{formatUsdCompact(g.portfolioValueUsd)}</span> : null}
+                {g.portfolioValueUsd ? <span className="ml-auto text-slate-900">{formatUsdKr(g.portfolioValueUsd)}</span> : null}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {top3.map((h) => (
@@ -617,7 +771,9 @@ export function GuruDetailView({ data, guruId }) {
     );
   }
   const stats = guruPortfolioStats(holdings);
-  const maxW = Math.max(...holdings.map((h) => h.weight), 1);
+  const maxW = Math.max(...holdings.filter((h) => (h.positionType || 'STOCK') === 'STOCK').map((h) => h.weight), 1);
+  const options = optionPositions(holdings);
+  const summary = buildGuruSummary({ ...guru, quarterLabel: quarterLabelKr(periodQuarter(guru.periodOfReport) || guru.quarter) }, holdings);
 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-6 md:py-8 space-y-6">
@@ -637,18 +793,40 @@ export function GuruDetailView({ data, guruId }) {
               {guru.nameEn !== guru.nameKr && `${guru.nameEn} · `}
               {guru.firmName}
             </p>
-            <p className="text-[12px] text-slate-400">
-              {quarterLabelKr(guru.quarter || data.quarter)} 13F
-              {guru.portfolioDate && ` · 기준일 ${formatDate(guru.portfolioDate)}`}
-              {guru.portfolioValueUsd ? ` · 포트폴리오 ${formatUsdCompact(guru.portfolioValueUsd)}` : ''}
-            </p>
+            {guru.filingUrl || guru.periodOfReport ? (
+              <div className="pt-1">
+                <SecTrustBadge periodOfReport={guru.periodOfReport} filingDate={guru.filingDate} filingUrl={guru.filingUrl} />
+              </div>
+            ) : (
+              <p className="text-[12px] text-slate-400">
+                {quarterLabelKr(guru.quarter || data.quarter)} 13F
+                {guru.portfolioDate && ` · 기준일 ${formatDate(guru.portfolioDate)}`}
+              </p>
+            )}
+            {guru.portfolioValueUsd ? <p className="text-[12px] text-slate-500 font-semibold">현물 포트폴리오 {formatUsdKr(guru.portfolioValueUsd)}</p> : null}
           </div>
+        </div>
+        {guru.isStale && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-900">
+            ⚠️ 이 구루는 최근 분기 13F를 제출하지 않았습니다. 아래는 마지막 공시(기준일 {guru.periodOfReport}) 기준이며, 이번 분기 컨센서스 집계에서는 제외됩니다.
+          </div>
+        )}
+        <div className="rounded-2xl p-4 md:p-5 space-y-2 border border-indigo-100" style={{ background: 'linear-gradient(135deg,#EEF2FF,#F5F3FF)' }}>
+          <div className="text-[11px] font-extrabold tracking-widest uppercase text-indigo-600">{guru.isStale ? '마지막 공시' : '이번 분기'} 3줄 요약</div>
+          <ol className="space-y-1.5">
+            {summary.map((line, i) => (
+              <li key={i} className="flex gap-2 text-[14px] leading-relaxed text-slate-800 break-keep">
+                <span className="font-black text-indigo-500 shrink-0">{i + 1}.</span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ol>
         </div>
         {guru.description && <p className="text-[14px] leading-relaxed text-slate-600">{guru.description}</p>}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
             ['총 보유 종목', `${stats.count}개`, 'text-slate-900'],
-            ['상위 5종목 집중도', pct(stats.top5Weight), 'text-indigo-600'],
+            ['상위 5종목 집중도', pct(guru.top5Weight ?? stats.top5Weight), 'text-indigo-600'],
             ['이번 분기 매수', `${stats.buys}건`, 'text-emerald-600'],
             ['이번 분기 매도', `${stats.sells}건`, 'text-rose-600'],
           ].map(([label, value, cls]) => (
@@ -699,9 +877,9 @@ export function GuruDetailView({ data, guruId }) {
             </div>
           </header>
           <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2.5 bg-slate-50 text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
-            <span className="col-span-5">종목</span>
+            <span className="col-span-4">종목</span>
             <span className="col-span-4">포트폴리오 비중</span>
-            <span className="col-span-1 text-right">금액</span>
+            <span className="col-span-2 text-right">금액</span>
             <span className="col-span-2 text-right">최근 활동</span>
           </div>
           {rows.map((h) => {
@@ -712,8 +890,8 @@ export function GuruDetailView({ data, guruId }) {
                 onClick={() => navigate('stock', [h.ticker])}
                 className="w-full text-left grid grid-cols-12 gap-x-3 gap-y-1.5 items-center px-4 md:px-5 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50"
               >
-                <div className="col-span-8 md:col-span-5 flex items-center gap-2.5 min-w-0">
-                  <TickerBox ticker={h.ticker} size={36} />
+                <div className="col-span-8 md:col-span-4 flex items-center gap-2.5 min-w-0">
+                  <TickerBox ticker={tickerText(h.ticker)} size={36} />
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-extrabold text-slate-900 truncate">{meta?.nameKr || h.companyName}</div>
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -731,11 +909,30 @@ export function GuruDetailView({ data, guruId }) {
                   </div>
                   <span className="w-[52px] text-right text-[13px] font-black tabular-nums text-slate-900">{pct(h.weight, 2)}</span>
                 </div>
-                <div className="hidden md:block md:col-span-1 text-right text-[11.5px] font-bold text-slate-500 tabular-nums">{formatUsdCompact(h.valueUsd)}</div>
+                <div className="hidden md:block md:col-span-2 text-right text-[11.5px] font-bold text-slate-500 tabular-nums">{formatUsdKr(h.valueUsd)}</div>
               </button>
             );
           })}
           {rows.length === 0 && <p className="px-5 py-10 text-center text-[13px] text-slate-400">해당 조건의 종목이 없습니다.</p>}
+          {options.length > 0 && (
+            <div className="border-t-4 border-slate-100">
+              <div className="px-4 md:px-5 py-3 bg-violet-50/50">
+                <h3 className="text-[14px] font-extrabold text-slate-900">옵션 포지션 {options.length}건 (현물과 별도)</h3>
+                <p className="text-[11px] text-slate-500">13F 옵션 금액은 기초자산 명목가치입니다. 풋옵션은 주가 하락에, 콜옵션은 상승에 베팅하는 포지션입니다.</p>
+              </div>
+              {options.map((h) => (
+                <button key={`${h.ticker}-${h.positionType}`} onClick={() => navigate('stock', [h.ticker])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                  <TickerBox ticker={tickerText(h.ticker)} size={36} />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[13.5px] font-extrabold text-slate-900 truncate">{getStockMeta(h.ticker)?.nameKr || h.companyName}</div>
+                    <div className="text-[11px] text-slate-400">명목 {formatUsdKr(h.valueUsd)} · 전체 보고액 대비 {pct(h.weight, 2)}</div>
+                  </div>
+                  <PositionTypeBadge type={h.positionType} />
+                  <ActivityBadge kind={h.kind} pct={h.pct} />
+                </button>
+              ))}
+            </div>
+          )}
         </section>
         <div className="lg:col-span-4 space-y-6">
           <MbtiEvidence guru={guru} holdings={holdings} />
@@ -749,7 +946,10 @@ export function GuruDetailView({ data, guruId }) {
 // MBTI 결과 → 같은 성향 구루 Top 5 (ResultScreen 하단)
 // ═════════════════════════════════════════════════════════════
 export function MbtiGuruPicks({ code, data, theme }) {
-  const groupGurus = useMemo(() => (data.status === 'ready' ? data.gurus.filter((g) => g.mbtiType === code) : []), [data, code]);
+  const groupGurus = useMemo(
+    () => (data.status === 'ready' ? data.gurus.filter((g) => g.mbtiType === code && g.category !== 'institution' && !g.isStale) : []),
+    [data, code],
+  );
   const picks = useMemo(
     () => (data.status === 'ready' ? topPicksForGurus(data.holdings, groupGurus.map((g) => g.id), 5) : { items: [] }),
     [data, groupGurus],
@@ -788,7 +988,7 @@ export function MbtiGuruPicks({ code, data, theme }) {
               <li key={s.ticker} className="flex items-center gap-3 p-3 md:p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <span className="w-5 text-center text-[14px] font-black text-indigo-600">{i + 1}</span>
                 <button onClick={() => navigate('stock', [s.ticker])} className="flex items-center gap-3 flex-1 min-w-0 text-left">
-                  <TickerBox ticker={s.ticker} size={42} />
+                  <TickerBox ticker={tickerText(s.ticker)} size={42} />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[14.5px] font-extrabold text-slate-900 truncate">{stockTitle(s)}</span>

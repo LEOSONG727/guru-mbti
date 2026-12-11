@@ -86,7 +86,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
         <div className="max-w-[1150px] mx-auto px-6 flex flex-col md:flex-row md:items-center justify-between text-[11.5px] gap-4 text-slate-500">
           <div className="space-y-1">
             <b>© 2026 GURU DNA Lab.</b>
-            <p>데이터 출처: SEC 13F 공시 (Dataroma 집계). 13F는 분기 종료 후 최대 45일 지연 공시되며 미국 상장 롱 포지션만 포함합니다.</p>
+            <p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시 (CUSIP→티커 변환: OpenFIGI). 13F는 분기 종료 후 최대 45일 뒤 공시되며 미국 상장 롱 포지션·옵션만 포함합니다.</p>
             <p>본 서비스는 정보 제공 목적이며 특정 종목의 매매를 권유하는 투자 조언이 아닙니다.</p>
           </div>
           <div className="flex gap-4 font-bold shrink-0">

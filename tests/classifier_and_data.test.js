@@ -29,6 +29,15 @@ describe('MBTI 분류기 (4축 근거 수치)', () => {
     expect(m.axes.SA).toBe('A');
   });
 
+  it('옵션(PUT/CALL) 포지션은 성향 계산에서 제외 (버리 풋옵션 회귀 테스트)', () => {
+    const m = computeMbtiMetrics([
+      { ticker: 'MOH', weight: 30, positionType: 'STOCK' },
+      { ticker: 'PLTR', weight: 66, positionType: 'PUT' },
+      { ticker: 'NVDA', weight: 20, position_type: 'PUT' },
+    ]);
+    expect(m).toMatchObject({ holdingsCount: 1, top5Weight: 30, techRatio: 0 });
+  });
+
   it('수동 큐레이션이 우선, 데이터 없으면 default', () => {
     expect(classifyGuru('warren-buffett', [{ ticker: 'NVDA', weight: 100 }])).toMatchObject({ code: 'FCVS', source: 'manual' });
     expect(classifyGuru('nobody', [])).toMatchObject({ code: 'FCVS', source: 'default' });

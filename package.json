@@ -13,12 +13,15 @@
     "sync": "node scripts/sync_dataroma.js",
     "sync:dry": "node scripts/sync_dataroma.js --dry-run",
     "classify": "node scripts/classify_gurus.js",
-    "verify": "npm run lint && npm test && npm run build"
+    "verify": "npm run lint && npm test && npm run build",
+    "sync:sec": "node scripts/sync_sec_13f.js",
+    "sync:sec:dry": "node scripts/sync_sec_13f.js --dry-run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
     "axios": "^1.16.1",
     "cheerio": "^1.2.0",
+    "fast-xml-parser": "^5.12.1",
     "html2canvas": "^1.4.1",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { QUESTIONS, TYPES } from "../data/mbtiData";
 import { GROUP_CONSENSUS } from "../data/groupConsensus";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "../utils/supabase";
-import { Icon, GuruAvatar, ActivityBadge, SectorBadge, MbtiBadge, TickerBox } from "./ui.jsx";
+import { Icon, GuruAvatar, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from "./ui.jsx";
 import { MbtiGuruPicks, LoadingBlock, DataStatusBanner } from "./DataromaViews.jsx";
 import { useGuruDataset } from "../lib/dataSource.js";
 import { topPicksForGurus, quarterLabelKr, guruPortfolioStats } from "../lib/consensus.js";
@@ -1209,7 +1209,7 @@ export function Live13fScreen({ theme }) {
           const g = data.gurusById[h.guruId] || { nameKr: h.guruId };
           const meta = getStockMeta(h.ticker);
           return (
-            <div key={`${h.guruId}-${h.ticker}`} className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-slate-50 last:border-0">
+            <div key={`${h.guruId}-${h.ticker}-${h.positionType}`} className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-slate-50 last:border-0">
               <button onClick={() => navigate("guru", [h.guruId])} className="w-[30%] md:w-[26%] min-w-0 text-left">
                 <div className="text-[13px] font-extrabold text-slate-900 truncate hover:text-indigo-600">{g.nameKr}</div>
                 <div className="text-[11px] text-slate-400 truncate">{g.firmName}</div>
@@ -1218,6 +1218,7 @@ export function Live13fScreen({ theme }) {
                 <span className="font-black font-mono text-[12px] px-2 py-0.5 rounded bg-slate-100 text-slate-800 shrink-0">{h.ticker}</span>
                 <span className="text-[13px] font-bold text-slate-700 truncate">{meta?.nameKr || h.companyName}</span>
               </button>
+              {(h.positionType || "STOCK") !== "STOCK" && <PositionTypeBadge type={h.positionType} />}
               <ActivityBadge kind={h.kind} pct={h.pct} />
               <span className="hidden sm:block w-[64px] text-right text-[13px] font-black tabular-nums text-slate-900">{h.weight.toFixed(2)}%</span>
             </div>
