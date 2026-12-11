@@ -1,29 +1,33 @@
 // ─────────────────────────────────────────────────────────────
-// v4 구루 상세 (도감 프로필) · 구루 × 종목 분기별 히스토리
+// v5 구루 상세 (캐릭터 스탯 시트) · 구루 × 종목 분기별 히스토리
 // ─────────────────────────────────────────────────────────────
 import React, { useMemo, useState } from 'react';
-import { Icon, GuruAvatar, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, FamilyChip, LegacyBadge, StaleBadge, StreakBadge } from './ui.jsx';
+import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, LegacyBadge, StaleBadge, StreakBadge } from './ui.jsx';
 import { LoadingBlock, MbtiEvidence } from './DataromaViews.jsx';
+import { PortraitFrame } from './Portrait.jsx';
 import { HoldingMixBars, WeightLineChart, ShareChangeBars } from './charts.jsx';
 import { shortQ } from '../lib/chartUtils.js';
 import { guruPortfolioStats, optionPositions, periodQuarter, quarterLabelKr, positionStreaks, buildTickerSeries } from '../lib/consensus.js';
 import { holdingCounts, portfolioChangePct } from '../lib/dex.js';
-import { guruFamily } from '../lib/guruFamily.js';
+import { guruFamily, guruClassTitle } from '../lib/guruFamily.js';
+import { SegmentGauge } from './GuruDex.jsx';
 import { formatUsdKr, buildGuruSummary, isUnmappedCusip } from '../lib/krFormat.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { useGuruTickerHistory } from '../lib/dataSource.js';
 import { navigate } from '../lib/router.js';
 
-const CARD = 'bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_16px_-8px_rgba(15,23,42,0.08)]';
+const CARD = 'arcade-card';
+const TAB_ON = 'bg-[#18181B] text-white';
+const TAB_OFF = 'bg-white text-zinc-700';
 const nameOf = (h) => getStockMeta(h.ticker)?.nameKr || h.companyName || h.ticker;
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const qLabel = (q, before) => (q ? `${quarterLabelKr(q)}${before ? ' 이전부터' : ''}` : '-');
 
 function Chip({ children, href }) {
-  const cls = 'inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-slate-100 text-slate-600 text-[12px] font-bold whitespace-nowrap';
+  const cls = 'inline-flex items-center gap-1 h-8 px-2.5 rounded-md border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-800 text-[12px] font-bold whitespace-nowrap font-stat';
   return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={`${cls} hover:bg-slate-200 text-slate-800`}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="arcade-btn h-9 px-3 bg-[#FDE68A] text-zinc-900 text-[12.5px] whitespace-nowrap">
       {children}
     </a>
   ) : (
@@ -35,11 +39,11 @@ function InfoTip() {
   const [open, setOpen] = useState(false);
   return (
     <span className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} onBlur={() => setOpen(false)} aria-label="13F 공시 안내" aria-expanded={open} title="13F는 분기 종료 후 최대 45일 뒤 공시됩니다" className="h-7 w-7 inline-flex items-center justify-center rounded-full bg-slate-100 text-slate-500">
+      <button type="button" onClick={() => setOpen((v) => !v)} onBlur={() => setOpen(false)} aria-label="13F 공시 안내" aria-expanded={open} title="13F는 분기 종료 후 최대 45일 뒤 공시됩니다" className="arcade-btn h-8 w-8 bg-white text-zinc-700">
         <Icon name="info" size={13} />
       </button>
       {open && (
-        <span role="tooltip" className="absolute right-0 top-full mt-1.5 z-30 w-[260px] rounded-xl bg-slate-900 text-white text-[12px] font-medium leading-relaxed p-3 shadow-xl">
+        <span role="tooltip" className="absolute right-0 top-full mt-1.5 z-30 w-[260px] rounded-lg border-2 border-[#18181B] bg-[#18181B] text-white text-[12px] font-medium leading-relaxed p-3">
           13F는 분기 종료 후 <b>최대 45일 뒤</b> 공시돼요. 기준일 시점 스냅샷이라 이후 매매는 반영되지 않고, 미국 상장 롱 포지션·옵션만 포함돼요.
         </span>
       )}
@@ -70,8 +74,8 @@ export function GuruDetailV4({ data, guruId }) {
   if (!guru) {
     return (
       <div className="max-w-[700px] mx-auto px-4 py-20 text-center space-y-4">
-        <p className="text-slate-500">구루 “{guruId}”를 찾을 수 없습니다.</p>
-        <button onClick={() => navigate('gurus')} className="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-[13px]">
+        <p className="text-zinc-500">구루 “{guruId}”를 찾을 수 없습니다.</p>
+        <button onClick={() => navigate('gurus')} className="arcade-btn px-4 h-10 bg-[#18181B] text-white text-[13px]">
           구루 도감으로
         </button>
       </div>
@@ -97,49 +101,52 @@ export function GuruDetailV4({ data, guruId }) {
 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-6 md:py-8 space-y-5">
-      <button onClick={() => (window.history.length > 1 ? window.history.back() : navigate('gurus'))} className="text-[12.5px] font-bold text-slate-400 flex items-center gap-1 hover:text-slate-700">
+      <button onClick={() => (window.history.length > 1 ? window.history.back() : navigate('gurus'))} className="text-[12.5px] font-bold text-zinc-500 flex items-center gap-1 hover:text-zinc-700">
         <Icon name="chevron-left" size={14} /> 뒤로
       </button>
 
-      {/* 1. 도감 프로필 헤더 */}
+      {/* 1. 캐릭터 스탯 시트 헤더 */}
       <section className={`${CARD} overflow-hidden`}>
-        <div className="h-2" style={{ background: fam.color }} aria-hidden="true" />
+        <div className="flex items-center justify-between px-5 md:px-7 h-10 border-b-2 border-[#18181B]" style={{ background: fam.color }}>
+          <span className="text-[13px] font-black" style={{ color: fam.onColor || '#fff' }}>{guruClassTitle(guru)}</span>
+          <span className="font-arcade text-[11px]" style={{ color: fam.onColor || '#fff' }}>{guru.category === 'institution' ? 'FUND' : guru.mbtiType || 'GURU'} · STAT SHEET</span>
+        </div>
         <div className="p-5 md:p-7 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-            <div className="rounded-full p-[3px] self-start" style={{ background: fam.ring }}>
-              <GuruAvatar guru={guru} size={72} />
-            </div>
-            <div className="flex-1 min-w-0 space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-5">
+            <PortraitFrame guru={guru} size={128} className="self-start !w-24 !h-24 sm:!w-32 sm:!h-32" />
+            <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-[26px] md:text-[32px] font-black text-slate-900 leading-tight">{guru.nameKr}</h1>
-                <FamilyChip family={fam} size="lg" />
+                <h1 className="text-[28px] md:text-[34px] font-black text-zinc-900 leading-tight">{guru.nameKr}</h1>
                 {guru.category !== 'institution' && <MbtiBadge code={guru.mbtiType} withName />}
                 {guru.isLegacy && <LegacyBadge />}
                 {guru.isStale && <StaleBadge period={guru.periodOfReport} />}
               </div>
-              <p className="text-[13px] text-slate-500 font-semibold">
+              <p className="text-[13px] text-zinc-600 font-semibold">
                 {guru.nameEn !== guru.nameKr && `${guru.nameEn} · `}
                 {guru.firmName}
               </p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {guru.periodOfReport && <Chip>기준 {quarterLabelKr(periodQuarter(guru.periodOfReport))} ({guru.periodOfReport})</Chip>}
-                {guru.filingDate && <Chip>제출 {guru.filingDate}</Chip>}
+              <div className="max-w-[380px]">
+                <SegmentGauge value={guru.top5Weight} color={fam.color} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
                 {guru.filingUrl && (
                   <Chip href={guru.filingUrl}>
-                    <Icon name="shield-check" size={12} /> SEC 원문 ↗
+                    <Icon name="shield-check" size={13} /> SEC 원문 ↗
                   </Chip>
                 )}
+                {guru.periodOfReport && <Chip>기준 {quarterLabelKr(periodQuarter(guru.periodOfReport))}</Chip>}
+                {guru.filingDate && <Chip>제출 {guru.filingDate}</Chip>}
                 {guru.isLegacy && <Chip>Dataroma 수집 데이터</Chip>}
                 <InfoTip />
               </div>
             </div>
             {guru.portfolioValueUsd ? (
-              <div className="sm:text-right shrink-0">
-                <div className="text-[11.5px] font-bold text-slate-400">현물 포트폴리오</div>
-                <div className="text-[24px] font-black text-slate-900 tabular-nums">{formatUsdKr(guru.portfolioValueUsd)}</div>
+              <div className="arcade-inset px-4 py-3 sm:text-right shrink-0">
+                <div className="font-arcade text-[10px] text-zinc-500">PORTFOLIO</div>
+                <div className="text-[24px] font-black text-zinc-900 font-stat">{formatUsdKr(guru.portfolioValueUsd)}</div>
                 {change !== null && (
-                  <div className={`text-[12.5px] font-extrabold tabular-nums ${change > 0 ? 'text-rose-600' : change < 0 ? 'text-sky-600' : 'text-slate-400'}`}>
-                    {change > 0 ? '▲' : change < 0 ? '▼' : ''} {Math.abs(change).toFixed(1)}% <span className="text-slate-400 font-bold">직전 분기 대비</span>
+                  <div className={`text-[12.5px] font-extrabold font-stat ${change > 0 ? 'text-rose-700' : change < 0 ? 'text-sky-700' : 'text-zinc-500'}`}>
+                    {change > 0 ? '▲' : change < 0 ? '▼' : ''} {Math.abs(change).toFixed(1)}% <span className="text-zinc-500 font-bold font-sans">직전 분기 대비</span>
                   </div>
                 )}
               </div>
@@ -148,15 +155,18 @@ export function GuruDetailV4({ data, guruId }) {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              ['보유 종목', `${counts.held}`, '종목', 'text-slate-900', null],
-              ['매수', `${counts.buy}`, `신규 ${counts.newCount} · 추가 ${counts.addCount}`, 'text-rose-600', 'new'],
-              ['매도', `${counts.sell}`, `전량 ${counts.exitCount} · 축소 ${counts.reduceCount}`, 'text-sky-600', 'sell'],
-              ['유지', `${counts.hold}`, '종목', 'text-slate-500', null],
-            ].map(([label, value, sub, cls]) => (
-              <div key={label} className="rounded-xl bg-slate-50 border border-slate-100 px-4 py-3">
-                <div className="text-[12px] font-bold text-slate-400">{label}</div>
-                <div className={`text-[26px] font-black tabular-nums leading-tight ${cls}`}>{value}</div>
-                <div className="text-[11.5px] font-semibold text-slate-400">{sub}</div>
+              ['보유 종목', 'HOLD', `${counts.held}`, '종목', 'text-zinc-900', '#FBF8F1'],
+              ['매수', 'BUY', `${counts.buy}`, `신규 ${counts.newCount} · 추가 ${counts.addCount}`, 'text-rose-600', '#FFF1F2'],
+              ['매도', 'SELL', `${counts.sell}`, `전량 ${counts.exitCount} · 축소 ${counts.reduceCount}`, 'text-sky-700', '#F0F9FF'],
+              ['유지', 'KEEP', `${counts.hold}`, '종목', 'text-zinc-700', '#FBF8F1'],
+            ].map(([label, en, value, sub, cls, bg]) => (
+              <div key={label} className="rounded-lg border-2 border-[#18181B] px-4 py-3" style={{ background: bg, boxShadow: '3px 3px 0 #18181B' }}>
+                <div className="flex items-center justify-between">
+                  <span className="text-[12.5px] font-extrabold text-zinc-700">{label}</span>
+                  <span className="font-arcade text-[9px] text-zinc-600">{en}</span>
+                </div>
+                <div className={`text-[30px] font-black font-stat leading-tight ${cls}`}>{value}</div>
+                <div className="text-[11.5px] font-semibold text-zinc-600 font-stat">{sub}</div>
               </div>
             ))}
           </div>
@@ -166,26 +176,26 @@ export function GuruDetailV4({ data, guruId }) {
       {/* 2. 3줄 요약 + Holding mix */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <section className={`${CARD} lg:col-span-7 p-5 md:p-6 space-y-3`}>
-          <div className="text-[12px] font-extrabold text-slate-400">{guru.isStale ? '마지막 공시' : '이번 분기'} 3줄 요약</div>
+          <div className="flex items-center gap-2"><span className="font-arcade text-[11px] text-zinc-500">QUEST LOG</span><span className="text-[13px] font-extrabold text-zinc-800">{guru.isStale ? '마지막 공시' : '이번 분기'} 3줄 요약</span></div>
           <ol className="space-y-2.5">
             {summary.map((line, i) => (
-              <li key={i} className="flex gap-2.5 text-[14.5px] leading-relaxed text-slate-800 break-keep">
-                <span className="w-6 h-6 shrink-0 rounded-full text-white text-[12px] font-black flex items-center justify-center" style={{ background: fam.color }}>
+              <li key={i} className="flex gap-2.5 text-[14.5px] leading-relaxed text-zinc-800 break-keep">
+                <span className="w-6 h-6 shrink-0 rounded-[4px] border-2 border-[#18181B] text-white text-[12px] font-black font-stat flex items-center justify-center" style={{ background: fam.color }}>
                   {i + 1}
                 </span>
                 <span>{line}</span>
               </li>
             ))}
           </ol>
-          {guru.isStale && <p className="text-[12px] text-amber-700 bg-amber-50 rounded-xl px-3 py-2">최근 분기 13F를 제출하지 않아 이번 분기 컨센서스 집계에서 제외돼요.</p>}
-          {guru.isLegacy && <p className="text-[12px] text-slate-500 bg-slate-50 rounded-xl px-3 py-2">SEC 공식 공시가 아닌 예전 수집 데이터라 컨센서스 집계에서 제외돼요.</p>}
+          {guru.isStale && <p className="text-[12px] text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-lg px-3 py-2">최근 분기 13F를 제출하지 않아 이번 분기 컨센서스 집계에서 제외돼요.</p>}
+          {guru.isLegacy && <p className="text-[12px] text-zinc-600 bg-[#FBF8F1] border-2 border-zinc-300 rounded-lg px-3 py-2">SEC 공식 공시가 아닌 예전 수집 데이터라 컨센서스 집계에서 제외돼요.</p>}
         </section>
         <section className={`${CARD} lg:col-span-5 p-5 md:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-[15.5px] font-black text-slate-900">Holding mix</h2>
-            <span className="text-[11.5px] text-slate-400">현물 섹터 비중</span>
+            <h2 className="text-[15.5px] font-black text-zinc-900"><span className="font-arcade text-[12px] mr-1.5">MIX</span>섹터 비중</h2>
+            <span className="text-[11.5px] text-zinc-500">현물 섹터 비중</span>
           </div>
-          {stats.sectorMix.length ? <HoldingMixBars items={stats.sectorMix.slice(0, 8)} color={fam.color} /> : <p className="text-[13px] text-slate-400">데이터가 없습니다.</p>}
+          {stats.sectorMix.length ? <HoldingMixBars items={stats.sectorMix.slice(0, 8)} color={fam.color} /> : <p className="text-[13px] text-zinc-500">데이터가 없습니다.</p>}
         </section>
       </div>
 
@@ -193,13 +203,13 @@ export function GuruDetailV4({ data, guruId }) {
       <section className={`${CARD} overflow-hidden`}>
         <header className="px-5 pt-5 pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-[17px] font-black text-slate-900">Position Streaks</h2>
-            <p className="text-[12px] text-slate-400">{hasHistory ? `최근 ${holdings.find((h) => h.historyQuarters)?.historyQuarters}개 분기 13F 기준 연속 매매·장기 보유` : '분기 히스토리가 아직 없어요 (SEC 4~6분기 동기화 후 표시)'}</p>
+            <h2 className="text-[17px] font-black text-zinc-900"><span className="font-arcade text-[13px] mr-1.5">COMBO</span>Position Streaks</h2>
+            <p className="text-[12px] text-zinc-500">{hasHistory ? `최근 ${holdings.find((h) => h.historyQuarters)?.historyQuarters}개 분기 13F 기준 연속 매매·장기 보유` : '분기 히스토리가 아직 없어요 (SEC 4~6분기 동기화 후 표시)'}</p>
           </div>
-          <div className="flex p-0.5 rounded-xl bg-slate-100 text-[12.5px] font-extrabold" role="tablist">
+          <div className="flex gap-2 text-[12.5px]" role="tablist">
             {STREAK_TABS.map(([k, label]) => (
-              <button key={k} role="tab" aria-selected={streakTab === k} onClick={() => setStreakTab(k)} className={`px-3 h-8 rounded-lg transition ${streakTab === k ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}>
-                {label} <span className="opacity-50">{streaks[k].length}</span>
+              <button key={k} role="tab" aria-selected={streakTab === k} onClick={() => setStreakTab(k)} className={`arcade-btn px-3 h-9 ${streakTab === k ? TAB_ON : TAB_OFF}`}>
+                {label} <span className="font-stat opacity-70">{streaks[k].length}</span>
               </button>
             ))}
           </div>
@@ -207,11 +217,11 @@ export function GuruDetailV4({ data, guruId }) {
         <ul>
           {streakList.map((h) => (
             <li key={h.ticker}>
-              <button onClick={() => navigate('guru', [guru.id, 'stock', h.ticker])} className="w-full flex items-center gap-3 px-5 py-3 border-t border-slate-100 hover:bg-slate-50 text-left">
+              <button onClick={() => navigate('guru', [guru.id, 'stock', h.ticker])} className="w-full flex items-center gap-3 px-5 py-3 border-t border-dashed border-zinc-300 hover:bg-[#FBF3E4] text-left">
                 <TickerBox ticker={tickerText(h.ticker)} size={36} />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-[14px] font-extrabold text-slate-900 truncate">{nameOf(h)}</span>
-                  <span className="block text-[11.5px] text-slate-400">
+                  <span className="block text-[14px] font-extrabold text-zinc-900 truncate">{nameOf(h)}</span>
+                  <span className="block text-[11.5px] text-zinc-500">
                     비중 {pct(h.weight, 2)} · 최초 보유 {qLabel(h.firstHeldQuarter, h.firstHeldBeforeWindow)}
                   </span>
                 </span>
@@ -219,7 +229,7 @@ export function GuruDetailV4({ data, guruId }) {
               </button>
             </li>
           ))}
-          {streakList.length === 0 && <li className="px-5 py-8 text-center text-[13px] text-slate-400 border-t border-slate-100">2분기 이상 이어진 {STREAK_TABS.find((t) => t[0] === streakTab)[1]} 종목이 없어요.</li>}
+          {streakList.length === 0 && <li className="px-5 py-8 text-center text-[13px] text-zinc-500 border-t border-dashed border-zinc-300">2분기 이상 이어진 {STREAK_TABS.find((t) => t[0] === streakTab)[1]} 종목이 없어요.</li>}
         </ul>
       </section>
 
@@ -227,8 +237,8 @@ export function GuruDetailV4({ data, guruId }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <section className={`${CARD} lg:col-span-8 overflow-hidden`}>
           <header className="px-5 pt-5 pb-3 space-y-3">
-            <h2 className="text-[17px] font-black text-slate-900">보유 종목</h2>
-            <div className="flex gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5" role="tablist">
+            <h2 className="text-[17px] font-black text-zinc-900">보유 종목</h2>
+            <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1.5 pr-2" role="tablist">
               {TABLE_FILTERS.map(([k, label]) => {
                 const n = k === 'all' ? stock.length : stock.filter((h) => h.kind === k).length;
                 return (
@@ -240,9 +250,9 @@ export function GuruDetailV4({ data, guruId }) {
                       setFilter(k);
                       setExpanded(false);
                     }}
-                    className={`shrink-0 h-8 px-3 rounded-full text-[12.5px] font-extrabold border ${filter === k ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}`}
+                    className={`arcade-btn shrink-0 h-9 px-3 text-[12.5px] ${filter === k ? TAB_ON : TAB_OFF}`}
                   >
-                    {label} <span className="opacity-60">{n}</span>
+                    {label} <span className="font-stat opacity-70">{n}</span>
                   </button>
                 );
               })}
@@ -251,13 +261,13 @@ export function GuruDetailV4({ data, guruId }) {
           {visible.map((h) => {
             const meta = getStockMeta(h.ticker);
             return (
-              <div key={h.ticker} className="grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_88px_92px_92px] gap-x-3 gap-y-1.5 items-center px-5 py-3 border-t border-slate-100">
+              <div key={h.ticker} className="grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_88px_92px_92px] gap-x-3 gap-y-1.5 items-center px-5 py-3 border-t border-dashed border-zinc-300">
                 <button onClick={() => navigate('stock', [h.ticker])} className="flex items-center gap-2.5 min-w-0 text-left">
                   <TickerBox ticker={tickerText(h.ticker)} size={36} />
                   <span className="min-w-0">
-                    <span className="block text-[13.5px] font-extrabold text-slate-900 truncate">{nameOf(h)}</span>
+                    <span className="block text-[13.5px] font-extrabold text-zinc-900 truncate">{nameOf(h)}</span>
                     <span className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[11px] text-slate-400 truncate">{meta ? h.companyName : tickerText(h.ticker)}</span>
+                      <span className="text-[11px] text-zinc-500 truncate">{meta ? h.companyName : tickerText(h.ticker)}</span>
                       {meta && <SectorBadge sector={meta.sector} />}
                     </span>
                   </span>
@@ -266,36 +276,36 @@ export function GuruDetailV4({ data, guruId }) {
                   <ActivityBadge kind={h.kind} pct={h.pct} />
                 </span>
                 <span className="col-span-2 md:col-span-1 md:order-2 flex items-center gap-2">
-                  <span className="flex-1 h-2 rounded-full bg-slate-100 overflow-hidden">
-                    <span className="block h-full rounded-full" style={{ width: `${(h.weight / maxW) * 100}%`, background: fam.color }} />
+                  <span className="flex-1 h-2.5 rounded-[2px] border border-[#18181B] bg-[#F4EFE3] overflow-hidden">
+                    <span className="block h-full" style={{ width: `${(h.weight / maxW) * 100}%`, background: fam.color }} />
                   </span>
-                  <span className="w-[54px] text-right text-[13px] font-black tabular-nums text-slate-900">{pct(h.weight, 2)}</span>
+                  <span className="w-[54px] text-right text-[13px] font-black font-stat text-zinc-900">{pct(h.weight, 2)}</span>
                 </span>
-                <span className="hidden md:block md:order-3 text-right text-[12px] font-bold text-slate-500 tabular-nums">{formatUsdKr(h.kind === 'sell' ? h.prevValueUsd : h.valueUsd)}</span>
-                <button onClick={() => navigate('guru', [guru.id, 'stock', h.ticker])} className="col-span-2 md:col-span-1 md:order-5 h-8 px-2.5 rounded-lg border border-slate-200 text-[12px] font-extrabold text-slate-600 hover:border-slate-400 hover:text-slate-900 flex items-center justify-center gap-1 whitespace-nowrap">
+                <span className="hidden md:block md:order-3 text-right text-[12px] font-bold text-zinc-500 font-stat">{formatUsdKr(h.kind === 'sell' ? h.prevValueUsd : h.valueUsd)}</span>
+                <button onClick={() => navigate('guru', [guru.id, 'stock', h.ticker])} className="arcade-btn col-span-2 md:col-span-1 md:order-5 h-8 px-2.5 bg-white text-[12px] text-zinc-800 whitespace-nowrap">
                   <Icon name="line-chart" size={13} /> 추이 보기
                 </button>
               </div>
             );
           })}
-          {rows.length === 0 && <p className="px-5 py-10 text-center text-[13px] text-slate-400 border-t border-slate-100">해당하는 종목이 없어요.</p>}
+          {rows.length === 0 && <p className="px-5 py-10 text-center text-[13px] text-zinc-500 border-t border-dashed border-zinc-300">해당하는 종목이 없어요.</p>}
           {rows.length > 15 && (
-            <button onClick={() => setExpanded((v) => !v)} className="w-full h-12 border-t border-slate-100 text-[13px] font-extrabold text-slate-700 hover:bg-slate-50">
+            <button onClick={() => setExpanded((v) => !v)} className="w-full h-12 border-t-2 border-[#18181B] bg-[#FDE68A] text-[13px] font-extrabold text-zinc-900 hover:brightness-95">
               {expanded ? '접기' : `더 보기 (${rows.length - 15}종목)`}
             </button>
           )}
           {options.length > 0 && (
-            <div className="border-t-4 border-slate-100">
-              <div className="px-5 py-3 bg-slate-50">
-                <h3 className="text-[14px] font-black text-slate-900">옵션 포지션 {options.length}건 (현물과 별도)</h3>
-                <p className="text-[11.5px] text-slate-500">금액은 기초자산 명목가치예요. 콜옵션은 상승, 풋옵션은 하락에 베팅하는 포지션이에요.</p>
+            <div className="border-t-2 border-[#18181B]">
+              <div className="px-5 py-3 bg-[#FBF8F1]">
+                <h3 className="text-[14px] font-black text-zinc-900">옵션 포지션 {options.length}건 (현물과 별도)</h3>
+                <p className="text-[11.5px] text-zinc-500">금액은 기초자산 명목가치예요. 콜옵션은 상승, 풋옵션은 하락에 베팅하는 포지션이에요.</p>
               </div>
               {options.map((h) => (
-                <button key={`${h.ticker}-${h.positionType}`} onClick={() => navigate('guru', [guru.id, 'stock', h.ticker])} className="w-full flex items-center gap-3 px-5 py-3 border-t border-slate-100 hover:bg-slate-50 text-left">
+                <button key={`${h.ticker}-${h.positionType}`} onClick={() => navigate('guru', [guru.id, 'stock', h.ticker])} className="w-full flex items-center gap-3 px-5 py-3 border-t border-dashed border-zinc-300 hover:bg-[#FBF3E4] text-left">
                   <TickerBox ticker={tickerText(h.ticker)} size={34} />
                   <span className="flex-1 min-w-0">
-                    <span className="block text-[13.5px] font-extrabold text-slate-900 truncate">{nameOf(h)}</span>
-                    <span className="block text-[11px] text-slate-400">명목 {formatUsdKr(h.valueUsd)} · 전체 보고액 대비 {pct(h.weight, 2)}</span>
+                    <span className="block text-[13.5px] font-extrabold text-zinc-900 truncate">{nameOf(h)}</span>
+                    <span className="block text-[11px] text-zinc-500">명목 {formatUsdKr(h.valueUsd)} · 전체 보고액 대비 {pct(h.weight, 2)}</span>
                   </span>
                   <PositionTypeBadge type={h.positionType} />
                   <ActivityBadge kind={h.kind} pct={h.pct} />
@@ -307,8 +317,8 @@ export function GuruDetailV4({ data, guruId }) {
         <div className="lg:col-span-4 space-y-5">
           {guru.description && (
             <section className={`${CARD} p-5`}>
-              <div className="text-[12px] font-extrabold text-slate-400 mb-1.5">투자 스타일</div>
-              <p className="text-[13.5px] leading-relaxed text-slate-700">{guru.description}</p>
+              <div className="text-[12px] font-extrabold text-zinc-500 mb-1.5">투자 스타일</div>
+              <p className="text-[13.5px] leading-relaxed text-zinc-700">{guru.description}</p>
             </section>
           )}
           {guru.category !== 'institution' && <MbtiEvidence guru={guru} holdings={holdings} />}
@@ -338,22 +348,22 @@ export function StockHistoryView({ data, guruId, ticker }) {
   return (
     <div className="w-full max-w-[960px] mx-auto px-4 py-6 md:py-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button onClick={() => navigate('guru', [guruId])} className="text-[12.5px] font-bold text-slate-400 flex items-center gap-1 hover:text-slate-700">
+        <button onClick={() => navigate('guru', [guruId])} className="text-[12.5px] font-bold text-zinc-500 flex items-center gap-1 hover:text-zinc-700">
           <Icon name="chevron-left" size={14} /> {guru.nameKr} 포트폴리오
         </button>
-        <button onClick={() => navigate('stock', [t])} className="h-9 px-3.5 rounded-xl bg-slate-900 text-white text-[12.5px] font-extrabold flex items-center gap-1">
+        <button onClick={() => navigate('stock', [t])} className="arcade-btn h-9 px-3.5 bg-[#18181B] text-white text-[12.5px]">
           [{tickerText(t)}] 전체 구루 분석 보기 <Icon name="arrow-right" size={13} />
         </button>
       </div>
 
       <section className={`${CARD} overflow-hidden`}>
-        <div className="h-1.5" style={{ background: fam.color }} />
+        <div className="h-3 border-b-2 border-[#18181B]" style={{ background: fam.color }} />
         <div className="p-5 md:p-6 space-y-5">
           <div className="flex items-center gap-3">
             <TickerBox ticker={tickerText(t)} size={52} />
             <div className="min-w-0">
-              <h1 className="text-[22px] md:text-[26px] font-black text-slate-900 leading-tight truncate">{meta?.nameKr || current?.companyName || t}</h1>
-              <p className="text-[12.5px] text-slate-500 font-semibold flex items-center gap-1.5 flex-wrap">
+              <h1 className="text-[22px] md:text-[26px] font-black text-zinc-900 leading-tight truncate">{meta?.nameKr || current?.companyName || t}</h1>
+              <p className="text-[12.5px] text-zinc-500 font-semibold flex items-center gap-1.5 flex-wrap">
                 <span>{guru.nameKr}의 분기별 보유 추이</span>
                 {meta && <SectorBadge sector={meta.sector} />}
                 {current && <ActivityBadge kind={current.kind} pct={current.pct} />}
@@ -370,9 +380,9 @@ export function StockHistoryView({ data, guruId, ticker }) {
               ['최초 보유 분기', first],
               ['역대 최고 비중', peak ? `${pct(peak, 2)}${peakQ ? ` · ${shortQ(peakQ)}` : ''}` : '-'],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-slate-50 border border-slate-100 px-4 py-3">
-                <div className="text-[12px] font-bold text-slate-400">{label}</div>
-                <div className="text-[17px] md:text-[19px] font-black text-slate-900 tabular-nums leading-snug">{value}</div>
+              <div key={label} className="arcade-inset px-4 py-3">
+                <div className="text-[12px] font-bold text-zinc-500">{label}</div>
+                <div className="text-[17px] md:text-[19px] font-black text-zinc-900 font-stat leading-snug">{value}</div>
               </div>
             ))}
           </div>
@@ -382,7 +392,7 @@ export function StockHistoryView({ data, guruId, ticker }) {
       {hist.status === 'loading' ? (
         <LoadingBlock label="분기별 히스토리를 불러오는 중…" />
       ) : series.length < 2 ? (
-        <section className={`${CARD} p-6 text-center text-[13.5px] text-slate-500`}>
+        <section className={`${CARD} p-6 text-center text-[13.5px] text-zinc-500`}>
           {hist.status === 'unavailable'
             ? '오프라인 모드에서는 분기별 히스토리를 볼 수 없어요.'
             : hist.status === 'error'
@@ -392,11 +402,11 @@ export function StockHistoryView({ data, guruId, ticker }) {
       ) : (
         <>
           <section className={`${CARD} p-5 md:p-6 space-y-2`}>
-            <h2 className="text-[15.5px] font-black text-slate-900">분기별 포트폴리오 비중</h2>
+            <h2 className="text-[15.5px] font-black text-zinc-900">분기별 포트폴리오 비중</h2>
             <WeightLineChart series={chartSeries} color={fam.color} />
           </section>
           <section className={`${CARD} p-5 md:p-6 space-y-2`}>
-            <h2 className="text-[15.5px] font-black text-slate-900">분기별 매수·매도 (보유 주식 수 증감)</h2>
+            <h2 className="text-[15.5px] font-black text-zinc-900">분기별 매수·매도 (보유 주식 수 증감)</h2>
             <ShareChangeBars data={barSeries} />
           </section>
         </>

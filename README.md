@@ -61,6 +61,14 @@ npm run verify          # lint + test + build 한 번에
 Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"오프라인 샘플 데이터 표시 중"** 배너와 원인이 표시되고, 일부 구루의 정적 샘플만 보여줍니다. 이 샘플은 별도 chunk로 분리되어 정상 운영 시에는 다운로드되지 않습니다.
 
 
+## v5: 13F ARCADE (레트로 트레이딩 카드 디자인)
+
+- **디자인 시스템** (`src/index.css`): 크림 `#F6F2E9` + 1px 도트 그리드 배경, `.arcade-card`(흰 카드 · `2px solid #18181B` · `4px 4px 0` 하드 섀도), `.arcade-btn`(누르면 `translate(2px,2px)` + 섀도 제거, `aria-pressed/aria-selected` 상태도 눌린 모양), `.font-arcade`(Silkscreen → 모노스페이스 fallback, 영문 라벨 전용), `.font-stat`(모노스페이스 + `tabular-nums`, 숫자·비중·금액·티커 전용). 한글은 Pretendard / Noto Sans KR.
+- **성향 컬러·칭호** (`src/lib/guruFamily.js`): 가치 거장 `#15803D` · 성장 개척자 `#2563EB` · 매크로 보스 `#D97706`(띠 글자는 검정, 흰 글자 대비 3.2:1 미달) · 초집중 스나이퍼 `#E11D48`, 기관은 `연기금 보스`. Top5 집중도는 10칸 HP 바(`SegmentGauge`).
+- **초상** (`src/data/guruPortraits.js`, `src/components/Portrait.jsx`): 모든 구루·기관이 성향 컬러의 픽셀 엠블럼(인물 실루엣 / 기관 건물 / 방패 / 로켓 / 산)과 이니셜 배지로 표시된다. 사진 슬롯(`photoUrl` + `credit`)은 비워 두었고, 운영자가 직접 Wikimedia Commons 파일 페이지에서 라이선스를 확인해 채우면 `validatePortraitEntry`가 `upload.wikimedia.org/wikipedia/commons/` 경로 · 작가 · CC/PD 라이선스 · Commons 출처 페이지를 모두 검사한 뒤에만 사용한다. 사진은 `loading="lazy"`, `referrerPolicy="no-referrer"`, 정사각 `object-cover object-top`, 은은한 대비 필터로 그리고, 로드 실패 시 즉시 엠블럼으로 바뀐다.
+- **화면**: 홈 `SELECT YOUR GURU`(깜빡이는 `Q3 2026 LIVE`, 두꺼운 검색창, 3D 퀵 버튼) → 도감 카드(데스크톱 3열 / 태블릿 2열 / 모바일 1열) → 구루 상세 "캐릭터 스탯 시트"(큰 초상, 보유·매수·매도·유지 4칸, `SEC 원문 ↗` 칩) → 구루×종목 히스토리. 네비 우측은 `START 내 구루 찾기 (MBTI)`.
+- 데이터 파이프라인·6분기 분석·마이그레이션은 v4와 동일하다(스키마 변경 없음).
+
 ## v4: 구루 도감 디자인 · 4~6분기 히스토리
 
 - **도감 컬러 띠**: 가치 `#15803D` · 기술/성장 `#2563EB` · 연기금/매크로 `#D97706` · 행동주의/초집중 `#E11D48` (`src/lib/guruFamily.js`)
