@@ -109,12 +109,53 @@ export function createSupabaseDb(supabase) {
     async logRun(row) {
       must(await supabase.from('sync_runs').upsert(row), 'sync_runs 기록');
     },
+    // ── SEC 13F (v3) 용 ──
+    async assertSecSchemaReady() {
+      for (const [table, col] of [['guru_portfolios', 'position_type'], ['cusip_ticker_map', 'cusip'], ['sec_filings', 'accession_number'], ['gurus', 'is_stale']]) {
+        const res = await supabase.from(table).select(col).limit(1);
+        if (res.error) {
+          throw new Error(
+            `v3 마이그레이션이 적용되지 않았습니다 (${table}.${col}). supabase/migrations/20261212000000_sec_13f_v3.sql 을 먼저 실행하세요. (${res.error.message})`,
+          );
+        }
+      }
+    },
+    async getExistingSecState() {
+      const gurus = must(await supabase.from('gurus').select('id, cik'), 'gurus 조회');
+      const rows = await selectAll(() => supabase.from('guru_portfolios').select('guru_id').eq('source', 'sec').gt('weight', 0).order('id'));
+      return {
+        guruIds: gurus.map((g) => g.id),
+        cikToId: Object.fromEntries(gurus.filter((g) => g.cik).map((g) => [g.cik, g.id])),
+        secGurusWithHoldings: new Set(rows.map((r) => r.guru_id)).size,
+      };
+    },
+    /** OpenFIGI 캐시 조회 (createCusipResolver 의 cache 인터페이스) */
+    async getMany(cusips) {
+      const out = new Map();
+      for (let i = 0; i < cusips.length; i += 300) {
+        const res = await supabase.from('cusip_ticker_map').select('*').in('cusip', cusips.slice(i, i + 300));
+        if (res.error) {
+          console.warn(`[DB] cusip_ticker_map 조회 실패 — 캐시 없이 진행: ${res.error.message}`);
+          return new Map();
+        }
+        for (const r of res.data) out.set(r.cusip, r);
+      }
+      return out;
+    },
+    async upsertCusipMap(rows) {
+      for (let i = 0; i < rows.length; i += 500) {
+        must(await supabase.from('cusip_ticker_map').upsert(rows.slice(i, i + 500), { onConflict: 'cusip' }), 'cusip_ticker_map upsert');
+      }
+    },
+    async upsertSecFilings(rows) {
+      if (rows.length) must(await supabase.from('sec_filings').upsert(rows, { onConflict: 'accession_number' }), 'sec_filings upsert');
+    },
     // classify_gurus.js 용
     async listGurus() {
       return must(await supabase.from('gurus').select('id, name_kr, mbti_type'), 'gurus 조회');
     },
     async listHoldings() {
-      return selectAll(() => supabase.from('guru_portfolios').select('guru_id, ticker, weight').order('id'));
+      return selectAll(() => supabase.from('guru_portfolios').select('*').order('id'));
     },
     async setMbti(id, mbtiType) {
       must(await supabase.from('gurus').update({ mbti_type: mbtiType }).eq('id', id), 'mbti update');

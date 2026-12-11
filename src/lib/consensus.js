@@ -24,11 +24,25 @@ export function mapGuruRow(g) {
     holdingsCount: g.holdings_count ?? null,
     portfolioValueUsd: g.portfolio_value_usd ?? null,
     lastSyncedAt: g.last_synced_at || null,
+    // v3 (SEC 13F)
+    category: g.category || 'guru',
+    cik: g.cik || null,
+    periodOfReport: g.period_of_report || g.portfolio_date || null,
+    filingDate: g.filing_date || null,
+    filingUrl: g.filing_url || null,
+    top5Weight: g.top5_weight === null || g.top5_weight === undefined ? null : Number(g.top5_weight),
+    prevTop5Weight: g.prev_top5_weight === null || g.prev_top5_weight === undefined ? null : Number(g.prev_top5_weight),
+    isStale: Boolean(g.is_stale),
   };
 }
 
+const CODE_TO_KIND = { NEW: KIND.NEW, ADD: KIND.ADD, REDUCE: KIND.REDUCE, SOLD: KIND.SELL, HOLD: KIND.HOLD };
+
 export function mapHoldingRow(p) {
-  const { kind, pct } = normalizeChange(p.change_type, p.change_percent);
+  const code = String(p.change_code || '').toUpperCase();
+  const { kind, pct } = CODE_TO_KIND[code]
+    ? { kind: CODE_TO_KIND[code], pct: code === 'HOLD' || code === 'NEW' ? null : numOrNull(p.change_percent) }
+    : normalizeChange(p.change_type, p.change_percent);
   return {
     guruId: p.guru_id,
     ticker: normalizeTicker(p.ticker),
@@ -41,7 +55,30 @@ export function mapHoldingRow(p) {
     pct,
     quarter: p.quarter || null,
     syncedAt: p.synced_at || null,
+    // v3 (SEC 13F)
+    positionType: p.position_type || 'STOCK',
+    cusip: p.cusip || null,
+    prevShares: numOrNull(p.prev_shares),
+    prevValueUsd: numOrNull(p.prev_value_usd),
+    periodOfReport: p.period_of_report || null,
+    filingUrl: p.filing_url || null,
+    source: p.source || null,
   };
+}
+
+/** 현물만 (Put/Call 옵션 제외) */
+export const isStock = (h) => (h.positionType || 'STOCK') === 'STOCK';
+export const optionPositions = (holdings) => holdings.filter((h) => !isStock(h) && (h.weight > 0 || h.kind === KIND.SELL));
+
+/**
+ * "이번 분기" 구루 컨센서스에 쓰는 보유분:
+ *  - 현물만 / 기관(국민연금 등)·오래된(stale) 공시 제외
+ */
+export function consensusHoldings(holdings, gurusById) {
+  return holdings.filter((h) => {
+    const g = gurusById[h.guruId];
+    return isStock(h) && g?.category !== 'institution' && !g?.isStale;
+  });
 }
 
 /**
@@ -71,6 +108,7 @@ export function latestSnapshotOnly(holdings) {
 export function buildStockIndex(holdings) {
   const map = new Map();
   for (const h of holdings) {
+    if (!isStock(h)) continue; // 옵션은 현물 집계에 섞지 않는다
     const t = normalizeTicker(h.ticker);
     if (!t) continue;
     let s = map.get(t);
@@ -153,6 +191,51 @@ export function rankMostHeld(stocks, limit = 20) {
     .slice(0, limit);
 }
 
+/** 의견 대립: 같은 분기에 매수한 구루와 매도한 구루가 동시에 있는 종목 */
+export function rankDisputed(stocks, limit = 20) {
+  return stocks
+    .filter((s) => s.buyCount > 0 && s.sellCount > 0)
+    .sort(
+      (a, b) =>
+        Math.min(b.buyCount, b.sellCount) - Math.min(a.buyCount, a.sellCount) ||
+        b.buyCount + b.sellCount - (a.buyCount + a.sellCount) ||
+        b.holderCount - a.holderCount ||
+        a.ticker.localeCompare(b.ticker),
+    )
+    .slice(0, limit);
+}
+
+/**
+ * 국민연금 vs 월가 구루: 국민연금이 보유(또는 이번 분기 전량 매도)한 종목과 구루 집계를 나란히 비교
+ * @param mode 'nps' = 국민연금 보유 전 종목 / 'overlap' = 구루도 1명 이상 보유한 종목만
+ */
+export function npsComparison(holdings, stocks, npsId = 'nps', mode = 'overlap', limit = 50) {
+  const byTicker = new Map(stocks.map((s) => [s.ticker, s]));
+  const rows = holdings
+    .filter((h) => h.guruId === npsId && isStock(h) && (h.weight > 0 || h.kind === KIND.SELL))
+    .map((h) => {
+      const s = byTicker.get(normalizeTicker(h.ticker));
+      const gBuy = s?.buyCount || 0;
+      const gSell = s?.sellCount || 0;
+      const npsDir = isBuyKind(h.kind) ? 1 : isSellKind(h.kind) ? -1 : 0;
+      const guruDir = gBuy > gSell ? 1 : gSell > gBuy ? -1 : 0;
+      return {
+        ticker: normalizeTicker(h.ticker),
+        companyName: h.companyName,
+        nameKr: getStockMeta(h.ticker)?.nameKr || null,
+        sector: sectorOf(h.ticker),
+        nps: { weight: h.weight, kind: h.kind, pct: h.pct, valueUsd: h.valueUsd },
+        guruHolderCount: s?.holderCount || 0,
+        guruBuyCount: gBuy,
+        guruSellCount: gSell,
+        alignment: npsDir === 0 || guruDir === 0 ? 'neutral' : npsDir === guruDir ? 'same' : 'opposite',
+      };
+    })
+    .filter((r) => mode === 'nps' || r.guruHolderCount > 0)
+    .sort((a, b) => b.guruHolderCount - a.guruHolderCount || b.nps.weight - a.nps.weight);
+  return rows.slice(0, limit);
+}
+
 /** 특정 구루 집합(예: 같은 MBTI)이 이번 분기 가장 많이 담은 종목 */
 export function topPicksForGurus(holdings, guruIds, limit = 5) {
   const set = new Set(guruIds);
@@ -222,7 +305,8 @@ function emptyStock(meta) {
 }
 
 // ── 구루 상세 ────────────────────────────────────────────────
-export function guruPortfolioStats(holdings) {
+export function guruPortfolioStats(allHoldings) {
+  const holdings = allHoldings.filter(isStock);
   const live = holdings.filter((h) => h.weight > 0).sort((a, b) => b.weight - a.weight);
   const top5Weight = round1(live.slice(0, 5).reduce((s, h) => s + h.weight, 0));
   const totalValueUsd = live.reduce((s, h) => s + (h.valueUsd || 0), 0);
@@ -241,6 +325,9 @@ export function guruPortfolioStats(holdings) {
     totalValueUsd,
     buys: holdings.filter((h) => isBuyKind(h.kind)).length,
     sells: holdings.filter((h) => isSellKind(h.kind)).length,
+    news: holdings.filter((h) => h.kind === KIND.NEW).length,
+    exits: holdings.filter((h) => h.kind === KIND.SELL).length,
+    options: optionPositions(allHoldings).filter((h) => h.weight > 0).length,
     sectorMix,
   };
 }
@@ -250,7 +337,7 @@ export function guruPortfolioStats(holdings) {
  * @param {'all'|'buy'|'sell'} filter
  */
 export function sortGuruHoldings(holdings, sort = 'weight', filter = 'all') {
-  let rows = holdings;
+  let rows = holdings.filter(isStock);
   if (filter === 'buy') rows = rows.filter((h) => isBuyKind(h.kind));
   if (filter === 'sell') rows = rows.filter((h) => isSellKind(h.kind));
   if (filter === 'all') rows = rows.filter((h) => h.weight > 0 || h.kind === KIND.SELL);
@@ -273,6 +360,17 @@ export function datasetQuarter(gurus, holdings) {
     if (x) c[x] = (c[x] || 0) + 1;
   }
   return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+}
+
+/** 데이터셋의 최신 공시 기준일(period_of_report) */
+export function datasetLatestPeriod(gurus) {
+  return gurus.map((g) => g.periodOfReport).filter(Boolean).sort().pop() || null;
+}
+
+/** '2025-09-30' → '2025-Q3' */
+export function periodQuarter(period) {
+  const m = String(period || '').match(/^(\d{4})-(\d{2})-\d{2}$/);
+  return m ? `${m[1]}-Q${Math.ceil(Number(m[2]) / 3)}` : null;
 }
 
 export function quarterLabelKr(q) {

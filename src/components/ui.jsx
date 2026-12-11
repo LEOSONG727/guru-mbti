@@ -140,3 +140,56 @@ export function TickerBox({ ticker, size = 40 }) {
     </div>
   );
 }
+
+// ── v3: 옵션 포지션 배지 · SEC 신뢰 배지 ─────────────────────
+const POSITION_STYLE = {
+  PUT: { label: '풋옵션(하락 베팅)', cls: 'text-violet-700 bg-violet-50 border-violet-200' },
+  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-amber-700 bg-amber-50 border-amber-200' },
+};
+
+export function PositionTypeBadge({ type }) {
+  const s = POSITION_STYLE[type];
+  if (!s) return null;
+  return <span className={`inline-flex items-center whitespace-nowrap text-[11px] font-extrabold px-2 py-0.5 rounded-lg border ${s.cls}`}>{s.label}</span>;
+}
+
+const SEC_13F_FEED = 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=13F-HR';
+
+/** "SEC 공식 13F 기준 (기준일 YYYY-MM-DD / 공시 원문 보기 ↗)" + 초보자 안내 툴팁 */
+export function SecTrustBadge({ periodOfReport, filingUrl, filingDate, compact = false }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-semibold text-slate-600">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold">
+        <Icon name="shield-check" size={12} /> SEC 공식 13F 기준
+      </span>
+      <span>
+        (기준일 {periodOfReport || '-'}
+        {!compact && filingDate ? ` · 제출 ${filingDate}` : ''} /{' '}
+        <a href={filingUrl || SEC_13F_FEED} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline" onClick={(e) => e.stopPropagation()}>
+          공시 원문 보기 ↗
+        </a>
+        )
+      </span>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        onBlur={() => setOpen(false)}
+        aria-label="13F 공시 안내"
+        aria-expanded={open}
+        className="text-slate-400 hover:text-slate-600"
+        title="13F는 분기 종료 후 최대 45일 뒤 공시됩니다"
+      >
+        <Icon name="info" size={14} />
+      </button>
+      {open && (
+        <span role="tooltip" className="absolute left-0 top-full mt-1.5 z-30 w-[280px] rounded-xl bg-slate-900 text-white text-[12px] font-medium leading-relaxed p-3 shadow-xl">
+          13F는 분기 종료 후 <b>최대 45일 뒤</b> 공시됩니다. 지금 보이는 보유 종목은 기준일 시점의 스냅샷이며, 그 이후 매매는 반영되지 않습니다. 미국 상장 주식·옵션의 롱 포지션만 포함되고 공매도·현금·해외 주식은 빠집니다.
+        </span>
+      )}
+    </span>
+  );
+}

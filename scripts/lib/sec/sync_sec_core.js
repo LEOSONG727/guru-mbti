@@ -1,0 +1,282 @@
+// ─────────────────────────────────────────────────────────────
+// SEC EDGAR 13F → Supabase 동기화 오케스트레이션 (의존성 주입, 테스트 가능)
+//
+//   1) 수집: submissions → 최근 2개 분기 13F-HR(/A) → primary_doc + 정보표 XML
+//   2) 검증: 기관명 대조, 표지 합계 대조, CUSIP 매핑률, 기존 DB 대비 급감
+//   3) 쓰기: (검증 전부 통과 시에만) insert(new run) → delete(old run)
+// ─────────────────────────────────────────────────────────────
+import { SyncGuardError } from '../dataroma_parser.js';
+import { parseInfoTableXml, aggregatePositions, parsePrimaryDoc, validateAgainstSummary } from './infotable.js';
+import {
+  pickRecentPeriods,
+  planPeriodFilings,
+  pickInfoTableFile,
+  filingIndexUrl,
+  filingFileUrl,
+  filingDirJsonUrl,
+  periodToQuarter,
+  quartersBetween,
+} from './filings.js';
+import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
+import { createCusipResolver } from './openfigi.js';
+import { verifySecName } from '../../sec_gurus_cik.js';
+
+export const submissionsUrl = (cik) => `https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`;
+
+export const SEC_LIMITS = {
+  maxUnresolvedValueRatio: 0.25, // 현물 보유액 중 티커 미확인 비율 상한
+  staleQuarters: 2, // 최신 분기보다 2분기 이상 오래되면 stale (컨센서스 제외)
+  shrinkRatio: 0.7,
+};
+
+/** 한 분기의 정보표들을 받아 합친 뒤 검증 */
+async function loadPeriod(sec, guru, group, logger) {
+  const label = `${guru.id} ${group.period}`;
+  // 정정 유형을 알기 위해 이 분기의 모든 공시 표지를 읽는다 (보통 1건)
+  for (const f of group.filings) {
+    try {
+      const primary = await sec.getText(filingFileUrl(guru.cik, f.accessionNumber, 'primary_doc.xml'));
+      Object.assign(f, parsePrimaryDoc(primary));
+    } catch (err) {
+      if (err.status !== 404) throw err;
+      logger.warn(`[SEC] ${label} ${f.accessionNumber} primary_doc.xml 없음 — 표지 검증 생략`);
+    }
+  }
+  const plan = planPeriodFilings(group.filings);
+  if (!plan) throw new SyncGuardError(`[${label}] 적용 가능한 13F-HR(원본/RESTATEMENT)이 없습니다.`);
+
+  const applied = [plan.base, ...plan.additions];
+  const allRows = [];
+  const filingRecords = [];
+  for (const f of applied) {
+    const dir = await sec.getJson(filingDirJsonUrl(guru.cik, f.accessionNumber));
+    const file = pickInfoTableFile(dir);
+    if (!file) throw new SyncGuardError(`[${label}] ${f.accessionNumber} 공시에 정보표 XML 이 없습니다.`);
+    const url = filingFileUrl(guru.cik, f.accessionNumber, file);
+    const rows = parseInfoTableXml(await sec.getText(url), { filingDate: f.filingDate, label: `${label} ${f.accessionNumber}` });
+    validateAgainstSummary(`${label} ${f.accessionNumber}`, aggregatePositions(rows), f, f.filingDate);
+    allRows.push(...rows);
+    filingRecords.push({
+      accession_number: f.accessionNumber,
+      form_type: f.form,
+      amendment_type: f.amendmentType || null,
+      period_of_report: group.period,
+      filing_date: f.filingDate,
+      filing_url: filingIndexUrl(guru.cik, f.accessionNumber),
+      info_table_url: url,
+      entry_count: rows.length,
+      total_value_usd: Math.round(rows.reduce((s, r) => s + r.value, 0)),
+    });
+  }
+  const agg = aggregatePositions(allRows);
+  return {
+    period: group.period,
+    filingDate: plan.effective.filingDate,
+    filingUrl: filingIndexUrl(guru.cik, plan.effective.accessionNumber),
+    positions: agg.positions,
+    prnCount: agg.prnCount,
+    totalValue: agg.totalValue,
+    filingRecords,
+  };
+}
+
+/**
+ * @param deps { sec, figiFetch, db, logger, sleep }
+ * @param opts { gurus, dryRun, onlyGuru, noFigi, openFigiKey, allowShrink, runId, now, limits }
+ */
+export async function runSecSync(deps, opts) {
+  const { sec, figiFetch = globalThis.fetch, db = null, logger = console, sleep } = deps;
+  const {
+    gurus,
+    dryRun = false,
+    onlyGuru = null,
+    noFigi = false,
+    openFigiKey = null,
+    allowShrink = false,
+    runId = globalThis.crypto.randomUUID(),
+    now = new Date(),
+    limits = SEC_LIMITS,
+  } = opts;
+
+  if (!dryRun && db) await db.assertSecSchemaReady();
+
+  const targets = onlyGuru ? gurus.filter((g) => g.id === onlyGuru) : gurus;
+  if (!targets.length) throw new SyncGuardError(`대상 구루가 없습니다 (${onlyGuru || '목록 비어 있음'}).`);
+
+  // ── 1. 수집 ───────────────────────────────────────────
+  const snapshots = [];
+  const nameChecks = [];
+  let i = 0;
+  for (const guru of targets) {
+    i += 1;
+    logger.log(`[SEC ${i}/${targets.length}] ${guru.id} (CIK ${guru.cik})`);
+    const subs = await sec.getJson(submissionsUrl(guru.cik));
+    const check = { id: guru.id, cik: guru.cik, ...verifySecName(subs?.name, guru.secNameIncludes) };
+    nameChecks.push(check);
+    if (!check.ok) {
+      logger.warn(`[NAME ✗] ${guru.id}: SEC="${check.actual}" 기대 키워드 누락=${check.missing.join(', ')}`);
+      continue; // 다른 구루도 모두 점검한 뒤 한꺼번에 보고
+    }
+    const groups = pickRecentPeriods(subs, 2);
+    if (!groups.length) throw new SyncGuardError(`[${guru.id}] 13F-HR 공시가 없습니다.`);
+    const curr = await loadPeriod(sec, guru, groups[0], logger);
+    const prev = groups[1] ? await loadPeriod(sec, guru, groups[1], logger) : null;
+    snapshots.push({
+      guru,
+      secName: subs.name,
+      curr,
+      prev,
+      rows: diffQuarters(curr.positions, prev?.positions || null),
+      top5: top5Weight(curr.positions),
+      prevTop5: prev ? top5Weight(prev.positions) : null,
+    });
+  }
+
+  // ── 2. 검증 ───────────────────────────────────────────
+  const badNames = nameChecks.filter((c) => !c.ok);
+  if (badNames.length) {
+    throw new SyncGuardError(
+      `SEC 기관명 불일치 ${badNames.length}건 — CIK 매핑을 확인하세요:\n` +
+        badNames.map((c) => `  - ${c.id} (CIK ${c.cik}): SEC name="${c.actual}", 누락 키워드=[${c.missing.join(', ')}]`).join('\n'),
+      { badNames },
+    );
+  }
+
+  const maxPeriod = snapshots.map((s) => s.curr.period).sort().pop();
+  for (const s of snapshots) {
+    s.isStale = (quartersBetween(s.curr.period, maxPeriod) ?? 0) >= limits.staleQuarters;
+  }
+
+  // CUSIP → 티커
+  let figi = { map: new Map(), newRows: [], requested: 0, cacheHits: 0 };
+  if (!noFigi) {
+    const resolver = createCusipResolver({ fetchImpl: figiFetch, apiKey: openFigiKey, cache: db, sleep, logger, now: () => now.getTime() });
+    figi = await resolver(snapshots.flatMap((s) => s.rows.map((r) => r.cusip)));
+    const stockRows = snapshots.flatMap((s) => s.rows.filter((r) => r.positionType === 'STOCK' && r.value > 0));
+    const total = stockRows.reduce((a, r) => a + r.value, 0) || 1;
+    const unresolved = stockRows.filter((r) => !figi.map.get(r.cusip)?.ticker).reduce((a, r) => a + r.value, 0);
+    if (unresolved / total > limits.maxUnresolvedValueRatio) {
+      throw new SyncGuardError(`티커 미확인 비율이 ${((unresolved / total) * 100).toFixed(1)}% 입니다 (상한 ${limits.maxUnresolvedValueRatio * 100}%). OpenFIGI 장애 의심.`);
+    }
+  }
+
+  let existing = { guruIds: [], cikToId: {}, secGurusWithHoldings: 0 };
+  if (db) existing = await db.getExistingSecState();
+  for (const s of snapshots) {
+    const owner = existing.cikToId[s.guru.cik];
+    if (owner && owner !== s.guru.id) {
+      throw new SyncGuardError(`CIK ${s.guru.cik} 가 DB 에서 이미 다른 구루(${owner})에 연결돼 있습니다 (현재 매핑: ${s.guru.id}).`);
+    }
+  }
+  if (!onlyGuru && !allowShrink && existing.secGurusWithHoldings > 0 && snapshots.length < Math.floor(existing.secGurusWithHoldings * limits.shrinkRatio)) {
+    throw new SyncGuardError(`수집 구루 수(${snapshots.length})가 기존 SEC 구루(${existing.secGurusWithHoldings})의 ${limits.shrinkRatio * 100}% 미만입니다.`);
+  }
+
+  const syncedAt = now.toISOString();
+  const portfolioRows = new Map(snapshots.map((s) => [s.guru.id, toPortfolioRows(s, figi.map, { runId, syncedAt })]));
+  const summary = {
+    runId,
+    dryRun,
+    gurus: snapshots.length,
+    stale: snapshots.filter((s) => s.isStale).map((s) => `${s.guru.id}(${s.curr.period})`),
+    latestPeriod: maxPeriod,
+    quarter: periodToQuarter(maxPeriod),
+    holdings: [...portfolioRows.values()].reduce((a, rows) => a + rows.filter((r) => r.weight > 0 && r.position_type === 'STOCK').length, 0),
+    options: [...portfolioRows.values()].reduce((a, rows) => a + rows.filter((r) => r.position_type !== 'STOCK' && r.weight > 0).length, 0),
+    soldOut: [...portfolioRows.values()].reduce((a, rows) => a + rows.filter((r) => r.change_code === 'SOLD').length, 0),
+    cusips: { cacheHits: figi.cacheHits, requested: figi.requested, unresolved: figi.newRows.filter((r) => !r.resolved).length },
+    nameChecks: nameChecks.map((c) => `${c.id}: ${c.actual}`),
+  };
+
+  if (dryRun || !db) {
+    logger.log(`[DRY-RUN] 검증 통과 — DB 쓰기 생략.\n${JSON.stringify(summary, null, 2)}`);
+    return { summary, snapshots, portfolioRows };
+  }
+
+  // ── 3. 쓰기 ───────────────────────────────────────────
+  try {
+    if (figi.newRows.length) await db.upsertCusipMap(figi.newRows);
+    const existingIds = new Set(existing.guruIds);
+    const newGurus = snapshots
+      .filter((s) => !existingIds.has(s.guru.id))
+      .map(({ guru: g }) => ({ id: g.id, name_en: g.nameEn, name_kr: g.nameKr, firm_name: g.firm, cik: g.cik, mbti_type: 'FCVS', description: g.description }));
+    if (newGurus.length) await db.insertGurus(newGurus);
+
+    for (const s of snapshots) {
+      const rows = portfolioRows.get(s.guru.id);
+      await db.insertHoldings(rows);
+      await db.deleteHoldingsExceptRun(s.guru.id, runId);
+      await db.upsertSecFilings(
+        [...s.curr.filingRecords, ...(s.prev?.filingRecords || [])].map((f) => ({ ...f, guru_id: s.guru.id, cik: s.guru.cik, sync_run_id: runId })),
+      );
+      await db.updateGuru(s.guru.id, {
+        cik: s.guru.cik,
+        sec_name: s.secName,
+        category: s.guru.category,
+        quarter: periodToQuarter(s.curr.period),
+        portfolio_date: s.curr.period,
+        period_of_report: s.curr.period,
+        filing_date: s.curr.filingDate,
+        filing_url: s.curr.filingUrl,
+        holdings_count: rows.filter((r) => r.position_type === 'STOCK' && r.weight > 0).length,
+        portfolio_value_usd: Math.round(s.curr.positions.filter((p) => p.positionType === 'STOCK').reduce((a, p) => a + p.value, 0)),
+        top5_weight: s.top5,
+        prev_top5_weight: s.prevTop5,
+        is_stale: s.isStale,
+        last_synced_at: syncedAt,
+      });
+      logger.log(`[DB] ${s.guru.id}: ${rows.length}행 (${s.curr.period}${s.isStale ? ', stale' : ''})`);
+    }
+    await db.logRun({ id: runId, status: 'success', quarter: summary.quarter, gurus_count: summary.gurus, holdings_count: summary.holdings, exits_count: summary.soldOut, finished_at: new Date().toISOString() });
+  } catch (err) {
+    try {
+      await db.logRun({ id: runId, status: 'failed', error: String(err.message).slice(0, 500), quarter: summary.quarter, gurus_count: summary.gurus, finished_at: new Date().toISOString() });
+    } catch {
+      /* ignore */
+    }
+    throw err;
+  }
+  return { summary, snapshots, portfolioRows };
+}
+
+const clamp = (n, max) => (n === null || n === undefined ? null : Math.max(-max, Math.min(max, n)));
+const titleCase = (s) =>
+  String(s || '')
+    .toLowerCase()
+    .replace(/\b([a-z])/g, (m) => m.toUpperCase())
+    .replace(/\b(Inc|Corp|Co|Ltd|Plc|Lp|Llc|Sa|Nv|Ag|Se)\b\.?/g, (m) => m.replace(/^./, (c) => c.toUpperCase()));
+
+export function toPortfolioRows(snapshot, figiMap, { runId, syncedAt }) {
+  const { guru, curr, rows } = snapshot;
+  let teaserSet = false;
+  return rows.map((r) => {
+    const m = figiMap.get(r.cusip);
+    const ticker = m?.ticker || r.cusip;
+    const isTeaser = !teaserSet && r.positionType === 'STOCK' && r.weight > 0;
+    if (isTeaser) teaserSet = true;
+    return {
+      guru_id: guru.id,
+      ticker,
+      company_name: titleCase(r.nameOfIssuer || m?.name || ticker).slice(0, 200),
+      weight: r.weight,
+      shares_held: Math.round(r.shares),
+      value_usd: Math.round(r.value),
+      change_type: CHANGE_KR[r.changeCode],
+      change_code: r.changeCode,
+      change_percent: r.changeCode === 'NEW' || r.changeCode === 'SOLD' ? 100 : clamp(Math.abs(r.changePct || 0), 99999.99),
+      reported_price: r.shares > 0 && r.positionType === 'STOCK' ? clamp(Math.round((r.value / r.shares) * 100) / 100, 99999999) : null,
+      is_teaser: isTeaser,
+      position_type: r.positionType,
+      cusip: r.cusip,
+      prev_shares: Math.round(r.prevShares || 0),
+      prev_value_usd: Math.round(r.prevValue || 0),
+      quarter: periodToQuarter(curr.period),
+      period_of_report: curr.period,
+      filing_date: curr.filingDate,
+      filing_url: curr.filingUrl,
+      source: 'sec',
+      sync_run_id: runId,
+      synced_at: syncedAt,
+    };
+  });
+}

@@ -10,6 +10,7 @@ import { loadEnv, getSupabaseFromEnv, createSupabaseDb, parseArgs } from './lib/
 export function planClassification(gurus, holdings) {
   const byGuru = new Map();
   for (const h of holdings) {
+    if ((h.position_type || 'STOCK') !== 'STOCK') continue; // 옵션은 성향 분류에서 제외
     if (!byGuru.has(h.guru_id)) byGuru.set(h.guru_id, []);
     byGuru.get(h.guru_id).push(h);
   }

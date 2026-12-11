@@ -1,13 +1,13 @@
 # GURU DNA — 한국어 투자 구루 13F 데이터 사이트
 
-월가 구루(슈퍼인베스터)들의 SEC 13F 포트폴리오를 한국어로 탐색하는 **한국판 Dataroma**입니다.
-투자성향 MBTI 테스트는 바이럴 유입용 입구로 유지하고, 서비스 본체는 Supabase에 매주 자동 동기화되는 구루 데이터입니다.
+월가 구루와 국민연금의 **SEC EDGAR 공식 13F-HR** 포트폴리오를 한국어로 탐색하는 서비스입니다 (v3부터 SEC에서 직접 수집).
+투자성향 MBTI 테스트는 바이럴 유입용 입구로 유지하고, 서비스 본체는 Supabase에 매주 자동 동기화되는 13F 데이터입니다.
 
 | 화면 | 경로 | 내용 |
 |---|---|---|
-| 구루 컨센서스 (홈) | `#/` | 최근 분기 매수(New+Add) Top 20 · 매도(Reduce+Sell) Top 20 · 최다 보유 종목 |
+| 구루 컨센서스 (홈) | `#/` | ① 동시 매수 Top 20 ② 동시 매도 Top 20 ③ 의견 대립 종목 + 🇰🇷 국민연금 퀵 필터 (보유 종목만 / 국민연금 vs 월가 구루) |
 | 종목 역검색 | `#/search?q=엔비디아`, `#/stock/NVDA` | 티커/한글명/별칭 검색 → 보유 구루·비중·분기 변동 |
-| 구루 목록 / 상세 | `#/gurus`, `#/guru/warren-buffett` | 보유 종목 수, Top5 집중도, MBTI 4축 근거, 정렬(비중/매수/매도)·필터 |
+| 구루 목록 / 상세 | `#/gurus`, `#/guru/warren-buffett` | SEC 신뢰 배지(기준일·원문 링크), 한국어 3줄 분기 요약, 억/만 달러 표기, 옵션(풋/콜) 별도 표시, MBTI 4축 근거 |
 | 13F 피드 | `#/feed` | 전체 구루 매수·매도 내역 필터 |
 | MBTI 테스트 | `#/mbti` → `test` → `result` → `report` | 결과 하단에 "같은 성향 구루 Top 5" + 구루 상세 1클릭 이동 |
 
@@ -17,7 +17,11 @@
 
 ```
 scripts/
-  sync_dataroma.js        # Dataroma → Supabase 동기화 CLI (운영)
+  sync_sec_13f.js         # ★ SEC EDGAR 13F → Supabase 동기화 CLI (v3 운영 수집원)
+  sec_gurus_cik.js        # 수집 대상 33개 구루·기관 CIK + SEC 기관명 검증 키워드
+  lib/sec/                # client(UA·150ms 제한) · filings(분기·정정 선택) · infotable(XML 파서)
+                          # diff(NEW/ADD/REDUCE/SOLD/HOLD) · openfigi(CUSIP→티커+캐시) · sync_sec_core
+  sync_dataroma.js        # (레거시) Dataroma 스크래퍼 — 수동 실행만
   classify_gurus.js       # 구루 MBTI 재분류 CLI (운영)
   lib/dataroma_parser.js  # HTML 파서 + 무결성 가드 (순수 함수)
   lib/sync_core.js        # 수집 → 검증 → 쓰기 오케스트레이션 (DI, 테스트 대상)
@@ -29,13 +33,15 @@ src/
   lib/dataSource.js       # Supabase 우선 로더 + fallback + useGuruDataset 훅
   lib/fallbackDataset.js  # Supabase 실패/미설정 시에만 쓰는 샘플 (lazy chunk)
   lib/router.js           # 해시 라우터
-  data/koreanStockMeta.js # 티커 → 한글명·섹터·한 줄 설명·검색 별칭 (264종목)
+  lib/krFormat.js         # 억/만 달러 표기 · 조사 처리 · 한국어 3줄 요약 (결정론적 템플릿)
+  data/koreanStockMeta.js # 티커 → 한글명·섹터·한 줄 설명·검색 별칭 (440종목)
   components/DataromaViews.jsx  # 컨센서스·역검색·구루 목록/상세·MBTI Top5
   components/AppShell.jsx       # 상단 네비게이션
   components/MbtiScreens.jsx    # MBTI 테스트/결과/리포트 등 (실데이터 연동)
 supabase/migrations/      # 비파괴 마이그레이션 SQL
 tests/                    # vitest (fixtures 포함)
-.github/workflows/sync-dataroma.yml
+.github/workflows/sync-sec-13f.yml   # 매주 월 09:00 KST + 수동 실행
+.github/workflows/sync-dataroma.yml  # 레거시, 수동 실행만
 ```
 
 ## 로컬 개발
@@ -49,7 +55,48 @@ npm run verify          # lint + test + build 한 번에
 
 Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"오프라인 샘플 데이터 표시 중"** 배너와 원인이 표시되고, 일부 구루의 정적 샘플만 보여줍니다. 이 샘플은 별도 chunk로 분리되어 정상 운영 시에는 다운로드되지 않습니다.
 
-## 데이터 동기화
+
+## SEC EDGAR 13F 동기화 (v3, 기본 수집원)
+
+### 수집 흐름
+1. `data.sec.gov/submissions/CIK{10자리}.json` → 기관명 검증(`secNameIncludes`) → 최신 2개 분기의 `13F-HR`/`13F-HR/A` 선택 (`13F-NT` 통지는 제외)
+2. 분기별 `primary_doc.xml`(표지)에서 정정 유형 확인 → **RESTATEMENT 는 원본 대체, NEW HOLDINGS 는 합산**
+3. 공시 폴더 `index.json` 에서 정보표 XML(파일명이 제각각, 예: `60471.xml`)을 찾아 파싱
+   - 네임스페이스 유무 무관, 같은 CUSIP 다중 행 합산, `putCall` → `position_type`(STOCK/CALL/PUT) 분리, PRN(채권) 제외
+   - 표지 `tableEntryTotal`·`tableValueTotal` 과 대조 (불일치 시 중단)
+4. 직전 분기 대비 `sshPrnamt` 로 `NEW/ADD/REDUCE/SOLD/HOLD`, 증감률, 비중(현물 합계 대비) 계산
+5. CUSIP → 티커: `cusip_ticker_map` 캐시 우선, 없는 것만 OpenFIGI 배치 요청
+6. 전부 통과하면 `guru_portfolios`(insert→delete), `sec_filings`, `gurus`(기준일·제출일·원문 링크·집중도·stale) 반영
+
+### 마이그레이션 (v3)
+`supabase/migrations/20261212000000_sec_13f_v3.sql` — v2 다음에 실행. 추가만 함(`cusip_ticker_map`, `sec_filings`, 컬럼, 공개 읽기 정책, 옵션 제외 컨센서스 뷰).
+
+### 실행
+```bash
+npm run sync:sec:dry                      # 수집·검증만 (scripts/out/sec13f_snapshot_*.json)
+npm run sync:sec                          # 실동기화
+node scripts/sync_sec_13f.js nps          # 특정 기관만
+node scripts/sync_sec_13f.js --dry-run --no-figi   # 티커 변환 생략(빠른 구조 점검)
+```
+
+### GitHub Secrets (v3 추가분)
+| Secret | 필수 | 값 |
+|---|---|---|
+| `SEC_USER_AGENT` | 권장 | `GuruMBTI 본인이메일@도메인` — SEC 정책상 연락 가능한 UA 필요. 없으면 기본값(`GuruMBTI contact@example.com`)으로 요청 |
+| `OPENFIGI_API_KEY` | 선택 | [openfigi.com](https://www.openfigi.com/api) 무료 키. 없으면 첫 실행에 10~20분 |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | 실동기화 필수 | 아래 표 참고 |
+
+### v3 안전장치
+| 가드 | 동작 |
+|---|---|
+| SEC 기관명 ≠ 기대 키워드 | 불일치 전부 모아 보고 후 중단 (dry-run 포함) |
+| 정보표 XML 깨짐/잘림, 표지 합계 불일치 | 중단 |
+| 현물 보유액 중 티커 미확인 > 25% | 중단 (OpenFIGI 장애 감지) |
+| CIK 가 DB 에서 다른 구루에 연결 | 중단 |
+| 기존 SEC 구루 대비 수집 수 < 70% | 중단 (`--allow-shrink`) |
+| 2분기 이상 공시 없는 구루 | 중단하지 않고 `is_stale` 표시, 컨센서스 제외 |
+
+## (레거시) Dataroma 동기화 · 공통 설정
 
 ### 1) 최초 1회: 마이그레이션 적용
 
