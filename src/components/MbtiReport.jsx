@@ -8,6 +8,7 @@ import { axisStats, insightsFor, roleModelFor, oppositeGuruFor, similarGurus, qu
 import { quarterLabelKr } from '../lib/consensus.js';
 import { isUnmappedCusip } from '../lib/krFormat.js';
 import { navigate } from '../lib/router.js';
+import { SITE_URL, SITE_HOST } from '../lib/site.js';
 
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 
@@ -79,7 +80,7 @@ function ShareCard({ result, role, stats, fam, cardRef }) {
       </div>
       <div className="px-5 py-2 border-t-2 border-dashed border-zinc-300 flex justify-between text-[11px] font-bold text-zinc-500">
         <span>SEC 공식 13F 기반 · 투자 권유 아님</span>
-        <span className="font-stat">guru-mbti.vercel.app</span>
+        <span className="font-stat">{SITE_HOST}</span>
       </div>
     </div>
   );
@@ -102,7 +103,7 @@ export function ArcadeReport({ result, data, children, onRestart }) {
 
   async function handleShare() {
     const text = `나는 ${result.name} (${code})\n롤모델: ${role.nameKr}\n"${result.tagline}"\n\n▶ 13F ARCADE에서 내 투자 DNA 진단하기`;
-    const url = window.location.origin;
+    const url = SITE_URL; // 어느 주소로 들어와도 공유 링크는 대표 도메인
     const copy = (t) =>
       navigator.clipboard?.writeText(t).then(() => {
         setCopied(true);
