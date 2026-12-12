@@ -79,7 +79,8 @@ describe('데이터 소스', () => {
   });
 
   it('Supabase 쿼리 실패 → fallback + 원인 노출', async () => {
-    const client = { from: () => ({ select: () => ({ order: () => ({ range: async () => ({ data: null, error: { message: 'JWT expired' } }) }) }) }) };
+    const fail = { order: () => ({ range: async () => ({ data: null, error: { message: 'JWT expired' } }) }) };
+    const client = { from: () => ({ select: () => ({ ...fail, eq: () => fail }) }) };
     const d = await loadGuruDataset({ client, configured: true });
     expect(d.source).toBe('fallback');
     expect(d.error).toMatch(/JWT expired/);
@@ -93,10 +94,11 @@ describe('데이터 소스', () => {
       })),
       sync_runs: [{ finished_at: '2025-11-17T00:10:00Z', quarter: '2025-Q3' }],
     };
+    const eqCalls = [];
     const client = {
       from: (t) => {
         const q = {
-          select: () => q, order: () => q, eq: () => q, limit: async () => ({ data: tables[t], error: null }),
+          select: () => q, order: () => q, eq: (c, v) => (eqCalls.push([t, c, v]), q), limit: async () => ({ data: tables[t], error: null }),
           range: async (from, to) => ({ data: tables[t].slice(from, to + 1), error: null }),
         };
         return q;
@@ -108,6 +110,8 @@ describe('데이터 소스', () => {
     expect(d.quarter).toBe('2025-Q3');
     expect(d.lastSyncedAt).toBe('2025-11-17T00:10:00Z');
     expect(d.stocks.find((s) => s.ticker === 'NVDA').newCount).toBe(1);
+    // v7: 보유 행은 SEC 공식 공시만 서버에서 걸러 받는다 (옛 Dataroma 행은 내려받지 않음)
+    expect(eqCalls).toContainEqual(['guru_portfolios', 'source', 'sec']);
   });
 
   it('finalizeDataset: 보유 종목 없는 구루는 목록에서 제외', () => {

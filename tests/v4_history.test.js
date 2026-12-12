@@ -180,20 +180,21 @@ describe('runSecSync v4 — 최근 6개 분기 히스토리', () => {
 });
 
 // ── 컨센서스: SEC 공식 공시만 ──────────────────────────────────
-describe('컨센서스는 SEC 공식 공시만 집계 · 구 데이터 배지', () => {
+describe('SEC 공식 공시만으로 사이트 구성 (v7: 옛 Dataroma 구루·행 완전 제외)', () => {
   const row = (guru_id, ticker, change_code, source) => mapHoldingRow({ guru_id, ticker, company_name: ticker, weight: 5, change_code, change_type: 'x', source });
   const holdings = [row('buffett', 'AAPL', 'ADD', 'sec'), row('old-guru', 'AAPL', 'NEW', 'dataroma'), row('old-guru', 'XYZ', 'NEW', 'dataroma'), row('buffett', 'KO', 'HOLD', 'sec')];
   const gurus = [mapGuruRow({ id: 'buffett', name_kr: '버핏' }), mapGuruRow({ id: 'old-guru', name_kr: '옛 구루' })];
 
-  it('SEC 데이터가 있으면 Dataroma 행은 컨센서스에서 제외, 해당 구루는 isLegacy', () => {
+  it('SEC 데이터가 있으면 Dataroma 구루·행은 도감·검색·컨센서스 어디에도 남지 않는다', () => {
     const d = finalizeDataset({ gurus, holdings }, 'live');
-    expect(d.gurusById['old-guru'].isLegacy).toBe(true);
-    expect(d.gurusById.buffett.isLegacy).toBe(false);
+    expect(d.gurusById['old-guru']).toBeUndefined();
+    expect(d.gurus.map((g) => g.id)).toEqual(['buffett']);
+    expect(d.allGurus.map((g) => g.id)).toEqual(['buffett']);
+    expect(d.holdings.every((h) => h.source === 'sec')).toBe(true);
     const by = Object.fromEntries(d.consensusStocks.map((s) => [s.ticker, s]));
     expect(by.AAPL).toMatchObject({ buyCount: 1, newCount: 0, holderCount: 1 });
     expect(by.XYZ).toBeUndefined();
-    // 검색·종목 상세용 전체 인덱스에는 남아 있음 (배지로만 구분)
-    expect(d.stocks.find((s) => s.ticker === 'XYZ')).toBeTruthy();
+    expect(d.stocks.find((s) => s.ticker === 'XYZ')).toBeUndefined(); // 종목 검색에서도 제외
   });
 
   it('SEC 데이터가 전혀 없으면(오프라인 샘플 등) 기존대로 집계', () => {

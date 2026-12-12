@@ -2,7 +2,7 @@
 // v5 구루 상세 (캐릭터 스탯 시트) · 구루 × 종목 분기별 히스토리
 // ─────────────────────────────────────────────────────────────
 import React, { useMemo, useState } from 'react';
-import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, LegacyBadge, StaleBadge, StreakBadge } from './ui.jsx';
+import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, StaleBadge, StreakBadge } from './ui.jsx';
 import { LoadingBlock, MbtiEvidence } from './DataromaViews.jsx';
 import { PortraitFrame, PortraitCredit } from './Portrait.jsx';
 import { HoldingMixBars, WeightLineChart, ShareChangeBars } from './charts.jsx';
@@ -121,7 +121,6 @@ export function GuruDetailV4({ data, guruId }) {
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[28px] md:text-[34px] font-black text-zinc-900 leading-tight">{guru.nameKr}</h1>
                 {guru.category !== 'institution' && <MbtiBadge code={guru.mbtiType} withName />}
-                {guru.isLegacy && <LegacyBadge />}
                 {guru.isStale && <StaleBadge period={guru.periodOfReport} />}
               </div>
               <p className="text-[13px] text-zinc-600 font-semibold">
@@ -139,7 +138,6 @@ export function GuruDetailV4({ data, guruId }) {
                 )}
                 {guru.periodOfReport && <Chip>기준 {quarterLabelKr(periodQuarter(guru.periodOfReport))}</Chip>}
                 {guru.filingDate && <Chip>제출 {guru.filingDate}</Chip>}
-                {guru.isLegacy && <Chip>Dataroma 수집 데이터</Chip>}
                 <InfoTip />
               </div>
             </div>
@@ -191,7 +189,6 @@ export function GuruDetailV4({ data, guruId }) {
             ))}
           </ol>
           {guru.isStale && <p className="text-[12px] text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-lg px-3 py-2">최근 분기 13F를 제출하지 않아 이번 분기 컨센서스 집계에서 제외돼요.</p>}
-          {guru.isLegacy && <p className="text-[12px] text-zinc-600 bg-[#FBF8F1] border-2 border-zinc-300 rounded-lg px-3 py-2">SEC 공식 공시가 아닌 예전 수집 데이터라 컨센서스 집계에서 제외돼요.</p>}
         </section>
         <section className={`${CARD} lg:col-span-5 p-5 md:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between">

@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 import React, { useEffect, useMemo, useState } from 'react';
 import { PortraitFrame } from './Portrait.jsx';
-import { BONUS_ART } from '../data/guruPortraits.js';
+import { AvatarStack } from './AvatarStack.jsx';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, SecTrustBadge } from './ui.jsx';
 import { formatUsdKr, buildGuruSummary, isUnmappedCusip } from '../lib/krFormat.js';
 import {
@@ -126,7 +126,7 @@ function DisputeRow({ s, rank, gurusById }) {
           <SectorBadge sector={s.sector} />
         </div>
         <span className="shrink-0 text-[12px] font-black font-stat">
-          <span className="text-rose-600">매수 {s.buyCount}</span> <span className="text-zinc-300">vs</span> <span className="text-sky-700">매도 {s.sellCount}</span>
+          <span className="text-rose-600">매수 {s.buyCount}</span> <span className="text-zinc-500">vs</span> <span className="text-sky-700">매도 {s.sellCount}</span>
         </span>
       </div>
       <div className="pl-9 space-y-1">
@@ -248,7 +248,7 @@ function NpsComparisonCard({ rows, gurusCount }) {
   );
 }
 
-export function ConsensusView({ data, theme, savedMbti, initialNps = 'all' }) {
+export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
   const [tab, setTab] = useState('buy');
   const [npsFilter, setNpsFilter] = useState(initialNps);
   const [includeBroad, setIncludeBroad] = useState(false);
@@ -292,12 +292,11 @@ export function ConsensusView({ data, theme, savedMbti, initialNps = 'all' }) {
       >
         <button
           onClick={() => navigate('mbti', savedMbti ? ['result'] : [])}
-          className="arcade-btn shrink-0 !justify-start gap-3 px-4 py-3 text-left text-white"
-          style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent2})` }}
+          className="arcade-btn shrink-0 !justify-start gap-3 px-4 py-3 text-left text-white bg-[#E11D48]"
         >
-          <img src={BONUS_ART.mascot} alt="" aria-hidden="true" width={40} height={40} className="w-10 h-10 shrink-0 rounded-md border-2 border-white/80 object-cover" />
+          <AvatarStack size={34} ring="#FFFFFF" className="shrink-0" />
           <span>
-            <span className="block text-[11px] font-bold text-white/70">{savedMbti ? `내 유형 ${savedMbti}` : '2분 투자성향 테스트'}</span>
+            <span className="block text-[11px] font-bold text-white">{savedMbti ? `내 유형 ${savedMbti}` : '2분 투자성향 테스트'}</span>
             <span className="block text-[14px] font-extrabold">{savedMbti ? '나와 닮은 구루 보기' : '나는 어떤 구루와 닮았을까?'}</span>
           </span>
           <Icon name="arrow-right" size={16} />
@@ -491,7 +490,7 @@ export function StockSearchView({ data, query = '', ticker = null }) {
                   <div className="text-[12px] text-zinc-500 truncate">{s.desc || s.companyName}</div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className={`text-[13px] font-black ${s.holderCount ? 'text-zinc-900' : 'text-zinc-300'}`}>
+                  <div className={`text-[13px] font-black ${s.holderCount ? 'text-zinc-900' : 'text-zinc-500'}`}>
                     {s.holderCount ? `구루 ${s.holderCount}명 보유` : '보유 구루 없음'}
                   </div>
                   {(s.buyCount > 0 || s.sellCount > 0) && (
