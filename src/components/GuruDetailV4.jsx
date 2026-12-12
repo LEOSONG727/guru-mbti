@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, LegacyBadge, StaleBadge, StreakBadge } from './ui.jsx';
 import { LoadingBlock, MbtiEvidence } from './DataromaViews.jsx';
-import { PortraitFrame } from './Portrait.jsx';
+import { PortraitFrame, PortraitCredit } from './Portrait.jsx';
 import { HoldingMixBars, WeightLineChart, ShareChangeBars } from './charts.jsx';
 import { shortQ } from '../lib/chartUtils.js';
 import { guruPortfolioStats, optionPositions, periodQuarter, quarterLabelKr, positionStreaks, buildTickerSeries } from '../lib/consensus.js';
@@ -113,7 +113,10 @@ export function GuruDetailV4({ data, guruId }) {
         </div>
         <div className="p-5 md:p-7 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-start gap-5">
-            <PortraitFrame guru={guru} size={128} className="self-start !w-24 !h-24 sm:!w-32 sm:!h-32" />
+            <div className="self-start w-24 sm:w-32 space-y-1.5 shrink-0">
+              <PortraitFrame guru={guru} size={128} className="!w-24 !h-24 sm:!w-32 sm:!h-32" />
+              <PortraitCredit guru={guru} />
+            </div>
             <div className="flex-1 min-w-0 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[28px] md:text-[34px] font-black text-zinc-900 leading-tight">{guru.nameKr}</h1>

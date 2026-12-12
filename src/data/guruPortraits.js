@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────
 // 구루 초상 · 기관 엠블럼 (캐릭터 선택창 로스터)
 //
-// photoUrl 은 기본적으로 비워 둔다. 실존 인물 사진을 쓰려면 운영자가 직접
-// Wikimedia Commons 의 파일 페이지에서 라이선스(퍼블릭 도메인 / CC)를 확인한 뒤
-// upload.wikimedia.org/wikipedia/commons/ 경로와 credit(작가·라이선스·출처)을 함께 채운다.
+// 실사 초상은 운영자가 Wikimedia Commons 파일 페이지에서 라이선스(퍼블릭 도메인 / CC)를
+// 확인한 항목만 upload.wikimedia.org/wikipedia/commons/ 경로와 credit(작가·라이선스·출처)으로 등록한다.
+// (아래 9명: 운영자 확인 목록, 2026-12-12 등록)
 // CC BY / BY-SA 는 출처 표기가 의무이므로 credit 이 없으면 사진을 쓰지 않는다(validatePortraitEntry).
 // 사진이 없거나 로드에 실패하면 성향 컬러의 레트로 픽셀 엠블럼으로 자동 전환된다.
 // ─────────────────────────────────────────────────────────────
@@ -16,7 +16,104 @@ export const GURU_PORTRAITS = {
   'andreas-halvorsen': { emblem: 'shield', photoUrl: null, credit: null },
   'philippe-laffont': { emblem: 'rocket', photoUrl: null, credit: null },
   'brad-gerstner': { emblem: 'mountain', photoUrl: null, credit: null },
+
+  // 실사 초상 (Wikimedia Commons, 운영자 확인)
+  'warren-buffett': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/d4/Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg',
+    credit: {
+      author: 'USA International Trade Administration',
+      license: 'Public Domain',
+      source: 'https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg',
+    },
+  },
+  'cathie-wood': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/33/Cathie_Wood.jpg',
+    credit: {
+      author: 'Steve Jurvetson',
+      license: 'CC BY 2.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Cathie_Wood.jpg',
+    },
+  },
+  'ray-dalio': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/9/95/Ray_Dalio%2C_Bridgewater_Associates.jpg',
+    credit: {
+      author: 'Hedge Funds',
+      license: 'CC BY 3.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Ray_Dalio,_Bridgewater_Associates.jpg',
+    },
+  },
+  'bill-ackman': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/d8/Bill_Ackman_%2826410186110%29_%28cropped%29.jpg',
+    credit: {
+      author: 'Senate Democrats',
+      license: 'CC BY 2.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Bill_Ackman_(26410186110)_(cropped).jpg',
+    },
+  },
+  'george-soros': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/9/97/George_Soros%2C_Founder_and_Chairman_of_the_Open_Society_Foundations%2C_visits_the_EC_%283x4_cropped%29.jpg',
+    credit: {
+      author: 'Aris Oikonomou / European Commission',
+      license: 'CC BY 4.0',
+      source: 'https://commons.wikimedia.org/wiki/File:George_Soros,_Founder_and_Chairman_of_the_Open_Society_Foundations,_visits_the_EC_(3x4_cropped).jpg',
+    },
+  },
+  'carl-icahn': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/ad/Carl_Icahn%2C_1980s.jpg',
+    credit: {
+      author: 'AviateHistory',
+      license: 'CC0 1.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Carl_Icahn,_1980s.jpg',
+    },
+  },
+  'seth-klarman': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/d/dc/Seth_Klarman%2C_Baupost_Group.jpg',
+    credit: {
+      author: 'Hedge Funds',
+      license: 'CC BY 3.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Seth_Klarman,_Baupost_Group.jpg',
+    },
+  },
+  'david-tepper': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/3d/David_Tepper_01.jpg',
+    credit: {
+      author: 'Appaloosa Management',
+      license: 'CC BY-SA 3.0',
+      source: 'https://commons.wikimedia.org/wiki/File:David_Tepper_01.jpg',
+    },
+  },
+  'mohnish-pabrai': {
+    emblem: 'bust',
+    photoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/0d/Mohnish_Pabrai.jpg',
+    credit: {
+      author: 'Fabarsi',
+      license: 'CC BY-SA 3.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Mohnish_Pabrai.jpg',
+    },
+  },
 };
+
+/** 사진 출처 표기 한 줄 (CC BY / BY-SA 의무 표기) */
+export function creditLine(credit) {
+  if (!credit) return '';
+  return `사진: ${credit.author} · ${credit.license} · Wikimedia Commons`;
+}
+
+/** Commons 파일 경로가 출처 페이지의 파일명과 같은 파일을 가리키는지 (오타·뒤바뀐 경로 방지) */
+export function photoMatchesSource(entry) {
+  if (!entry?.photoUrl || !entry?.credit?.source) return false;
+  const fromUrl = decodeURIComponent(entry.photoUrl.split('/').pop());
+  const fromSource = decodeURIComponent(entry.credit.source.split('File:').pop());
+  return fromUrl === fromSource;
+}
 
 export const ALLOWED_LICENSES = [/^public domain$/i, /^pd/i, /^cc0/i, /^cc by(-sa)? \d(\.\d)?/i];
 const COMMONS_PATH = /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//;

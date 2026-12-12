@@ -2,8 +2,8 @@
 import React from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, fireEvent, cleanup, screen } from '@testing-library/react';
-import { GURU_PORTRAITS, validatePortraitEntry, portraitFor } from '../src/data/guruPortraits.js';
-import { PortraitFrame } from '../src/components/Portrait.jsx';
+import { GURU_PORTRAITS, validatePortraitEntry, portraitFor, photoMatchesSource, creditLine } from '../src/data/guruPortraits.js';
+import { PortraitFrame, PortraitCredit } from '../src/components/Portrait.jsx';
 import { SegmentGauge } from '../src/components/GuruDex.jsx';
 import { liveLabel } from '../src/lib/dex.js';
 import { guruClassTitle, concentrationSegments, FAMILIES } from '../src/lib/guruFamily.js';
@@ -97,6 +97,83 @@ describe('PortraitFrame 로드 실패 fallback', () => {
     } finally {
       delete GURU_PORTRAITS['test-guru'];
     }
+  });
+});
+
+const PHOTO_IDS = ['warren-buffett', 'cathie-wood', 'ray-dalio', 'bill-ackman', 'george-soros', 'carl-icahn', 'seth-klarman', 'david-tepper', 'mohnish-pabrai'];
+const EMBLEM_IDS = ['nps', 'bill-gates', 'andreas-halvorsen', 'philippe-laffont', 'brad-gerstner'];
+
+describe('실사 초상 9명 (운영자 확인 Commons 목록)', () => {
+  it('9명 모두 사진을 쓰고, 기존 기관 엠블럼 5개는 그대로 유지된다', () => {
+    for (const id of PHOTO_IDS) expect(portraitFor({ id }).photoUrl, id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^\s()[\]]+$/);
+    for (const id of EMBLEM_IDS) expect(portraitFor({ id }).photoUrl, id).toBeNull();
+    expect(Object.keys(GURU_PORTRAITS)).toHaveLength(14);
+  });
+
+  it('사진 경로 파일명과 출처 페이지 파일명이 같은 파일을 가리킨다 (마크다운 링크 잔여물·오타 방지)', () => {
+    for (const id of PHOTO_IDS) {
+      expect(photoMatchesSource(GURU_PORTRAITS[id]), id).toBe(true);
+      expect(GURU_PORTRAITS[id].credit.source, id).not.toMatch(/[[\]\s]/);
+    }
+  });
+
+  it('출처 표기 한 줄: 작가 · 라이선스 · Wikimedia Commons', () => {
+    expect(creditLine(GURU_PORTRAITS['cathie-wood'].credit)).toBe('사진: Steve Jurvetson · CC BY 2.0 · Wikimedia Commons');
+    render(<PortraitCredit guru={{ id: 'david-tepper', nameKr: '데이비드 테퍼' }} />);
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('https://commons.wikimedia.org/wiki/File:David_Tepper_01.jpg');
+    expect(link.textContent).toContain('CC BY-SA 3.0');
+  });
+
+  it('엠블럼 구루는 출처 표기를 그리지 않는다', () => {
+    const { container } = render(<PortraitCredit guru={{ id: 'nps', category: 'institution' }} />);
+    expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('캐릭터 선택창 통일 프레임', () => {
+  const photoGuru = { id: 'warren-buffett', nameKr: '워런 버핏', category: 'guru', mbtiType: 'ISTJ' };
+  const emblemGuru = { id: 'nps', nameKr: '국민연금', category: 'institution' };
+
+  it('사진·엠블럼 슬롯이 같은 크기·테두리·스캔라인·이니셜 배지를 가진다', () => {
+    render(
+      <>
+        <PortraitFrame guru={photoGuru} size={72} />
+        <PortraitFrame guru={emblemGuru} size={72} />
+      </>,
+    );
+    const [photo, emblem] = screen.getAllByTestId('portrait-frame');
+    expect(photo.dataset.variant).toBe('photo');
+    expect(emblem.dataset.variant).toBe('emblem');
+    for (const f of [photo, emblem]) {
+      expect(f.style.width).toBe('72px');
+      expect(f.style.height).toBe('72px');
+      expect(f.style.border).toBe('2px solid rgb(24, 24, 27)');
+      expect(f.querySelector('[data-testid=portrait-scanlines]')).toBeTruthy();
+      expect(f.querySelector('[data-testid=portrait-initial]')).toBeTruthy();
+    }
+    expect(photo.querySelector('[data-testid=portrait-initial]').textContent).toBe('워');
+    expect(emblem.querySelector('[data-testid=portrait-initial]').textContent).toBe('국');
+  });
+
+  it('사진은 흑백 고대비 + 성향 컬러 틴트로 엠블럼과 같은 색 계열에 맞춘다', () => {
+    render(<PortraitFrame guru={photoGuru} size={72} />);
+    const img = screen.getByRole('img', { name: '워런 버핏' });
+    expect(img.style.filter).toContain('grayscale(1)');
+    const tint = screen.getByTestId('portrait-tint');
+    expect(tint.style.mixBlendMode).toBe('color');
+    expect(screen.getByTestId('portrait-frame').getAttribute('title')).toContain('Public Domain');
+  });
+
+  it('실사 사진 로드 실패 → 같은 슬롯 안에서 엠블럼으로 바뀌고 틴트는 사라진다', () => {
+    render(<PortraitFrame guru={photoGuru} size={72} />);
+    fireEvent.error(screen.getByRole('img', { name: '워런 버핏' }));
+    const frame = screen.getByTestId('portrait-frame');
+    expect(frame.dataset.variant).toBe('emblem');
+    expect(screen.queryByTestId('portrait-tint')).toBeNull();
+    expect(screen.getByTestId('pixel-emblem')).toBeTruthy();
+    expect(screen.getByTestId('portrait-scanlines')).toBeTruthy();
+    expect(frame.style.width).toBe('72px');
   });
 });
 
