@@ -322,5 +322,6 @@ describe('UI: 도감 필터 · 랭킹', () => {
     fireEvent.click(screen.getByRole('tab', { name: /운용 규모 TOP/ }));
     expect(screen.getAllByTestId('ranking-row')[0].textContent).toContain('시타델');
     expect(screen.getByLabelText('1위 GOLD 메달')).toBeTruthy();
+    expect(screen.getByTestId('ranking-trophy').getAttribute('src')).toBe('/portraits/bonus-ranking-trophy.png');
   });
 });

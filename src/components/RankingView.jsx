@@ -11,6 +11,7 @@ import { guruFamily } from '../lib/guruFamily.js';
 import { formatUsdKr, shortDateKr } from '../lib/krFormat.js';
 import { quarterLabelKr, periodQuarter } from '../lib/consensus.js';
 import { navigate } from '../lib/router.js';
+import { BONUS_ART } from '../data/guruPortraits.js';
 
 const MEDAL = {
   1: { bg: '#FACC15', fg: '#18181B', label: 'GOLD' },
@@ -97,6 +98,18 @@ export function RankingView({ data, initialTab = 'latest', initialStyle = 'all' 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-5">
       <header className="text-center space-y-2">
+        <img
+          src={BONUS_ART.trophy}
+          alt=""
+          aria-hidden="true"
+          width={88}
+          height={88}
+          className="mx-auto w-[72px] h-[72px] md:w-[88px] md:h-[88px] rounded-xl border-2 border-[#18181B] shadow-[3px_3px_0_#18181B] object-cover"
+          data-testid="ranking-trophy"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
           <Icon name="trophy" size={13} />
           <span className="font-arcade text-[11px]">HIGH SCORE</span>

@@ -56,6 +56,13 @@
 - **실사 초상 9명은 운영자가 확인한 Commons 목록을 그대로 등록했다** (2026-12-12). 작업 샌드박스에서는 commons.wikimedia.org·upload.wikimedia.org에 접속할 수 없어(대조용 `File:Example.jpg`도 응답 없음) 경로·라이선스를 이쪽에서 다시 대조하지는 못했다. 경로가 틀리면 해당 구루만 엠블럼으로 바뀌므로 화면이 깨지지는 않는다. 나머지 구루·기관은 엠블럼이다.
 - 샌드박스에서 Google Fonts·jsDelivr에 접속할 수 없어 스크린샷은 Silkscreen/Pretendard 대신 시스템 모노스페이스·고딕 fallback으로 찍혔다. 실서비스(브라우저)에서는 CDN에서 정상 로드된다.
 
+## 실동기화 실패 기록 (2026-12-12, Sync SEC 13F #2 run 48897936548 · #3 run 48906894573)
+
+- 두 번 모두 SEC 수집·검증은 통과했고(#3: 46/46, 초대형 6곳 cap 적용, CUSIP 935건 변환), **첫 DB 쓰기**인 `cusip_ticker_map` upsert 에서 `value too long for type character varying(10)` 으로 멈췄다.
+- 원인: OpenFIGI `exchCode` 가 10자를 넘는 레코드가 있는데 `cusip_ticker_map.exch_code` 가 `VARCHAR(10)`.
+- 조치: `20261214000000_widen_exch_code_v6.sql` 로 `VARCHAR(40)` 으로 늘림(길이만 늘리는 비파괴 변경, Site Practice 에 적용 완료) + `openfigi.js` 에서 exch_code·security_type 을 컬럼 길이에 맞추고 12자 형식이 아닌 FIGI 는 버림. PGlite 회귀 테스트로 실패 재현 → 수정 확인.
+- 영향: 보유 종목·구루 테이블은 바뀌지 않았다(SEC 행 0건 그대로). upsert 가 묶음 단위라 실패 전까지의 CUSIP 캐시 2,500건은 저장돼 있어 다음 실행이 빨라진다.
+
 ## v6 한계
 
 - **기관 후보 검증 방식**: EDGAR 회사명 검색 페이지(`cgi-bin/browse-edgar`)는 자동 조회가 막혀 있어(robots), 후보 CIK를 SEC 공시 색인에서 찾은 뒤 `data.sec.gov/submissions` 의 `name` 과 2026년 13F-HR 제출 기록으로 확인했다. 13곳 모두 통과. 실행 시에도 `secNameIncludes` 로 다시 검사하므로 이름이 다르면 DB 쓰기 전에 멈춘다.

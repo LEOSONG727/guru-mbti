@@ -105,9 +105,13 @@ const PHOTO_IDS = ['warren-buffett', 'cathie-wood', 'ray-dalio', 'bill-ackman', 
 const EMBLEM_IDS = ['nps', 'bill-gates', 'andreas-halvorsen', 'philippe-laffont', 'brad-gerstner'];
 
 describe('실사 초상 9명 (운영자 확인 Commons 목록)', () => {
-  it('9명 모두 사진을 쓰고, 기존 기관 엠블럼 5개는 그대로 유지된다', () => {
-    for (const id of PHOTO_IDS) expect(portraitFor({ id }).photoUrl, id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^\s()[\]]+$/);
-    for (const id of EMBLEM_IDS) expect(portraitFor({ id }).photoUrl, id).toBeNull();
+  it('Commons 9명 항목은 검증을 통과한 채 보존되고, 화면에는 로컬 일러스트(/portraits/<id>.png)가 우선한다 (v6.1)', () => {
+    for (const id of PHOTO_IDS) {
+      expect(GURU_PORTRAITS[id].photoUrl, id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/[^\s()[\]]+$/);
+      expect(validatePortraitEntry(GURU_PORTRAITS[id]).usePhoto, id).toBe(true);
+      expect(portraitFor({ id })).toMatchObject({ kind: 'local', src: `/portraits/${id}.png`, credit: null });
+    }
+    for (const id of EMBLEM_IDS) expect(portraitFor({ id }).kind, id).toBe('local');
     expect(Object.keys(GURU_PORTRAITS)).toHaveLength(14);
   });
 
@@ -118,12 +122,20 @@ describe('실사 초상 9명 (운영자 확인 Commons 목록)', () => {
     }
   });
 
-  it('출처 표기 한 줄: 작가 · 라이선스 · Wikimedia Commons', () => {
+  it('출처 표기 한 줄: Commons 실사를 실제로 쓰는 구루(로컬 초상 없음)에만 그린다', () => {
     expect(creditLine(GURU_PORTRAITS['cathie-wood'].credit)).toBe('사진: Steve Jurvetson · CC BY 2.0 · Wikimedia Commons');
-    render(<PortraitCredit guru={{ id: 'david-tepper', nameKr: '데이비드 테퍼' }} />);
-    const link = screen.getByRole('link');
-    expect(link.getAttribute('href')).toBe('https://commons.wikimedia.org/wiki/File:David_Tepper_01.jpg');
-    expect(link.textContent).toContain('CC BY-SA 3.0');
+    // 로컬 일러스트를 쓰는 테퍼는 사진 출처 표기가 필요 없다
+    const { container } = render(<PortraitCredit guru={{ id: 'david-tepper', nameKr: '데이비드 테퍼' }} />);
+    expect(container.innerHTML).toBe('');
+    GURU_PORTRAITS['commons-only'] = { ...GURU_PORTRAITS['david-tepper'] };
+    try {
+      render(<PortraitCredit guru={{ id: 'commons-only', nameKr: '테스트' }} />);
+      const link = screen.getByRole('link');
+      expect(link.getAttribute('href')).toBe('https://commons.wikimedia.org/wiki/File:David_Tepper_01.jpg');
+      expect(link.textContent).toContain('CC BY-SA 3.0');
+    } finally {
+      delete GURU_PORTRAITS['commons-only'];
+    }
   });
 
   it('엠블럼 구루는 출처 표기를 그리지 않는다', () => {
@@ -134,19 +146,18 @@ describe('실사 초상 9명 (운영자 확인 Commons 목록)', () => {
 
 describe('캐릭터 선택창 통일 프레임', () => {
   const photoGuru = { id: 'warren-buffett', nameKr: '워런 버핏', category: 'guru', mbtiType: 'ISTJ' };
-  const emblemGuru = { id: 'nps', nameKr: '국민연금', category: 'institution' };
 
   it('사진·픽셀 캐릭터 슬롯이 같은 크기·테두리·스캔라인을 가진다', () => {
     render(
       <>
         <PortraitFrame guru={photoGuru} size={72} />
-        <PortraitFrame guru={emblemGuru} size={72} />
+        <PortraitFrame guru={{ id: 'lee-ainslie', nameKr: '리 에인슬리' }} size={72} />
       </>,
     );
     const [photo, character] = screen.getAllByTestId('portrait-frame');
-    expect(photo.dataset.variant).toBe('photo');
-    expect(character.dataset.variant).toBe('character');
-    expect(character.querySelector('[data-testid=pixel-character]').dataset.character).toBe('nps');
+    expect(photo.dataset.variant).toBe('portrait');
+    expect(character.dataset.variant).toBe('character'); // 로컬 초상이 없는 레거시 구루
+    expect(character.querySelector('[data-testid=pixel-character]').dataset.character).toBe('lee-ainslie');
     for (const f of [photo, character]) {
       expect(f.style.width).toBe('72px');
       expect(f.style.height).toBe('72px');
@@ -155,13 +166,23 @@ describe('캐릭터 선택창 통일 프레임', () => {
     }
   });
 
-  it('사진은 흑백 고대비 + 성향 컬러 틴트로 엠블럼과 같은 색 계열에 맞춘다', () => {
+  it('일러스트 초상은 필터·틴트 없이 원본 컬러, Commons 실사만 듀오톤', () => {
     render(<PortraitFrame guru={photoGuru} size={72} />);
     const img = screen.getByRole('img', { name: '워런 버핏' });
-    expect(img.style.filter).toContain('grayscale(1)');
-    const tint = screen.getByTestId('portrait-tint');
-    expect(tint.style.mixBlendMode).toBe('color');
-    expect(screen.getByTestId('portrait-frame').getAttribute('title')).toContain('Public Domain');
+    expect(img.getAttribute('src')).toBe('/portraits/warren-buffett.png');
+    expect(img.style.filter).toBe('');
+    expect(screen.queryByTestId('portrait-tint')).toBeNull();
+    expect(screen.getByTestId('portrait-frame').getAttribute('title')).toBeNull();
+    cleanup();
+    GURU_PORTRAITS['commons-only'] = { ...GURU_PORTRAITS['warren-buffett'] };
+    try {
+      render(<PortraitFrame guru={{ id: 'commons-only', nameKr: '실사' }} size={72} />);
+      expect(screen.getByRole('img', { name: '실사' }).style.filter).toContain('grayscale(1)');
+      expect(screen.getByTestId('portrait-tint').style.mixBlendMode).toBe('color');
+      expect(screen.getByTestId('portrait-frame').getAttribute('title')).toContain('Public Domain');
+    } finally {
+      delete GURU_PORTRAITS['commons-only'];
+    }
   });
 
   it('실사 사진 로드 실패 → 같은 슬롯 안에서 그 구루 전용 픽셀 캐릭터로 바뀌고 틴트는 사라진다', () => {

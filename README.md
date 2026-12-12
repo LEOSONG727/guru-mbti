@@ -61,6 +61,12 @@ npm run verify          # lint + test + build 한 번에
 Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"오프라인 샘플 데이터 표시 중"** 배너와 원인이 표시되고, 일부 구루의 정적 샘플만 보여줍니다. 이 샘플은 별도 chunk로 분리되어 정상 운영 시에는 다운로드되지 않습니다.
 
 
+## v6.1: 일러스트 초상 46장
+
+- `public/portraits/<guru_id>.png` (256×256) 46장을 1순위로 그린다 — 원본 컬러 그대로(필터·틴트 없음), 굵은 잉크 테두리 + 은은한 스캔라인만 유지. 로드에 실패할 때만 같은 슬롯에서 그 구루 전용 SVG 픽셀 캐릭터로 바뀐다. 로컬 초상이 없는 레거시 구루는 픽셀 캐릭터.
+- 보너스: `bonus-ranking-trophy.png` 는 RANKING 상단, `bonus-mbti-mascot.png` 는 홈의 MBTI 시작 배너와 컨센서스의 MBTI 버튼.
+- Commons 실사 9명 항목(`GURU_PORTRAITS`)은 검증 데이터로 남아 있고, 로컬 초상이 없는 구루에만 듀오톤으로 쓰인다.
+
 ## v6: 아케이드 완성판 (픽셀 캐릭터 · 기관 확장 · 중첩 필터 · RANKING)
 
 - **픽셀 캐릭터** (`src/data/pixelCharacters.js`, `src/components/GuruPixelCharacters.jsx`): 46곳 전원 1:1 전용 24×24 멀티컬러 RPG 초상(눈·표정·모자/헤어·소품, 성향 컬러 포인트, `#18181B` 자동 아웃라인, `shape-rendering="crispEdges"`). 예: 국민연금=황금 왕관 수호기사, 마이클 버리=붉은 바이저 후드 탐정, 드러켄밀러=번개 지팡이 마법사. 실사 9명은 듀오톤 사진을 그대로 쓰고, 사진 로드 실패 시 그 구루 전용 캐릭터로 바뀐다. 카드·버튼 hover 시 2px 아이들 바운스(`prefers-reduced-motion` 존중).

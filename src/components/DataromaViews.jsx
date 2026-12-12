@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 import React, { useEffect, useMemo, useState } from 'react';
 import { PortraitFrame } from './Portrait.jsx';
+import { BONUS_ART } from '../data/guruPortraits.js';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, SecTrustBadge } from './ui.jsx';
 import { formatUsdKr, buildGuruSummary, isUnmappedCusip } from '../lib/krFormat.js';
 import {
@@ -294,7 +295,7 @@ export function ConsensusView({ data, theme, savedMbti, initialNps = 'all' }) {
           className="arcade-btn shrink-0 !justify-start gap-3 px-4 py-3 text-left text-white"
           style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accent2})` }}
         >
-          <span className="text-2xl">🧬</span>
+          <img src={BONUS_ART.mascot} alt="" aria-hidden="true" width={40} height={40} className="w-10 h-10 shrink-0 rounded-md border-2 border-white/80 object-cover" />
           <span>
             <span className="block text-[11px] font-bold text-white/70">{savedMbti ? `내 유형 ${savedMbti}` : '2분 투자성향 테스트'}</span>
             <span className="block text-[14px] font-extrabold">{savedMbti ? '나와 닮은 구루 보기' : '나는 어떤 구루와 닮았을까?'}</span>
