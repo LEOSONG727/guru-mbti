@@ -61,6 +61,12 @@ npm run verify          # lint + test + build 한 번에
 Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"오프라인 샘플 데이터 표시 중"** 배너와 원인이 표시되고, 일부 구루의 정적 샘플만 보여줍니다. 이 샘플은 별도 chunk로 분리되어 정상 운영 시에는 다운로드되지 않습니다.
 
 
+## 도메인
+
+- 대표 주소: **https://13farcade.com** (Vercel 구매·연결, Vercel DNS, SSL 자동 갱신). `guru-mbti.vercel.app` 도 같은 배포를 보여주지만 canonical·OG·공유 링크·공유 이미지 워터마크는 모두 대표 주소(`src/lib/site.js`)로 나간다.
+- 공유 카드: `index.html` 의 Open Graph / Twitter 메타태그 + `public/og-image.png`(1200×630). `public/robots.txt`, `public/sitemap.xml`.
+- Supabase Auth 의 Site URL / Redirect URLs 에 `https://13farcade.com` 을 등록해야 소셜 로그인이 새 주소로 돌아온다.
+
 ## v7: 최종 폴리싱
 
 - **SEC 13F 전용**: 프런트는 `guru_portfolios` 를 `source=eq.sec` 로만 받고, SEC 행이 없는 옛 Dataroma 구루는 데이터셋에서 통째로 뺀다(도감 "구 데이터" 토글·배지·검색 노출 모두 제거). DB 의 옛 행은 지우지 않았다.

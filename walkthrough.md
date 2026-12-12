@@ -100,7 +100,7 @@
    * 마인드닷 서비스로 돌아가는 이동 링크를 수정하려면 `VITE_MIND_DOT_URL` 환경 변수를 사용하세요 (기본값: `https://mind-dot.vercel.app`).
 2. **Redirect URLs 추가 (소셜 로그인용)**:
    * **Supabase 대시보드 -> Authentication -> URL Configuration -> Redirect URLs**에 `http://localhost:5173` 외에 배포 및 테스트용 주소들을 등록합니다.
-   * 특히 Vercel 임시 도메인 연동을 위해 **와일드카드 패턴**(`https://*.vercel.app`, `https://*.vercel.app/**`, `https://guru-mbti.vercel.app/**`)을 등록해 주어야 소셜 로그인 성공 시 튕기지 않고 정상적으로 리포트 화면으로 복귀합니다.
+   * 특히 Vercel 임시 도메인 연동을 위해 **와일드카드 패턴**(`https://13farcade.com/**`, `https://*.vercel.app`, `https://*.vercel.app/**`, `https://guru-mbti.vercel.app/**`)을 등록해 주어야 소셜 로그인 성공 시 튕기지 않고 정상적으로 리포트 화면으로 복귀합니다.
 
 ### 3. Dataroma 실시간 데이터 스키마 및 크롤러 연동 가이드
 1. **Dataroma용 테이블 스키마 생성**:
