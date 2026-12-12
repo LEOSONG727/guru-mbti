@@ -39,6 +39,12 @@ function isFresh(entry, now) {
  * @param deps.sleep
  * @returns resolve(cusips) => { map: Map<cusip, row>, newRows: Array, requested: number, cacheHits: number }
  */
+// cusip_ticker_map 문자열 컬럼 길이 (supabase/migrations, v6 hotfix 기준).
+// 한 행이라도 넘치면 upsert 전체가 실패해 동기화가 멈추므로 쓰기 전에 맞춘다.
+// (ticker 는 normalizeFigiTicker 가 10자 이하만 통과시키고, figi 는 12자 형식만 받는다)
+export const COLUMN_LIMITS = { exch_code: 40, security_type: 60 };
+const clip = (v, n) => (v ? String(v).slice(0, n) : null);
+
 export function createCusipResolver({ fetchImpl = globalThis.fetch, apiKey = null, cache = null, sleep, logger = console, now = Date.now }) {
   const { batchSize, minIntervalMs } = openFigiLimits(apiKey);
   const wait = sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
@@ -86,9 +92,9 @@ export function createCusipResolver({ fetchImpl = globalThis.fetch, apiKey = nul
           cusip,
           ticker,
           name: rec?.name || null,
-          exch_code: rec?.exchCode || null,
-          security_type: rec?.securityType2 || rec?.securityType || null,
-          figi: rec?.figi || null,
+          exch_code: clip(rec?.exchCode, COLUMN_LIMITS.exch_code),
+          security_type: clip(rec?.securityType2 || rec?.securityType, COLUMN_LIMITS.security_type),
+          figi: /^[A-Z0-9]{12}$/.test(rec?.figi || '') ? rec.figi : null,
           resolved: Boolean(ticker),
           source: 'openfigi',
           mapped_at: new Date(t).toISOString(),

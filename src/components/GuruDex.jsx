@@ -4,6 +4,7 @@
 import React, { useMemo, useState } from 'react';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, SecTrustBadge, LegacyBadge, StaleBadge } from './ui.jsx';
 import { PortraitFrame } from './Portrait.jsx';
+import { BONUS_ART } from '../data/guruPortraits.js';
 import { LoadingBlock } from './DataromaViews.jsx';
 import { searchStocks, rankTopNew, rankTopAdd, rankDisputed, quarterLabelKr } from '../lib/consensus.js';
 import { topMoves, dexOneLiner, searchGurus, liveLabel } from '../lib/dex.js';
@@ -399,7 +400,21 @@ export function HomeView({ data, savedMbti }) {
             <span className="font-arcade text-[11px] text-[#FDE68A]">INSERT COIN</span>
           </div>
           <div className="p-5 space-y-3">
-            <h3 className="text-[19px] font-black text-zinc-900 leading-snug">{savedMbti ? `내 유형 ${savedMbti}와 닮은 구루는?` : '나는 어떤 구루와 닮았을까?'}</h3>
+            <div className="flex items-center gap-3">
+              <img
+                src={BONUS_ART.mascot}
+                alt=""
+                aria-hidden="true"
+                width={64}
+                height={64}
+                className="w-16 h-16 shrink-0 rounded-lg border-2 border-[#18181B] object-cover"
+                data-testid="mbti-mascot"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
+              <h3 className="text-[19px] font-black text-zinc-900 leading-snug">{savedMbti ? `내 유형 ${savedMbti}와 닮은 구루는?` : '나는 어떤 구루와 닮았을까?'}</h3>
+            </div>
             <p className="text-[13.5px] text-zinc-600">12문항, 2분이면 끝나요. 같은 성향 구루들이 이번 분기에 담은 종목까지 바로 보여드려요.</p>
             <button onClick={() => navigate('mbti', savedMbti ? ['result'] : [])} className="arcade-btn w-full h-12 bg-[#E11D48] text-white text-[14px]">
               <span className="font-arcade text-[13px]">{savedMbti ? 'CONTINUE' : 'START MBTI'}</span>

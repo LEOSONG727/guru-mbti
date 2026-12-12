@@ -1,5 +1,10 @@
 // ─────────────────────────────────────────────────────────────
-// 구루 초상 · 기관 엠블럼 (캐릭터 선택창 로스터)
+// 구루 초상 (캐릭터 선택창 로스터)
+//
+// v6.1 우선순위:
+//   ① public/portraits/<guru_id>.png — 46곳 전원 일러스트 초상 (선명한 원본 컬러, 필터 없음)
+//   ② (로컬 초상이 없는 구루만) 아래 Wikimedia Commons 실사 — 듀오톤
+//   ③ 이미지가 없거나 로드에 실패하면 그 구루 전용 24×24 SVG 픽셀 캐릭터
 //
 // 실사 초상은 운영자가 Wikimedia Commons 파일 페이지에서 라이선스(퍼블릭 도메인 / CC)를
 // 확인한 항목만 upload.wikimedia.org/wikipedia/commons/ 경로와 credit(작가·라이선스·출처)으로 등록한다.
@@ -132,14 +137,33 @@ export function validatePortraitEntry(entry) {
 }
 
 /** 구루 → 초상 렌더 정보 */
+/** public/portraits/<id>.png 가 있는 46곳 (scripts/sec_gurus_cik.js 와 1:1, 테스트로 검증) */
+export const LOCAL_PORTRAIT_IDS = [
+  'warren-buffett', 'nps', 'cathie-wood', 'michael-burry', 'stanley-druckenmiller', 'bill-ackman', 'ray-dalio',
+  'li-lu', 'terry-smith', 'mohnish-pabrai', 'chuck-akre', 'seth-klarman', 'howard-marks', 'prem-watsa', 'tom-gayner',
+  'glenn-greenberg', 'thomas-russo', 'donald-yacktman', 'joel-greenblatt', 'christopher-hohn', 'nelson-peltz',
+  'daniel-loeb', 'carl-icahn', 'paul-singer', 'chase-coleman', 'stephen-mandel', 'philippe-laffont', 'andreas-halvorsen',
+  'brad-gerstner', 'ken-fisher', 'george-soros', 'david-tepper', 'bill-gates', 'saudi-pif', 'temasek',
+  'harvard-management', 'swiss-national-bank', 'renaissance', 'citadel', 'point72', 'two-sigma', 'millennium',
+  'baillie-gifford', 'situational-awareness', 'dragoneer', 'dell-foundation',
+];
+const LOCAL_SET = new Set(LOCAL_PORTRAIT_IDS);
+const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
+export const localPortraitUrl = (id) => `${BASE}portraits/${id}.png`;
+/** 보너스 아이콘 (RANKING 트로피 · MBTI 마스코트) */
+export const BONUS_ART = { trophy: `${BASE}portraits/bonus-ranking-trophy.png`, mascot: `${BASE}portraits/bonus-mbti-mascot.png` };
+
+/**
+ * 구루 → 초상 렌더 정보
+ * kind: 'local'(일러스트 PNG, 원본 컬러) | 'photo'(Commons 실사, 듀오톤) | null(픽셀 캐릭터)
+ */
 export function portraitFor(guru) {
-  const entry = GURU_PORTRAITS[guru?.id] || {};
+  const id = guru?.id;
+  const entry = GURU_PORTRAITS[id] || {};
   const v = validatePortraitEntry(entry);
+  const initial = String(guru?.nameKr || guru?.nameEn || '?').trim()[0] || '?';
   const emblem = entry.emblem || (guru?.category === 'institution' ? 'building' : 'bust');
-  return {
-    photoUrl: v.usePhoto ? entry.photoUrl : null,
-    credit: v.usePhoto ? entry.credit : null,
-    emblem,
-    initial: String(guru?.nameKr || guru?.nameEn || '?').trim()[0] || '?',
-  };
+  if (LOCAL_SET.has(id)) return { kind: 'local', src: localPortraitUrl(id), photoUrl: null, credit: null, emblem, initial };
+  if (v.usePhoto) return { kind: 'photo', src: entry.photoUrl, photoUrl: entry.photoUrl, credit: entry.credit, emblem, initial };
+  return { kind: null, src: null, photoUrl: null, credit: null, emblem, initial };
 }
