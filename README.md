@@ -61,6 +61,16 @@ npm run verify          # lint + test + build 한 번에
 Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"오프라인 샘플 데이터 표시 중"** 배너와 원인이 표시되고, 일부 구루의 정적 샘플만 보여줍니다. 이 샘플은 별도 chunk로 분리되어 정상 운영 시에는 다운로드되지 않습니다.
 
 
+## v6: 아케이드 완성판 (픽셀 캐릭터 · 기관 확장 · 중첩 필터 · RANKING)
+
+- **픽셀 캐릭터** (`src/data/pixelCharacters.js`, `src/components/GuruPixelCharacters.jsx`): 46곳 전원 1:1 전용 24×24 멀티컬러 RPG 초상(눈·표정·모자/헤어·소품, 성향 컬러 포인트, `#18181B` 자동 아웃라인, `shape-rendering="crispEdges"`). 예: 국민연금=황금 왕관 수호기사, 마이클 버리=붉은 바이저 후드 탐정, 드러켄밀러=번개 지팡이 마법사. 실사 9명은 듀오톤 사진을 그대로 쓰고, 사진 로드 실패 시 그 구루 전용 캐릭터로 바뀐다. 카드·버튼 hover 시 2px 아이들 바운스(`prefers-reduced-motion` 존중).
+- **기관 확장** (`scripts/sec_gurus_cik.js`, 33 → 46곳): SEC submissions API에서 기관명과 2026년 13F-HR 제출을 확인한 13곳 — 사우디 PIF, 테마섹, 하버드 대학기금, 스위스 중앙은행, 르네상스, 시타델, 포인트72, 투시그마, 밀레니엄, 베일리 기포드, 시추에이셔널 어웨어니스, 드래고니어, 마이클 델 재단.
+  - `isBroadQuantOrIndex: true`(시타델·르네상스·포인트72·투시그마·밀레니엄·SNB)는 도감·랭킹·필터·검색에는 나오지만 기본 **거장 확신 매수 컨센서스**에서는 빠진다. 컨센서스 화면의 `초대형 퀀트 포함하기` 토글로 넣을 수 있다.
+  - 같은 6곳은 `holdingsCap: 150`: 평가액 상위 150 포지션 + 그 범위의 전량 매도만 저장한다(보유 종목 수·총액·Top5는 전체 기준). 홈이 모든 보유 행을 한 번에 받기 때문에 수만 행이 늘지 않도록 한 장치다.
+- **성향 × 액션 중첩 필터** (`src/data/guruStyles.js`, `src/lib/filters.js`): 1차 성향·유형 11칩(선택 시 한 줄 설명) AND 2차 이번 분기 액션 6칩(현물 기준, HOLD 제외). `도감 카드` 뷰는 해당 액션이 있는 곳만 남기고 카드 안 종목도 그 액션으로 좁힌다. `액션 모아보기` 뷰는 모든 매수·매도를 한 리스트로(최신 제출 순 / 비중 변화 큰 순). 조합 배지 + 필터 초기화. 최신 공시가 2분기 이상 지난 곳은 "이번 분기 액션"에서 뺀다. URL: `#/gurus?style=sovereign&action=new&view=feed`.
+- **최신 정보 우선**: 홈 상단 `최신 13F 업데이트` 타임라인(제출일 최신 5곳), 도감 기본 정렬 = 최신 제출 순.
+- **RANKING** (`#/ranking`, `src/lib/rankings.js`): 최신 공시 순 · 운용 규모 TOP(1~3위 메달 + QoQ) · 분기 성장률 TOP · 초집중 몰빵 TOP(HP 바) · 신규 매수 활발 TOP(대표 신규 티커 2개). 성향 칩과 중첩, 행 클릭 시 구루 상세. `#/ranking?tab=aum&style=hedge`.
+
 ## v5: 13F ARCADE (레트로 트레이딩 카드 디자인)
 
 - **디자인 시스템** (`src/index.css`): 크림 `#F6F2E9` + 1px 도트 그리드 배경, `.arcade-card`(흰 카드 · `2px solid #18181B` · `4px 4px 0` 하드 섀도), `.arcade-btn`(누르면 `translate(2px,2px)` + 섀도 제거, `aria-pressed/aria-selected` 상태도 눌린 모양), `.font-arcade`(Silkscreen → 모노스페이스 fallback, 영문 라벨 전용), `.font-stat`(모노스페이스 + `tabular-nums`, 숫자·비중·금액·티커 전용). 한글은 Pretendard / Noto Sans KR.

@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // 컨센서스 · 역검색 · 구루 포트폴리오 통계 (순수 함수, 단위 테스트 대상)
 // ─────────────────────────────────────────────────────────────
+import { isBroadQuantOrIndex } from '../data/guruStyles.js';
 import { normalizeChange, KIND, isBuyKind, isSellKind } from './activity.js';
 import { KOREAN_STOCK_META, getStockMeta, normalizeTicker, sectorOf } from '../data/koreanStockMeta.js';
 
@@ -150,10 +151,12 @@ export const optionPositions = (holdings) => holdings.filter((h) => !isStock(h) 
  * "이번 분기" 구루 컨센서스에 쓰는 보유분:
  *  - 현물만 / 기관(국민연금 등)·오래된(stale) 공시 제외
  */
-export function consensusHoldings(holdings, gurusById, { secOnly = holdings.some((h) => h.source === 'sec') } = {}) {
+export function consensusHoldings(holdings, gurusById, { secOnly = holdings.some((h) => h.source === 'sec'), includeBroad = false } = {}) {
   return holdings.filter((h) => {
     const g = gurusById[h.guruId];
     if (secOnly && h.source !== 'sec') return false; // SEC 공식 공시가 있으면 구 데이터(Dataroma)는 집계 제외
+    // v6: 수천 종목을 기계적으로 담는 초대형 퀀트·인덱스형은 기본 "거장 확신 매수" 집계에서 제외
+    if (!includeBroad && isBroadQuantOrIndex(g)) return false;
     return isStock(h) && g?.category !== 'institution' && !g?.isStale && !g?.isLegacy;
   });
 }

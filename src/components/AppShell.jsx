@@ -6,6 +6,7 @@ import { navigate } from '../lib/router.js';
 const NAV = [
   { key: 'home', label: '홈', icon: 'home', match: ['home'] },
   { key: 'gurus', label: '구루 도감', icon: 'users', match: ['gurus', 'guru'] },
+  { key: 'ranking', label: '전체 순위', arcade: 'RANKING', icon: 'trophy', match: ['ranking'] },
   { key: 'consensus', label: '컨센서스', icon: 'bar-chart', match: ['consensus'] },
   { key: 'search', label: '종목 검색', icon: 'search', match: ['search', 'stock'] },
   { key: 'feed', label: '13F 피드', icon: 'list', match: ['feed'] },
@@ -43,7 +44,8 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
                   className={`flex items-center gap-1.5 h-9 px-3 rounded-lg border-2 transition ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-[#18181B]'}`}
                 >
                   <Icon name={n.icon} size={14} />
-                  {n.label}
+                  {n.arcade && <span className="font-arcade text-[11px]">{n.arcade}</span>}
+                  {n.arcade ? <span className="hidden lg:inline">({n.label})</span> : n.label}
                 </button>
               );
             })}
@@ -77,7 +79,8 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
               className={`shrink-0 flex items-center gap-1 px-3 h-8 rounded-lg border-2 ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600'}`}
             >
               <Icon name={n.icon} size={13} />
-              {n.label}
+              {n.arcade && <span className="font-arcade text-[10.5px]">{n.arcade}</span>}
+              {n.arcade ? null : n.label}
             </button>
           );
         })}

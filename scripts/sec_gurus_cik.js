@@ -3,8 +3,12 @@
 //
 // secNameIncludes: SEC submissions 응답의 실제 `name` 에 반드시 포함돼야 하는 키워드.
 //   sync 시 (dry_run 포함) 자동 검증하며, 불일치가 하나라도 있으면 DB 쓰기 전에 중단한다.
-// 아래 33개 CIK 는 2026-12-11 SEC submissions API 의 name 으로 직접 확인했다.
+// 아래 33개 CIK 는 2026-12-11, v6 추가 14개는 2026-12-12 SEC submissions API 의 name 과
+// 2026년 13F-HR 제출 기록으로 직접 확인했다.
 // category: 'guru'(개인 운용역 중심) | 'institution'(연기금 등, 구루 컨센서스 집계에서 제외)
+// isBroadQuantOrIndex: 수천 종목을 기계적으로 담는 초대형 퀀트·인덱스형. 도감·랭킹·검색에는 보이지만
+//   기본 "거장 확신 매수 컨센서스" 에서는 제외(토글로 포함 가능).
+// holdingsCap: 저장 행 수 제한 (평가액 상위 N + 그 범위의 전량 매도). 보유 종목 수·총액·Top5는 전체 기준.
 // ─────────────────────────────────────────────────────────────
 
 export const SEC_GURUS = [
@@ -83,6 +87,44 @@ export const SEC_GURUS = [
     description: '위기 국면의 부실자산·주식을 과감하게 사들이는 역발상 매크로 투자자입니다.' },
   { id: 'bill-gates', cik: '0001166559', secNameIncludes: ['GATES FOUNDATION'], nameEn: 'Bill Gates', nameKr: '빌 게이츠 재단', firm: 'Gates Foundation Trust', category: 'institution',
     description: '빌 & 멀린다 게이츠 재단 신탁의 미국 주식 보유분입니다.' },
+
+  // ── v6: 국부펀드 · 연기금 · 대학기금 (2026-12-12 확인) ──
+  { id: 'saudi-pif', cik: '0001767640', secNameIncludes: ['PUBLIC INVESTMENT FUND'], nameEn: 'Public Investment Fund', nameKr: '사우디 국부펀드 (PIF)', firm: 'Public Investment Fund', category: 'institution',
+    description: '사우디아라비아 국부펀드. 소수 대형주·성장주에 굵직하게 투자합니다.' },
+  { id: 'temasek', cik: '0001021944', secNameIncludes: ['TEMASEK HOLDINGS'], nameEn: 'Temasek Holdings', nameKr: '테마섹', firm: 'Temasek Holdings (Private) Ltd', category: 'institution',
+    description: '싱가포르 정부 투자회사. 금융·기술·헬스케어 중심의 장기 투자자입니다.' },
+  { id: 'harvard-management', cik: '0001082621', secNameIncludes: ['HARVARD MANAGEMENT'], nameEn: 'Harvard Management Company', nameKr: '하버드 대학기금', firm: 'Harvard Management Co', category: 'institution',
+    description: '하버드 대학 기금 운용사의 미국 상장주식 보유분입니다.' },
+  { id: 'swiss-national-bank', cik: '0001582202', secNameIncludes: ['SWISS NATIONAL BANK'], nameEn: 'Swiss National Bank', nameKr: '스위스 중앙은행 (SNB)', firm: 'Swiss National Bank', category: 'institution',
+    isBroadQuantOrIndex: true, holdingsCap: 150,
+    description: '외환보유액 일부를 미국 주식 지수에 가깝게 분산 투자하는 중앙은행입니다.' },
+
+  // ── v6: 퀀트 · 멀티스트래티지 (초대형, 기본 컨센서스 제외) ──
+  { id: 'renaissance', cik: '0001037389', secNameIncludes: ['RENAISSANCE TECHNOLOGIES'], nameEn: 'Jim Simons (Renaissance)', nameKr: '르네상스 테크놀로지스', firm: 'Renaissance Technologies', category: 'guru',
+    isBroadQuantOrIndex: true, holdingsCap: 150,
+    description: '짐 사이먼스가 세운 전설적 퀀트 펀드. 수학·통계 모델로 수천 종목을 기계적으로 매매합니다.' },
+  { id: 'citadel', cik: '0001423053', secNameIncludes: ['CITADEL ADVISORS'], nameEn: 'Ken Griffin (Citadel)', nameKr: '시타델', firm: 'Citadel Advisors', category: 'guru',
+    isBroadQuantOrIndex: true, holdingsCap: 150,
+    description: '켄 그리핀의 멀티스트래티지 헤지펀드. 수많은 운용팀이 시장 중립 전략을 돌립니다.' },
+  { id: 'point72', cik: '0001603466', secNameIncludes: ['POINT72'], nameEn: 'Steve Cohen (Point72)', nameKr: '포인트72 (스티브 코헨)', firm: 'Point72 Asset Management', category: 'guru',
+    isBroadQuantOrIndex: true, holdingsCap: 150,
+    description: '스티브 코헨의 멀티매니저 헤지펀드. 펀더멘털 롱숏과 퀀트를 함께 운용합니다.' },
+  { id: 'two-sigma', cik: '0001179392', secNameIncludes: ['TWO SIGMA INVESTMENTS'], nameEn: 'Two Sigma', nameKr: '투시그마', firm: 'Two Sigma Investments', category: 'guru',
+    isBroadQuantOrIndex: true, holdingsCap: 150,
+    description: '데이터·머신러닝 기반의 대형 퀀트 펀드입니다.' },
+  { id: 'millennium', cik: '0001273087', secNameIncludes: ['MILLENNIUM MANAGEMENT'], nameEn: 'Izzy Englander (Millennium)', nameKr: '밀레니엄', firm: 'Millennium Management', category: 'guru',
+    isBroadQuantOrIndex: true, holdingsCap: 150,
+    description: '이스라엘 잉글랜더의 멀티매니저 헤지펀드. 수백 개 팀이 시장 중립 전략을 운용합니다.' },
+
+  // ── v6: 글로벌 테크 · AI · 패밀리 오피스 ──
+  { id: 'baillie-gifford', cik: '0001088875', secNameIncludes: ['BAILLIE GIFFORD'], nameEn: 'Baillie Gifford', nameKr: '베일리 기포드', firm: 'Baillie Gifford & Co', category: 'guru',
+    description: '테슬라·엔비디아 초기 투자로 유명한 영국의 초장기 성장주 운용사입니다.' },
+  { id: 'situational-awareness', cik: '0002045724', secNameIncludes: ['SITUATIONAL AWARENESS'], nameEn: 'Leopold Aschenbrenner', nameKr: '레오폴드 아셴브레너', firm: 'Situational Awareness LP', category: 'guru',
+    description: '전 OpenAI 연구원이 세운 AI 특화 헤지펀드. 반도체·전력·AI 인프라에 집중합니다.' },
+  { id: 'dragoneer', cik: '0001602189', secNameIncludes: ['DRAGONEER'], nameEn: 'Marc Stad (Dragoneer)', nameKr: '드래고니어', firm: 'Dragoneer Investment Group', category: 'guru',
+    description: '비상장·상장 테크 성장 기업에 집중 투자하는 샌프란시스코의 성장 투자사입니다.' },
+  { id: 'dell-foundation', cik: '0001599858', secNameIncludes: ['DELL FOUNDATION'], nameEn: 'Michael & Susan Dell Foundation', nameKr: '마이클 델 재단', firm: 'Michael & Susan Dell Foundation (DFO)', category: 'institution',
+    description: '마이클 델 가문 재단의 13F 보유분입니다 (운용: 델 패밀리 오피스 DFO Management).' },
 ];
 
 export function getSecGuru(id) {

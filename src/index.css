@@ -121,3 +121,17 @@
   animation: slideInLeft 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+
+/* v6 픽셀 캐릭터 아이들 바운스: 카드/버튼(.group) hover 시 1~2px 통통 */
+@keyframes pixelBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.group:hover .pixel-bounce,
+.group:focus-visible .pixel-bounce {
+  animation: pixelBounce 0.5s steps(2, jump-none) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .pixel-bounce,
+  .group:focus-visible .pixel-bounce { animation: none; }
+}

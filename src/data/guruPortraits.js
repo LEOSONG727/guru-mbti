@@ -5,7 +5,8 @@
 // 확인한 항목만 upload.wikimedia.org/wikipedia/commons/ 경로와 credit(작가·라이선스·출처)으로 등록한다.
 // (아래 9명: 운영자 확인 목록, 2026-12-12 등록)
 // CC BY / BY-SA 는 출처 표기가 의무이므로 credit 이 없으면 사진을 쓰지 않는다(validatePortraitEntry).
-// 사진이 없거나 로드에 실패하면 성향 컬러의 레트로 픽셀 엠블럼으로 자동 전환된다.
+// 사진이 없거나 로드에 실패하면 그 구루 전용 24×24 픽셀 캐릭터(src/data/pixelCharacters.js)로 자동 전환된다.
+// (emblem 필드는 v5 호환용으로만 남아 있다)
 // ─────────────────────────────────────────────────────────────
 
 /** 엠블럼 종류: bust(인물 실루엣) · building(연기금·재단) · shield(수비형 펀드) · rocket(성장 펀드) · mountain(고도계) */
