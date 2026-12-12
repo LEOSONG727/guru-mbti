@@ -7,7 +7,9 @@ import { PortraitFrame } from './Portrait.jsx';
 import { LoadingBlock } from './DataromaViews.jsx';
 import { searchStocks, rankTopNew, rankTopAdd, rankDisputed, quarterLabelKr } from '../lib/consensus.js';
 import { topMoves, dexOneLiner, searchGurus, liveLabel } from '../lib/dex.js';
-import { guruFamily, guruClassTitle, concentrationSegments, FAMILIES, FAMILY_ORDER } from '../lib/guruFamily.js';
+import { guruFamily, guruClassTitle, concentrationSegments } from '../lib/guruFamily.js';
+import { filterDex, buildActionFeed, styleDef, actionLabel } from '../lib/filters.js';
+import { StyleChips, ActionChips, ComboBar, ActionFeed, LatestTimeline } from './ArcadeFilters.jsx';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { navigate } from '../lib/router.js';
@@ -91,7 +93,7 @@ function HeroSearch({ data }) {
       </div>
       <div className="flex flex-wrap justify-center gap-2.5 max-w-[800px] mx-auto">
         {quick.map((g) => (
-          <button key={g.id} onClick={() => navigate('guru', [g.id])} className="arcade-btn bg-white pl-1 pr-3 h-10 text-[13px] text-zinc-900">
+          <button key={g.id} onClick={() => navigate('guru', [g.id])} className="group arcade-btn bg-white pl-1 pr-3 h-10 text-[13px] text-zinc-900">
             <PortraitFrame guru={g} size={28} showInitial={false} className="!rounded-[4px]" />
             {g.nameKr}
           </button>
@@ -206,13 +208,16 @@ function MoveRow({ h }) {
   );
 }
 
-export function GuruDexCard({ guru, holdings }) {
+const sortForAction = (a, b) => (b.kind === 'new') - (a.kind === 'new') || (b.weight || (b.prevValueUsd || 0) / 1e12) - (a.weight || (a.prevValueUsd || 0) / 1e12);
+
+export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = null }) {
   const [side, setSide] = useState('buys');
   const fam = guruFamily(guru);
   const moves = useMemo(() => topMoves(holdings, 3), [holdings]);
-  const list = moves[side];
+  const filtered = useMemo(() => (matched ? [...matched].sort(sortForAction) : null), [matched]);
+  const list = filtered ? filtered.slice(0, 3) : moves[side];
   return (
-    <article className="arcade-card overflow-hidden flex flex-col" data-testid="dex-card">
+    <article className="group arcade-card overflow-hidden flex flex-col" data-testid="dex-card">
       <div className="flex items-center justify-between px-4 h-9 border-b-2 border-[#18181B]" style={{ background: fam.color }}>
         <span className="text-[12.5px] font-black tracking-tight" style={{ color: fam.onColor || '#fff' }}>{guruClassTitle(guru)}</span>
         {guru.category !== 'institution' && guru.mbtiType ? <span className="font-arcade text-[11px]" style={{ color: fam.onColor || '#fff' }}>{guru.mbtiType}</span> : <span className="font-arcade text-[11px]" style={{ color: fam.onColor || '#fff' }}>FUND</span>}
@@ -232,6 +237,12 @@ export function GuruDexCard({ guru, holdings }) {
         </header>
         <SegmentGauge value={guru.top5Weight} color={fam.color} />
         <p className="text-[13px] font-semibold text-zinc-700 leading-snug">{dexOneLiner(guru, holdings)}</p>
+        {filtered ? (
+          <div className="flex items-center justify-between h-9 px-3 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1]" data-testid="card-action-filter">
+            <span className="text-[12.5px] font-extrabold text-zinc-800">{actionLabel(actionFilter)}</span>
+            <span className="font-stat text-[12.5px] font-black text-zinc-900">{filtered.length}건</span>
+          </div>
+        ) : (
         <div className="grid grid-cols-2 gap-2" role="tablist">
           {[
             ['buys', 'TOP 3 매수', moves.buyCount, 'bg-[#FFE4E6] text-rose-700'],
@@ -242,11 +253,13 @@ export function GuruDexCard({ guru, holdings }) {
             </button>
           ))}
         </div>
+        )}
         <ul className="space-y-2 min-h-[86px]">
           {list.map((h) => (
             <MoveRow key={`${h.ticker}-${h.positionType}`} h={h} />
           ))}
           {list.length === 0 && <li className="text-[12.5px] text-zinc-500 py-2">이번 분기 {side === 'buys' ? '매수' : '매도'} 내역이 없어요.</li>}
+          {filtered && filtered.length > 3 && <li className="text-[12px] font-bold text-zinc-600">외 {filtered.length - 3}건 — 카드 열기에서 전체 보기</li>}
         </ul>
         <button onClick={() => navigate('guru', [guru.id])} className="arcade-btn mt-auto h-10 bg-[#18181B] text-white text-[13px]">
           카드 열기 <Icon name="arrow-right" size={14} />
@@ -256,68 +269,105 @@ export function GuruDexCard({ guru, holdings }) {
   );
 }
 
-export function GuruDexGrid({ data, initialFamily = '', limit = 9, title = 'SELECT GURU', showLegacyToggle = true }) {
-  const [family, setFamily] = useState(initialFamily);
+export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', showLegacyToggle = true, initialStyle = 'all', initialAction = 'all', initialView = 'cards' }) {
+  const [style, setStyle] = useState(initialStyle);
+  const [action, setAction] = useState(initialAction);
+  const [view, setView] = useState(initialView);
+  const [sort, setSort] = useState('latest');
   const [showAll, setShowAll] = useState(false);
   const [showLegacy, setShowLegacy] = useState(false);
-  const all = useMemo(
-    () =>
-      data.gurus
-        .filter((g) => !family || guruFamily(g).key === family)
-        .sort((a, b) => (a.isLegacy - b.isLegacy) || (a.isStale - b.isStale) || (b.portfolioValueUsd || 0) - (a.portfolioValueUsd || 0) || (data.holdingsByGuru[b.id]?.length || 0) - (data.holdingsByGuru[a.id]?.length || 0)),
-    [data, family],
-  );
-  const current = all.filter((g) => !g.isLegacy);
-  const legacy = all.filter((g) => g.isLegacy);
+  const results = useMemo(() => filterDex(data, { style, action, sort }), [data, style, action, sort]);
+  const current = results.filter((r) => !r.guru.isLegacy);
+  const legacy = style === 'all' && action === 'all' ? results.filter((r) => r.guru.isLegacy) : [];
   const shown = showAll ? current : current.slice(0, limit);
+  const feedCount = useMemo(() => (view === 'feed' ? buildActionFeed(data, { style, action }).length : 0), [data, style, action, view]);
+  const reset = () => {
+    setStyle('all');
+    setAction('all');
+  };
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-4" id="dex">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
         <div>
           <h2 className="font-arcade text-[22px] md:text-[26px] text-zinc-900 leading-none">{title}</h2>
-          <p className="text-[13px] font-semibold text-zinc-600 mt-1.5">구루 도감 · 성향별 컬러 카드로 이번 분기 TOP 3 매수/매도를 넘겨보세요</p>
+          <p className="text-[13px] font-semibold text-zinc-600 mt-1.5">성향 × 이번 분기 액션을 겹쳐서 누가 무엇을 샀고 팔았는지 바로 찾으세요</p>
         </div>
-        <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1.5 pr-2" role="group" aria-label="성향 필터">
-          <button onClick={() => setFamily('')} aria-pressed={!family} className={`arcade-btn shrink-0 h-9 px-3.5 text-[12.5px] ${!family ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}>
-            전체
-          </button>
-          {FAMILY_ORDER.map((k) => {
-            const f = FAMILIES[k];
-            const on = family === k;
-            return (
-              <button key={k} onClick={() => setFamily(on ? '' : k)} aria-pressed={on} className="arcade-btn shrink-0 h-9 px-3.5 text-[12.5px]" style={on ? { background: f.color, color: '#fff' } : { background: '#fff', color: '#27272A' }}>
-                <span className="w-2.5 h-2.5 border-2 border-[#18181B]" style={{ background: on ? '#fff' : f.color }} />
-                {f.title}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
-        {shown.map((g) => (
-          <GuruDexCard key={g.id} guru={g} holdings={data.holdingsByGuru[g.id] || []} />
-        ))}
-      </div>
-      {current.length === 0 && <p className="text-center text-[13px] text-zinc-500 py-8">해당 성향의 구루가 없습니다.</p>}
-      <div className="flex flex-col items-center gap-3">
-        {!showAll && current.length > limit && (
-          <button onClick={() => setShowAll(true)} className="arcade-btn bg-[#FDE68A] h-11 px-6 text-[13.5px] text-zinc-900">
-            <span className="font-arcade text-[11px]">MORE</span> 구루 {current.length - limit}명 더 보기
-          </button>
-        )}
-        {showLegacyToggle && legacy.length > 0 && (
-          <button onClick={() => setShowLegacy((v) => !v)} className="text-[12.5px] font-bold text-zinc-500 hover:text-zinc-800 underline underline-offset-4">
-            {showLegacy ? '구 데이터 숨기기' : `구 데이터(Dataroma) ${legacy.length}명 보기 — 컨센서스 집계 제외`}
-          </button>
-        )}
-      </div>
-      {showLegacy && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 opacity-90">
-          {legacy.map((g) => (
-            <GuruDexCard key={g.id} guru={g} holdings={data.holdingsByGuru[g.id] || []} />
+        <div className="flex gap-2" role="group" aria-label="보기 전환">
+          {[
+            ['cards', '도감 카드'],
+            ['feed', '액션 모아보기'],
+          ].map(([k, label]) => (
+            <button key={k} onClick={() => setView(k)} aria-pressed={view === k} className={`arcade-btn h-9 px-3.5 text-[12.5px] ${view === k ? 'bg-[#E11D48] text-white' : 'bg-white text-zinc-800'}`}>
+              {label}
+            </button>
           ))}
         </div>
+      </div>
+
+      <div className="arcade-card p-3.5 md:p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <span className="font-arcade text-[10px] text-white bg-[#18181B] px-1.5 py-0.5 rounded shrink-0">1P</span>
+          <span className="text-[12.5px] font-extrabold text-zinc-800">성향·유형</span>
+        </div>
+        <StyleChips value={style} onChange={setStyle} />
+        <div className="flex items-center gap-2 pt-1">
+          <span className="font-arcade text-[10px] text-white bg-[#E11D48] px-1.5 py-0.5 rounded shrink-0">2P</span>
+          <span className="text-[12.5px] font-extrabold text-zinc-800">이번 분기 액션</span>
+        </div>
+        <ActionChips value={action} onChange={setAction} />
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <ComboBar style={style} action={view === 'feed' && action === 'all' ? 'action' : action} count={view === 'feed' ? feedCount : current.length} unit={view === 'feed' ? '건' : '곳'} onReset={reset} />
+        {view === 'cards' && style !== 'latest' && (
+          <div className="flex gap-2" role="group" aria-label="정렬">
+            {[
+              ['latest', '최신 제출 순'],
+              ['value', '운용 규모 순'],
+            ].map(([k, label]) => (
+              <button key={k} onClick={() => setSort(k)} aria-pressed={sort === k} className={`arcade-btn h-8 px-3 text-[12px] ${sort === k ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {view === 'feed' ? (
+        <ActionFeed data={data} style={style} action={action} />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+            {shown.map((r) => (
+              <GuruDexCard key={r.guru.id} guru={r.guru} holdings={data.holdingsByGuru[r.guru.id] || []} actionFilter={action} matched={action === 'all' ? null : r.holdings} />
+            ))}
+          </div>
+          {current.length === 0 && (
+            <p className="arcade-inset text-center text-[13.5px] font-semibold text-zinc-700 py-8" data-testid="dex-empty">
+              이 조합({styleDef(style).label} × {actionLabel(action)})에 해당하는 구루가 없어요. 필터를 넓혀 보세요.
+            </p>
+          )}
+          <div className="flex flex-col items-center gap-3">
+            {!showAll && current.length > limit && (
+              <button onClick={() => setShowAll(true)} className="arcade-btn bg-[#FDE68A] h-11 px-6 text-[13.5px] text-zinc-900">
+                <span className="font-arcade text-[11px]">MORE</span> {current.length - limit}곳 더 보기
+              </button>
+            )}
+            {showLegacyToggle && legacy.length > 0 && (
+              <button onClick={() => setShowLegacy((v) => !v)} className="text-[12.5px] font-bold text-zinc-600 hover:text-zinc-900 underline underline-offset-4">
+                {showLegacy ? '구 데이터 숨기기' : `구 데이터(Dataroma) ${legacy.length}명 보기 — 컨센서스 집계 제외`}
+              </button>
+            )}
+          </div>
+          {showLegacy && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 opacity-90">
+              {legacy.map((r) => (
+                <GuruDexCard key={r.guru.id} guru={r.guru} holdings={r.holdings} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   );
@@ -329,6 +379,7 @@ export function HomeView({ data, savedMbti }) {
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-12 space-y-9 md:space-y-12">
       <HeroSearch data={data} />
+      <LatestTimeline data={data} />
       <div className="flex justify-center">
         {data.isSec ? (
           <span className="arcade-card !shadow-[2px_2px_0_#18181B] px-3 py-1.5">

@@ -19,7 +19,7 @@ const ICON_MAP = {
   key: Icons.Key, bookmark: Icons.Bookmark, bell: Icons.Bell, smartphone: Icons.Smartphone, 'share-2': Icons.Share2,
   download: Icons.Download, search: Icons.Search, clock: Icons.Clock, 'bar-chart': Icons.BarChart3, list: Icons.List,
   database: Icons.Database, x: Icons.X, 'arrow-up-right': Icons.ArrowUpRight, 'arrow-down-right': Icons.ArrowDownRight,
-  dna: Icons.Dna, home: Icons.Home,
+  dna: Icons.Dna, home: Icons.Home, trophy: Icons.Trophy, medal: Icons.Medal,
 };
 
 export function Icon({ name, size = 20, className = '', strokeWidth = 2, style }) {
@@ -86,7 +86,7 @@ const ACTIVITY_STYLE = {
   new: 'text-white bg-rose-600 border-rose-600',
   add: 'text-rose-700 bg-rose-50 border-rose-200',
   reduce: 'text-sky-700 bg-sky-50 border-sky-200',
-  sell: 'text-white bg-sky-600 border-sky-600',
+  sell: 'text-white bg-sky-700 border-sky-700',
   hold: 'text-slate-500 bg-slate-50 border-slate-200',
 };
 

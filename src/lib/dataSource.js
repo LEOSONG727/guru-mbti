@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────
 // 구루 데이터 단일 로더: Supabase 우선 → 실패/미설정 시에만 샘플 fallback
 // ─────────────────────────────────────────────────────────────
+import { isBroadQuantOrIndex, styleTags } from '../data/guruStyles.js';
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../utils/supabase';
 import { mapGuruRow, mapHoldingRow, mapQuarterRow, latestSnapshotOnly, buildStockIndex, datasetQuarter, consensusHoldings, datasetLatestPeriod } from './consensus.js';
@@ -41,7 +42,7 @@ export function finalizeDataset({ gurus: rawGurus, holdings, lastSyncedAt = null
   // SEC 공식 공시가 하나라도 있으면, SEC 행이 없는 구루는 '구 데이터'(Dataroma 레거시)로 표시
   const isSec = holdings.some((h) => h.source === 'sec');
   const secGuruIds = new Set(holdings.filter((h) => h.source === 'sec').map((h) => h.guruId));
-  const gurus = rawGurus.map((g) => ({ ...g, isLegacy: isSec && !secGuruIds.has(g.id) }));
+  const gurus = rawGurus.map((g) => ({ ...g, isLegacy: isSec && !secGuruIds.has(g.id), isBroad: isBroadQuantOrIndex(g), styleTags: styleTags(g) }));
   const gurusById = Object.fromEntries(gurus.map((g) => [g.id, g]));
   return {
     status: 'ready',
@@ -53,7 +54,9 @@ export function finalizeDataset({ gurus: rawGurus, holdings, lastSyncedAt = null
     holdings,
     holdingsByGuru,
     stocks: buildStockIndex(holdings), // 검색·종목 상세용 (기관 포함 전체 현물)
-    consensusStocks: buildStockIndex(consensusHoldings(holdings, gurusById)), // 구루 컨센서스용
+    consensusStocks: buildStockIndex(consensusHoldings(holdings, gurusById)), // 구루 컨센서스용 (초대형 퀀트 제외)
+    consensusStocksWithBroad: buildStockIndex(consensusHoldings(holdings, gurusById, { includeBroad: true })), // 토글: 초대형 퀀트 포함
+    broadCount: gurus.filter((g) => g.isBroad && holdingsByGuru[g.id]?.length).length,
     isSec,
     latestPeriod: datasetLatestPeriod(gurus),
     npsId: gurus.find((g) => g.id === 'nps' && holdingsByGuru.nps?.length) ? 'nps' : null,

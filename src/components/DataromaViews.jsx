@@ -250,8 +250,12 @@ function NpsComparisonCard({ rows, gurusCount }) {
 export function ConsensusView({ data, theme, savedMbti, initialNps = 'all' }) {
   const [tab, setTab] = useState('buy');
   const [npsFilter, setNpsFilter] = useState(initialNps);
+  const [includeBroad, setIncludeBroad] = useState(false);
   const ready = data.status === 'ready';
-  const base = useMemo(() => (ready ? data.consensusStocks || data.stocks : []), [data, ready]);
+  const base = useMemo(
+    () => (ready ? (includeBroad && data.consensusStocksWithBroad) || data.consensusStocks || data.stocks : []),
+    [data, ready, includeBroad],
+  );
   const npsTickers = useMemo(() => {
     if (!ready || !data.npsId) return null;
     return new Set((data.holdingsByGuru[data.npsId] || []).filter((h) => (h.positionType || 'STOCK') === 'STOCK' && h.weight > 0).map((h) => h.ticker));
@@ -300,6 +304,17 @@ export function ConsensusView({ data, theme, savedMbti, initialNps = 'all' }) {
       </PageHeader>
 
       <DataStatusBanner data={data} />
+
+      {data.broadCount > 0 && (
+        <div className="arcade-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-[13px] font-semibold text-zinc-700">
+            <b className="text-zinc-900">거장 확신 매수 컨센서스</b> — 수천 종목을 기계적으로 담는 초대형 퀀트·인덱스형 {data.broadCount}곳(시타델·르네상스 등)은 기본 집계에서 뺐어요.
+          </p>
+          <button onClick={() => setIncludeBroad((v) => !v)} aria-pressed={includeBroad} className={`arcade-btn shrink-0 h-9 px-3.5 text-[12.5px] ${includeBroad ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}>
+            {includeBroad ? '✓ 초대형 퀀트 포함 중' : '초대형 퀀트 포함하기'}
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[

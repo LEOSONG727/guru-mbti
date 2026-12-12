@@ -60,10 +60,11 @@ describe('초상 데이터 스키마 (guruPortraits)', () => {
 describe('PortraitFrame 로드 실패 fallback', () => {
   const guru = { id: 'test-guru', nameKr: '테스트 구루', category: 'guru', mbtiType: 'ISTJ' };
 
-  it('사진이 없으면 깨진 이미지 없이 픽셀 엠블럼 + 이니셜을 그린다', () => {
-    render(<PortraitFrame guru={guru} size={72} />);
-    expect(screen.queryByRole('img', { name: '테스트 구루' })).toBeNull();
-    expect(screen.getByTestId('pixel-emblem')).toBeTruthy();
+  it('사진이 없으면 깨진 이미지 없이 픽셀 캐릭터를 그린다 (레시피 없는 구루는 기본 캐릭터)', () => {
+    const { container } = render(<PortraitFrame guru={guru} size={72} />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByTestId('pixel-character').getAttribute('shape-rendering')).toBe('crispEdges');
+    render(<PortraitFrame guru={guru} size={72} showInitial />);
     expect(screen.getByText('테')).toBeTruthy();
   });
 
@@ -83,7 +84,7 @@ describe('PortraitFrame 로드 실패 fallback', () => {
 
       fireEvent.error(img);
       expect(screen.queryByRole('img', { name: '테스트 구루' })).toBeNull();
-      expect(screen.getByTestId('pixel-emblem')).toBeTruthy();
+      expect(screen.getByTestId('pixel-character')).toBeTruthy();
     } finally {
       delete GURU_PORTRAITS['test-guru'];
     }
@@ -135,25 +136,23 @@ describe('캐릭터 선택창 통일 프레임', () => {
   const photoGuru = { id: 'warren-buffett', nameKr: '워런 버핏', category: 'guru', mbtiType: 'ISTJ' };
   const emblemGuru = { id: 'nps', nameKr: '국민연금', category: 'institution' };
 
-  it('사진·엠블럼 슬롯이 같은 크기·테두리·스캔라인·이니셜 배지를 가진다', () => {
+  it('사진·픽셀 캐릭터 슬롯이 같은 크기·테두리·스캔라인을 가진다', () => {
     render(
       <>
         <PortraitFrame guru={photoGuru} size={72} />
         <PortraitFrame guru={emblemGuru} size={72} />
       </>,
     );
-    const [photo, emblem] = screen.getAllByTestId('portrait-frame');
+    const [photo, character] = screen.getAllByTestId('portrait-frame');
     expect(photo.dataset.variant).toBe('photo');
-    expect(emblem.dataset.variant).toBe('emblem');
-    for (const f of [photo, emblem]) {
+    expect(character.dataset.variant).toBe('character');
+    expect(character.querySelector('[data-testid=pixel-character]').dataset.character).toBe('nps');
+    for (const f of [photo, character]) {
       expect(f.style.width).toBe('72px');
       expect(f.style.height).toBe('72px');
       expect(f.style.border).toBe('2px solid rgb(24, 24, 27)');
       expect(f.querySelector('[data-testid=portrait-scanlines]')).toBeTruthy();
-      expect(f.querySelector('[data-testid=portrait-initial]')).toBeTruthy();
     }
-    expect(photo.querySelector('[data-testid=portrait-initial]').textContent).toBe('워');
-    expect(emblem.querySelector('[data-testid=portrait-initial]').textContent).toBe('국');
   });
 
   it('사진은 흑백 고대비 + 성향 컬러 틴트로 엠블럼과 같은 색 계열에 맞춘다', () => {
@@ -165,13 +164,13 @@ describe('캐릭터 선택창 통일 프레임', () => {
     expect(screen.getByTestId('portrait-frame').getAttribute('title')).toContain('Public Domain');
   });
 
-  it('실사 사진 로드 실패 → 같은 슬롯 안에서 엠블럼으로 바뀌고 틴트는 사라진다', () => {
+  it('실사 사진 로드 실패 → 같은 슬롯 안에서 그 구루 전용 픽셀 캐릭터로 바뀌고 틴트는 사라진다', () => {
     render(<PortraitFrame guru={photoGuru} size={72} />);
     fireEvent.error(screen.getByRole('img', { name: '워런 버핏' }));
     const frame = screen.getByTestId('portrait-frame');
-    expect(frame.dataset.variant).toBe('emblem');
+    expect(frame.dataset.variant).toBe('character');
     expect(screen.queryByTestId('portrait-tint')).toBeNull();
-    expect(screen.getByTestId('pixel-emblem')).toBeTruthy();
+    expect(screen.getByTestId('pixel-character').dataset.character).toBe('warren-buffett');
     expect(screen.getByTestId('portrait-scanlines')).toBeTruthy();
     expect(frame.style.width).toBe('72px');
   });

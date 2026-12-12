@@ -11,6 +11,7 @@ import {
 } from "./components/MbtiScreens";
 import { ConsensusView, StockSearchView } from "./components/DataromaViews";
 import { HomeView, GuruDexGrid } from "./components/GuruDex";
+import { RankingView } from "./components/RankingView";
 import { GuruDetailV4, StockHistoryView } from "./components/GuruDetailV4";
 import { AppShell } from "./components/AppShell";
 import { calculateType, TYPES } from "./data/mbtiData";
@@ -158,9 +159,22 @@ function App() {
     case "gurus":
       page = (
         <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10">
-          {data.status === "ready" ? <GuruDexGrid data={data} limit={60} title={`구루 도감 · ${data.gurus.filter((g) => !g.isLegacy).length}곳`} /> : null}
+          {data.status === "ready" ? (
+            <GuruDexGrid
+              key={route.path + JSON.stringify(route.query)}
+              data={data}
+              limit={60}
+              title={`구루 도감 · ${data.gurus.filter((g) => !g.isLegacy).length}곳`}
+              initialStyle={route.query.style || "all"}
+              initialAction={route.query.action || "all"}
+              initialView={route.query.view === "feed" ? "feed" : "cards"}
+            />
+          ) : null}
         </div>
       );
+      break;
+    case "ranking":
+      page = <RankingView key={JSON.stringify(route.query)} data={data} initialTab={route.query.tab || "latest"} initialStyle={route.query.style || "all"} />;
       break;
     case "guru":
       page =

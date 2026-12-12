@@ -133,7 +133,7 @@ export async function runSecSync(deps, opts) {
     }
     const [curr, prev = null] = loaded;
     const history = computePositionHistory(loaded.map((l) => ({ period: l.period, positions: l.positions })));
-    snapshots.push({
+    const snap = {
       guru,
       secName: subs.name,
       curr,
@@ -143,7 +143,10 @@ export async function runSecSync(deps, opts) {
       rows: diffQuarters(curr.positions, prev?.positions || null),
       top5: top5Weight(curr.positions),
       prevTop5: prev ? top5Weight(prev.positions) : null,
-    });
+      fullHoldingsCount: curr.positions.filter((p) => p.positionType === 'STOCK' && p.value > 0).length,
+    };
+    snapshots.push(guru.holdingsCap ? capSnapshot(snap, guru.holdingsCap) : snap);
+    if (guru.holdingsCap) logger.log(`[CAP] ${guru.id}: 보유 ${snap.fullHoldingsCount}종목 중 상위 ${guru.holdingsCap}개 + 그 범위의 전량 매도만 저장`);
   }
 
   // ── 2. 검증 ───────────────────────────────────────────
@@ -239,7 +242,7 @@ export async function runSecSync(deps, opts) {
         period_of_report: s.curr.period,
         filing_date: s.curr.filingDate,
         filing_url: s.curr.filingUrl,
-        holdings_count: rows.filter((r) => r.position_type === 'STOCK' && r.weight > 0).length,
+        holdings_count: s.fullHoldingsCount ?? rows.filter((r) => r.position_type === 'STOCK' && r.weight > 0).length,
         portfolio_value_usd: Math.round(s.curr.positions.filter((p) => p.positionType === 'STOCK').reduce((a, p) => a + p.value, 0)),
         top5_weight: s.top5,
         prev_top5_weight: s.prevTop5,
@@ -268,6 +271,25 @@ const titleCase = (s) =>
     .toLowerCase()
     .replace(/\b([a-z])/g, (m) => m.toUpperCase())
     .replace(/\b(Inc|Corp|Co|Ltd|Plc|Lp|Llc|Sa|Nv|Ag|Se)\b\.?/g, (m) => m.replace(/^./, (c) => c.toUpperCase()));
+
+/**
+ * 초대형 퀀트·인덱스형 기관(수천 종목)은 저장 행 수를 제한한다.
+ * - 이번 분기 평가액 상위 cap 개 포지션 + 직전 분기 상위 cap 안에 있었던 전량 매도만 남긴다.
+ * - 보유 종목 수 · 총액 · Top5 비중은 자르기 전 전체 포지션으로 계산한다 (snapshot 의 top5 / fullHoldingsCount).
+ * - 분기 히스토리도 남긴 포지션 키로만 제한해 CUSIP→티커 변환 요청 수를 줄인다.
+ */
+export function capSnapshot(snapshot, cap) {
+  const topKeys = (positions) => new Set([...(positions || [])].sort((a, b) => b.value - a.value).slice(0, cap).map((p) => p.key));
+  const currTop = topKeys(snapshot.curr.positions);
+  const prevTop = topKeys(snapshot.prev?.positions);
+  const keep = new Set([...currTop, ...[...prevTop].filter((k) => !snapshot.curr.positions.some((p) => p.key === k))]);
+  return {
+    ...snapshot,
+    rows: snapshot.rows.filter((r) => keep.has(r.key)),
+    history: { ...snapshot.history, quarterRows: snapshot.history.quarterRows.filter((r) => keep.has(r.key)) },
+    capped: { cap, kept: keep.size },
+  };
+}
 
 export function toQuarterlyRows(snapshot, figiMap, { runId, syncedAt }) {
   const { guru, loaded, history } = snapshot;

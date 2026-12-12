@@ -129,3 +129,10 @@ export function buildGuruSummary(guru, holdings, { periodLabel = null } = {}) {
 
   return [line1, line2, line3];
 }
+
+/** "11월 16일" */
+export function shortDateKr(iso) {
+  const m = String(iso || '').match(/^\d{4}-(\d{2})-(\d{2})/);
+  return m ? `${Number(m[1])}월 ${Number(m[2])}일` : '-';
+}
+
