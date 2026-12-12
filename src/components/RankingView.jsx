@@ -54,7 +54,7 @@ function Metric({ tab, row }) {
     case 'concentration':
       return (
         <span className="w-[150px] sm:w-[220px]">
-          <SegmentGauge value={row.value} color={guruFamily(g).color} />
+          <SegmentGauge value={row.value} color={guruFamily(g).color} showLabel={false} />
         </span>
       );
     case 'newbuys':

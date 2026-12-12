@@ -150,8 +150,8 @@ export const LOCAL_PORTRAIT_IDS = [
 const LOCAL_SET = new Set(LOCAL_PORTRAIT_IDS);
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
 export const localPortraitUrl = (id) => `${BASE}portraits/${id}.png`;
-/** 보너스 아이콘 (RANKING 트로피 · MBTI 마스코트) */
-export const BONUS_ART = { trophy: `${BASE}portraits/bonus-ranking-trophy.png`, mascot: `${BASE}portraits/bonus-mbti-mascot.png` };
+/** 보너스 아이콘 (RANKING 트로피) — MBTI 배너는 v7 부터 거장 초상 아바타 스택(components/AvatarStack.jsx) */
+export const BONUS_ART = { trophy: `${BASE}portraits/bonus-ranking-trophy.png` };
 
 /**
  * 구루 → 초상 렌더 정보

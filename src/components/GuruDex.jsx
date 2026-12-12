@@ -2,9 +2,9 @@
 // v5 홈 "SELECT YOUR GURU" · 구루 도감 (레트로 트레이딩 카드 / 아케이드)
 // ─────────────────────────────────────────────────────────────
 import React, { useMemo, useState } from 'react';
-import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, SecTrustBadge, LegacyBadge, StaleBadge } from './ui.jsx';
+import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, SecTrustBadge, StaleBadge } from './ui.jsx';
 import { PortraitFrame } from './Portrait.jsx';
-import { BONUS_ART } from '../data/guruPortraits.js';
+import { AvatarStack } from './AvatarStack.jsx';
 import { LoadingBlock } from './DataromaViews.jsx';
 import { searchStocks, rankTopNew, rankTopAdd, rankDisputed, quarterLabelKr } from '../lib/consensus.js';
 import { topMoves, dexOneLiner, searchGurus, liveLabel } from '../lib/dex.js';
@@ -20,18 +20,69 @@ const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 const QUICK_GURUS = ['warren-buffett', 'nps', 'cathie-wood', 'michael-burry', 'stanley-druckenmiller', 'ray-dalio', 'bill-ackman'];
 
 // ── HP 바 스타일 세그먼트 게이지 (Top5 집중도) ──────────────────
-export function SegmentGauge({ value, color, label = 'TOP5' }) {
+export const CONCENTRATION_HELP = '전체 포트폴리오 중 가장 큰 5개 종목이 차지하는 비율';
+
+/** ⓘ 짧은 설명 툴팁 — 마우스 hover·키보드 focus·모바일 탭 모두 지원 */
+export function HelpTip({ text, label = '설명 보기' }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        className="w-4 h-4 rounded-full border-[1.5px] border-zinc-500 text-zinc-600 text-[9.5px] font-black leading-none flex items-center justify-center hover:border-zinc-900 hover:text-zinc-900"
+      >
+        i
+      </button>
+      {open && (
+        <span role="tooltip" className="absolute left-1/2 -translate-x-1/2 top-6 z-30 w-[200px] rounded-md border-2 border-[#18181B] bg-[#18181B] text-white text-[11.5px] font-semibold leading-snug px-2.5 py-1.5" data-testid="help-tip">
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}
+
+// ── HP 바 스타일 세그먼트 게이지 (상위 5종목 집중도) ─────────────
+export function SegmentGauge({ value, color, showLabel = true }) {
   const filled = concentrationSegments(value);
   const shown = value === null || value === undefined ? '-' : `${Number(value).toFixed(1)}%`;
+  const bar = (
+    <span className="flex-1 flex gap-[3px] p-[3px] rounded bg-[#18181B]" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, i) => (
+        <span key={i} className="flex-1 h-2.5 rounded-[1px]" style={{ background: i < filled ? color : '#3F3F46' }} />
+      ))}
+    </span>
+  );
+  const meter = { role: 'meter', 'aria-label': '상위 5종목 집중도', 'aria-valuenow': Number(value) || 0, 'aria-valuemin': 0, 'aria-valuemax': 100, title: CONCENTRATION_HELP };
+  if (!showLabel) {
+    return (
+      <div className="flex items-center gap-2" {...meter}>
+        {bar}
+        <span className="font-stat text-[12px] font-bold text-zinc-900 w-[52px] text-right">{shown}</span>
+      </div>
+    );
+  }
   return (
-    <div className="flex items-center gap-2" role="meter" aria-label="상위 5종목 집중도" aria-valuenow={Number(value) || 0} aria-valuemin={0} aria-valuemax={100}>
-      <span className="font-arcade text-[10px] text-zinc-500 w-9 shrink-0">{label}</span>
-      <span className="flex-1 flex gap-[3px] p-[3px] rounded bg-[#18181B]">
-        {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className="flex-1 h-2.5 rounded-[1px]" style={{ background: i < filled ? color : '#3F3F46' }} />
-        ))}
-      </span>
-      <span className="font-stat text-[12px] font-bold text-zinc-900 w-[52px] text-right">{shown}</span>
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5 text-[12px] font-extrabold text-zinc-700">
+          <span className="hidden sm:inline" data-testid="gauge-label">상위 5종목 집중도</span>
+          <span className="sm:hidden">상위5 집중도</span>
+          <HelpTip text={CONCENTRATION_HELP} label="상위 5종목 집중도 설명" />
+        </span>
+        <span className="font-stat text-[12.5px] font-black text-zinc-900">{shown}</span>
+      </div>
+      <div className="flex" {...meter}>
+        {bar}
+      </div>
     </div>
   );
 }
@@ -170,7 +221,7 @@ function PopularStocks({ data }) {
               <span className="text-right shrink-0 font-stat">
                 {tab === 'dispute' ? (
                   <span className="text-[12.5px] font-black">
-                    <span className="text-rose-600">▲{s.buyCount}</span> <span className="text-zinc-300">vs</span> <span className="text-sky-700">▼{s.sellCount}</span>
+                    <span className="text-rose-600">▲{s.buyCount}</span> <span className="text-zinc-500">vs</span> <span className="text-sky-700">▼{s.sellCount}</span>
                   </span>
                 ) : (
                   <span className="text-[13px] font-black text-rose-600">{tab === 'new' ? `신규 ${s.newCount}` : `추가 ${s.addCount}`}명</span>
@@ -230,9 +281,8 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
             <h3 className="text-[18px] font-black text-zinc-900 leading-tight">{guru.nameKr}</h3>
             <p className="text-[12px] text-zinc-500 truncate">{guru.firmName}</p>
             <div className="flex flex-wrap gap-1">
-              {guru.isLegacy && <LegacyBadge />}
               {guru.isStale && <StaleBadge period={guru.periodOfReport} />}
-              {!guru.isLegacy && !guru.isStale && guru.portfolioValueUsd ? <span className="font-stat text-[11.5px] font-bold text-zinc-700">{formatUsdKr(guru.portfolioValueUsd)}</span> : null}
+              {!guru.isStale && guru.portfolioValueUsd ? <span className="font-stat text-[11.5px] font-bold text-zinc-700">{formatUsdKr(guru.portfolioValueUsd)}</span> : null}
             </div>
           </div>
         </header>
@@ -261,6 +311,11 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
           ))}
           {list.length === 0 && <li className="text-[12.5px] text-zinc-500 py-2">이번 분기 {side === 'buys' ? '매수' : '매도'} 내역이 없어요.</li>}
           {filtered && filtered.length > 3 && <li className="text-[12px] font-bold text-zinc-600">외 {filtered.length - 3}건 — 카드 열기에서 전체 보기</li>}
+          {!filtered && moves.optionMoves > 0 && (
+            <li className="text-[11.5px] font-semibold text-zinc-600" data-testid="option-note">
+              옵션(콜·풋) 거래 {moves.optionMoves}건은 위 매수·매도 수에 넣지 않았어요 — 카드 열기에서 확인
+            </li>
+          )}
         </ul>
         <button onClick={() => navigate('guru', [guru.id])} className="arcade-btn mt-auto h-10 bg-[#18181B] text-white text-[13px]">
           카드 열기 <Icon name="arrow-right" size={14} />
@@ -270,16 +325,14 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
   );
 }
 
-export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', showLegacyToggle = true, initialStyle = 'all', initialAction = 'all', initialView = 'cards' }) {
+export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', initialStyle = 'all', initialAction = 'all', initialView = 'cards' }) {
   const [style, setStyle] = useState(initialStyle);
   const [action, setAction] = useState(initialAction);
   const [view, setView] = useState(initialView);
   const [sort, setSort] = useState('latest');
   const [showAll, setShowAll] = useState(false);
-  const [showLegacy, setShowLegacy] = useState(false);
   const results = useMemo(() => filterDex(data, { style, action, sort }), [data, style, action, sort]);
-  const current = results.filter((r) => !r.guru.isLegacy);
-  const legacy = style === 'all' && action === 'all' ? results.filter((r) => r.guru.isLegacy) : [];
+  const current = results;
   const shown = showAll ? current : current.slice(0, limit);
   const feedCount = useMemo(() => (view === 'feed' ? buildActionFeed(data, { style, action }).length : 0), [data, style, action, view]);
   const reset = () => {
@@ -355,19 +408,7 @@ export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', showLegacy
                 <span className="font-arcade text-[11px]">MORE</span> {current.length - limit}곳 더 보기
               </button>
             )}
-            {showLegacyToggle && legacy.length > 0 && (
-              <button onClick={() => setShowLegacy((v) => !v)} className="text-[12.5px] font-bold text-zinc-600 hover:text-zinc-900 underline underline-offset-4">
-                {showLegacy ? '구 데이터 숨기기' : `구 데이터(Dataroma) ${legacy.length}명 보기 — 컨센서스 집계 제외`}
-              </button>
-            )}
           </div>
-          {showLegacy && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 opacity-90">
-              {legacy.map((r) => (
-                <GuruDexCard key={r.guru.id} guru={r.guru} holdings={r.holdings} />
-              ))}
-            </div>
-          )}
         </>
       )}
     </section>
@@ -401,20 +442,12 @@ export function HomeView({ data, savedMbti }) {
           </div>
           <div className="p-5 space-y-3">
             <div className="flex items-center gap-3">
-              <img
-                src={BONUS_ART.mascot}
-                alt=""
-                aria-hidden="true"
-                width={64}
-                height={64}
-                className="w-16 h-16 shrink-0 rounded-lg border-2 border-[#18181B] object-cover"
-                data-testid="mbti-mascot"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-              <h3 className="text-[19px] font-black text-zinc-900 leading-snug">{savedMbti ? `내 유형 ${savedMbti}와 닮은 구루는?` : '나는 어떤 구루와 닮았을까?'}</h3>
+              <AvatarStack size={44} />
+              <span className="text-[12px] font-bold text-zinc-600 leading-snug">버핏 · 캐시 우드 · 버리 · 국민연금
+                <br />
+                중 나는 누구?</span>
             </div>
+            <h3 className="text-[19px] font-black text-zinc-900 leading-snug">{savedMbti ? `내 유형 ${savedMbti}와 닮은 구루는?` : '나는 어떤 구루와 닮았을까?'}</h3>
             <p className="text-[13.5px] text-zinc-600">12문항, 2분이면 끝나요. 같은 성향 구루들이 이번 분기에 담은 종목까지 바로 보여드려요.</p>
             <button onClick={() => navigate('mbti', savedMbti ? ['result'] : [])} className="arcade-btn w-full h-12 bg-[#E11D48] text-white text-[14px]">
               <span className="font-arcade text-[13px]">{savedMbti ? 'CONTINUE' : 'START MBTI'}</span>

@@ -49,6 +49,18 @@ function saveProfileMbti(user, code) {
   }
 }
 
+/** 저장된 4축 점수 (유형과 맞을 때만 사용 — 다르면 리포트가 유형 기준 추정치로 표시) */
+function savedScores(code) {
+  try {
+    const sc = JSON.parse(localStorage.getItem("guru_mbti_scores") || "null");
+    if (!sc) return {};
+    const c = (sc.F >= sc.M ? "F" : "M") + (sc.C >= sc.T ? "C" : "T") + (sc.V >= sc.G ? "V" : "G") + (sc.S >= sc.A ? "S" : "A");
+    return c === code ? sc : {};
+  } catch {
+    return {};
+  }
+}
+
 function App() {
   const route = useHashRoute();
   const data = useGuruDataset();
@@ -91,6 +103,7 @@ function App() {
     setResultCode(calculated.code);
     localStorage.setItem("guru_mbti_temp_result", calculated.code);
     localStorage.setItem("guru_mbti_result", calculated.code);
+    localStorage.setItem("guru_mbti_scores", JSON.stringify(calculated.scores)); // v7: 4축 스탯 바를 새로고침 후에도 유지
     if (user) {
       saveProfileMbti(user, calculated.code);
       goMbti("report");
@@ -118,12 +131,13 @@ function App() {
     setResultCode(null);
     localStorage.removeItem("guru_mbti_temp_result");
     localStorage.removeItem("guru_mbti_result");
+    localStorage.removeItem("guru_mbti_scores");
     goMbti();
   }
 
   const activeResult =
     !answers && resultCode && TYPES[resultCode]
-      ? { code: resultCode, scores: {}, ...TYPES[resultCode] }
+      ? { code: resultCode, scores: savedScores(resultCode), ...TYPES[resultCode] }
       : calculateType(answers || Array(12).fill("a"));
 
   function renderMbti(step) {
@@ -164,7 +178,7 @@ function App() {
               key={route.path + JSON.stringify(route.query)}
               data={data}
               limit={60}
-              title={`구루 도감 · ${data.gurus.filter((g) => !g.isLegacy).length}곳`}
+              title={`구루 도감 · ${data.gurus.length}곳`}
               initialStyle={route.query.style || "all"}
               initialAction={route.query.action || "all"}
               initialView={route.query.view === "feed" ? "feed" : "cards"}

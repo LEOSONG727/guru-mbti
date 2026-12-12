@@ -21,7 +21,7 @@ describe('구루 도감 성향 계열', () => {
   });
 });
 
-describe('도감 카드: Top 3 매수/매도 (옵션 포함)', () => {
+describe('도감 카드: Top 3 매수/매도 (v7: 현물 기준, 옵션은 따로 센다)', () => {
   const hs = [
     H('AAPL', 20, 'reduce'),
     H('NVDA', 8, 'add'),
@@ -33,19 +33,37 @@ describe('도감 카드: Top 3 매수/매도 (옵션 포함)', () => {
     H('AMD', 1, 'add'),
     H('INTC', 4, 'reduce'),
   ];
-  it('매수: 신규 우선 → 현물 우선 → 비중, 콜옵션 포함 / 매도: 전량매도 우선, 풋옵션 포함', () => {
+  it('매수: 신규 우선 → 비중 / 매도: 전량매도 우선 — 콜·풋 옵션은 매수·매도 수에 넣지 않는다', () => {
     const m = topMoves(hs, 3);
-    expect(m.buys.map((h) => h.ticker)).toEqual(['MSFT', 'TSLA', 'NVDA']);
+    expect(m.buys.map((h) => h.ticker)).toEqual(['MSFT', 'NVDA', 'AMD']);
     expect(m.sells.map((h) => h.ticker)).toEqual(['VZ', 'AAPL', 'INTC']);
-    expect(m.buyCount).toBe(4);
-    expect(m.sellCount).toBe(4); // AAPL, VZ, INTC, PLTR(풋)
-    expect(topMoves(hs, 5).sells.map((h) => h.ticker)).toContain('PLTR');
+    expect(m.buyCount).toBe(3);
+    expect(m.sellCount).toBe(3);
+    expect(m.optionMoves).toBe(2); // TSLA 콜 · PLTR 풋
+    expect(topMoves(hs, 9).sells.map((h) => h.ticker)).not.toContain('PLTR');
+  });
+
+  it('카드 요약 문구와 TOP 3 버튼 숫자가 항상 같다 (실데이터에서 버리: 4종목 사고 5종목 팔았어요 vs 매수 6/매도 7 이던 버그)', () => {
+    const burry = [
+      ...['A', 'B', 'C', 'D'].map((t) => H(t, 5, 'new')),
+      ...['E', 'F', 'G', 'H', 'I'].map((t) => H(t, 0, 'sell', { prevValueUsd: 1e8 })),
+      H('PLTR', 20, 'new', { positionType: 'PUT' }),
+      H('NVDA', 10, 'new', { positionType: 'PUT' }),
+      H('LULU', 5, 'new', { positionType: 'CALL' }),
+      H('PFE', 5, 'add', { positionType: 'CALL' }),
+    ];
+    const m = topMoves(burry, 3);
+    const c = holdingCounts(burry);
+    expect([m.buyCount, m.sellCount]).toEqual([c.buy, c.sell]);
+    expect([m.buyCount, m.sellCount]).toEqual([4, 5]);
+    expect(dexOneLiner({}, burry)).toBe('4종목 사고 5종목 팔았어요');
+    expect(m.optionMoves).toBe(4);
   });
   it('4개 요약 카드 수치 · 한 줄 요약', () => {
     expect(holdingCounts(hs)).toMatchObject({ held: 6, buy: 3, newCount: 1, addCount: 2, sell: 3, exitCount: 1, reduceCount: 2, hold: 1 });
-    expect(dexOneLiner({ top5Weight: 71.24 }, hs)).toBe('3종목 사고 3종목 팔았어요 · 상위5 71.2%');
+    expect(dexOneLiner({ top5Weight: 71.24 }, hs)).toBe('3종목 사고 3종목 팔았어요'); // v7: 집중도는 카드 게이지가 보여주므로 문구에서 뺌
     expect(dexOneLiner({}, [H('A', 5, 'new')])).toBe('1종목 샀어요');
-    expect(dexOneLiner({ top5Weight: 90 }, [H('A', 50, 'hold')])).toBe('1종목 그대로 보유했어요 · 상위5 90.0%');
+    expect(dexOneLiner({ top5Weight: 90 }, [H('A', 50, 'hold')])).toBe('1종목 그대로 보유했어요');
   });
   it('직전 분기 대비 포트폴리오 증감률', () => {
     expect(portfolioChangePct({ portfolioValueUsd: 1032, prevPortfolioValueUsd: 1000 })).toBe(3.2);

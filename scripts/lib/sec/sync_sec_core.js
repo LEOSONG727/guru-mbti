@@ -6,7 +6,7 @@
 //   3) 쓰기: (검증 전부 통과 시에만) insert(new run) → delete(old run)
 // ─────────────────────────────────────────────────────────────
 import { SyncGuardError } from '../dataroma_parser.js';
-import { parseInfoTableXml, aggregatePositions, parsePrimaryDoc, validateAgainstSummary } from './infotable.js';
+import { detectThousandsScale, parseInfoTableXml, aggregatePositions, parsePrimaryDoc, validateAgainstSummary } from './infotable.js';
 import {
   pickRecentPeriods,
   planPeriodFilings,
@@ -54,8 +54,12 @@ async function loadPeriod(sec, guru, group, logger) {
     const file = pickInfoTableFile(dir);
     if (!file) throw new SyncGuardError(`[${label}] ${f.accessionNumber} 공시에 정보표 XML 이 없습니다.`);
     const url = filingFileUrl(guru.cik, f.accessionNumber, file);
-    const rows = parseInfoTableXml(await sec.getText(url), { filingDate: f.filingDate, label: `${label} ${f.accessionNumber}` });
-    validateAgainstSummary(`${label} ${f.accessionNumber}`, aggregatePositions(rows), f, f.filingDate);
+    const parsed = parseInfoTableXml(await sec.getText(url), { filingDate: f.filingDate, label: `${label} ${f.accessionNumber}` });
+    validateAgainstSummary(`${label} ${f.accessionNumber}`, aggregatePositions(parsed), f, f.filingDate); // 표지 합계와는 원래 단위로 대조
+    // 2023년 이후에도 천 달러 단위로 낸 공시 보정 (주당 환산가 중앙값 < $1)
+    const scale = f.filingDate >= '2023-01-03' ? detectThousandsScale(parsed) : 1;
+    if (scale !== 1) logger.warn(`[SCALE] ${label} ${f.accessionNumber}: value 가 천 달러 단위로 보여 ×${scale} 보정`);
+    const rows = scale === 1 ? parsed : parsed.map((r) => ({ ...r, value: r.value * scale }));
     allRows.push(...rows);
     filingRecords.push({
       accession_number: f.accessionNumber,

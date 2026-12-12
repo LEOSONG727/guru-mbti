@@ -25,10 +25,11 @@ describe('일러스트 초상 파일', () => {
     expect(files.map((f) => f.replace(/\.png$/, '')).sort()).toEqual([...LOCAL_PORTRAIT_IDS].sort());
   });
 
-  it('모두 유효한 정사각 PNG (256×256) · 보너스 2장 포함', () => {
+  it('모두 유효한 정사각 PNG (256×256) · 랭킹 트로피 · (v7) 게임기 마스코트 삭제', () => {
     for (const id of LOCAL_PORTRAIT_IDS) expect(pngSize(path.join(dir, `${id}.png`)), id).toEqual([256, 256]);
-    for (const f of ['bonus-ranking-trophy.png', 'bonus-mbti-mascot.png']) expect(pngSize(path.join(dir, f)), f).toEqual([256, 256]);
-    expect(BONUS_ART).toEqual({ trophy: '/portraits/bonus-ranking-trophy.png', mascot: '/portraits/bonus-mbti-mascot.png' });
+    expect(pngSize(path.join(dir, 'bonus-ranking-trophy.png'))).toEqual([256, 256]);
+    expect(fs.existsSync(path.join(dir, 'bonus-mbti-mascot.png'))).toBe(false);
+    expect(BONUS_ART).toEqual({ trophy: '/portraits/bonus-ranking-trophy.png' });
   });
 });
 

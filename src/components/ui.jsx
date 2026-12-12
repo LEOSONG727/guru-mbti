@@ -209,14 +209,6 @@ export function FamilyChip({ family, size = 'sm' }) {
   );
 }
 
-export function LegacyBadge() {
-  return (
-    <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap" title="SEC 공식 공시가 아닌 예전 Dataroma 수집 데이터 — 컨센서스 집계에서 제외">
-      구 데이터
-    </span>
-  );
-}
-
 export function StaleBadge({ period }) {
   return (
     <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap" title={`최근 분기 13F 미제출 · 마지막 기준일 ${period || '-'}`}>

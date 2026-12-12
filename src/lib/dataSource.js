@@ -9,10 +9,12 @@ import { loadFallbackDataset } from './fallbackDataset.js';
 
 const PAGE = 1000; // PostgREST 기본 max-rows
 
-async function selectAll(client, table) {
+async function selectAll(client, table, eq = null) {
   const out = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await client.from(table).select('*').order('id').range(from, from + PAGE - 1);
+    let q = client.from(table).select('*');
+    if (eq) q = q.eq(eq[0], eq[1]);
+    const { data, error } = await q.order('id').range(from, from + PAGE - 1);
     if (error) throw new Error(`${table}: ${error.message}`);
     out.push(...data);
     if (data.length < PAGE) return out;
@@ -20,7 +22,8 @@ async function selectAll(client, table) {
 }
 
 export async function fetchLiveDataset(client) {
-  const [guruRows, holdingRows] = await Promise.all([selectAll(client, 'gurus'), selectAll(client, 'guru_portfolios')]);
+  // v7: SEC 공식 13F 행만 받는다 (DB 에 남아 있는 옛 Dataroma 행은 내려받지도, 보여주지도 않음)
+  const [guruRows, holdingRows] = await Promise.all([selectAll(client, 'gurus'), selectAll(client, 'guru_portfolios', ['source', 'sec'])]);
   if (!guruRows.length || !holdingRows.length) throw new Error('Supabase 에 구루/포트폴리오 데이터가 없습니다 (동기화 전).');
   let lastRun = null;
   try {
@@ -36,13 +39,16 @@ export async function fetchLiveDataset(client) {
   };
 }
 
-export function finalizeDataset({ gurus: rawGurus, holdings, lastSyncedAt = null }, source, error = null) {
+export function finalizeDataset({ gurus: rawGurus, holdings: rawHoldings, lastSyncedAt = null }, source, error = null) {
+  // v7: SEC 공식 공시가 있으면 사이트 전체를 SEC 13F 기관만으로 구성한다.
+  //   옛 Dataroma 행·구루(SEC 행 없음)는 데이터셋 단계에서 통째로 빼서 어떤 화면에도 나오지 않게 한다.
+  const isSec = rawHoldings.some((h) => h.source === 'sec');
+  const holdings = isSec ? rawHoldings.filter((h) => h.source === 'sec') : rawHoldings;
   const holdingsByGuru = {};
   for (const h of holdings) (holdingsByGuru[h.guruId] ||= []).push(h);
-  // SEC 공식 공시가 하나라도 있으면, SEC 행이 없는 구루는 '구 데이터'(Dataroma 레거시)로 표시
-  const isSec = holdings.some((h) => h.source === 'sec');
-  const secGuruIds = new Set(holdings.filter((h) => h.source === 'sec').map((h) => h.guruId));
-  const gurus = rawGurus.map((g) => ({ ...g, isLegacy: isSec && !secGuruIds.has(g.id), isBroad: isBroadQuantOrIndex(g), styleTags: styleTags(g) }));
+  const gurus = rawGurus
+    .filter((g) => !isSec || holdingsByGuru[g.id]?.length)
+    .map((g) => ({ ...g, isLegacy: false, isBroad: isBroadQuantOrIndex(g), styleTags: styleTags(g) }));
   const gurusById = Object.fromEntries(gurus.map((g) => [g.id, g]));
   return {
     status: 'ready',

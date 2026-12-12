@@ -38,6 +38,23 @@ export function valueMultiplier(filingDate) {
 }
 
 /**
+ * 2023-01-03 이후에도 value 를 천 달러 단위로 낸 공시를 찾아낸다 (2026-12 실데이터: 드러켄밀러·클라만).
+ * 현물(SH) 행의 주당 환산가(value / shares) 중앙값이 $1 미만이면 천 달러 단위로 본다.
+ *   - 정상 공시의 중앙값은 수십~수백 달러 (실데이터 최저 $12.9), 천 달러 단위 공시는 $0.06~0.17.
+ *   - 판단에 쓸 현물 행이 3개 미만이면 보정하지 않는다.
+ * @returns 1 | 1000
+ */
+export function detectThousandsScale(rows) {
+  const px = rows
+    .filter((r) => r.positionType === 'STOCK' && r.sharesType === 'SH' && r.shares > 0 && r.value > 0)
+    .map((r) => r.value / r.shares)
+    .sort((a, b) => a - b);
+  if (px.length < 3) return 1;
+  const mid = px.length % 2 ? px[(px.length - 1) / 2] : (px[px.length / 2 - 1] + px[px.length / 2]) / 2;
+  return mid < 1 ? 1000 : 1;
+}
+
+/**
  * XML 문자열 → 원시 행 배열
  * @returns {Array<{nameOfIssuer,titleOfClass,cusip,value,shares,sharesType,positionType}>}
  */

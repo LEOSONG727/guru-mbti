@@ -9,19 +9,18 @@ const isBuyKind = (k) => k === 'new' || k === 'add';
  *  - 매도: 현물 축소·전량매도 + 풋옵션(하락 베팅) 신규·추가
  * 정렬: 신규/전량매도 우선 → 비중(전량매도는 직전 평가액)
  */
+/**
+ * 카드 TOP 3 매수·매도 — 요약 문구(dexOneLiner)·액션 필터와 같은 **현물(STOCK) 기준**.
+ * 옵션(콜·풋)은 매매 건수에 섞지 않고 optionMoves 로 따로 센다.
+ */
 export function topMoves(holdings, n = 3) {
-  const buys = holdings
-    .filter((h) => (isStock(h) && isBuyKind(h.kind)) || (h.positionType === 'CALL' && isBuyKind(h.kind)))
-    .sort((a, b) => (b.kind === 'new') - (a.kind === 'new') || (isStock(b) - isStock(a)) || b.weight - a.weight);
-  const sells = holdings
-    .filter((h) => (isStock(h) && (h.kind === 'reduce' || h.kind === 'sell')) || (h.positionType === 'PUT' && isBuyKind(h.kind)))
-    .sort(
-      (a, b) =>
-        (b.kind === 'sell') - (a.kind === 'sell') ||
-        (isStock(b) - isStock(a)) ||
-        (b.weight || (b.prevValueUsd || 0) / 1e12) - (a.weight || (a.prevValueUsd || 0) / 1e12),
-    );
-  return { buys: buys.slice(0, n), sells: sells.slice(0, n), buyCount: buys.length, sellCount: sells.length };
+  const stock = holdings.filter(isStock);
+  const buys = stock.filter((h) => isBuyKind(h.kind)).sort((a, b) => (b.kind === 'new') - (a.kind === 'new') || b.weight - a.weight);
+  const sells = stock
+    .filter((h) => h.kind === 'reduce' || h.kind === 'sell')
+    .sort((a, b) => (b.kind === 'sell') - (a.kind === 'sell') || (b.weight || (b.prevValueUsd || 0) / 1e12) - (a.weight || (a.prevValueUsd || 0) / 1e12));
+  const optionMoves = holdings.filter((h) => !isStock(h) && h.kind && h.kind !== 'hold').length;
+  return { buys: buys.slice(0, n), sells: sells.slice(0, n), buyCount: buys.length, sellCount: sells.length, optionMoves };
 }
 
 /** 직전 분기 대비 현물 포트폴리오 규모 증감률(%) */
@@ -49,14 +48,13 @@ export function holdingCounts(holdings) {
 }
 
 /** 도감 카드 한 줄 요약: "이번 분기 7종목 사고 4종목 팔았어요 · 상위5 71.2%" */
+/** 카드 한 줄 요약 (현물 기준 — TOP 3 매수/매도 버튼 숫자와 같다). 집중도는 바로 위 게이지가 보여주므로 넣지 않는다. */
 export function dexOneLiner(guru, holdings) {
   const { buy, sell, held } = holdingCounts(holdings);
-  const top5 = guru?.top5Weight;
-  const conc = top5 !== null && top5 !== undefined ? ` · 상위5 ${Number(top5).toFixed(1)}%` : '';
-  if (!buy && !sell) return `${held}종목 그대로 보유했어요${conc}`;
+  if (!buy && !sell) return `${held}종목 그대로 보유했어요`;
   const parts = [buy ? `${buy}종목 사고` : null, sell ? `${sell}종목 팔았어요` : null].filter(Boolean);
   if (buy && !sell) parts[0] = `${buy}종목 샀어요`;
-  return `${parts.join(' ')}${conc}`;
+  return parts.join(' ');
 }
 
 /** 히어로 통합 검색: 구루(이름·영문·운용사) + 종목 */

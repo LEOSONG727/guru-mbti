@@ -7,6 +7,7 @@ import {
   parsePrimaryDoc,
   validateAgainstSummary,
   valueMultiplier,
+  detectThousandsScale,
 } from '../scripts/lib/sec/infotable.js';
 import { pickRecentPeriods, planPeriodFilings, pickInfoTableFile, periodToQuarter, quartersBetween, filingIndexUrl } from '../scripts/lib/sec/filings.js';
 import { classifyChange, diffQuarters, top5Weight } from '../scripts/lib/sec/diff.js';
@@ -372,6 +373,39 @@ const WRITES = ['upsertCusipMap', 'insertGurus', 'insertHoldings', 'deleteHoldin
 const expectNoWrites = (db) => WRITES.forEach((m) => expect(db[m], m).not.toHaveBeenCalled());
 const opts = { gurus: GURUS, runId: '00000000-0000-4000-8000-0000000000aa', now: new Date('2026-12-14T00:00:00Z') };
 const deps = (sec, db, figi = figiResponder(CUSIPS)) => ({ sec, db, figiFetch: figi, logger: silent, sleep: async () => {} });
+
+describe('천 달러 단위 공시 보정 (2026-12 실데이터: 드러켄밀러·클라만)', () => {
+  const R = (value, shares, o = {}) => ({ value, shares, sharesType: 'SH', positionType: 'STOCK', ...o });
+  it('주당 환산가 중앙값이 $1 미만이면 천 달러 단위로 본다', () => {
+    // 듀케인 실제 공시처럼 AMZN 가치가 1,000주당 249 → $0.249/주
+    expect(detectThousandsScale([R(249, 1000), R(413, 1000), R(62, 1000), R(922, 1000)])).toBe(1000);
+  });
+  it('정상 달러 단위 공시는 그대로 (실데이터 최저 중앙값 $12.9 수준)', () => {
+    expect(detectThousandsScale([R(12880, 1000), R(54600, 1000), R(40880, 1000)])).toBe(1);
+    expect(detectThousandsScale([R(249000, 1000), R(0.5, 1), R(150000, 1000)])).toBe(1); // 동전주 하나로는 안 바뀐다
+  });
+  it('판단할 현물 행이 3개 미만이거나 옵션·PRN 만 있으면 보정하지 않는다', () => {
+    expect(detectThousandsScale([R(1, 1000), R(2, 1000)])).toBe(1);
+    expect(detectThousandsScale([R(1, 1000, { positionType: 'PUT' }), R(1, 1000, { sharesType: 'PRN' }), R(1, 1000, { positionType: 'CALL' })])).toBe(1);
+  });
+  it('sync: 표지 합계는 원래 단위로 대조하고, 저장값만 ×1000 (주당가가 현실 범위로 돌아온다)', async () => {
+    // alpha 의 3분기 공시를 천 달러 단위로 바꿔 낸다: 150주 × $20 = $3,000 → 공시값 3
+    const thousands = [['037833100', 150, 3], ['67066G104', 50, 1], ['191216100', 10, 0.1], ['88160R101', 999, 0.5, 'Put']];
+    const base = 'https://www.sec.gov/Archives/edgar/data/1/aq3';
+    const sec = fakeSec({ [`${base}/a-q3.xml`]: xmlOf(thousands), [`${base}/primary_doc.xml`]: primaryOf(thousands) });
+    const db = fakeDb();
+    const logger = { log: () => {}, warn: vi.fn() };
+    await runSecSync({ ...deps(sec, db), logger }, opts);
+    const alpha = db.insertHoldings.mock.calls.find((c) => c[0][0].guru_id === 'alpha')[0];
+    const aapl = alpha.find((r) => r.ticker === 'AAPL' && r.position_type === 'STOCK');
+    expect(aapl.value_usd).toBe(3000);
+    expect(aapl.reported_price).toBe(20);
+    expect(aapl.change_code).toBe('ADD'); // 직전 분기(정상 달러 단위)와 비교해도 증감이 맞다
+    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('[SCALE] alpha 2026-09-30'));
+    // 정상 단위 공시(beta)는 보정하지 않는다
+    expect(logger.warn.mock.calls.some(([m]) => m.includes('[SCALE] beta'))).toBe(false);
+  });
+});
 
 describe('runSecSync', () => {
   it('정상: 전체 수집·검증 후 쓰기, insert→delete 순서, diff·옵션·공시 링크 저장', async () => {
