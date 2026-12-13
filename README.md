@@ -67,6 +67,15 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - 공유 카드: `index.html` 의 Open Graph / Twitter 메타태그 + `public/og-image.png`(1200×630). `public/robots.txt`, `public/sitemap.xml`.
 - Supabase Auth 의 Site URL / Redirect URLs 에 `https://13farcade.com` 을 등록해야 소셜 로그인이 새 주소로 돌아온다.
 
+## v8: 유입 추적 · 수익화 기반 · 13F 알림 신청
+
+- **도메인**: Vercel `guru-mbti` 프로젝트에 `www.13farcade.com` → `13farcade.com` 308 리다이렉트.
+- **Vercel Web Analytics** (`@vercel/analytics/react`, `src/App.jsx` 루트): 쿠키 없이 방문·유입 경로(X 등)·인기 페이지 집계. 해시 라우트(`#/guru/a`)는 `src/lib/analytics.js`가 `/guru/a`(묶음 `/guru/[id]`)로 바꿔 보내고, 실제 URL의 `?utm_source=` 는 유지한다. Vercel 대시보드 Analytics 탭에서 Web Analytics 가 켜져 있어야 수집된다.
+- **안내 페이지 3종** (`src/components/InfoPages.jsx`, 푸터 링크): `#/guide` 13F 공시 완벽 가이드, `#/privacy` 개인정보처리방침 & 면책 조항, `#/about` 서비스 소개. 문의 메일은 `src/lib/site.js` 의 `CONTACT_EMAIL` 을 채우면 자동 표시된다.
+- **광고 준비**: `public/ads.txt`(주석 한 줄만 게시자 ID 로 바꾸면 됨), `index.html` 의 `SITE-VERIFICATION` 자리에 서치콘솔·네이버·애드센스 메타태그 1줄씩.
+- **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
+- **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
+
 ## v7: 최종 폴리싱
 
 - **SEC 13F 전용**: 프런트는 `guru_portfolios` 를 `source=eq.sec` 로만 받고, SEC 행이 없는 옛 Dataroma 구루는 데이터셋에서 통째로 뺀다(도감 "구 데이터" 토글·배지·검색 노출 모두 제거). DB 의 옛 행은 지우지 않았다.

@@ -14,6 +14,7 @@ import { StyleChips, ActionChips, ComboBar, ActionFeed, LatestTimeline } from '.
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { navigate } from '../lib/router.js';
+import { AlertSignup } from './AlertSignup.jsx';
 
 const nameOf = (h) => getStockMeta(h.ticker)?.nameKr || h.companyName || h.ticker;
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
@@ -457,6 +458,10 @@ export function HomeView({ data, savedMbti }) {
         </aside>
       </div>
       <GuruDexGrid data={data} />
+      {/* v8: 다음 분기 13F 알림 신청 (수요 검증) */}
+      <div className="max-w-[760px] mx-auto">
+        <AlertSignup sourcePage="home" />
+      </div>
     </div>
   );
 }

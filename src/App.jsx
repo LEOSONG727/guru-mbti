@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import {
   LandingScreen,
   TestScreen,
   ResultScreen,
   AuthScreen,
   ReportScreen,
-  AboutScreen,
   StylesScreen,
   Live13fScreen,
 } from "./components/MbtiScreens";
@@ -18,6 +18,12 @@ import { calculateType, TYPES } from "./data/mbtiData";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "./utils/supabase";
 import { useGuruDataset } from "./lib/dataSource";
 import { useHashRoute, navigate } from "./lib/router";
+import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
+
+// v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
+const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.GuidePage })));
+const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
+const ServiceAboutPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.ServiceAboutPage })));
 
 // Brand theme: Premium Fintech Indigo & Deep Slate
 const BRAND_THEME = {
@@ -208,16 +214,26 @@ function App() {
       page = <StylesScreen theme={BRAND_THEME} />;
       break;
     case "about":
-      page = <AboutScreen theme={BRAND_THEME} onStart={() => goMbti("test")} />;
+      page = <ServiceAboutPage />;
+      break;
+    case "guide":
+      page = <GuidePage />;
+      break;
+    case "privacy":
+      page = <PrivacyPage />;
       break;
     default:
       page = <HomeView data={data} savedMbti={resultCode} />;
   }
 
   return (
-    <AppShell theme={BRAND_THEME} route={route} user={user} onLogOut={handleLogOut} savedMbti={resultCode}>
-      {page}
-    </AppShell>
+    <>
+      <AppShell theme={BRAND_THEME} route={route} user={user} onLogOut={handleLogOut} savedMbti={resultCode}>
+        <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>{page}</Suspense>
+      </AppShell>
+      {/* v8: Vercel Web Analytics — X 등 유입 경로·인기 페이지 추적 (쿠키 없음). 해시 라우트도 경로로 기록 */}
+      <Analytics route={analyticsRoute(route)} path={analyticsPath(route)} beforeSend={beforeSendAnalytics} />
+    </>
   );
 }
 

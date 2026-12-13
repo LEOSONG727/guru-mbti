@@ -28,7 +28,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
               <span className="font-arcade text-[15px] md:text-[17px] text-zinc-900">13F ARCADE</span>
               <span className="flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#F43F5E] arcade-blink" aria-hidden="true" />
-                <span className="font-arcade text-[9px] text-zinc-500">SEC LIVE</span>
+                <span className="font-arcade text-[9px] text-zinc-600">SEC LIVE</span>
               </span>
             </span>
           </button>
@@ -95,10 +95,12 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
             <p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시 (CUSIP→티커 변환: OpenFIGI). 13F는 분기 종료 후 최대 45일 뒤 공시되며 미국 상장 롱 포지션·옵션만 포함합니다.</p>
             <p>본 서비스는 정보 제공 목적이며 특정 종목의 매매를 권유하는 투자 조언이 아닙니다.</p>
           </div>
-          <div className="flex gap-4 font-bold shrink-0">
-            <button onClick={() => navigate('about')} className="hover:text-zinc-900">서비스 소개</button>
-            <button onClick={() => navigate('styles')} className="hover:text-zinc-900">16가지 투자성향</button>
-          </div>
+          <nav className="flex flex-wrap gap-x-4 gap-y-2 font-bold shrink-0" aria-label="안내 페이지">
+            <a href="#/guide" className="hover:text-zinc-900">13F 공시 가이드</a>
+            <a href="#/about" className="hover:text-zinc-900">서비스 소개</a>
+            <a href="#/privacy" className="text-zinc-900 hover:underline">개인정보처리방침 · 면책 조항</a>
+            <a href="#/styles" className="hover:text-zinc-900">16가지 투자성향</a>
+          </nav>
         </div>
       </footer>
     </div>

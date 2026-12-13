@@ -1,0 +1,108 @@
+// v8: "다음 분기 13F 공시 뜨면 5분 안에 요약 받기" 이메일 신청 폼 (수요 검증)
+import React, { useId, useState } from 'react';
+import { Icon } from './ui.jsx';
+import { subscribeAlert, validateEmail } from '../lib/alerts.js';
+import { supabase } from '../utils/supabase.js';
+import { navigate } from '../lib/router.js';
+
+const TONE = {
+  success: 'bg-[#ECFDF5] text-[#065F46]',
+  duplicate: 'bg-[#FEF3C7] text-[#78350F]',
+  invalid: 'bg-[#FFF1F2] text-[#9F1239]',
+  consent: 'bg-[#FFF1F2] text-[#9F1239]',
+  unavailable: 'bg-[#FFF1F2] text-[#9F1239]',
+};
+
+export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '', client = supabase }) {
+  const uid = useId();
+  const [email, setEmail] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (busy) return;
+    const v = validateEmail(email);
+    if (!v.ok) {
+      setResult({ status: 'invalid', message: v.message });
+      return;
+    }
+    setBusy(true);
+    const r = await subscribeAlert({ client, email, consent, sourcePage, guruId });
+    setBusy(false);
+    setResult(r);
+    if (r.status === 'success') setEmail('');
+  }
+
+  const done = result?.status === 'success';
+  const errorId = `${uid}-msg`;
+  return (
+    <section className="arcade-card overflow-hidden" aria-labelledby={`${uid}-title`} data-testid="alert-signup">
+      <div className="bg-[#18181B] text-white px-5 py-3 flex items-center justify-between gap-3">
+        <span className="flex items-center gap-2 min-w-0">
+          <Icon name="bell" size={15} className="text-[#FDE68A] shrink-0" />
+          <span className="font-arcade text-[11px] text-[#FDE68A]">NEXT STAGE ALERT</span>
+        </span>
+        <span className="font-arcade text-[10px] text-zinc-300 shrink-0">FREE</span>
+      </div>
+      <div className="p-5 space-y-3">
+        <h2 id={`${uid}-title`} className="text-[17px] md:text-[19px] font-black text-zinc-900 leading-snug break-keep">
+          다음 분기 13F 공시 뜨면 5분 안에 요약 받기
+        </h2>
+        <p className="text-[13px] text-zinc-600 leading-relaxed break-keep">
+          {guruName ? `${guruName}을(를) 포함한 ` : ''}46개 기관이 새 공시를 올리면 누가 무엇을 사고팔았는지 핵심만 메일로 보내 드려요. 언제든 수신 거부할 수 있어요.
+        </p>
+        <form onSubmit={onSubmit} noValidate className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <label htmlFor={`${uid}-email`} className="sr-only">이메일 주소</label>
+            <input
+              id={`${uid}-email`}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="name@example.com"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (result && result.status !== 'success') setResult(null);
+              }}
+              aria-invalid={result?.status === 'invalid' ? true : undefined}
+              aria-describedby={result ? errorId : undefined}
+              maxLength={254}
+              className="w-full min-w-0 flex-1 h-11 px-3 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-[14px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+            />
+            <button type="submit" disabled={busy} className="arcade-btn h-11 px-4 bg-[#E11D48] text-white text-[13.5px] shrink-0 disabled:opacity-70">
+              <span className="font-arcade text-[11px]">{busy ? 'WAIT' : 'GO'}</span>
+              {busy ? '신청 중…' : '알림 신청'}
+            </button>
+          </div>
+          <label className="flex items-start gap-2 text-[12px] text-zinc-700 leading-snug cursor-pointer">
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => {
+                setConsent(e.target.checked);
+                if (result?.status === 'consent') setResult(null);
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[#E11D48]"
+            />
+            <span className="break-keep">
+              (필수) 이메일을 13F 공시 알림 발송 목적으로 수신 거부 시까지 보관하는 데 동의해요.{' '}
+              <button type="button" onClick={() => navigate('privacy')} className="underline font-bold text-zinc-900">
+                개인정보처리방침
+              </button>
+            </span>
+          </label>
+          <div aria-live="polite" id={errorId}>
+            {result && (
+              <p role={done ? 'status' : 'alert'} className={`rounded-lg border-2 border-[#18181B] px-3 py-2 text-[12.5px] font-bold break-keep ${TONE[result.status] || TONE.unavailable}`}>
+                {result.message}
+              </p>
+            )}
+          </div>
+        </form>
+      </div>
+    </section>
+  );
+}
