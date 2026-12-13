@@ -19,7 +19,7 @@ const ICON_MAP = {
   key: Icons.Key, bookmark: Icons.Bookmark, bell: Icons.Bell, smartphone: Icons.Smartphone, 'share-2': Icons.Share2,
   download: Icons.Download, search: Icons.Search, clock: Icons.Clock, 'bar-chart': Icons.BarChart3, list: Icons.List,
   database: Icons.Database, x: Icons.X, 'arrow-up-right': Icons.ArrowUpRight, 'arrow-down-right': Icons.ArrowDownRight,
-  dna: Icons.Dna, home: Icons.Home, trophy: Icons.Trophy, medal: Icons.Medal,
+  dna: Icons.Dna, home: Icons.Home, trophy: Icons.Trophy, medal: Icons.Medal, 'book-open': Icons.BookOpen,
 };
 
 export function Icon({ name, size = 20, className = '', strokeWidth = 2, style }) {

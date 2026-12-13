@@ -15,6 +15,8 @@ import { formatUsdKr, buildGuruSummary, isUnmappedCusip } from '../lib/krFormat.
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { useGuruTickerHistory } from '../lib/dataSource.js';
 import { navigate } from '../lib/router.js';
+import { GuruBooks } from './GuruBooks.jsx';
+import { AlertSignup } from './AlertSignup.jsx';
 
 const CARD = 'arcade-card';
 const TAB_ON = 'bg-[#18181B] text-white';
@@ -324,6 +326,10 @@ export function GuruDetailV4({ data, guruId }) {
           {guru.category !== 'institution' && <MbtiEvidence guru={guru} holdings={holdings} />}
         </div>
       </div>
+
+      {/* v8: 필독서 제휴 슬롯(링크가 채워진 책만) · 다음 분기 알림 신청 */}
+      <GuruBooks guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
+      <AlertSignup sourcePage="guru" guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
     </div>
   );
 }
