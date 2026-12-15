@@ -262,6 +262,7 @@ export function PrivacyPage() {
           items={[
             'Supabase Inc. — 데이터베이스·로그인 인증 (데이터 저장 위치: 대한민국 서울 리전)',
             'Vercel Inc. (미국) — 웹사이트 호스팅과 방문 통계. 접속 시 네트워크를 통해 이전되며, 서비스 이용 기간 동안 처리됩니다.',
+            'Resend (Plus Five Five, Inc., 미국) — 13F 알림 메일 발송. 알림을 신청한 이메일 주소가 메일을 보낼 때마다 네트워크를 통해 이전되며, 수신 거부 시까지 처리됩니다.',
           ]}
         />
       </Section>
