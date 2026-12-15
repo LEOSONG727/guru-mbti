@@ -1,4 +1,4 @@
-// v8: "다음 분기 13F 공시 뜨면 5분 안에 요약 받기" 이메일 신청 폼 (수요 검증)
+// v8: "새 13F 공시, 매주 월요일 아침 요약 받기" 이메일 신청 폼 (v9: 주 1회 동기화에 맞춰 문구 수정)
 import React, { useId, useState } from 'react';
 import { Icon } from './ui.jsx';
 import { subscribeAlert, validateEmail } from '../lib/alerts.js';
@@ -48,10 +48,10 @@ export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '',
       </div>
       <div className="p-5 space-y-3">
         <h2 id={`${uid}-title`} className="text-[17px] md:text-[19px] font-black text-zinc-900 leading-snug break-keep">
-          다음 분기 13F 공시 뜨면 5분 안에 요약 받기
+          새 13F 공시, 매주 월요일 아침 요약 받기
         </h2>
         <p className="text-[13px] text-zinc-600 leading-relaxed break-keep">
-          {guruName ? `${guruName}을(를) 포함한 ` : ''}46개 기관이 새 공시를 올리면 누가 무엇을 사고팔았는지 핵심만 메일로 보내 드려요. 언제든 수신 거부할 수 있어요.
+          {guruName ? `${guruName}을(를) 포함한 ` : ''}46개 기관 중 새 공시가 올라온 주에는 매주 월요일 아침 누가 무엇을 사고팔았는지 핵심만 메일로 보내 드려요. 언제든 수신 거부할 수 있어요.
         </p>
         <form onSubmit={onSubmit} noValidate className="space-y-2.5">
           <div className="flex flex-col sm:flex-row gap-2">

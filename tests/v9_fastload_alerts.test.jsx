@@ -223,7 +223,7 @@ describe('알림 메일 본문', () => {
 
   it('구루를 먼저, 함께 새로 산 종목을 위에, 옵션은 빼고 요약한다', () => {
     const d = buildDigest({ quarter: '2026-Q3', gurus: GURUS.slice(0, 3), holdings: HOLD, siteUrl: SITE });
-    expect(d.subject).toBe('[13F ARCADE] 2026년 3분기 새 공시: 워런 버핏 외 2곳');
+    expect(d.subject).toBe('[13F ARCADE 주간 요약] 2026년 3분기 새 공시: 워런 버핏 외 2곳');
     expect(d.gurus.map((g) => g.id)).toEqual(['warren-buffett', 'howard-marks', 'big-inst']);
     expect(d.together).toHaveLength(1);
     expect(d.together[0].count).toBe(2);
