@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "builtAt": "2026-12-15T00:27:30Z",
+  "lastRun": { "finished_at": "2026-12-15T00:27:23.465+00:00", "quarter": "2026-Q3" },
+  "gurus": [
+    { "id": "warren-buffett", "name_en": "Warren Buffett", "name_kr": "워렌 버핏", "firm_name": "Berkshire Hathaway", "category": "guru", "quarter": "2026-Q3", "period_of_report": "2026-09-30", "top5_weight": 68.5, "prev_top5_weight": 68.65, "is_stale": false, "filing_url": "https://www.sec.gov/Archives/edgar/data/1067983/x.htm" },
+    { "id": "cathie-wood", "name_en": "Cathie Wood", "name_kr": "캐시 우드", "firm_name": "ARK Investment", "category": "guru", "quarter": "2026-Q3", "period_of_report": "2026-09-30", "top5_weight": 24.3, "prev_top5_weight": 25.03, "is_stale": false },
+    { "id": "nps", "name_en": "National Pension Service", "name_kr": "국민연금", "firm_name": "국민연금공단 (NPS)", "category": "institution", "quarter": "2026-Q3", "period_of_report": "2026-09-30", "top5_weight": 25.1, "prev_top5_weight": 22.35, "is_stale": false },
+    { "id": "evil", "name_en": "Evil <script>alert(1)</script>", "name_kr": "이블 \"따옴표\"", "firm_name": "X & Y", "category": "guru", "quarter": "2026-Q3", "period_of_report": "2026-09-30", "is_stale": false },
+    { "id": "no-holdings", "name_en": "Nobody", "name_kr": "보유 없음", "firm_name": "None", "category": "guru" }
+  ],
+  "holdingCols": ["guru_id", "ticker", "company_name", "weight", "value_usd", "change_code", "change_percent", "quarter", "synced_at", "position_type", "period_of_report", "source"],
+  "holdings": [
+    ["warren-buffett", "AAPL", "Apple Inc", 22.1, 67000000000, "REDUCE", 14.2, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["warren-buffett", "BRK-B", "Berkshire Hathaway B", 1.2, 3000000000, "HOLD", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["warren-buffett", "KO", "Coca-Cola Co", 9.0, 27000000000, "HOLD", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["warren-buffett", "NVDA", "Nvidia Corp", 1.0, 3000000000, "NEW", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["warren-buffett", "N07059210", "Asml Hldg Nv", 0.5, 1500000000, "NEW", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["warren-buffett", "PARA", "Paramount", 0, 0, "SOLD", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["cathie-wood", "NVDA", "Nvidia Corp", 5.0, 800000000, "ADD", 20, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["cathie-wood", "AAPL", "Apple Inc", 0.3, 50000000, "NEW", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["cathie-wood", "ZZZQ", "Tiny Unknown Co", 0.2, 30000000, "NEW", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["cathie-wood", "N07059210", "Asml Hldg Nv", 0.2, 30000000, "HOLD", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["nps", "NVDA", "Nvidia Corp", 6.0, 9000000000, "ADD", 3, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["nps", "AAPL", "Apple Inc", 5.0, 8000000000, "HOLD", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["nps", "ZZZQ", "Tiny Unknown Co", 0.1, 1000000, "HOLD", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"],
+    ["evil", "AAPL", "Apple Inc", 50, 1000000, "HOLD", null, "2026-Q3", "2026-12-15T00:18:54Z", "STOCK", "2026-09-30", "sec"]
+  ]
+}

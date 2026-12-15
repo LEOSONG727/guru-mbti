@@ -1,4 +1,4 @@
-// v9: 알림 메일 수신 거부 (#/unsubscribe?t=토큰). 메일 보안 검사기가 링크를 미리 열어도 해지되지 않게 버튼을 눌러야 처리한다.
+// v9: 알림 메일 수신 거부 (/unsubscribe?t=토큰). 메일 보안 검사기가 링크를 미리 열어도 해지되지 않게 버튼을 눌러야 처리한다.
 import React, { useState } from 'react';
 import { unsubscribeAlert, isUnsubscribeToken, UNSUBSCRIBE_MESSAGES } from '../lib/alerts.js';
 import { supabase } from '../utils/supabase.js';

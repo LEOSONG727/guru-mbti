@@ -17,7 +17,8 @@ import { AppShell } from "./components/AppShell";
 import { calculateType, TYPES } from "./data/mbtiData";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "./utils/supabase";
 import { useGuruDataset } from "./lib/dataSource";
-import { useHashRoute, navigate } from "./lib/router";
+import { useRoute, navigate } from "./lib/router";
+import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
 
 // v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
@@ -69,8 +70,9 @@ function savedScores(code) {
 }
 
 function App() {
-  const route = useHashRoute();
+  const route = useRoute();
   const data = useGuruDataset();
+  useDocumentMeta(route, data); // v10: 화면마다 제목·설명·대표 주소
   const [answers, setAnswers] = useState(null);
   const [resultCode, setResultCode] = useState(
     () => localStorage.getItem("guru_mbti_result") || localStorage.getItem("guru_mbti_temp_result") || null,
@@ -235,7 +237,7 @@ function App() {
       <AppShell theme={BRAND_THEME} route={route} user={user} onLogOut={handleLogOut} savedMbti={resultCode}>
         <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>{page}</Suspense>
       </AppShell>
-      {/* v8: Vercel Web Analytics — X 등 유입 경로·인기 페이지 추적 (쿠키 없음). 해시 라우트도 경로로 기록 */}
+      {/* v8: Vercel Web Analytics — X 등 유입 경로·인기 페이지 추적 (쿠키 없음). v10: 실제 경로 기준 */}
       <Analytics route={analyticsRoute(route)} path={analyticsPath(route)} beforeSend={beforeSendAnalytics} />
     </>
   );

@@ -1,7 +1,7 @@
 // 상단 네비게이션 셸 (v5 13F ARCADE): 구루 데이터 탐색이 메인, MBTI는 START 버튼으로 강조
 import React from 'react';
 import { Icon } from './ui.jsx';
-import { navigate } from '../lib/router.js';
+import { navigate, buildPath } from '../lib/router.js';
 
 const NAV = [
   { key: 'home', label: '홈', icon: 'home', match: ['home'] },
@@ -20,7 +20,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
     <div className="min-h-screen w-full flex flex-col font-sans" style={{ color: theme.textStrong }}>
       <header className="sticky top-0 z-40 bg-[#F6F2E9]/95 backdrop-blur-sm border-b-2 border-[#18181B]">
         <div className="max-w-[1150px] mx-auto px-4 md:px-6 h-[62px] md:h-[68px] flex items-center justify-between gap-3">
-          <button onClick={() => navigate('home')} className="flex items-center gap-2.5 shrink-0" aria-label="13F ARCADE 홈">
+          <a href="/" className="flex items-center gap-2.5 shrink-0" aria-label="13F ARCADE 홈">
             <span className="w-9 h-9 rounded-md bg-[#18181B] flex items-center justify-center" style={{ boxShadow: '2px 2px 0 #F43F5E' }}>
               <span className="font-arcade text-[11px] text-[#FDE68A] leading-none">13F</span>
             </span>
@@ -31,22 +31,22 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
                 <span className="font-arcade text-[9px] text-zinc-600">SEC LIVE</span>
               </span>
             </span>
-          </button>
+          </a>
 
           <nav className="hidden md:flex items-center gap-2 text-[13px] font-extrabold" aria-label="주요 메뉴">
             {NAV.map((n) => {
               const active = n.match.includes(route.name);
               return (
-                <button
+                <a
                   key={n.key}
-                  onClick={() => navigate(n.key)}
+                  href={buildPath(n.key)}
                   aria-current={active ? 'page' : undefined}
                   className={`flex items-center gap-1.5 h-9 px-3 rounded-lg border-2 transition ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-[#18181B]'}`}
                 >
                   <Icon name={n.icon} size={14} />
                   {n.arcade && <span className="font-arcade text-[11px]">{n.arcade}</span>}
                   {n.arcade ? <span className="hidden lg:inline">({n.label})</span> : n.label}
-                </button>
+                </a>
               );
             })}
           </nav>
@@ -72,16 +72,16 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
         {NAV.map((n) => {
           const active = n.match.includes(route.name);
           return (
-            <button
+            <a
               key={n.key}
-              onClick={() => navigate(n.key)}
+              href={buildPath(n.key)}
               aria-current={active ? 'page' : undefined}
               className={`shrink-0 flex items-center gap-1 px-3 h-8 rounded-lg border-2 ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600'}`}
             >
               <Icon name={n.icon} size={13} />
               {n.arcade && <span className="font-arcade text-[10.5px]">{n.arcade}</span>}
               {n.arcade ? null : n.label}
-            </button>
+            </a>
           );
         })}
       </nav>
@@ -96,10 +96,10 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
             <p>본 서비스는 정보 제공 목적이며 특정 종목의 매매를 권유하는 투자 조언이 아닙니다.</p>
           </div>
           <nav className="flex flex-wrap gap-x-4 gap-y-2 font-bold shrink-0" aria-label="안내 페이지">
-            <a href="#/guide" className="hover:text-zinc-900">13F 공시 가이드</a>
-            <a href="#/about" className="hover:text-zinc-900">서비스 소개</a>
-            <a href="#/privacy" className="text-zinc-900 hover:underline">개인정보처리방침 · 면책 조항</a>
-            <a href="#/styles" className="hover:text-zinc-900">16가지 투자성향</a>
+            <a href="/guide" className="hover:text-zinc-900">13F 공시 가이드</a>
+            <a href="/about" className="hover:text-zinc-900">서비스 소개</a>
+            <a href="/privacy" className="text-zinc-900 hover:underline">개인정보처리방침 · 면책 조항</a>
+            <a href="/styles" className="hover:text-zinc-900">16가지 투자성향</a>
           </nav>
         </div>
       </footer>

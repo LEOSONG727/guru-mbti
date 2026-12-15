@@ -280,7 +280,7 @@ describe('애드센스 심사용 안내 페이지', () => {
   });
   it('푸터에서 세 페이지로 갈 수 있고, 라우터가 경로를 인식한다', () => {
     const shell = read('src/components/AppShell.jsx');
-    for (const r of ['#/guide', '#/privacy', '#/about']) expect(shell).toContain(`href="${r}"`);
+    for (const r of ['/guide', '/privacy', '/about']) expect(shell).toContain(`href="${r}"`);
     const app = read('src/App.jsx');
     for (const r of ['"guide"', '"privacy"', '"about"']) expect(app).toContain(`case ${r}`);
     expect(parseHash('#/privacy').name).toBe('privacy');

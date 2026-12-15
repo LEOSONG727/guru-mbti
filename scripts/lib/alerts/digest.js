@@ -36,7 +36,7 @@ function guruSection(guru, holdings, siteUrl, perList = 3) {
   return {
     id: guru.id,
     name: guru.name_kr || guru.name_en || guru.id,
-    url: `${siteUrl}/#/guru/${encodeURIComponent(guru.id)}`,
+    url: `${siteUrl}/guru/${encodeURIComponent(guru.id)}`,
     newBuys: newBuys.slice(0, perList).map(stockLabel),
     newBuysMore: Math.max(0, newBuys.length - perList),
     soldOut: soldOut.slice(0, perList).map(stockLabel),
@@ -111,7 +111,7 @@ export function renderText(d, { unsubscribeUrl }) {
     out.push(`- 자세히 보기: ${g.url}`);
     out.push('');
   }
-  if (d.moreGurus) out.push(`나머지 ${d.moreGurus}곳은 사이트에서 볼 수 있어요: ${d.siteUrl}/#/feed`, '');
+  if (d.moreGurus) out.push(`나머지 ${d.moreGurus}곳은 사이트에서 볼 수 있어요: ${d.siteUrl}/feed`, '');
   out.push(
     '이 메일은 13F ARCADE에서 13F 공시 알림을 신청하셔서 보내 드려요. 투자 권유가 아니며, 13F는 분기 말 기준의 과거 자료예요.',
     `수신 거부: ${unsubscribeUrl}`,
@@ -140,7 +140,7 @@ export function renderHtml(d, { unsubscribeUrl }) {
     )
     .join('\n');
   const more = d.moreGurus
-    ? `<p style="font-size:14px">나머지 ${d.moreGurus}곳은 <a href="${esc(`${d.siteUrl}/#/feed`)}">13F 피드</a>에서 볼 수 있어요.</p>`
+    ? `<p style="font-size:14px">나머지 ${d.moreGurus}곳은 <a href="${esc(`${d.siteUrl}/feed`)}">13F 피드</a>에서 볼 수 있어요.</p>`
     : '';
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.subject)}</title></head>
@@ -160,4 +160,4 @@ export function renderHtml(d, { unsubscribeUrl }) {
 </div></body></html>`;
 }
 
-export const unsubscribeUrlFor = (siteUrl, token) => `${siteUrl}/#/unsubscribe?t=${encodeURIComponent(token)}`;
+export const unsubscribeUrlFor = (siteUrl, token) => `${siteUrl}/unsubscribe?t=${encodeURIComponent(token)}`;

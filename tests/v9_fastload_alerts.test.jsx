@@ -14,7 +14,7 @@ import { buildDigest, renderHtml, renderText, stockLabel, quarterKr, unsubscribe
 import { createResendMailer, RESEND_URL } from '../scripts/lib/alerts/mailer.js';
 import { runAlerts } from '../scripts/lib/alerts/run_alerts.js';
 import { refreshSnapshot } from '../scripts/lib/sec/sync_sec_core.js';
-import { parseHash } from '../src/lib/router.js';
+import { parseRoute } from '../src/lib/router.js';
 
 afterEach(cleanup);
 
@@ -232,7 +232,7 @@ describe('알림 메일 본문', () => {
     expect(wb.newBuys.join(' ')).not.toContain('SPY');
     expect(wb.newBuys[0]).toContain('ASML');
     expect(wb.soldOut[0]).toContain('KO');
-    expect(wb.url).toBe(`${SITE}/#/guru/warren-buffett`);
+    expect(wb.url).toBe(`${SITE}/guru/warren-buffett`);
   });
 
   it(`기관이 많으면 ${MAX_GURUS_IN_MAIL}곳까지만 싣고 나머지는 숫자로`, () => {
@@ -246,7 +246,7 @@ describe('알림 메일 본문', () => {
     const evil = [{ id: 'x', name_kr: '<script>alert(1)</script>', category: 'guru', portfolio_value_usd: 1 }];
     const d = buildDigest({ quarter: '2026-Q3', gurus: evil, holdings: [], siteUrl: SITE });
     const url = unsubscribeUrlFor(SITE, TOKEN);
-    expect(url).toBe(`${SITE}/#/unsubscribe?t=${TOKEN}`);
+    expect(url).toBe(`${SITE}/unsubscribe?t=${TOKEN}`);
     const html = renderHtml(d, { unsubscribeUrl: url });
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
@@ -393,7 +393,7 @@ describe('알림 발송 흐름', () => {
 // ── 6. 수신 거부 화면 ─────────────────────────────────────
 describe('수신 거부 화면', () => {
   it('메일 링크 주소를 수신 거부 페이지로 읽는다', () => {
-    const r = parseHash(`#/unsubscribe?t=${TOKEN}`);
+    const r = parseRoute('/unsubscribe', `?t=${TOKEN}`);
     expect(r.name).toBe('unsubscribe');
     expect(r.query.t).toBe(TOKEN);
   });

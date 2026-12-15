@@ -71,7 +71,7 @@ export async function subscribeAlert({ client, email, consent = true, sourcePage
   }
 }
 
-// ── v9: 수신 거부 (메일 하단 링크 → #/unsubscribe?t=토큰) ─────────
+// ── v9: 수신 거부 (메일 하단 링크 → /unsubscribe?t=토큰) ─────────
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUnsubscribeToken = (t) => UUID_RE.test(String(t || ''));
 

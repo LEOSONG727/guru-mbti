@@ -3,7 +3,7 @@ import { computeMbtiMetrics, classifyGuru } from '../src/lib/mbtiClassifier.js';
 import { planClassification } from '../scripts/classify_gurus.js';
 import { buildFallbackDataset } from '../src/lib/fallbackDataset.js';
 import { finalizeDataset, loadGuruDataset } from '../src/lib/dataSource.js';
-import { parseHash, buildHash } from '../src/lib/router.js';
+import { parseHash, parseRoute, buildPath, legacyHashToPath } from '../src/lib/router.js';
 import { GURUS_LIST } from '../src/data/gurusList.js';
 import { GURU_REPORTS } from '../src/data/guruReports.js';
 import { TYPES } from '../src/data/mbtiData.js';
@@ -121,13 +121,27 @@ describe('데이터 소스', () => {
   });
 });
 
-describe('해시 라우터', () => {
+describe('라우터 (v10 실제 경로 + 옛 해시 주소 호환)', () => {
   it('parse / build 왕복', () => {
     expect(parseHash('')).toMatchObject({ name: 'home', params: [] });
     expect(parseHash('#/guru/nps/stock/NVDA')).toMatchObject({ name: 'guru', params: ['nps', 'stock', 'NVDA'] });
     expect(parseHash('#/guru/warren-buffett')).toMatchObject({ name: 'guru', params: ['warren-buffett'] });
     expect(parseHash('#/search?q=%EC%97%94%EB%B9%84%EB%94%94%EC%95%84')).toMatchObject({ name: 'search', query: { q: '엔비디아' } });
-    expect(buildHash('stock', ['BRK.B'])).toBe('#/stock/BRK.B');
-    expect(buildHash('search', [], { q: '' })).toBe('#/search');
+    expect(buildPath('stock', ['BRK.B'])).toBe('/stock/BRK.B');
+    expect(buildPath('search', [], { q: '' })).toBe('/search');
+    expect(buildPath('home')).toBe('/');
+    expect(buildPath('search', [], { q: '엔비디아' })).toBe('/search?q=%EC%97%94%EB%B9%84%EB%94%94%EC%95%84');
+    expect(parseRoute('/', '')).toMatchObject({ name: 'home', params: [], path: '/' });
+    expect(parseRoute('/guru/nps/stock/BRK.B', '')).toMatchObject({ name: 'guru', params: ['nps', 'stock', 'BRK.B'], path: '/guru/nps/stock/BRK.B' });
+    expect(parseRoute('/search', '?q=%EC%97%94%EB%B9%84%EB%94%94%EC%95%84')).toMatchObject({ name: 'search', query: { q: '엔비디아' } });
+    expect(parseRoute('/guru/warren-buffett/', '')).toMatchObject({ name: 'guru', params: ['warren-buffett'], path: '/guru/warren-buffett' });
+  });
+  it('옛 해시 링크는 같은 실제 주소로 바꾸고, 로그인 콜백 해시는 건드리지 않는다', () => {
+    expect(legacyHashToPath('#/guru/warren-buffett')).toBe('/guru/warren-buffett');
+    expect(legacyHashToPath('#/search?q=NVDA')).toBe('/search?q=NVDA');
+    expect(legacyHashToPath('#/unsubscribe?t=abc')).toBe('/unsubscribe?t=abc');
+    expect(legacyHashToPath('#/')).toBe('/');
+    expect(legacyHashToPath('#access_token=xyz&type=bearer')).toBeNull();
+    expect(legacyHashToPath('')).toBeNull();
   });
 });
