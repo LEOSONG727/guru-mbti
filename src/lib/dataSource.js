@@ -21,7 +21,41 @@ async function selectAll(client, table, eq = null) {
   }
 }
 
+/** v9: 스냅샷의 열 이름 + 값 배열 → 원래 행 객체 */
+export function expandSnapshotRows(cols, rows) {
+  if (!Array.isArray(cols) || !Array.isArray(rows)) return [];
+  return rows.map((r) => Object.fromEntries(cols.map((c, i) => [c, r[i] ?? null])));
+}
+
+/**
+ * v9: 동기화 때 만들어 둔 스냅샷(dataset_snapshots) 한 건으로 화면 데이터를 받는다.
+ * 없거나 형식이 맞지 않으면 null → 기존 방식(테이블 전체 조회)으로 내려간다.
+ */
+export async function fetchSnapshotDataset(client) {
+  const { data, error } = await client.from('dataset_snapshots').select('payload').eq('id', 'latest').maybeSingle();
+  if (error || !data?.payload) return null;
+  const p = data.payload;
+  const holdingRows = expandSnapshotRows(p.holdingCols, p.holdings);
+  if (p.version !== 1 || !Array.isArray(p.gurus) || !p.gurus.length || !holdingRows.length) return null;
+  return {
+    gurus: p.gurus.map(mapGuruRow),
+    holdings: latestSnapshotOnly(holdingRows.map(mapHoldingRow)),
+    lastSyncedAt: p.lastRun?.finished_at || null,
+  };
+}
+
 export async function fetchLiveDataset(client) {
+  try {
+    const snap = await fetchSnapshotDataset(client);
+    if (snap) return snap;
+  } catch (err) {
+    console.warn('[data] 스냅샷 로드 실패, 테이블 전체 조회로 대체:', err);
+  }
+  return fetchLiveTables(client);
+}
+
+/** 스냅샷이 없을 때: 테이블을 1,000행씩 나눠 받는 기존 방식 */
+export async function fetchLiveTables(client) {
   // v7: SEC 공식 13F 행만 받는다 (DB 에 남아 있는 옛 Dataroma 행은 내려받지도, 보여주지도 않음)
   const [guruRows, holdingRows] = await Promise.all([selectAll(client, 'gurus'), selectAll(client, 'guru_portfolios', ['source', 'sec'])]);
   if (!guruRows.length || !holdingRows.length) throw new Error('Supabase 에 구루/포트폴리오 데이터가 없습니다 (동기화 전).');

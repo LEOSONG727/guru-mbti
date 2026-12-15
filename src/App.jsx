@@ -23,6 +23,7 @@ import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analyt
 // v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
 const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.GuidePage })));
 const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
+const UnsubscribePage = lazy(() => import("./components/UnsubscribePage").then((m) => ({ default: m.UnsubscribePage })));
 const ServiceAboutPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.ServiceAboutPage })));
 
 // Brand theme: Premium Fintech Indigo & Deep Slate
@@ -221,6 +222,9 @@ function App() {
       break;
     case "privacy":
       page = <PrivacyPage />;
+      break;
+    case "unsubscribe":
+      page = <UnsubscribePage token={route.query.t || ""} />;
       break;
     default:
       page = <HomeView data={data} savedMbti={resultCode} />;

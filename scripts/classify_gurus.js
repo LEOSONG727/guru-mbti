@@ -6,6 +6,7 @@
 import { pathToFileURL } from 'node:url';
 import { classifyGuru } from '../src/lib/mbtiClassifier.js';
 import { loadEnv, getSupabaseFromEnv, createSupabaseDb, parseArgs } from './lib/runtime.js';
+import { refreshSnapshot } from './lib/sec/sync_sec_core.js';
 
 export function planClassification(gurus, holdings) {
   const byGuru = new Map();
@@ -39,6 +40,8 @@ async function main() {
     if (!args.has('--dry-run')) await db.setMbti(c.id, c.to);
   }
   console.log(`=== 분류 완료: ${gurus.length}명 중 ${changes.length}명 변경${args.has('--dry-run') ? ' (dry-run)' : ''} ===`);
+  // 성향(MBTI)이 바뀌었으면 첫 화면 스냅샷에도 반영
+  if (changes.length && !args.has('--dry-run')) await refreshSnapshot(db);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

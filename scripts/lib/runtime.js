@@ -167,6 +167,46 @@ export function createSupabaseDb(supabase) {
     async upsertSecFilings(rows) {
       if (rows.length) must(await supabase.from('sec_filings').upsert(rows, { onConflict: 'accession_number' }), 'sec_filings upsert');
     },
+    // v9: 첫 화면용 스냅샷 갱신 (DB 함수가 구루·보유 종목을 JSON 한 덩어리로 다시 만든다)
+    async refreshDatasetSnapshot() {
+      return must(await supabase.rpc('refresh_dataset_snapshot'), 'dataset_snapshots 갱신');
+    },
+    // v9: 알림 메일 (send_13f_alerts.js)
+    async listAlertGurus() {
+      return must(
+        await supabase.from('gurus').select('id, name_kr, name_en, category, period_of_report, filing_date, portfolio_value_usd'),
+        'gurus 조회(알림)',
+      );
+    },
+    async listAlertHoldings(guruIds) {
+      return selectAll(() =>
+        supabase
+          .from('guru_portfolios')
+          .select('guru_id, ticker, company_name, change_code, value_usd, prev_value_usd, weight, position_type')
+          .eq('source', 'sec')
+          .in('guru_id', guruIds)
+          .order('id'),
+      );
+    },
+    async listDigests(period) {
+      return must(await supabase.from('alert_digests').select('*').eq('period_of_report', period).order('created_at'), 'alert_digests 조회');
+    },
+    async insertDigest(row) {
+      return must(await supabase.from('alert_digests').insert(row).select().single(), 'alert_digests insert');
+    },
+    async listActiveSubscribers() {
+      return selectAll(() => supabase.from('alert_subscribers').select('id, email, unsubscribe_token, created_at').order('id'));
+    },
+    async listSends(digestIds) {
+      if (!digestIds.length) return [];
+      return selectAll(() => supabase.from('alert_sends').select('digest_id, subscriber_id, status, attempts').in('digest_id', digestIds).order('id'));
+    },
+    async recordSend(row) {
+      must(
+        await supabase.from('alert_sends').upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: 'digest_id,subscriber_id' }),
+        'alert_sends 기록',
+      );
+    },
     // classify_gurus.js 용
     async listGurus() {
       return must(await supabase.from('gurus').select('id, name_kr, mbti_type'), 'gurus 조회');

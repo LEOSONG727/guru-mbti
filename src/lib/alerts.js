@@ -70,3 +70,27 @@ export async function subscribeAlert({ client, email, consent = true, sourcePage
     return { status: 'unavailable', message: ALERT_MESSAGES.unavailable };
   }
 }
+
+// ── v9: 수신 거부 (메일 하단 링크 → #/unsubscribe?t=토큰) ─────────
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUnsubscribeToken = (t) => UUID_RE.test(String(t || ''));
+
+export const UNSUBSCRIBE_MESSAGES = {
+  done: '수신 거부가 완료됐어요. 이메일 주소도 바로 삭제했어요.',
+  notFound: '이미 수신 거부됐거나 찾을 수 없는 링크예요. 더 이상 메일이 가지 않아요.',
+  invalid: '링크가 올바르지 않아요. 받은 메일의 수신 거부 링크를 다시 눌러 주세요.',
+  unavailable: '지금은 처리할 수 없어요. 잠시 후 다시 시도해 주세요.',
+};
+
+/** 토큰이 맞으면 서버(alert_unsubscribe)가 신청 행을 삭제한다 */
+export async function unsubscribeAlert({ client, token }) {
+  if (!isUnsubscribeToken(token)) return { status: 'invalid', message: UNSUBSCRIBE_MESSAGES.invalid };
+  if (!client) return { status: 'unavailable', message: UNSUBSCRIBE_MESSAGES.unavailable };
+  try {
+    const { data, error } = await client.rpc('alert_unsubscribe', { p_token: token });
+    if (error) return { status: 'unavailable', message: UNSUBSCRIBE_MESSAGES.unavailable };
+    return data === true ? { status: 'done', message: UNSUBSCRIBE_MESSAGES.done } : { status: 'notFound', message: UNSUBSCRIBE_MESSAGES.notFound };
+  } catch {
+    return { status: 'unavailable', message: UNSUBSCRIBE_MESSAGES.unavailable };
+  }
+}

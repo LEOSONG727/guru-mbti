@@ -173,6 +173,10 @@ export async function runSecSync(deps, opts) {
   if (!noFigi) {
     const resolver = createCusipResolver({ fetchImpl: figiFetch, apiKey: openFigiKey, cache: db, sleep, logger, now: () => now.getTime() });
     figi = await resolver(snapshots.flatMap((s) => s.history.quarterRows.map((r) => r.cusip)));
+    if (figi.newRows.length) {
+      const sample = figi.newRows.slice(0, 40).map((r) => `${r.cusip}→${r.ticker || '미확인'}(${r.exch_code || '-'})`);
+      logger.log(`[OpenFIGI] 새로 매핑 ${figi.newRows.length}건 (확인 ${figi.newRows.filter((r) => r.ticker).length}건): ${sample.join(', ')}`);
+    }
     const stockRows = snapshots.flatMap((s) => s.rows.filter((r) => r.positionType === 'STOCK' && r.value > 0));
     const total = stockRows.reduce((a, r) => a + r.value, 0) || 1;
     const unresolved = stockRows.filter((r) => !figi.map.get(r.cusip)?.ticker).reduce((a, r) => a + r.value, 0);
@@ -258,6 +262,7 @@ export async function runSecSync(deps, opts) {
       logger.log(`[DB] ${s.guru.id}: ${rows.length}행 (${s.curr.period}${s.isStale ? ', stale' : ''})`);
     }
     await db.logRun({ id: runId, status: 'success', quarter: summary.quarter, gurus_count: summary.gurus, holdings_count: summary.holdings, exits_count: summary.soldOut, finished_at: new Date().toISOString() });
+    await refreshSnapshot(db, logger);
   } catch (err) {
     try {
       await db.logRun({ id: runId, status: 'failed', error: String(err.message).slice(0, 500), quarter: summary.quarter, gurus_count: summary.gurus, finished_at: new Date().toISOString() });
@@ -267,6 +272,19 @@ export async function runSecSync(deps, opts) {
     throw err;
   }
   return { summary, snapshots, portfolioRows, quarterlyRows };
+}
+
+/** v9: 첫 화면 스냅샷 갱신. 실패해도 동기화 자체는 성공으로 두고(화면은 기존 조회로 동작) 경고만 남긴다 */
+export async function refreshSnapshot(db, logger = console) {
+  if (!db?.refreshDatasetSnapshot) return null;
+  try {
+    const n = await db.refreshDatasetSnapshot();
+    logger.log(`[SNAPSHOT] 첫 화면 스냅샷 갱신: 보유 ${n}행`);
+    return n;
+  } catch (err) {
+    logger.warn(`[SNAPSHOT] 스냅샷 갱신 실패 (화면은 테이블 직접 조회로 동작): ${err.message}`);
+    return null;
+  }
 }
 
 const clamp = (n, max) => (n === null || n === undefined ? null : Math.max(-max, Math.min(max, n)));
