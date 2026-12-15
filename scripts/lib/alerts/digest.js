@@ -71,8 +71,8 @@ export function buildDigest({ quarter, gurus, holdings, siteUrl }) {
   const lead = shown[0]?.name_kr || shown[0]?.name_en || '기관';
   const subject =
     gurus.length > 1
-      ? `[13F ARCADE] ${quarterKr(quarter)} 새 공시: ${lead} 외 ${gurus.length - 1}곳`
-      : `[13F ARCADE] ${quarterKr(quarter)} 새 공시: ${lead}`;
+      ? `[13F ARCADE 주간 요약] ${quarterKr(quarter)} 새 공시: ${lead} 외 ${gurus.length - 1}곳`
+      : `[13F ARCADE 주간 요약] ${quarterKr(quarter)} 새 공시: ${lead}`;
   return {
     subject,
     quarter,
