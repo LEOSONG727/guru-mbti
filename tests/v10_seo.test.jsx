@@ -91,6 +91,7 @@ describe('빌드 때 만드는 페이지', () => {
     const { byFile } = build();
     expect(canonicalOf(byFile['app.html'])).toBeNull();
     expect(byFile['app.html']).toContain('<div id="root"></div>');
+    expect(byFile['app.html']).toContain('<meta name="robots" content="noindex,follow" />');
   });
 
   it('이름에 든 HTML 은 이스케이프된다', () => {
@@ -188,7 +189,7 @@ describe('Vercel 설정', () => {
   it('확장자 없는 주소로 미리 만든 HTML 을 주고, 나머지는 앱 대체 파일로 보낸다', () => {
     const v = JSON.parse(read('vercel.json'));
     expect(v.cleanUrls).toBe(true);
-    expect(v.rewrites).toEqual([{ source: '/((?!assets/).*)', destination: '/app.html' }]);
+    expect(v.rewrites).toEqual([{ source: '/((?!assets/).*)', destination: '/app' }]);
     expect(JSON.parse(read('package.json')).scripts.build).toBe('vite build && node scripts/prerender_seo.js');
   });
 });

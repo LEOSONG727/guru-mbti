@@ -213,8 +213,9 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   const stockMap = new Map(stockPages.map((s) => [s.ticker, s]));
   const topStocks = rankMostHeld(stockPages, 30);
 
-  // 앱 전용 대체 파일 (색인 안 하는 화면·알 수 없는 주소): 머리말만 기본값, canonical 없음
-  files.push({ file: 'app.html', html: applyHead(template, { ...STATIC_PAGES.home, path: null, index: true }, siteUrl) });
+  // 앱 전용 대체 파일 (색인 안 하는 화면·알 수 없는 주소): canonical 없음 + noindex.
+  // 색인할 주소는 모두 위에서 HTML 을 미리 만들므로, 여기로 오는 주소는 검색에 넣지 않는다.
+  files.push({ file: 'app.html', html: applyHead(template, { ...STATIC_PAGES.home, path: null, index: false }, siteUrl) });
 
   add('index.html', STATIC_PAGES.home, homeBody(data, topStocks), {
     '@context': 'https://schema.org',

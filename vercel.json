@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/app.html" }],
+  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/app" }],
   "headers": [
     {
       "source": "/(guru|stock)/(.*)",
