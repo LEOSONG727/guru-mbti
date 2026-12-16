@@ -9,6 +9,8 @@
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
 import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
+import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
+import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel } from '../../../src/lib/seo.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti'];
@@ -44,6 +46,17 @@ export function applyHead(template, meta, siteUrl, extraHead = '') {
   rep(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(meta.description)}" />`);
   rep(/<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${esc(meta.title)}" />`);
   rep(/<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${esc(meta.description)}" />`);
+  if (meta.image) {
+    // v13: 페이지 전용 공유 카드 이미지 (투자 MBTI 유형 페이지)
+    const img = esc(meta.image);
+    rep(/<meta property="og:image" content="[^"]*"\s*\/?>/, `<meta property="og:image" content="${img}" />`);
+    rep(/<meta property="og:image:secure_url" content="[^"]*"\s*\/?>/, `<meta property="og:image:secure_url" content="${img}" />`);
+    rep(/<meta name="twitter:image" content="[^"]*"\s*\/?>/, `<meta name="twitter:image" content="${img}" />`);
+    if (meta.imageAlt) {
+      rep(/<meta property="og:image:alt" content="[^"]*"\s*\/?>/, `<meta property="og:image:alt" content="${esc(meta.imageAlt)}" />`);
+      html = html.replace(/(<meta name="twitter:image" content="[^"]*"\s*\/?>)/, `$1\n    <meta name="twitter:image:alt" content="${esc(meta.imageAlt)}" />`);
+    }
+  }
   if (url) {
     rep(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
     rep(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${esc(url)}" />`);
@@ -177,6 +190,28 @@ function staticBody(key, data, topStocks) {
   return page(`${crumbs([{ href: '/', label: '홈' }, { label: p.title.split(' · ')[0] }])}<h1 style="font-size:26px">${esc(p.title.split(' | ')[0])}</h1><p>${esc(p.description)}</p>${extra}`);
 }
 
+/** v13 투자 MBTI 유형 페이지 (/mbti/FCVS) — 공유 링크가 열리는 곳. 테스트로 이어지게 한다 */
+export function typeBody(code, { gurusById = {} } = {}) {
+  const t = shareTypeInfo(code);
+  const g = gurusById[t.role.id];
+  const others = Object.keys(ROLE_MODEL).filter((c) => c !== t.code);
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: '/mbti', label: '투자 MBTI 테스트' }, { label: `${t.code} ${t.name}` }]),
+      `<p style="font-weight:700;margin:0">투자 DNA ${esc(t.code)} · ${esc(t.traits.map((x) => x.label).join('·'))}</p>`,
+      `<h1 style="font-size:26px">${esc(t.name)} (${esc(t.code)})</h1>`,
+      `<p><strong>${esc(t.tagline)}</strong></p>`,
+      `<p>${esc(t.desc)}</p>`,
+      `<p>롤모델: ${g ? `<a href="${esc(guruPath(t.role.id))}">${esc(t.role.nameKr)}</a>` : esc(t.role.nameKr)} · ${esc(t.role.firm)}</p>`,
+      t.strengths.length ? `<h2 style="font-size:18px">이 성향의 강점</h2><ul>${t.strengths.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '',
+      t.weakness ? `<h2 style="font-size:18px">조심할 함정</h2><p>${esc(t.weakness)}</p>` : '',
+      `<p><a href="/mbti/test" style="font-weight:800">나도 12문항 투자 MBTI 테스트 하기 →</a></p>`,
+      `<h2 style="font-size:18px">다른 투자 DNA</h2><ul>${others.map((c) => { const o = shareTypeInfo(c); return `<li><a href="${esc(typeSharePath(c))}">${esc(c)} ${esc(o.name)}</a> · 롤모델 ${esc(o.role.nameKr)}</li>`; }).join('')}</ul>`,
+      `<p style="font-size:12px">SEC 공식 13F 기반 · 투자 권유 아님</p>`,
+    ].join(''),
+  );
+}
+
 /** 종목 페이지를 만들 종목 목록 */
 export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
   return (stocks || [])
@@ -229,6 +264,11 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   for (const key of STATIC_PAGE_KEYS) {
     const p = STATIC_PAGES[key];
     add(`${key}.html`, p, staticBody(key, data, topStocks), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+  }
+
+  for (const code of Object.keys(ROLE_MODEL)) {
+    const meta = typeShareMeta(code, siteUrl);
+    add(`mbti/${code}.html`, meta, typeBody(code, { gurusById: data.gurusById || {} }), breadcrumb([{ name: '홈', path: '/' }, { name: '투자 MBTI 테스트', path: '/mbti' }, { name: `${code} ${shareTypeInfo(code).name}`, path: meta.path }]));
   }
 
   for (const g of data.gurus || []) {

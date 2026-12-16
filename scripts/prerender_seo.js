@@ -94,6 +94,7 @@ async function main() {
 
   await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
+  await rm(path.join(DIST, 'mbti'), { recursive: true, force: true }); // public/og/mbti 이미지는 dist/og/mbti 라 안전
   for (const f of files) {
     const out = path.join(DIST, f.file);
     if (!out.startsWith(DIST + path.sep)) throw new Error(`잘못된 파일 경로: ${f.file}`);
@@ -105,7 +106,8 @@ async function main() {
 
   const gurus = files.filter((f) => f.file.startsWith('guru/')).length;
   const stocks = files.filter((f) => f.file.startsWith('stock/')).length;
-  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks}) · sitemap 주소 ${urls.length}개`);
+  const types = files.filter((f) => f.file.startsWith('mbti/')).length;
+  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks} · 투자 MBTI 유형 ${types}) · sitemap 주소 ${urls.length}개`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

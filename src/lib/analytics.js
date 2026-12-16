@@ -22,7 +22,11 @@ export function analyticsRoute(route) {
     return params[0] ? '/guru/[id]' : '/guru';
   }
   if (name === 'stock') return params[0] ? '/stock/[ticker]' : '/stock';
-  if (name === 'mbti') return params[0] ? `/mbti/${params[0]}` : '/mbti';
+  if (name === 'mbti') {
+    if (!params[0]) return '/mbti';
+    // v13: 공유된 유형 페이지(/mbti/FCVS)는 한데 묶어서도 본다
+    return /^[MF][TC][GV][SA]$/i.test(params[0]) ? '/mbti/[type]' : `/mbti/${params[0]}`;
+  }
   return `/${name}`;
 }
 
