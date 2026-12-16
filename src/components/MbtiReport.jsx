@@ -8,9 +8,19 @@ import { axisStats, insightsFor, roleModelFor, oppositeGuruFor, similarGurus, qu
 import { quarterLabelKr } from '../lib/consensus.js';
 import { isUnmappedCusip } from '../lib/krFormat.js';
 import { navigate } from '../lib/router.js';
-import { SITE_URL, SITE_HOST } from '../lib/site.js';
+import { SITE_HOST } from '../lib/site.js';
+import { typeShareUrl, typeShareText, xIntentUrl } from '../lib/mbtiShare.js';
 
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
+
+/** X 로고 (lucide 에 없어 직접 그림) */
+export function XLogo({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
 
 /** 4축 HP 바: 왼쪽 글자 ← → 오른쪽 글자, 이긴 쪽을 성향 컬러로 채운다 */
 export function AxisBar({ stat, color }) {
@@ -39,8 +49,24 @@ export function AxisBar({ stat, color }) {
   );
 }
 
+/** 4축 성향 글자 칩 (공유받은 유형 페이지 — 친구의 점수는 모르므로 막대 대신 글자만) */
+export function TraitChips({ stats, color, onColor }) {
+  return (
+    <div className="flex flex-wrap gap-2" data-testid="trait-chips">
+      {stats.map((s) => (
+        <span key={s.key} className="inline-flex items-center gap-1.5 h-9 pl-1.5 pr-3 rounded-md bg-white border-2 border-[#18181B] shadow-[2px_2px_0_#18181B] text-[13.5px] font-extrabold text-zinc-900">
+          <span className="font-arcade w-6 h-6 rounded-[4px] grid place-items-center text-[11px]" style={{ background: color, color: onColor || '#fff' }}>
+            {s.winnerLetter}
+          </span>
+          {s.winnerLabel}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** 공유 이미지 영역 (html2canvas 로 그대로 저장) — 같은 출처 PNG 라 깨지지 않는다 */
-function ShareCard({ result, role, stats, fam, cardRef }) {
+export function ShareCard({ result, role, stats, fam, cardRef, shared = false }) {
   return (
     <div ref={cardRef} className="arcade-card overflow-hidden bg-white" data-testid="share-card">
       <div className="flex items-center justify-between px-5 h-11 border-b-2 border-[#18181B]" style={{ background: fam.color, color: fam.onColor || '#fff' }}>
@@ -50,16 +76,20 @@ function ShareCard({ result, role, stats, fam, cardRef }) {
       <div className="p-5 md:p-7 grid md:grid-cols-[1fr_auto] gap-6 items-start">
         <div className="space-y-4 min-w-0">
           <div>
-            <div className="text-[13px] font-extrabold text-zinc-600">나의 투자 DNA</div>
+            <div className="text-[13px] font-extrabold text-zinc-600">{shared ? '친구의 투자 DNA' : '나의 투자 DNA'}</div>
             <h1 className="text-[28px] md:text-[38px] font-black text-zinc-900 leading-tight">{result.name}</h1>
             <p className="text-[14.5px] font-semibold text-zinc-700 mt-1">{result.tagline}</p>
           </div>
-          <div className="space-y-3" data-testid="axis-stats">
-            {stats.map((s) => (
-              <AxisBar key={s.key} stat={s} color={fam.color} />
-            ))}
-            {stats[0]?.estimated && <p className="text-[11.5px] font-semibold text-zinc-600">예전 결과라 답변 점수가 없어 유형 기준으로 표시했어요. 다시 진단하면 내 점수로 보여드려요.</p>}
-          </div>
+          {shared ? (
+            <TraitChips stats={stats} color={fam.color} onColor={fam.onColor} />
+          ) : (
+            <div className="space-y-3" data-testid="axis-stats">
+              {stats.map((s) => (
+                <AxisBar key={s.key} stat={s} color={fam.color} />
+              ))}
+              {stats[0]?.estimated && <p className="text-[11.5px] font-semibold text-zinc-600">예전 결과라 답변 점수가 없어 유형 기준으로 표시했어요. 다시 진단하면 내 점수로 보여드려요.</p>}
+            </div>
+          )}
         </div>
         <div className="flex md:flex-col items-center gap-3 md:w-[200px]">
           <img
@@ -101,9 +131,14 @@ export function ArcadeReport({ result, data, children, onRestart }) {
   const picks = useMemo(() => quarterPicks(data, similar.map((s) => s.guru.id), 5), [data, similar]);
   const simIds = new Set(similar.map((s) => s.guru.id));
 
+  // v13: 공유 링크는 내 유형 페이지(/mbti/FCVS) — 미리보기에 내 유형 카드가 뜨고, 친구는 그 결과를 보고 테스트로 이어진다.
+  //      utm 으로 어떤 공유(X 버튼 · 휴대폰 공유창 · 링크 복사)가 방문·알림 신청까지 이어졌는지 센다.
+  function handleShareX() {
+    window.open(xIntentUrl(code), '_blank', 'noopener,noreferrer');
+  }
+
   async function handleShare() {
-    const text = `나는 ${result.name} (${code})\n롤모델: ${role.nameKr}\n"${result.tagline}"\n\n▶ 13F ARCADE에서 내 투자 DNA 진단하기`;
-    const url = SITE_URL; // 어느 주소로 들어와도 공유 링크는 대표 도메인
+    const text = typeShareText(code);
     const copy = (t) =>
       navigator.clipboard?.writeText(t).then(() => {
         setCopied(true);
@@ -111,11 +146,11 @@ export function ArcadeReport({ result, data, children, onRestart }) {
       });
     if (navigator.share) {
       try {
-        await navigator.share({ title: `13F ARCADE · ${result.name}`, text, url });
+        await navigator.share({ title: `13F ARCADE · ${result.name}`, text, url: typeShareUrl(code, 'native') });
       } catch (e) {
-        if (e.name !== 'AbortError') copy(`${text}\n${url}`);
+        if (e.name !== 'AbortError') copy(`${text}\n${typeShareUrl(code, 'copy')}`);
       }
-    } else copy(`${text}\n${url}`);
+    } else copy(`${text}\n${typeShareUrl(code, 'copy')}`);
   }
 
   async function handleSaveImage() {
@@ -146,6 +181,9 @@ export function ArcadeReport({ result, data, children, onRestart }) {
       <ShareCard result={result} role={role} stats={stats} fam={fam} cardRef={cardRef} />
 
       <div className="flex flex-wrap justify-center gap-3">
+        <button onClick={handleShareX} className="arcade-btn h-11 px-5 bg-[#18181B] text-white text-[13.5px]" data-testid="share-x">
+          <XLogo /> X에 공유
+        </button>
         <button onClick={handleShare} className={`arcade-btn h-11 px-5 text-[13.5px] ${copied ? 'bg-[#15803D] text-white' : 'bg-white text-zinc-900'}`}>
           <Icon name={copied ? 'check' : 'share-2'} size={15} /> {copied ? '클립보드에 복사됨!' : '결과 공유하기'}
         </button>

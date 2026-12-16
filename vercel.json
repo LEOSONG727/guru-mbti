@@ -6,6 +6,7 @@
     { "source": "/guru/:id", "destination": "/guru/:id.html" },
     { "source": "/stock/:ticker", "destination": "/stock/:ticker.html" },
     { "source": "/:page(gurus|consensus|ranking|feed|guide|about|privacy|styles|mbti)", "destination": "/:page.html" },
+    { "source": "/mbti/:code([MF][TC][GV][SA])", "destination": "/mbti/:code.html" },
     { "source": "/((?!assets/).*)", "destination": "/app.html" }
   ],
   "headers": [

@@ -5,6 +5,7 @@
 import { quarterLabelKr, periodQuarter, isStock } from './consensus.js';
 import { isUnmappedCusip } from './krFormat.js';
 import { buildPath } from './router.js';
+import { normalizeTypeCode, typeShareMeta } from './mbtiShare.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 월가 거장들의 13F 포트폴리오 한눈에';
@@ -188,6 +189,9 @@ export function routeMeta(route, data) {
 
   if (name === 'mbti') {
     const base = STATIC_PAGES.mbti;
+    // v13: 공유된 유형 페이지 (/mbti/FCVS) — 유형별 제목·카드 이미지
+    const code = params[0] && !params[1] ? normalizeTypeCode(params[0]) : null;
+    if (code) return typeShareMeta(code);
     return params[0] ? { ...base, path: null, index: false } : { ...base };
   }
 

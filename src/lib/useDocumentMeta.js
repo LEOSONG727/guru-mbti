@@ -1,7 +1,7 @@
 // v10: 화면이 바뀔 때마다 <title>·설명·대표 주소(canonical)·공유 카드 문구를 그 화면에 맞게 바꾼다.
 import { useEffect } from 'react';
 import { routeMeta } from './seo.js';
-import { SITE_URL } from './site.js';
+import { SITE_URL, OG_IMAGE_URL } from './site.js';
 
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -21,6 +21,11 @@ export function applyDocumentMeta(meta, doc = document) {
   setMeta('name', 'twitter:title', meta.title);
   setMeta('name', 'twitter:description', meta.description);
   setMeta('name', 'robots', meta.index ? 'index,follow' : 'noindex,follow');
+  // v13: 투자 MBTI 유형 페이지는 유형 카드 이미지, 나머지는 사이트 기본 이미지
+  const image = meta.image || OG_IMAGE_URL;
+  setMeta('property', 'og:image', image);
+  setMeta('property', 'og:image:secure_url', image);
+  setMeta('name', 'twitter:image', image);
   const url = meta.path ? `${SITE_URL}${meta.path === '/' ? '/' : meta.path}` : null;
   let canonical = doc.head.querySelector('link[rel="canonical"]');
   if (url) {

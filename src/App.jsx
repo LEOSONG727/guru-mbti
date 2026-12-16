@@ -9,6 +9,7 @@ import {
   StylesScreen,
   Live13fScreen,
 } from "./components/MbtiScreens";
+import { MbtiShareView } from "./components/MbtiShareView";
 import { ConsensusView, StockSearchView } from "./components/DataromaViews";
 import { HomeView, GuruDexGrid } from "./components/GuruDex";
 import { RankingView } from "./components/RankingView";
@@ -20,6 +21,7 @@ import { useGuruDataset } from "./lib/dataSource";
 import { useRoute, navigate } from "./lib/router";
 import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
+import { normalizeTypeCode } from "./lib/mbtiShare";
 
 // v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
 const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.GuidePage })));
@@ -78,6 +80,13 @@ function App() {
     () => localStorage.getItem("guru_mbti_result") || localStorage.getItem("guru_mbti_temp_result") || null,
   );
   const [user, setUser] = useState(null);
+
+  // v13: 공유 유형 주소를 소문자로 열면(/mbti/fcvs) 대표 주소(/mbti/FCVS)로 바꾼다 (utm 등 쿼리 유지)
+  useEffect(() => {
+    if (route.name !== "mbti") return;
+    const code = normalizeTypeCode(route.params[0]);
+    if (code && route.params[0] !== code) navigate("mbti", [code], route.query, { replace: true });
+  }, [route]);
 
   // Auth 세션 감시 (기존 로그인 기능 유지)
   useEffect(() => {
@@ -150,6 +159,11 @@ function App() {
       : calculateType(answers || Array(12).fill("a"));
 
   function renderMbti(step) {
+    // v13: 공유된 유형 페이지 (/mbti/FCVS). 소문자로 들어오면 대표 주소(대문자)로 바꾼다.
+    const sharedCode = normalizeTypeCode(step);
+    if (sharedCode) {
+      return <MbtiShareView code={sharedCode} savedCode={resultCode} />;
+    }
     // 결과가 없는데 결과/리포트 URL로 들어오면 테스트 시작 화면으로
     if ((step === "result" || step === "auth" || step === "report") && !resultCode) {
       return <LandingScreen onStart={() => goMbti("test")} theme={BRAND_THEME} />;
