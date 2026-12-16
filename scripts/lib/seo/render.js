@@ -1,0 +1,263 @@
+// ─────────────────────────────────────────────────────────────
+// v10 검색 노출: 빌드 때 페이지별 HTML 만들기 (순수 함수, 단위 테스트 대상)
+//
+//   * 구루·종목·안내 페이지마다 자기 제목·설명·대표 주소(canonical)를 가진 HTML 파일을 만든다.
+//   * <div id="root"> 안에 핵심 내용(보유 종목 표·링크)을 미리 적어 둔다 → 검색 로봇이 JS 없이도 읽는다.
+//     브라우저에서는 React 가 뜨면서 이 내용을 실제 화면으로 바꾼다.
+//   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
+// ─────────────────────────────────────────────────────────────
+import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
+import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
+import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
+import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel } from '../../../src/lib/seo.js';
+
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti'];
+// 종목 페이지: 3곳 이상이 보유했거나, 한글 종목 사전에 있는(관심 많은) 종목만 만든다 (내용이 얇은 페이지 방지)
+export const STOCK_MIN_HOLDERS = 3;
+export const STOCK_PAGE_LIMIT = 1500;
+
+export function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
+
+/**
+ * index.html 머리말을 페이지 것으로 바꾼다.
+ * @param meta { title, description, path|null, index }
+ */
+export function applyHead(template, meta, siteUrl, extraHead = '') {
+  const url = meta.path ? `${siteUrl}${meta.path}` : null;
+  let html = template;
+  const rep = (re, value) => {
+    if (!re.test(html)) throw new Error(`index.html 에서 ${re} 를 찾지 못했습니다`);
+    html = html.replace(re, value);
+  };
+  rep(/<title>[\s\S]*?<\/title>/, `<title>${esc(meta.title)}</title>`);
+  rep(/<meta name="description" content="[^"]*"\s*\/?>/, `<meta name="description" content="${esc(meta.description)}" />`);
+  rep(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${esc(meta.title)}" />`);
+  rep(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${esc(meta.description)}" />`);
+  rep(/<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${esc(meta.title)}" />`);
+  rep(/<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${esc(meta.description)}" />`);
+  if (url) {
+    rep(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${esc(url)}" />`);
+    rep(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${esc(url)}" />`);
+    rep(/<meta name="twitter:url" content="[^"]*"\s*\/?>/, `<meta name="twitter:url" content="${esc(url)}" />`);
+  } else {
+    // 대표 주소가 없는 화면(앱 전용 대체 파일): canonical 을 빼서 홈으로 잘못 묶이지 않게 한다
+    rep(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '');
+  }
+  const robots = `<meta name="robots" content="${meta.index ? 'index,follow' : 'noindex,follow'}" />`;
+  html = html.replace('</head>', `    ${robots}\n${extraHead ? `    ${extraHead}\n` : ''}  </head>`);
+  return html;
+}
+
+export function withBody(html, bodyHtml) {
+  const re = /<div id="root"><\/div>/;
+  if (!re.test(html)) throw new Error('index.html 에서 <div id="root"></div> 를 찾지 못했습니다');
+  return html.replace(re, `<div id="root">${bodyHtml}</div>`);
+}
+
+// ── 본문 조각 ────────────────────────────────────────────────
+const WRAP = 'style="max-width:960px;margin:0 auto;padding:24px 16px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6;color:#18181B"';
+const TABLE = 'style="border-collapse:collapse;width:100%;font-size:14px"';
+const TD = 'style="border-bottom:1px solid #e4e4e7;padding:6px 8px;text-align:left"';
+
+const pct = (n) => (Number.isFinite(Number(n)) ? `${Math.round(Number(n) * 100) / 100}%` : '-');
+
+function crumbs(items) {
+  return `<nav aria-label="경로" style="font-size:13px">${items
+    .map((it) => (it.href ? `<a href="${esc(it.href)}">${esc(it.label)}</a>` : `<span>${esc(it.label)}</span>`))
+    .join(' › ')}</nav>`;
+}
+
+function siteNav() {
+  const links = [['/', '홈'], ...STATIC_PAGE_KEYS.filter((k) => k !== 'privacy').map((k) => [STATIC_PAGES[k].path, STATIC_PAGES[k].title.split(' · ')[0]])];
+  return `<nav aria-label="주요 메뉴" style="font-size:13px;margin:8px 0 16px">${links.map(([h, l]) => `<a href="${esc(h)}">${esc(l)}</a>`).join(' · ')}</nav>`;
+}
+
+function footer() {
+  return `<footer style="margin-top:32px;font-size:12px;color:#52525b"><p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시. 본 서비스는 정보 제공 목적이며 투자 조언이 아닙니다.</p><p><a href="/guide">13F 공시 가이드</a> · <a href="/about">서비스 소개</a> · <a href="/privacy">개인정보처리방침 · 면책 조항</a></p></footer>`;
+}
+
+function guruLinks(gurus) {
+  return `<ul>${gurus.map((g) => `<li><a href="${esc(guruPath(g.id))}">${esc(guruLabel(g))}</a>${g.firmName ? ` · ${esc(g.firmName)}` : ''}</li>`).join('')}</ul>`;
+}
+
+function page(inner) {
+  return `<main ${WRAP}><p style="font-weight:800;margin:0">${SITE_NAME}</p>${siteNav()}${inner}${footer()}</main>`;
+}
+
+export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
+  const live = (holdings || []).filter((h) => isStock(h) && h.weight > 0).sort((a, b) => b.weight - a.weight);
+  const sold = (holdings || []).filter((h) => isStock(h) && h.kind === 'sell');
+  const q = guruQuarterLabel(guru);
+  const total = live.reduce((s, h) => s + (h.valueUsd || 0), 0);
+  const summary = live.length ? buildGuruSummary({ ...guru, quarterLabel: q }, holdings) : [];
+  const stockCell = (h) => {
+    const label = stockPages.get(h.ticker)?.nameKr ? `${stockPages.get(h.ticker).nameKr} (${h.ticker})` : `${h.companyName || h.ticker} (${h.ticker})`;
+    return stockPages.has(h.ticker) ? `<a href="${esc(stockPath(h.ticker))}">${esc(label)}</a>` : esc(label);
+  };
+  const rows = live
+    .slice(0, 30)
+    .map((h) => `<tr><td ${TD}>${stockCell(h)}</td><td ${TD}>${pct(h.weight)}</td><td ${TD}>${esc(formatUsdKr(h.valueUsd))}</td><td ${TD}>${esc(KIND_LABEL_KR[h.kind] || '')}${h.pct != null && (h.kind === 'add' || h.kind === 'reduce') ? ` ${pct(h.pct)}` : ''}</td></tr>`)
+    .join('');
+  const others = (allGurus || []).filter((g) => g.id !== guru.id);
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: '/gurus', label: '구루 도감' }, { label: guru.nameKr || guru.nameEn }]),
+      `<h1 style="font-size:26px">${esc(guru.nameKr || guru.nameEn)} 포트폴리오${guru.nameEn && guru.nameEn !== guru.nameKr ? ` <small>(${esc(guru.nameEn)})</small>` : ''}</h1>`,
+      `<p>${esc(guru.firmName || '')} · ${esc(q)} SEC 13F 공시 기준 · 보유 ${live.length}종목${total > 0 ? ` · 현물 ${esc(formatUsdKr(total))}` : ''}</p>`,
+      summary.length ? `<h2 style="font-size:18px">${esc(q)} 3줄 요약</h2><ul>${summary.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '',
+      profile?.description ? `<h2 style="font-size:18px">투자 스타일</h2><p>${esc(profile.description)}</p>` : '',
+      profile?.background ? `<p>${esc(profile.background)}</p>` : '',
+      rows ? `<h2 style="font-size:18px">보유 종목 상위 ${Math.min(30, live.length)}개</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>비중</th><th ${TD}>평가액</th><th ${TD}>이번 분기</th></tr></thead><tbody>${rows}</tbody></table>` : '',
+      sold.length ? `<h2 style="font-size:18px">전량 매도한 종목</h2><p>${sold.map((h) => stockCell(h)).join(', ')}</p>` : '',
+      guru.filingUrl ? `<p><a href="${esc(guru.filingUrl)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
+      others.length ? `<h2 style="font-size:18px">다른 거장 포트폴리오</h2>${guruLinks(others)}` : '',
+    ].join(''),
+  );
+}
+
+export function stockBody(stock, { gurusById, quarter, related }) {
+  const holders = (stock.holders || []).filter((x) => x.weight > 0);
+  const exits = (stock.holders || []).filter((x) => x.weight <= 0 || x.kind === 'sell');
+  const label = stock.nameKr ? `${stock.nameKr} (${stock.ticker})` : `${stock.companyName || stock.ticker} (${stock.ticker})`;
+  const q = quarter ? quarterLabelKr(quarter) : '최근 분기';
+  const rows = holders
+    .map((x) => {
+      const g = gurusById[x.guruId];
+      return `<tr><td ${TD}>${g ? `<a href="${esc(guruPath(g.id))}">${esc(guruLabel(g))}</a>` : esc(x.guruId)}</td><td ${TD}>${pct(x.weight)}</td><td ${TD}>${esc(KIND_LABEL_KR[x.kind] || '')}${x.pct != null && (x.kind === 'add' || x.kind === 'reduce') ? ` ${pct(x.pct)}` : ''}</td></tr>`;
+    })
+    .join('');
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: '/consensus', label: '구루 컨센서스' }, { label }]),
+      `<h1 style="font-size:26px">${esc(label)} 보유 구루 ${holders.length}곳</h1>`,
+      `<p>${esc(stock.companyName || '')}${stock.sector && stock.sector !== '기타' ? ` · ${esc(stock.sector)}` : ''} · ${esc(q)} SEC 13F 공시 기준</p>`,
+      stock.desc ? `<p>${esc(stock.desc)}</p>` : '',
+      `<p>신규 매수 ${stock.newCount || 0}곳 · 비중 확대 ${stock.addCount || 0}곳 · 축소 ${stock.reduceCount || 0}곳 · 전량 매도 ${stock.exitCount || 0}곳</p>`,
+      rows ? `<h2 style="font-size:18px">${esc(stock.ticker)}를 보유한 거장·기관</h2><table ${TABLE}><thead><tr><th ${TD}>거장·기관</th><th ${TD}>포트폴리오 비중</th><th ${TD}>이번 분기</th></tr></thead><tbody>${rows}</tbody></table>` : '',
+      exits.length
+        ? `<h2 style="font-size:18px">이번 분기 전량 매도</h2><p>${exits
+            .map((x) => gurusById[x.guruId])
+            .filter(Boolean)
+            .map((g) => `<a href="${esc(guruPath(g.id))}">${esc(g.nameKr || g.nameEn)}</a>`)
+            .join(', ')}</p>`
+        : '',
+      related?.length ? `<h2 style="font-size:18px">거장들이 많이 보유한 다른 종목</h2><ul>${related.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
+    ].join(''),
+  );
+}
+
+function homeBody(data, topStocks) {
+  return page(
+    [
+      `<h1 style="font-size:26px">월가 거장들의 13F 포트폴리오</h1>`,
+      `<p>${esc(STATIC_PAGES.home.description)}</p>`,
+      data.gurus.length ? `<h2 style="font-size:18px">구루 도감 · ${data.gurus.length}곳</h2>${guruLinks(data.gurus)}` : '',
+      topStocks.length ? `<h2 style="font-size:18px">거장들이 가장 많이 보유한 종목</h2><ul>${topStocks.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
+    ].join(''),
+  );
+}
+
+function staticBody(key, data, topStocks) {
+  const p = STATIC_PAGES[key];
+  const extra =
+    key === 'gurus' && data.gurus.length
+      ? guruLinks(data.gurus)
+      : key === 'consensus' && topStocks.length
+        ? `<h2 style="font-size:18px">거장들이 가장 많이 보유한 종목</h2><ul>${topStocks.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>`
+        : '';
+  return page(`${crumbs([{ href: '/', label: '홈' }, { label: p.title.split(' · ')[0] }])}<h1 style="font-size:26px">${esc(p.title.split(' | ')[0])}</h1><p>${esc(p.description)}</p>${extra}`);
+}
+
+/** 종목 페이지를 만들 종목 목록 */
+export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
+  return (stocks || [])
+    .filter((s) => isIndexableTicker(s.ticker) && s.holderCount > 0 && (s.holderCount >= minHolders || s.nameKr))
+    .sort((a, b) => b.holderCount - a.holderCount || a.ticker.localeCompare(b.ticker))
+    .slice(0, limit);
+}
+
+/** ticker → 파일 이름 (BRK.B → stock/BRK.B.html) */
+export const stockFile = (ticker) => `stock/${ticker}.html`;
+export const guruFile = (id) => `guru/${id}.html`;
+
+/**
+ * @param data      finalizeDataset() 결과 (status ready). 데이터가 없으면 gurus/stocks 가 빈 배열
+ * @param template  빌드된 dist/index.html
+ * @returns {{ files: Array<{file, html}>, urls: Array<{path, lastmod}> }}
+ */
+export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null }) {
+  const files = [];
+  const urls = [];
+  const add = (file, meta, body, ld = null) => {
+    let html = applyHead(template, meta, siteUrl, ld ? jsonLd(ld) : '');
+    if (body) html = withBody(html, body);
+    files.push({ file, html });
+    if (meta.index && meta.path) urls.push({ path: meta.path, lastmod });
+  };
+  const breadcrumb = (items) => ({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: `${siteUrl}${it.path}` })),
+  });
+
+  const stockPages = pickStockPages(data.stocks);
+  const stockMap = new Map(stockPages.map((s) => [s.ticker, s]));
+  const topStocks = rankMostHeld(stockPages, 30);
+
+  // 앱 전용 대체 파일 (색인 안 하는 화면·알 수 없는 주소): canonical 없음 + noindex.
+  // 색인할 주소는 모두 위에서 HTML 을 미리 만들므로, 여기로 오는 주소는 검색에 넣지 않는다.
+  files.push({ file: 'app.html', html: applyHead(template, { ...STATIC_PAGES.home, path: null, index: false }, siteUrl) });
+
+  add('index.html', STATIC_PAGES.home, homeBody(data, topStocks), {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    inLanguage: 'ko-KR',
+    potentialAction: { '@type': 'SearchAction', target: `${siteUrl}/search?q={query}`, 'query-input': 'required name=query' },
+  });
+
+  for (const key of STATIC_PAGE_KEYS) {
+    const p = STATIC_PAGES[key];
+    add(`${key}.html`, p, staticBody(key, data, topStocks), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+  }
+
+  for (const g of data.gurus || []) {
+    const holdings = data.holdingsByGuru?.[g.id] || [];
+    const meta = guruMeta(g, holdings, { stockNames: Object.fromEntries((data.stocks || []).map((s) => [s.ticker, s])) });
+    add(guruFile(g.id), meta, guruBody(g, holdings, { stockPages: stockMap, profile: profiles[g.id], allGurus: data.gurus }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 도감', path: '/gurus' }, { name: g.nameKr || g.nameEn, path: meta.path }]));
+  }
+
+  for (const s of stockPages) {
+    const meta = stockMeta(s, data.gurusById || {}, { quarter: data.quarter });
+    const related = topStocks.filter((x) => x.ticker !== s.ticker).slice(0, 10);
+    add(stockFile(s.ticker), meta, stockBody(s, { gurusById: data.gurusById || {}, quarter: data.quarter, related }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 컨센서스', path: '/consensus' }, { name: s.nameKr || s.companyName || s.ticker, path: meta.path }]));
+  }
+
+  return { files, urls };
+}
+
+export function buildSitemap(urls, siteUrl) {
+  const seen = new Set();
+  const items = urls
+    .filter((u) => !seen.has(u.path) && seen.add(u.path))
+    .map((u) => {
+      const loc = `${siteUrl}${u.path === '/' ? '/' : u.path}`;
+      const lastmod = u.lastmod ? `<lastmod>${esc(String(u.lastmod).slice(0, 10))}</lastmod>` : '';
+      return `  <url><loc>${esc(loc)}</loc>${lastmod}</url>`;
+    });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join('\n')}\n</urlset>\n`;
+}
+
+export function buildRobots(siteUrl) {
+  return `User-agent: *\nAllow: /\nDisallow: /search\nDisallow: /unsubscribe\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
+}

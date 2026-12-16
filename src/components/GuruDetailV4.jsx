@@ -334,7 +334,7 @@ export function GuruDetailV4({ data, guruId }) {
   );
 }
 
-// ── 구루 × 종목 분기 히스토리 (#/guru/:id/stock/:ticker) ───────
+// ── 구루 × 종목 분기 히스토리 (/guru/:id/stock/:ticker) ───────
 export function StockHistoryView({ data, guruId, ticker }) {
   const t = normalizeTicker(ticker);
   const hist = useGuruTickerHistory(guruId, t);

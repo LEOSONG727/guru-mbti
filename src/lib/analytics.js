@@ -1,18 +1,18 @@
 // v8: Vercel Web Analytics 용 경로 정리 (순수 함수 — DOM·import.meta.env 사용 안 함)
 //
-// 이 사이트는 해시 라우터(#/guru/warren-buffett)라 그대로 보내면 모든 방문이 "/" 한 페이지로 잡힌다.
-// → 해시 경로를 실제 경로처럼 바꿔서 보내 "인기 페이지" 집계가 페이지별로 나뉘게 한다.
+// v10 부터 실제 경로(/guru/warren-buffett)를 쓴다. 예전 해시 링크(#/guru/...)로 들어온 첫 요청도
+// 실제 경로처럼 바꿔서 보내 "인기 페이지" 집계가 페이지별로 나뉘게 한다.
 // → route(템플릿)를 함께 보내 구루·종목 상세는 "/guru/[id]" 처럼 묶어서도 볼 수 있게 한다.
 // 검색어 등 해시 쿼리는 보내지 않는다. 실제 URL 의 ?utm_source=x 같은 쿼리는 유지한다(유입 채널 집계용).
 
-/** parseHash() 결과 → 집계용 실제 경로 (예: /guru/warren-buffett) */
+/** parseRoute() 결과 → 집계용 실제 경로 (예: /guru/warren-buffett) */
 export function analyticsPath(route) {
   const path = String(route?.path || '/');
   if (path === '/' || path === '') return '/';
   return path.startsWith('/') ? path : `/${path}`;
 }
 
-/** parseHash() 결과 → 묶음 집계용 라우트 템플릿 (예: /guru/[id]) */
+/** parseRoute() 결과 → 묶음 집계용 라우트 템플릿 (예: /guru/[id]) */
 export function analyticsRoute(route) {
   const name = route?.name || 'home';
   const params = route?.params || [];

@@ -32,9 +32,11 @@ describe('대표 도메인 13farcade.com', () => {
     expect([b.readUInt32BE(16), b.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
-  it('robots.txt · sitemap.xml 도 대표 도메인', () => {
-    expect(read('public/robots.txt')).toContain('Sitemap: https://13farcade.com/sitemap.xml');
-    expect(read('public/sitemap.xml')).toContain('<loc>https://13farcade.com/</loc>');
+  it('robots.txt · sitemap.xml 도 대표 도메인 (v10: 빌드 때 생성)', async () => {
+    const { buildRobots, buildSitemap } = await import('../scripts/lib/seo/render.js');
+    const { SITE_URL } = await import('../src/lib/site.js');
+    expect(buildRobots(SITE_URL)).toContain('Sitemap: https://13farcade.com/sitemap.xml');
+    expect(buildSitemap([{ path: '/' }], SITE_URL)).toContain('<loc>https://13farcade.com/</loc>');
   });
 
   it('앱 코드·HTML 어디에도 guru-mbti.vercel.app 이 남아 있지 않고, 공유 링크는 접속 주소가 아니라 SITE_URL', () => {

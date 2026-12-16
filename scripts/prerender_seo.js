@@ -1,0 +1,116 @@
+// ─────────────────────────────────────────────────────────────
+// v10 검색 노출: `vite build` 다음에 실행 (npm run build 에 포함)
+//
+//   1) Supabase 공개 스냅샷(dataset_snapshots 'latest', 익명 읽기 가능)을 받는다
+//   2) dist/ 에 구루·종목·안내 페이지 HTML, sitemap.xml, robots.txt 를 쓴다
+//
+// 스냅샷을 못 받으면(키 없음·네트워크 오류) 안내 페이지만 만들고 빌드는 계속한다 (사이트가 멈추면 안 되므로).
+// 로컬 테스트: SEO_SNAPSHOT_FILE=스냅샷.json (payload 객체 또는 [{payload}] 배열) 로 파일에서 읽을 수 있다.
+// ─────────────────────────────────────────────────────────────
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { mapGuruRow, mapHoldingRow, latestSnapshotOnly } from '../src/lib/consensus.js';
+import { expandSnapshotRows, finalizeDataset } from '../src/lib/datasetCore.js';
+import { SITE_URL } from '../src/lib/site.js';
+import { GURUS_LIST } from '../src/data/gurusList.js';
+import { buildSeoPages, buildSitemap, buildRobots } from './lib/seo/render.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+
+async function loadEnvLocal() {
+  // vite 와 같은 규칙: .env, .env.local (이미 있는 환경변수는 덮지 않음)
+  for (const f of ['.env', '.env.local']) {
+    try {
+      const txt = await readFile(path.join(ROOT, f), 'utf8');
+      for (const line of txt.split('\n')) {
+        const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+        if (m && process.env[m[1]] === undefined) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+      }
+    } catch {
+      /* 파일 없음 */
+    }
+  }
+}
+
+export function datasetFromPayload(p) {
+  if (!p || p.version !== 1 || !Array.isArray(p.gurus)) throw new Error('스냅샷 형식이 맞지 않습니다');
+  const holdingRows = expandSnapshotRows(p.holdingCols, p.holdings);
+  if (!holdingRows.length) throw new Error('스냅샷에 보유 종목이 없습니다');
+  return {
+    data: finalizeDataset(
+      { gurus: p.gurus.map(mapGuruRow), holdings: latestSnapshotOnly(holdingRows.map(mapHoldingRow)), lastSyncedAt: p.lastRun?.finished_at || null },
+      'live',
+    ),
+    lastmod: p.lastRun?.finished_at || p.builtAt || null,
+  };
+}
+
+async function fetchPayload() {
+  if (process.env.SEO_SNAPSHOT_FILE) {
+    const j = JSON.parse(await readFile(process.env.SEO_SNAPSHOT_FILE, 'utf8'));
+    return Array.isArray(j) ? j[0]?.payload : j.payload || j;
+  }
+  const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error('VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY 가 없습니다');
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(`${url.replace(/\/+$/, '')}/rest/v1/dataset_snapshots?id=eq.latest&select=payload`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      if (!rows?.[0]?.payload) throw new Error('스냅샷 행이 없습니다');
+      return rows[0].payload;
+    } catch (err) {
+      lastErr = err;
+      console.warn(`[seo] 스냅샷 받기 실패 (${attempt}/3): ${err.message}`);
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
+  throw lastErr;
+}
+
+const EMPTY = { status: 'ready', gurus: [], allGurus: [], gurusById: {}, holdingsByGuru: {}, stocks: [], quarter: null };
+
+async function main() {
+  await loadEnvLocal();
+  const template = await readFile(path.join(DIST, 'index.html'), 'utf8');
+
+  let data = EMPTY;
+  let lastmod = null;
+  try {
+    ({ data, lastmod } = datasetFromPayload(await fetchPayload()));
+  } catch (err) {
+    console.warn(`[seo] ⚠️ 데이터 없이 안내 페이지만 만듭니다: ${err.message}`);
+  }
+
+  const profiles = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
+  const { files, urls } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod });
+
+  await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
+  await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
+  for (const f of files) {
+    const out = path.join(DIST, f.file);
+    if (!out.startsWith(DIST + path.sep)) throw new Error(`잘못된 파일 경로: ${f.file}`);
+    await mkdir(path.dirname(out), { recursive: true });
+    await writeFile(out, f.html);
+  }
+  await writeFile(path.join(DIST, 'sitemap.xml'), buildSitemap(urls, SITE_URL));
+  await writeFile(path.join(DIST, 'robots.txt'), buildRobots(SITE_URL));
+
+  const gurus = files.filter((f) => f.file.startsWith('guru/')).length;
+  const stocks = files.filter((f) => f.file.startsWith('stock/')).length;
+  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks}) · sitemap 주소 ${urls.length}개`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error('[seo] 실패:', err);
+    process.exit(1);
+  });
+}
