@@ -6,6 +6,7 @@
 //   3) 최근 7일 안에 만든 요약을, 그 요약보다 먼저 신청한 사람에게 보낸다.
 //      이미 보낸 사람은 건너뛰고, 실패는 최대 3번까지 다음 실행 때 다시 보낸다.
 //   테스트: testTo 를 주면 그 주소 한 곳에만 미리보기를 보내고 DB 에는 아무것도 쓰지 않는다.
+//   미리보기: preview 를 주면 메일을 만들기만 하고 보내지도, DB 에 쓰지도 않는다.
 // ─────────────────────────────────────────────────────────────
 import { buildDigest, renderHtml, renderText, unsubscribeUrlFor } from './digest.js';
 import { periodToQuarter } from '../sec/filings.js';
@@ -35,7 +36,7 @@ function message(digest, unsubscribeUrl) {
  * @param deps { db, mailer (없으면 요약만 기록하고 발송은 건너뜀), logger }
  * @param opts { siteUrl, now, dryRun, testTo, limits }
  */
-export async function runAlerts({ db, mailer = null, logger = console }, { siteUrl, now = new Date(), dryRun = false, testTo = null, limits = ALERT_LIMITS } = {}) {
+export async function runAlerts({ db, mailer = null, logger = console }, { siteUrl, now = new Date(), dryRun = false, testTo = null, preview = false, limits = ALERT_LIMITS } = {}) {
   const gurus = await db.listAlertGurus();
   const period = gurus.map((g) => g.period_of_report).filter(Boolean).sort().pop();
   if (!period) {
@@ -46,6 +47,15 @@ export async function runAlerts({ db, mailer = null, logger = console }, { siteU
   const digests = await db.listDigests(period);
   const covered = new Set(digests.flatMap((d) => d.guru_ids || []));
   const fresh = filed.filter((g) => !covered.has(g.id));
+
+  // ── 미리보기: 최신 분기 요약을 그대로 만들어 돌려준다 (발송·DB 쓰기 없음) ──
+  if (preview) {
+    const ids = (fresh.length ? fresh : filed).map((g) => g.id);
+    const digest = await contentFor(db, gurus, ids, period, siteUrl);
+    const msg = message(digest, unsubscribeUrlFor(siteUrl, 'preview'));
+    logger.log(`[ALERT][PREVIEW] ${msg.subject}`);
+    return { status: 'preview', digest, ...msg };
+  }
 
   // ── 테스트 발송: 지정한 주소 1곳, DB 쓰기 없음 ──
   if (testTo) {
