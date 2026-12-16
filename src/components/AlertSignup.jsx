@@ -1,9 +1,12 @@
 // v8: "새 13F 공시, 매주 월요일 아침 요약 받기" 이메일 신청 폼 (v9: 주 1회 동기화에 맞춰 문구 수정)
-import React, { useId, useState } from 'react';
+// v12: 주소 끝이 #subscribe 이면 이 칸으로 바로 스크롤하고 이메일 칸에 커서를 둔다 (X 글 링크용).
+//      신청할 때 첫 방문의 유입 경로(utm 등)를 함께 저장한다.
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from './ui.jsx';
-import { subscribeAlert, validateEmail } from '../lib/alerts.js';
+import { subscribeAlert, validateEmail, SUBSCRIBE_ANCHOR, isSubscribeHash } from '../lib/alerts.js';
 import { supabase } from '../utils/supabase.js';
 import { navigate } from '../lib/router.js';
+import { readAttributionInBrowser } from '../lib/attribution.js';
 
 const TONE = {
   success: 'bg-[#ECFDF5] text-[#065F46]',
@@ -13,8 +16,35 @@ const TONE = {
   unavailable: 'bg-[#FFF1F2] text-[#9F1239]',
 };
 
-export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '', client = supabase }) {
+export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '', client = supabase, readAttribution = readAttributionInBrowser }) {
   const uid = useId();
+  const sectionRef = useRef(null);
+  const inputRef = useRef(null);
+
+  // #subscribe 로 들어오면 이 칸을 화면 가운데로. 위쪽 이미지가 늦게 떠 밀릴 수 있어 잠깐 뒤 한 번 더 맞춘다.
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const timers = [];
+    const jump = () => {
+      if (!isSubscribeHash(window.location.hash)) return;
+      const go = () => {
+        sectionRef.current?.scrollIntoView?.({ block: 'center' });
+        try {
+          inputRef.current?.focus({ preventScroll: true });
+        } catch {
+          inputRef.current?.focus();
+        }
+      };
+      go();
+      timers.push(setTimeout(go, 700));
+    };
+    jump();
+    window.addEventListener('hashchange', jump);
+    return () => {
+      window.removeEventListener('hashchange', jump);
+      timers.forEach(clearTimeout);
+    };
+  }, []);
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,7 +59,13 @@ export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '',
       return;
     }
     setBusy(true);
-    const r = await subscribeAlert({ client, email, consent, sourcePage, guruId });
+    let attribution = null;
+    try {
+      attribution = readAttribution ? readAttribution() : null;
+    } catch {
+      attribution = null;
+    }
+    const r = await subscribeAlert({ client, email, consent, sourcePage, guruId, attribution });
     setBusy(false);
     setResult(r);
     if (r.status === 'success') setEmail('');
@@ -38,7 +74,7 @@ export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '',
   const done = result?.status === 'success';
   const errorId = `${uid}-msg`;
   return (
-    <section className="arcade-card overflow-hidden" aria-labelledby={`${uid}-title`} data-testid="alert-signup">
+    <section ref={sectionRef} id={SUBSCRIBE_ANCHOR} className="arcade-card overflow-hidden scroll-mt-24" aria-labelledby={`${uid}-title`} data-testid="alert-signup">
       <div className="bg-[#18181B] text-white px-5 py-3 flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 min-w-0">
           <Icon name="bell" size={15} className="text-[#FDE68A] shrink-0" />
@@ -58,6 +94,7 @@ export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '',
             <label htmlFor={`${uid}-email`} className="sr-only">이메일 주소</label>
             <input
               id={`${uid}-email`}
+              ref={inputRef}
               type="email"
               inputMode="email"
               autoComplete="email"
