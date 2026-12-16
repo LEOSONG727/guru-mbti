@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────────────────────
 import React, { useEffect, useMemo, useState } from 'react';
 import { PortraitFrame } from './Portrait.jsx';
+import { AdSlot } from './AdSlot.jsx';
 import { AvatarStack } from './AvatarStack.jsx';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, SecTrustBadge } from './ui.jsx';
 import { formatUsdKr, buildGuruSummary, isUnmappedCusip } from '../lib/krFormat.js';
@@ -611,6 +612,7 @@ function StockDetail({ stock: s, data }) {
           </section>
         );
       })()}
+      <AdSlot placement="stock" pageKey={s.ticker} />
     </div>
   );
 }

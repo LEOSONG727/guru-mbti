@@ -16,6 +16,7 @@ import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { useGuruTickerHistory } from '../lib/dataSource.js';
 import { navigate } from '../lib/router.js';
 import { GuruBooks } from './GuruBooks.jsx';
+import { AdSlot } from './AdSlot.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
 
 const CARD = 'arcade-card';
@@ -327,7 +328,8 @@ export function GuruDetailV4({ data, guruId }) {
         </div>
       </div>
 
-      {/* v8: 필독서 제휴 슬롯(링크가 채워진 책만) · 다음 분기 알림 신청 */}
+      {/* v11: 광고 자리(설정값이 있을 때만) · v8: 필독서 제휴 슬롯(링크가 채워진 책만) · 다음 분기 알림 신청 */}
+      <AdSlot placement="guru" pageKey={guru.id} />
       <GuruBooks guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
       <AlertSignup sourcePage="guru" guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
     </div>
