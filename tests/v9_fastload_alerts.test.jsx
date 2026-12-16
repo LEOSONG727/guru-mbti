@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { expandSnapshotRows, fetchSnapshotDataset, fetchLiveDataset } from '../src/lib/dataSource.js';
 import { unsubscribeAlert, isUnsubscribeToken, UNSUBSCRIBE_MESSAGES } from '../src/lib/alerts.js';
 import { UnsubscribePage } from '../src/components/UnsubscribePage.jsx';
-import { buildDigest, renderHtml, renderText, stockLabel, quarterKr, unsubscribeUrlFor, MAX_GURUS_IN_MAIL } from '../scripts/lib/alerts/digest.js';
+import { buildDigest, renderHtml, renderText, stockLabel, quarterKr, unsubscribeUrlFor, MAX_GURUS_IN_MAIL, mergeCusipChanges, isFundLike } from '../scripts/lib/alerts/digest.js';
 import { createResendMailer, RESEND_URL } from '../scripts/lib/alerts/mailer.js';
 import { runAlerts } from '../scripts/lib/alerts/run_alerts.js';
 import { refreshSnapshot } from '../scripts/lib/sec/sync_sec_core.js';
@@ -199,18 +199,26 @@ describe('알림 발송 장부 · 수신 거부 마이그레이션 (PGlite)', ()
 
 // ── 3. 메일 본문 ─────────────────────────────────────────
 const GURUS = [
-  { id: 'big-inst', name_kr: '큰 기관', category: 'institution', portfolio_value_usd: 9e11, period_of_report: '2026-09-30', filing_date: '2026-11-14' },
-  { id: 'warren-buffett', name_kr: '워런 버핏', category: 'guru', portfolio_value_usd: 3e11, period_of_report: '2026-09-30', filing_date: '2026-11-14' },
-  { id: 'howard-marks', name_kr: '하워드 막스', category: 'guru', portfolio_value_usd: 1e10, period_of_report: '2026-09-30', filing_date: '2026-11-13' },
+  { id: 'big-inst', name_kr: '큰 기관', category: 'institution', portfolio_value_usd: 9e11, prev_portfolio_value_usd: 9e11, period_of_report: '2026-09-30', filing_date: '2026-11-14' },
+  { id: 'warren-buffett', name_kr: '워런 버핏', category: 'guru', portfolio_value_usd: 3e11, prev_portfolio_value_usd: 3e11, period_of_report: '2026-09-30', filing_date: '2026-11-14' },
+  { id: 'howard-marks', name_kr: '하워드 막스', category: 'guru', portfolio_value_usd: 1e10, prev_portfolio_value_usd: 1e10, period_of_report: '2026-09-30', filing_date: '2026-11-13' },
   { id: 'old', name_kr: '지난 분기', category: 'guru', portfolio_value_usd: 1e9, period_of_report: '2026-06-30', filing_date: '2026-08-14' },
 ];
 const HOLD = [
-  { guru_id: 'warren-buffett', ticker: 'ASML', company_name: 'ASML HOLDING NV', change_code: 'NEW', value_usd: 5e9, position_type: 'STOCK' },
+  { guru_id: 'warren-buffett', ticker: 'ASML', company_name: 'ASML HOLDING NV', change_code: 'NEW', value_usd: 5e9, weight: 1.7, position_type: 'STOCK' },
   { guru_id: 'warren-buffett', ticker: 'KO', company_name: 'COCA COLA CO', change_code: 'SOLD', prev_value_usd: 2e10, position_type: 'STOCK' },
-  { guru_id: 'warren-buffett', ticker: 'G7997R103', company_name: 'SEADRILL LTD', change_code: 'NEW', value_usd: 1e6, position_type: 'STOCK' },
-  { guru_id: 'warren-buffett', ticker: 'SPY', company_name: 'SPDR', change_code: 'NEW', value_usd: 9e12, position_type: 'PUT' },
-  { guru_id: 'howard-marks', ticker: 'ASML', company_name: 'ASML HOLDING NV', change_code: 'NEW', value_usd: 1e8, position_type: 'STOCK' },
-  { guru_id: 'howard-marks', ticker: 'TSM', company_name: 'TAIWAN SEMICONDUCTOR', change_code: 'ADD', value_usd: 1e8, position_type: 'STOCK' },
+  { guru_id: 'warren-buffett', ticker: 'G7997R103', company_name: 'SEADRILL LTD', change_code: 'NEW', value_usd: 1e6, weight: 0.0, position_type: 'STOCK' },
+  { guru_id: 'warren-buffett', ticker: 'SPY', company_name: 'SPDR', change_code: 'NEW', value_usd: 9e12, weight: 50, position_type: 'PUT' },
+  // 지주회사 전환으로 CUSIP 이 바뀐 엑슨모빌: 신규 + 전량 매도가 아니라 보유 유지
+  { guru_id: 'warren-buffett', ticker: 'XOM', company_name: 'EXXONMOBIL HOLDINGS CORPORATIO', change_code: 'NEW', value_usd: 3e9, weight: 1.0, shares_held: 1000, position_type: 'STOCK' },
+  { guru_id: 'warren-buffett', ticker: 'XOM', company_name: 'EXXON MOBIL CORP', change_code: 'SOLD', prev_value_usd: 2.9e9, prev_shares: 995, position_type: 'STOCK' },
+  { guru_id: 'howard-marks', ticker: 'ASML', company_name: 'ASML HOLDING NV', change_code: 'NEW', value_usd: 1e8, weight: 1.0, position_type: 'STOCK' },
+  { guru_id: 'howard-marks', ticker: 'XOM', company_name: 'EXXONMOBIL HOLDINGS CORPORATIO', change_code: 'NEW', value_usd: 1e7, weight: 0.1, shares_held: 10, position_type: 'STOCK' },
+  { guru_id: 'howard-marks', ticker: 'XOM', company_name: 'EXXON MOBIL CORP', change_code: 'SOLD', prev_value_usd: 1e7, prev_shares: 10, position_type: 'STOCK' },
+  { guru_id: 'howard-marks', ticker: 'TSM', company_name: 'TAIWAN SEMICONDUCTOR', change_code: 'ADD', value_usd: 4e8, weight: 4.0, shares_held: 200, prev_shares: 100, position_type: 'STOCK' },
+  { guru_id: 'howard-marks', ticker: 'FCOM', company_name: 'Fidelity Covington Trust Msci', change_code: 'NEW', value_usd: 9e8, weight: 9.0, position_type: 'STOCK' },
+  { guru_id: 'big-inst', ticker: 'ASML', company_name: 'ASML HOLDING NV', change_code: 'NEW', value_usd: 1e6, weight: 0.01, position_type: 'STOCK' },
+  { guru_id: 'big-inst', ticker: 'IWM', company_name: 'ISHARES TR', change_code: 'NEW', value_usd: 1e6, weight: 0.01, position_type: 'STOCK' },
 ];
 const SITE = 'https://13farcade.com';
 
@@ -218,43 +226,82 @@ describe('알림 메일 본문', () => {
   it('분기·종목 이름을 읽기 쉽게 만든다 (티커 대신 코드가 남은 종목은 코드를 숨김)', () => {
     expect(quarterKr('2026-Q3')).toBe('2026년 3분기');
     expect(stockLabel({ ticker: 'G7997R103', company_name: 'SEADRILL LTD' })).toBe('Seadrill Ltd');
-    expect(stockLabel({ ticker: 'ZZZQ', company_name: 'SOME CO' })).toBe('Some Co(ZZZQ)');
+    expect(stockLabel({ ticker: 'ZZZQ', company_name: 'SOME   CO' })).toBe('Some Co(ZZZQ)');
+    expect(stockLabel({ ticker: 'SPCX', company_name: 'Space Exploration Techn Corp' })).toBe('스페이스X(SPCX)');
+    expect(stockLabel({ ticker: 'BSP', company_name: 'Bending Spoons Spa' })).toBe('벤딩 스푼스(BSP)');
   });
 
-  it('구루를 먼저, 함께 새로 산 종목을 위에, 옵션은 빼고 요약한다', () => {
+  it('CUSIP 만 바뀐 같은 종목은 신규 매수·전량 매도가 아니라 보유로 합친다', () => {
+    const merged = mergeCusipChanges(HOLD.filter((h) => h.ticker === 'XOM'));
+    expect(merged).toHaveLength(2);
+    const wb = merged.find((h) => h.guru_id === 'warren-buffett');
+    expect(wb.change_code).toBe('HOLD');
+    expect(wb.prev_shares).toBe(995);
+    expect(merged.find((h) => h.guru_id === 'howard-marks').change_code).toBe('HOLD');
+    expect(mergeCusipChanges([{ ...HOLD[4], shares_held: 1500 }, HOLD[5]])[0].change_code).toBe('ADD');
+  });
+
+  it('ETF·인덱스 펀드는 종목 움직임에서 뺀다', () => {
+    expect(isFundLike({ ticker: 'FCOM', company_name: 'Fidelity Covington Trust Msci' })).toBe(true);
+    expect(isFundLike({ ticker: 'IWM', company_name: 'ISHARES TR' })).toBe(true);
+    expect(isFundLike({ ticker: 'XLK', company_name: 'SELECT SECTOR SPDR TR' })).toBe(true);
+    expect(isFundLike({ ticker: 'NTRS', company_name: 'NORTHERN TRUST CORP' })).toBe(false);
+    expect(isFundLike({ ticker: 'XOM', company_name: 'EXXON MOBIL CORP' })).toBe(false);
+  });
+
+  it('비중이 큰 움직임만, 구루 먼저, 함께 산 종목은 위에 싣는다', () => {
     const d = buildDigest({ quarter: '2026-Q3', gurus: GURUS.slice(0, 3), holdings: HOLD, siteUrl: SITE });
-    expect(d.subject).toBe('[13F ARCADE 주간 요약] 2026년 3분기 새 공시: 워런 버핏 외 2곳');
-    expect(d.gurus.map((g) => g.id)).toEqual(['warren-buffett', 'howard-marks', 'big-inst']);
+    expect(d.subject).toBe('[13F ARCADE 주간 요약] 2026년 3분기 새 공시 3곳: 워런 버핏·하워드 막스 등');
+    expect(d.guruCount).toBe(3);
+    // 큰 기관은 0.01% 매수뿐이라 '큰 변화 없음'으로
+    expect(d.gurus.map((g) => g.id)).toEqual(['warren-buffett', 'howard-marks']);
+    expect(d.quiet).toEqual(['큰 기관']);
+    // 함께 산 종목: ASML 3곳 (XOM 은 CUSIP 변경이라 빠짐)
     expect(d.together).toHaveLength(1);
-    expect(d.together[0].count).toBe(2);
-    expect(d.together[0].label).toContain('ASML');
+    expect(d.together[0]).toMatchObject({ ticker: 'ASML', count: 3, url: `${SITE}/stock/ASML` });
+    expect(d.together[0].who[0]).toBe('워런 버핏');
     const wb = d.gurus[0];
-    expect(wb.newBuys.join(' ')).not.toContain('SPY');
-    expect(wb.newBuys[0]).toContain('ASML');
-    expect(wb.soldOut[0]).toContain('KO');
+    expect(wb.newBuys.map((x) => x.ticker)).toEqual(['ASML']);
+    expect(wb.newBuys[0].url).toBe(`${SITE}/guru/warren-buffett/stock/ASML`);
+    expect(wb.soldOut.map((x) => x.ticker)).toEqual(['KO']);
+    expect(wb.soldOut[0].prevWeight).toBeCloseTo(6.67, 1);
     expect(wb.url).toBe(`${SITE}/guru/warren-buffett`);
+    const hm = d.gurus[1];
+    expect(hm.newBuys.map((x) => x.ticker)).toEqual(['ASML']);
+    expect(hm.added[0]).toMatchObject({ ticker: 'TSM', sharesPct: 100, addedWeight: 2 });
+    // 확신 매수: 비중 1% 이상 신규
+    expect(d.conviction.map((c) => `${c.guru}:${c.ticker}`)).toEqual(['워런 버핏:ASML', '하워드 막스:ASML']);
+    expect(d.stats).toEqual({ filers: 3, newBuys: 4, soldOut: 1 });
+    const text = renderText(d, { unsubscribeUrl: 'u' });
+    expect(text).not.toMatch(/XOM|FCOM|IWM|SPY/);
+    expect(text).toContain('직전 비중 6.7%');
+    expect(text).toContain('주식 수 +100%, 비중 4.0%');
   });
 
-  it(`기관이 많으면 ${MAX_GURUS_IN_MAIL}곳까지만 싣고 나머지는 숫자로`, () => {
+  it(`움직임이 있는 기관이 많으면 ${MAX_GURUS_IN_MAIL}곳까지만 싣고 나머지는 숫자로`, () => {
     const many = Array.from({ length: MAX_GURUS_IN_MAIL + 3 }, (_, i) => ({ id: `g${i}`, name_kr: `기관${i}`, category: 'institution', portfolio_value_usd: i }));
-    const d = buildDigest({ quarter: '2026-Q3', gurus: many, holdings: [], siteUrl: SITE });
+    const holdings = many.map((g) => ({ guru_id: g.id, ticker: 'AAPL', company_name: 'APPLE INC', change_code: 'NEW', weight: 1, position_type: 'STOCK' }));
+    const d = buildDigest({ quarter: '2026-Q3', gurus: many, holdings, siteUrl: SITE });
     expect(d.gurus).toHaveLength(MAX_GURUS_IN_MAIL);
     expect(d.moreGurus).toBe(3);
+    expect(d.together[0]).toMatchObject({ count: MAX_GURUS_IN_MAIL + 3, whoMore: MAX_GURUS_IN_MAIL });
   });
 
-  it('HTML 은 이스케이프되고, 두 형식 모두 수신 거부 링크가 들어간다', () => {
+  it('HTML 은 이스케이프되고, 메일 앱용 표 레이아웃·수신 거부 링크가 들어간다', () => {
     const evil = [{ id: 'x', name_kr: '<script>alert(1)</script>', category: 'guru', portfolio_value_usd: 1 }];
-    const d = buildDigest({ quarter: '2026-Q3', gurus: evil, holdings: [], siteUrl: SITE });
+    const d = buildDigest({ quarter: '2026-Q3', gurus: evil, holdings: [{ guru_id: 'x', ticker: 'AAPL', company_name: 'APPLE <b>', change_code: 'NEW', weight: 5, position_type: 'STOCK' }], siteUrl: SITE });
     const url = unsubscribeUrlFor(SITE, TOKEN);
     expect(url).toBe(`${SITE}/unsubscribe?t=${TOKEN}`);
     const html = renderHtml(d, { unsubscribeUrl: url });
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
     expect(html).toContain(url);
+    expect(html).toContain('13F ARCADE');
+    expect(html).toContain('role="presentation"');
+    expect(html).not.toMatch(/<style[\s>]/);
     expect(renderText(d, { unsubscribeUrl: url })).toContain(url);
   });
 });
-
 // ── 4. 메일 발송기 (Resend) ───────────────────────────────
 describe('메일 발송기', () => {
   const ok = (id = 'em_1') => ({ ok: true, status: 200, json: async () => ({ id }), headers: { get: () => null } });
@@ -374,6 +421,18 @@ describe('알림 발송 흐름', () => {
     expect(res.status).toBe('dry-run');
     expect(res.subject).toContain('2026년 3분기');
     expect(db.state.digests).toHaveLength(0);
+    expect(mailer.send).not.toHaveBeenCalled();
+  });
+
+  it('--preview 는 이미 요약이 나간 분기도 메일을 다시 만들기만 하고 쓰거나 보내지 않는다', async () => {
+    const db = memoryDb({ subscribers: SUBS, digests: [{ id: 1, period_of_report: '2026-09-30', guru_ids: ['warren-buffett', 'howard-marks', 'big-inst'], created_at: '2026-11-01T00:00:00Z' }] });
+    const mailer = { send: vi.fn() };
+    const res = await runAlerts({ db, mailer, logger: silent }, { siteUrl: SITE, now: NOW, preview: true });
+    expect(res.status).toBe('preview');
+    expect(res.html).toContain('13F ARCADE');
+    expect(res.digest.guruCount).toBe(3);
+    expect(db.state.digests).toHaveLength(1);
+    expect(db.state.sends).toHaveLength(0);
     expect(mailer.send).not.toHaveBeenCalled();
   });
 

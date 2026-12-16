@@ -174,7 +174,7 @@ export function createSupabaseDb(supabase) {
     // v9: 알림 메일 (send_13f_alerts.js)
     async listAlertGurus() {
       return must(
-        await supabase.from('gurus').select('id, name_kr, name_en, category, period_of_report, filing_date, portfolio_value_usd'),
+        await supabase.from('gurus').select('id, name_kr, name_en, category, period_of_report, filing_date, portfolio_value_usd, prev_portfolio_value_usd'),
         'gurus 조회(알림)',
       );
     },
@@ -182,7 +182,7 @@ export function createSupabaseDb(supabase) {
       return selectAll(() =>
         supabase
           .from('guru_portfolios')
-          .select('guru_id, ticker, company_name, change_code, value_usd, prev_value_usd, weight, position_type')
+          .select('guru_id, ticker, company_name, change_code, value_usd, prev_value_usd, weight, position_type, shares_held, prev_shares')
           .eq('source', 'sec')
           .in('guru_id', guruIds)
           .order('id'),

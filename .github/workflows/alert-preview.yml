@@ -1,0 +1,57 @@
+name: 13F alert email preview
+
+# 알림 메일 코드를 고치는 PR 에서, 운영 DB 의 최신 분기 데이터로 메일을 만들어 보기만 한다.
+# 메일은 보내지 않고 DB 에도 쓰지 않는다 (RESEND_API_KEY 를 넘기지 않음).
+# 결과: HTML·텍스트·휴대폰 화면 캡처를 실행 결과(Artifacts)의 alert-email-preview 에 올린다.
+on:
+  pull_request:
+    paths:
+      - 'scripts/lib/alerts/**'
+      - 'scripts/send_13f_alerts.js'
+      - 'scripts/ci/screenshot_email.mjs'
+      - '.github/workflows/alert-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    # 포크에서 온 PR 은 비밀값을 받지 못하므로 건너뛴다
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build preview (no send, no DB writes)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/send_13f_alerts.js --preview
+          echo '--- 텍스트 버전 ---'
+          cat scripts/out/alert_preview.txt
+
+      - name: Screenshot (mobile width)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node scripts/ci/screenshot_email.mjs scripts/out/alert_preview.html scripts/out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alert-email-preview
+          path: |
+            scripts/out/alert_preview.html
+            scripts/out/alert_preview.txt
+            scripts/out/*.png
+          retention-days: 14
