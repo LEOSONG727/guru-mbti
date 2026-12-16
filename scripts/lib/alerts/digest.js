@@ -8,10 +8,15 @@
 //   - 포트폴리오에서 차지하는 비중이 작은 움직임(0.2% 미만 등)은 빼고, 비중이 큰 순서로 보여 준다.
 // ─────────────────────────────────────────────────────────────
 import { getStockMeta } from '../../../src/data/koreanStockMeta.js';
+import { GURUS_LIST } from '../../../src/data/gurusList.js';
+
+// 메일에 싣는 순서: 사이트 구루 도감 순서(버핏 → 리 루 → …)가 곧 '독자에게 익숙한 순서'
+const FAMILIAR = new Map(GURUS_LIST.map((g, i) => [g.id, i]));
+const familiarRank = (id) => (FAMILIAR.has(id) ? FAMILIAR.get(id) : Number.MAX_SAFE_INTEGER);
 
 const CUSIP_RE = /^[0-9A-Z]{9}$/;
 const isCusipLike = (t) => CUSIP_RE.test(String(t || '')) && /\d/.test(String(t));
-export const MAX_GURUS_IN_MAIL = 12;
+export const MAX_GURUS_IN_MAIL = 8;
 
 /** 메일에 실을 만큼 의미 있는 움직임의 기준 (포트폴리오 비중 %, %p) */
 export const MATERIAL = { newWeight: 0.2, soldPrevWeight: 0.2, addedWeight: 0.3, convictionWeight: 1, perList: 3 };
@@ -159,10 +164,12 @@ export function buildDigest({ quarter, gurus, holdings, siteUrl }) {
   const nameOf = new Map(gurus.map((g) => [g.id, g.name_kr || g.name_en || g.id]));
 
   const moves = gurus.map((g) => guruMoves(g, byGuru.get(g.id) || [], siteUrl));
-  // 구루(개인 투자자) 먼저, 그 안에서는 움직임이 큰 순서 → 같으면 운용 규모 순
+  // 구루(개인 투자자) 먼저, 그 안에서는 익숙한 이름 순(도감 순서) → 움직임이 큰 순 → 운용 규모 순.
+  // 비중이 큰 움직임은 위의 '함께 산 종목'·'확신 매수'에서 기관과 상관없이 따로 보여 준다.
   const ordered = [...moves].sort(
     (a, b) =>
       (a.category === 'guru' ? 0 : 1) - (b.category === 'guru' ? 0 : 1) ||
+      familiarRank(a.id) - familiarRank(b.id) ||
       b.score - a.score ||
       b.portfolioValue - a.portfolioValue,
   );
