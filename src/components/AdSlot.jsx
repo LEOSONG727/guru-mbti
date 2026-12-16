@@ -1,7 +1,8 @@
-// v11: 광고 자리. src/lib/ads.js 의 AD_CONFIG 가 비어 있으면 아무것도 그리지 않는다.
+// v11: 광고 자리. src/lib/ads.js 의 AD_CONFIG 가 비어 있으면 PROMO_CONFIG 의 X 계정 홍보 배너를,
+// 그것도 비어 있으면 아무것도 그리지 않는다.
 // SPA 라서 페이지를 옮길 때마다 광고 요소를 새로 만들고 스크립트를 다시 불러 광고를 채운다.
 import React, { useEffect, useRef } from 'react';
-import { AD_CONFIG, ADFIT_SCRIPT_SRC, ADSENSE_SCRIPT_BASE, pickAd } from '../lib/ads.js';
+import { AD_CONFIG, ADFIT_SCRIPT_SRC, ADSENSE_SCRIPT_BASE, PROMO_CONFIG, pickAd, pickPromo } from '../lib/ads.js';
 
 function ensureAdsenseScript(client) {
   if (typeof document === 'undefined') return;
@@ -14,7 +15,7 @@ function ensureAdsenseScript(client) {
   document.head.appendChild(s);
 }
 
-export function AdSlot({ placement, pageKey = '', config = AD_CONFIG }) {
+export function AdSlot({ placement, pageKey = '', config = AD_CONFIG, promo = PROMO_CONFIG }) {
   const ad = pickAd(placement, config);
   const boxRef = useRef(null);
   const provider = ad?.provider || null;
@@ -60,11 +61,40 @@ export function AdSlot({ placement, pageKey = '', config = AD_CONFIG }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [provider, id, pageKey]);
 
-  if (!ad) return null;
+  if (!ad) {
+    const p = pickPromo(placement, promo);
+    if (!p) return null;
+    return <XPromo placement={placement} promo={p} />;
+  }
   return (
     <aside className="arcade-card px-4 pt-2 pb-3 overflow-hidden" aria-label="광고" data-testid={`ad-slot-${placement}`} data-ad-provider={ad.provider}>
       <div className="text-[10.5px] font-bold text-zinc-400 mb-1">광고</div>
       <div ref={boxRef} className="flex justify-center min-h-[100px]" />
+    </aside>
+  );
+}
+
+function XPromo({ placement, promo }) {
+  return (
+    <aside
+      className="arcade-card px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3"
+      aria-label="13F ARCADE X 계정"
+      data-testid={`promo-slot-${placement}`}
+      data-promo="x"
+    >
+      <div className="flex-1 min-w-0">
+        <p className="text-[14px] font-black text-zinc-900 break-keep">거장들의 새 13F 공시, X에서 먼저 받아보세요</p>
+        <p className="text-[12.5px] text-zinc-600 break-keep">분기마다 누가 무엇을 사고팔았는지 바로 알려 드려요.</p>
+      </div>
+      <a
+        href={promo.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="arcade-btn self-start sm:self-auto h-9 px-3 bg-zinc-900 text-white text-[12.5px] whitespace-nowrap"
+        data-testid="promo-x-follow"
+      >
+        @{promo.handle} 팔로우
+      </a>
     </aside>
   );
 }
