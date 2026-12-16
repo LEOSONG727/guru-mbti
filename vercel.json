@@ -1,8 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "cleanUrls": true,
+  "cleanUrls": false,
   "trailingSlash": false,
-  "rewrites": [{ "source": "/((?!assets/).*)", "destination": "/app" }],
+  "rewrites": [
+    { "source": "/guru/:id", "destination": "/guru/:id.html" },
+    { "source": "/stock/:ticker", "destination": "/stock/:ticker.html" },
+    { "source": "/:page(gurus|consensus|ranking|feed|guide|about|privacy|styles|mbti)", "destination": "/:page.html" },
+    { "source": "/((?!assets/).*)", "destination": "/app.html" }
+  ],
   "headers": [
     {
       "source": "/(guru|stock)/(.*)",
