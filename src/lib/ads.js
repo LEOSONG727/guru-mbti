@@ -26,7 +26,7 @@ export const AD_CONFIG = {
 // 광고 코드를 넣으면 그 자리는 자동으로 광고로 바뀐다.
 export const PROMO_CONFIG = {
   x: {
-    handle: '', // 예: '13farcade'
+    handle: '13FArcade',
   },
 };
 

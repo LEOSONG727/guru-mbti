@@ -39,7 +39,7 @@ describe('광고 설정값 검사', () => {
 
 describe('AdSlot 렌더', () => {
   it('설정값이 없으면 빈 박스도 없다', () => {
-    const { container } = render(<AdSlot placement="guru" config={EMPTY} />);
+    const { container } = render(<AdSlot placement="guru" config={EMPTY} promo={{ x: { handle: "" } }} />);
     expect(container.innerHTML).toBe('');
   });
   it('애드핏: 광고 표시 + kakao_ad_area 와 스크립트를 넣는다', () => {
@@ -61,9 +61,14 @@ describe('AdSlot 렌더', () => {
 });
 
 describe('v11 X 홍보 배너 (광고 코드 없을 때)', () => {
-  it('기본값은 핸들이 비어 있어 배너도 없다', () => {
-    expect(PROMO_CONFIG.x.handle).toBe('');
-    const { container } = render(<AdSlot placement="guru" />);
+  it('기본 설정: 광고 코드는 비어 있고 @13FArcade 배너가 나온다', () => {
+    expect(PROMO_CONFIG.x.handle).toBe('13FArcade');
+    render(<AdSlot placement="guru" />);
+    expect(screen.getByTestId('promo-x-follow').getAttribute('href')).toBe('https://x.com/13FArcade');
+  });
+
+  it('핸들도 비어 있으면 아무것도 그리지 않는다', () => {
+    const { container } = render(<AdSlot placement="guru" promo={{ x: { handle: '' } }} />);
     expect(container.innerHTML).toBe('');
   });
 
