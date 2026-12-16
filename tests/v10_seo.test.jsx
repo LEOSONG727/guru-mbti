@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { datasetFromPayload } from '../scripts/prerender_seo.js';
-import { buildSeoPages, buildSitemap, buildRobots, applyHead, pickStockPages, esc } from '../scripts/lib/seo/render.js';
+import { buildSeoPages, buildSitemap, buildRobots, applyHead, pickStockPages, esc, STATIC_PAGE_KEYS } from '../scripts/lib/seo/render.js';
 import { routeMeta, isIndexableTicker, STATIC_PAGES } from '../src/lib/seo.js';
 import { parseRoute, isInternalNavClick } from '../src/lib/router.js';
 import { applyDocumentMeta } from '../src/lib/useDocumentMeta.js';
@@ -186,10 +186,21 @@ describe('사이트 안 링크 처리', () => {
 });
 
 describe('Vercel 설정', () => {
+  const v = JSON.parse(read('vercel.json'));
   it('확장자 없는 주소로 미리 만든 HTML 을 주고, 나머지는 앱 대체 파일로 보낸다', () => {
-    const v = JSON.parse(read('vercel.json'));
-    expect(v.cleanUrls).toBe(true);
-    expect(v.rewrites).toEqual([{ source: '/((?!assets/).*)', destination: '/app' }]);
+    // cleanUrls 를 켜면 *.html 요청이 308 으로 넘어가 구글 소유 확인 파일이 실패할 수 있어 끈다
+    expect(v.cleanUrls).toBe(false);
+    expect(v.rewrites[0]).toEqual({ source: '/guru/:id', destination: '/guru/:id.html' });
+    expect(v.rewrites[1]).toEqual({ source: '/stock/:ticker', destination: '/stock/:ticker.html' });
+    expect(v.rewrites.at(-1)).toEqual({ source: '/((?!assets/).*)', destination: '/app.html' });
     expect(JSON.parse(read('package.json')).scripts.build).toBe('vite build && node scripts/prerender_seo.js');
+  });
+  it('안내 페이지 목록이 빌드 때 만드는 파일과 같다', () => {
+    const m = v.rewrites[2].source.match(/^\/:page\(([^)]+)\)$/);
+    expect(m[1].split('|').sort()).toEqual([...STATIC_PAGE_KEYS].sort());
+    expect(v.rewrites[2].destination).toBe('/:page.html');
+  });
+  it('구글 서치콘솔 소유 확인 파일이 그대로 루트에 있다', () => {
+    expect(read('public/google817a9b9d20abe604.html')).toBe('google-site-verification: google817a9b9d20abe604.html');
   });
 });
