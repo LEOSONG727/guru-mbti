@@ -42,8 +42,12 @@ describe('대표 도메인 13farcade.com', () => {
   it('앱 코드·HTML 어디에도 guru-mbti.vercel.app 이 남아 있지 않고, 공유 링크는 접속 주소가 아니라 SITE_URL', () => {
     const files = [...walk(path.join(root, 'src')), path.join(root, 'index.html')];
     for (const f of files) expect(fs.readFileSync(f, 'utf8'), path.relative(root, f)).not.toContain('guru-mbti.vercel.app');
+    // v13: 공유 링크는 유형 페이지 주소 (typeShareUrl) — 기본값이 SITE_URL 이고, 접속 주소(window.location)는 쓰지 않는다
     const report = read('src/components/MbtiReport.jsx');
-    expect(report).toContain('const url = SITE_URL');
+    expect(report).toContain('typeShareUrl(');
+    expect(report).not.toContain('window.location');
     expect(report).toContain('{SITE_HOST}');
+    const share = read('src/lib/mbtiShare.js');
+    expect(share).toContain("typeShareUrl(code, source = 'copy', siteUrl = SITE_URL)");
   });
 });

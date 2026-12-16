@@ -92,6 +92,7 @@ describe('공유 페이지 메타 (검색·X 카드)', () => {
     expect(m.title).toContain('워런 버핏');
     expect(m.description).toContain('투자 권유 아님');
     expect(routeMeta(parseRoute('/mbti/fcvs'), null).path).toBe('/mbti/FCVS');
+    expect(routeMeta(parseRoute('/mbti/MTGA'), null)).toEqual(typeShareMeta('MTGA'));
     expect(routeMeta(parseRoute('/mbti/result'), null).index).toBe(false);
     expect(routeMeta(parseRoute('/mbti'), null).image).toBeUndefined();
   });
