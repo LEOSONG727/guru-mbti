@@ -1,0 +1,58 @@
+# 13F 알림 테스트 메일: 입력한 주소 1곳에만 미리보기 메일을 보낸다 (신청자 DB에는 아무것도 쓰지 않음).
+# 저장소가 공개라서 받는 주소는 로그에서 가린다(::add-mask::). Actions 탭 → "13F alert test email" → Run workflow.
+name: 13F alert test email
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: '테스트 메일을 받을 주소 (로그에는 가려져 표시됨)'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Hide recipient in logs
+        env:
+          TO: ${{ inputs.to }}
+        run: echo "::add-mask::$TO"
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check Resend domain status
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          if [ -z "$RESEND_API_KEY" ]; then echo "RESEND_API_KEY 시크릿이 없습니다."; exit 1; fi
+          node -e '
+            fetch("https://api.resend.com/domains", { headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY } })
+              .then(async (r) => {
+                const body = await r.json().catch(() => ({}));
+                if (!r.ok) { console.log("도메인 상태 조회 불가 (" + r.status + "): 발송 전용 키일 수 있어 그대로 진행"); return; }
+                for (const d of body.data || []) console.log("도메인 " + d.name + ": " + d.status);
+              })
+              .catch((e) => console.log("도메인 상태 조회 실패: " + e.message));
+          '
+
+      - name: Send one test email
+        env:
+          TO: ${{ inputs.to }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
+          ALERT_REPLY_TO: ${{ secrets.ALERT_REPLY_TO }}
+        run: node scripts/send_13f_alerts.js --to "$TO"
