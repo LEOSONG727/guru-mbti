@@ -21,6 +21,15 @@ export const AD_CONFIG = {
   },
 };
 
+// 광고 코드가 아직 없을 때 같은 자리에 X(트위터) 계정 홍보 배너를 띄운다.
+// handle 은 @ 없이 영문·숫자·밑줄 15자 이내. 비어 있으면 배너도 나오지 않는다.
+// 광고 코드를 넣으면 그 자리는 자동으로 광고로 바뀐다.
+export const PROMO_CONFIG = {
+  x: {
+    handle: '13FArcade',
+  },
+};
+
 export const AD_PLACEMENTS = ['guru', 'stock'];
 
 export const ADFIT_SCRIPT_SRC = 'https://t1.daumcdn.net/kas/static/ba.min.js';
@@ -52,4 +61,17 @@ export function pickAd(placement, config = AD_CONFIG) {
   const unit = config?.adfit?.[placement]?.trim?.() || '';
   if (isValidAdfitUnit(unit)) return { provider: 'adfit', unit };
   return null;
+}
+
+export function isValidXHandle(h) {
+  return typeof h === 'string' && /^[A-Za-z0-9_]{1,15}$/.test(h.trim().replace(/^@/, ''));
+}
+
+/** 광고가 없을 때 띄울 X 홍보. 쓸 수 없으면 null. */
+export function pickPromo(placement, promo = PROMO_CONFIG) {
+  if (!AD_PLACEMENTS.includes(placement)) return null;
+  const raw = promo?.x?.handle?.trim?.() || '';
+  if (!isValidXHandle(raw)) return null;
+  const handle = raw.replace(/^@/, '');
+  return { kind: 'x', handle, url: `https://x.com/${handle}` };
 }
