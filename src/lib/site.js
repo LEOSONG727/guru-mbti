@@ -5,6 +5,6 @@ export const SITE_HOST = '13farcade.com';
 export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 
 // v8: 개인정보 보호책임자·광고 문의 연락처. 채우면 개인정보처리방침·서비스 소개에 자동 표시된다 (비우면 숨김).
-export const CONTACT_EMAIL = '';
+export const CONTACT_EMAIL = '13farcade@gmail.com';
 // 개인정보처리방침 시행일
 export const PRIVACY_EFFECTIVE_DATE = '2026년 12월 15일';
