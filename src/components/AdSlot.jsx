@@ -6,7 +6,8 @@ import { AD_CONFIG, ADFIT_SCRIPT_SRC, ADSENSE_SCRIPT_BASE, PROMO_CONFIG, pickAd,
 
 function ensureAdsenseScript(client) {
   if (typeof document === 'undefined') return;
-  if (document.querySelector('script[data-ad-loader="adsense"]')) return;
+  // index.html 머리에 애드센스 코드가 이미 있으면 다시 불러오지 않는다 (자동 광고용)
+  if (document.querySelector('script[data-ad-loader="adsense"], script[src*="adsbygoogle.js"]')) return;
   const s = document.createElement('script');
   s.async = true;
   s.src = `${ADSENSE_SCRIPT_BASE}?client=${encodeURIComponent(client)}`;
