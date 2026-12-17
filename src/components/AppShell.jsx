@@ -36,7 +36,7 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-2 min-w-0 overflow-x-auto no-scrollbar text-[13px] font-extrabold" aria-label="주요 메뉴">
+          <nav className="hidden md:flex items-center gap-1 2xl:gap-2 min-w-0 overflow-x-auto no-scrollbar text-[13px] font-extrabold" aria-label="주요 메뉴">
             {NAV.map((n) => {
               const active = n.match.includes(route.name);
               return (
@@ -44,11 +44,11 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
                   key={n.key}
                   href={buildPath(n.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 h-9 px-3 rounded-lg border-2 whitespace-nowrap transition ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-[#18181B]'}`}
+                  className={`flex items-center gap-1.5 h-9 px-2 2xl:px-3 rounded-lg border-2 whitespace-nowrap transition ${active ? 'bg-[#FDE68A] border-[#18181B] text-zinc-900' : 'border-transparent text-zinc-600 hover:text-zinc-900 hover:border-[#18181B]'}`}
                 >
                   <Icon name={n.icon} size={14} />
                   {n.arcade && <span className="font-arcade text-[11px]">{n.arcade}</span>}
-                  {/* v14: 메뉴가 7개라 (전체 순위) 보조 글자는 아주 넓은 화면에서만 */}
+                  {/* v14: 메뉴가 8개라 (전체 순위) 보조 글자·넓은 여백은 아주 넓은 화면에서만 */}
                   {n.arcade ? <span className="hidden 2xl:inline">({n.label})</span> : n.label}
                 </a>
               );
