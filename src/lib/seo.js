@@ -63,7 +63,16 @@ export function searchAliases(g) {
   const extra = SEARCH_NAMES[g.id]?.aliases;
   const list = [g.nameKr, ...(extra || []), g.nameEn, ...(extra ? [] : [g.firmName])];
   const seen = new Set([main]);
-  return list.filter((x) => x && !seen.has(x) && seen.add(x)).slice(0, 3);
+  // 이름에 이미 든 말(포인트72 (스티브 코헨) ← 스티브 코헨)은 빼고
+  return list.filter((x) => x && !main.includes(x) && !seen.has(x) && seen.add(x)).slice(0, 3);
+}
+
+/** '워런 버핏(워렌 버핏·Warren Buffett)' — 이름이 괄호로 끝나면 그 괄호 안에 이어 쓴다: '사우디 국부펀드 (PIF·Public Investment Fund)' */
+export function nameWithAliases(g) {
+  const name = searchName(g);
+  const aliases = searchAliases(g);
+  if (!aliases.length) return name;
+  return name.endsWith(')') ? `${name.slice(0, -1)}·${aliases.join('·')})` : `${name}(${aliases.join('·')})`;
 }
 
 export const searchTopic = (g) => SEARCH_NAMES[g?.id]?.topic || '포트폴리오';
@@ -204,8 +213,7 @@ export function guruMeta(guru, holdings = [], { stockNames = null } = {}) {
   const live = liveStocks(holdings);
   const q = guruQuarterLabel(guru);
   const hasData = live.length > 0;
-  const aliases = searchAliases(guru);
-  const who = aliases.length ? `${name}(${aliases.join('·')})` : name;
+  const who = nameWithAliases(guru);
   let title;
   let description;
   if (hasData) {

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { renderHook } from '@testing-library/react';
 import { datasetFromPayload } from '../scripts/prerender_seo.js';
 import { buildSeoPages, buildSitemap, buildRobots, buildRss, rssDate } from '../scripts/lib/seo/render.js';
-import { seoTitle, searchName, searchAliases, fmtWeight, featuredHolders, staticPageMeta, routeMeta, STATIC_PAGES } from '../src/lib/seo.js';
+import { seoTitle, searchName, searchAliases, nameWithAliases, fmtWeight, featuredHolders, staticPageMeta, routeMeta, STATIC_PAGES } from '../src/lib/seo.js';
 import { parseRoute } from '../src/lib/router.js';
 import { useDocumentMeta } from '../src/lib/useDocumentMeta.js';
 
@@ -38,6 +38,12 @@ describe('제목 도우미', () => {
     expect(searchAliases({ id: 'warren-buffett', nameKr: '워렌 버핏', nameEn: 'Warren Buffett', firmName: 'Berkshire Hathaway' })).toEqual(['워렌 버핏', '버크셔 해서웨이', 'Warren Buffett']);
     // 별칭이 없으면 운용사 이름까지
     expect(searchAliases({ id: 'someone', nameKr: '누군가', nameEn: 'Someone', firmName: 'Some Capital' })).toEqual(['Someone', 'Some Capital']);
+  });
+  it('이름에 이미 든 별칭은 빼고, 괄호로 끝나는 이름은 괄호 안에 이어 쓴다', () => {
+    expect(nameWithAliases({ id: 'point72', nameKr: '포인트72 (스티브 코헨)', nameEn: 'Steve Cohen (Point72)' })).toBe('포인트72 (스티브 코헨·Steve Cohen (Point72))');
+    expect(nameWithAliases({ id: 'saudi-pif', nameKr: '사우디 국부펀드 (PIF)', nameEn: 'Public Investment Fund', firmName: 'Public Investment Fund' })).toBe('사우디 국부펀드 (PIF·Public Investment Fund)');
+    expect(nameWithAliases({ id: 'renaissance', nameKr: '르네상스 테크놀로지스', nameEn: 'Jim Simons (Renaissance)' })).toBe('르네상스 테크놀로지스(짐 사이먼스·Jim Simons (Renaissance))');
+    expect(nameWithAliases({ id: 'x', nameKr: '엑스' })).toBe('엑스');
   });
   it('비중 표기: 10% 이상 정수, 그 아래 소수 한 자리', () => {
     expect(fmtWeight(24.95)).toBe('25%');
