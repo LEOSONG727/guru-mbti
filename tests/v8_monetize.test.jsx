@@ -287,13 +287,18 @@ describe('애드센스 심사용 안내 페이지', () => {
   });
   it('ads.txt 자리와 index.html 확인 메타태그 자리가 있다', () => {
     const ads = read('public/ads.txt');
-    expect(ads).toMatch(/^# google\.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0$/m);
-    // 실제 판매자 줄은 아직 없음 (모든 줄이 주석 또는 빈 줄)
-    expect(ads.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'))).toEqual([]);
+    // 실제 판매자 줄은 애드센스 한 줄뿐
+    expect(ads.split('\n').filter((l) => l.trim() && !l.trim().startsWith('#'))).toEqual([
+      'google.com, pub-7363278953620379, DIRECT, f08c47fec0942fa0',
+    ]);
     const html = read('index.html');
     expect(html).toContain('<!-- SITE-VERIFICATION:START -->');
     expect(html).toContain('google-site-verification');
     expect(html).toContain('google-adsense-account');
+    // 애드센스 사이트 연결: 메타태그와 코드가 표시 구간 안에 있고, ads.txt 와 같은 게시자 ID 다
+    const block = html.split('<!-- SITE-VERIFICATION:START -->')[1].split('<!-- SITE-VERIFICATION:END -->')[0];
+    expect(block).toContain('<meta name="google-adsense-account" content="ca-pub-7363278953620379" />');
+    expect(block).toContain('adsbygoogle.js?client=ca-pub-7363278953620379');
   });
 });
 
