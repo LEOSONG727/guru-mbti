@@ -8,34 +8,117 @@ import { buildPath } from './router.js';
 import { normalizeTypeCode, typeShareMeta } from './mbtiShare.js';
 
 export const SITE_NAME = '13F ARCADE';
-export const DEFAULT_TITLE = '13F ARCADE · 월가 거장들의 13F 포트폴리오 한눈에';
+export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
 export const DEFAULT_DESCRIPTION =
-  '워런 버핏·국민연금·캐시 우드 등 SEC 13F를 공시한 기관이 이번 분기에 무엇을 사고팔았는지 한눈에. 구루별 보유 종목, 종목별 보유 구루, 컨센서스와 순위까지.';
+  '워런 버핏·국민연금·캐시 우드 등 SEC 13F를 공시한 월가 거장·기관이 이번 분기에 어떤 미국주식을 사고팔았는지 한눈에. 구루별 보유 종목·비중, 종목별 보유 구루, 컨센서스와 순위까지.';
+
+// ─────────────────────────────────────────────────────────────
+// v14 네이버·구글 검색 노출: 사람들이 실제로 치는 말로 제목을 만든다.
+//
+// 제목 형식 (새 페이지도 이 도우미를 쓰면 형식이 맞는다):
+//   seoTitle('워런 버핏 포트폴리오 · 애플 보유 비중 25%', '2026년 3분기')
+//     → '워런 버핏 포트폴리오 · 애플 보유 비중 25% (2026년 3분기 13F) | 13F ARCADE'
+//   * 앞쪽에 검색어(이름·종목·"포트폴리오"·"미국주식")를 두고, 뒤에 공시 분기와 사이트 이름.
+//   * 13F 는 분기 말 기준 45일 뒤 공시라 실시간 매매처럼 보이지 않게 항상 분기를 붙인다.
+//   * 구루 이름은 searchName() 으로 (한국 언론·검색 표기). 다른 표기는 aliases 로 설명문에 넣는다.
+// ─────────────────────────────────────────────────────────────
+export const quarterTag = (quarterLabel) => (quarterLabel ? ` (${quarterLabel} 13F)` : '');
+export function seoTitle(main, quarterLabel = null) {
+  return `${main}${quarterTag(quarterLabel)} | ${SITE_NAME}`;
+}
+
+/**
+ * 검색에 쓰는 이름(name: DB 표기와 다를 때만), 함께 찾는 다른 이름(aliases),
+ * 제목에서 이름 뒤에 붙는 말(topic: 기본 '포트폴리오' — 국민연금은 '국민연금 미국주식'으로 많이 찾는다)
+ */
+export const SEARCH_NAMES = {
+  'warren-buffett': { name: '워런 버핏', aliases: ['워렌 버핏', '버크셔 해서웨이'] },
+  nps: { aliases: ['국민연금공단', 'NPS'], topic: '미국주식 포트폴리오' },
+  kic: { aliases: ['한국투자공사', 'KIC'], topic: '미국주식 포트폴리오' },
+  'cathie-wood': { aliases: ['돈나무 언니', '아크 인베스트'] },
+  'michael-burry': { aliases: ['빅쇼트', '사이온'] },
+  'carl-icahn': { name: '칼 아이칸', aliases: ['카를 아이칸'] },
+  'seth-klarman': { name: '세스 클라먼', aliases: ['세스 클라르만', '바우포스트'] },
+  'ray-dalio': { aliases: ['브리지워터'] },
+  'george-soros': { aliases: ['소로스 펀드'] },
+  'bill-gates': { aliases: ['게이츠 재단'] },
+  'bill-ackman': { aliases: ['퍼싱스퀘어'] },
+  'stanley-druckenmiller': { aliases: ['듀케인'] },
+  'howard-marks': { aliases: ['오크트리'] },
+  citadel: { aliases: ['켄 그리핀'] },
+  point72: { aliases: ['스티브 코헨'] },
+  renaissance: { aliases: ['짐 사이먼스', '르네상스'] },
+  'harvard-management': { aliases: ['하버드 기금'] },
+};
+
+export function searchName(g) {
+  if (!g) return '';
+  return SEARCH_NAMES[g.id]?.name || g.nameKr || g.nameEn || g.id;
+}
+
+/** 설명문 괄호에 넣는 다른 이름들 (최대 3개): DB 한글 표기 · 별칭 · 영문명 · (별칭이 없으면) 운용사 */
+export function searchAliases(g) {
+  if (!g) return [];
+  const main = searchName(g);
+  const extra = SEARCH_NAMES[g.id]?.aliases;
+  const list = [g.nameKr, ...(extra || []), g.nameEn, ...(extra ? [] : [g.firmName])];
+  const seen = new Set([main]);
+  // 이름에 이미 든 말(포인트72 (스티브 코헨) ← 스티브 코헨)은 빼고
+  return list.filter((x) => x && !main.includes(x) && !seen.has(x) && seen.add(x)).slice(0, 3);
+}
+
+/** '워런 버핏(워렌 버핏·Warren Buffett)' — 이름이 괄호로 끝나면 그 괄호 안에 이어 쓴다: '사우디 국부펀드 (PIF·Public Investment Fund)' */
+export function nameWithAliases(g) {
+  const name = searchName(g);
+  const aliases = searchAliases(g);
+  if (!aliases.length) return name;
+  return name.endsWith(')') ? `${name.slice(0, -1)}·${aliases.join('·')})` : `${name}(${aliases.join('·')})`;
+}
+
+export const searchTopic = (g) => SEARCH_NAMES[g?.id]?.topic || '포트폴리오';
+
+/** 종목 제목에 먼저 내세울 거장 (한국에서 많이 찾는 순서) */
+export const FEATURED_GURU_ORDER = [
+  'warren-buffett', 'nps', 'kic', 'cathie-wood', 'michael-burry', 'bill-ackman', 'stanley-druckenmiller', 'ray-dalio',
+  'george-soros', 'bill-gates', 'howard-marks', 'li-lu', 'seth-klarman', 'david-tepper', 'carl-icahn', 'terry-smith',
+  'mohnish-pabrai', 'citadel', 'renaissance', 'point72', 'saudi-pif', 'temasek',
+];
+const featuredRank = (id) => {
+  const i = FEATURED_GURU_ORDER.indexOf(id);
+  return i === -1 ? FEATURED_GURU_ORDER.length : i;
+};
+
+/** 비중 표기: 10% 이상은 정수, 그 아래는 소수 한 자리 (25%, 8.2%) */
+export function fmtWeight(w) {
+  const n = Number(w);
+  if (!Number.isFinite(n)) return '';
+  return `${n >= 10 ? Math.round(n) : Math.round(n * 10) / 10}%`;
+}
 
 // 데이터 없이도 쓰는 고정 페이지 (index: 검색 결과에 내보낼지)
 export const STATIC_PAGES = {
   home: { path: '/', title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, index: true },
   gurus: {
     path: '/gurus',
-    title: '구루 도감 · 월가 거장·기관 13F 포트폴리오 목록 | 13F ARCADE',
+    title: '구루 도감 · 버핏·국민연금 등 월가 거장·헤지펀드 포트폴리오 목록 | 13F ARCADE',
     description: '워런 버핏, 빌 애크먼, 캐시 우드, 국민연금 등 SEC 13F를 공시한 거장·기관의 최신 분기 보유 종목과 투자 스타일을 한곳에서 비교해 보세요.',
     index: true,
   },
   consensus: {
     path: '/consensus',
-    title: '구루 컨센서스 · 거장들이 이번 분기 함께 산 종목·판 종목 | 13F ARCADE',
+    title: '구루 컨센서스 · 월가 거장들이 많이 산 미국주식·판 종목 | 13F ARCADE',
     description: '여러 거장이 이번 분기 동시에 매수·매도한 종목, 가장 많이 보유한 종목, 의견이 갈린 종목과 국민연금 비교를 SEC 13F 공시로 정리했습니다.',
     index: true,
   },
   ranking: {
     path: '/ranking',
-    title: '13F 순위 · 구루별 포트폴리오 규모·집중도·매매 순위 | 13F ARCADE',
+    title: '13F 순위 · 거장·헤지펀드 포트폴리오 규모·집중도·매매 순위 | 13F ARCADE',
     description: '거장·기관의 13F 포트폴리오를 규모, 상위 5종목 집중도, 이번 분기 신규 매수·매도 수로 줄 세워 비교합니다.',
     index: true,
   },
   feed: {
     path: '/feed',
-    title: '13F 피드 · 거장들의 최신 매수·매도 공시 모아보기 | 13F ARCADE',
+    title: '13F 피드 · 월가 거장들의 최신 미국주식 매수·매도 공시 | 13F ARCADE',
     description: '거장·기관이 최근 제출한 SEC 13F 공시의 신규 매수, 비중 확대, 축소, 전량 매도 내역을 시간순으로 모아 봅니다.',
     index: true,
   },
@@ -47,7 +130,7 @@ export const STATIC_PAGES = {
   },
   guide: {
     path: '/guide',
-    title: '13F 공시 가이드 · 13F란? 보는 법과 한계 | 13F ARCADE',
+    title: '13F 공시 가이드 · 13F란? 공시 시기·보는 법·한계 | 13F ARCADE',
     description: 'SEC 13F-HR 공시가 무엇인지, 언제 나오는지, 어떻게 읽고 어디까지 믿어야 하는지 쉽게 정리한 가이드입니다.',
     index: true,
   },
@@ -77,6 +160,18 @@ export const STATIC_PAGES = {
   },
   unsubscribe: { path: '/unsubscribe', title: '알림 수신 거부 | 13F ARCADE', description: DEFAULT_DESCRIPTION, index: false },
 };
+
+// 이번 분기 데이터로 바뀌는 안내 페이지: 제목에 공시 분기를 붙인다
+export const QUARTER_STATIC_PAGES = ['consensus', 'ranking', 'feed'];
+
+/** 안내 페이지 메타 (빌드·화면 공용). data.quarter 가 있으면 분기 표기 */
+export function staticPageMeta(key, data = null) {
+  const p = STATIC_PAGES[key];
+  if (!p) return null;
+  if (!QUARTER_STATIC_PAGES.includes(key) || !data?.quarter) return { ...p };
+  const main = p.title.replace(new RegExp(` \\| ${SITE_NAME}$`), '');
+  return { ...p, title: seoTitle(main, quarterLabelKr(data.quarter)) };
+}
 
 const clip = (s, n) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
@@ -112,43 +207,54 @@ const liveStocks = (holdings) => (holdings || []).filter((h) => isStock(h) && h.
 const shortName = (h, stockMetaByTicker) =>
   stockMetaByTicker?.[h.ticker]?.nameKr || (isUnmappedCusip(h.ticker) ? h.companyName || h.ticker : h.ticker);
 
-/** 구루 상세 페이지 */
+/** 구루 상세 페이지 — 예) 워런 버핏 포트폴리오 · 애플 보유 비중 25% (2026년 3분기 13F) | 13F ARCADE */
 export function guruMeta(guru, holdings = [], { stockNames = null } = {}) {
-  const name = guru.nameKr || guru.nameEn || guru.id;
+  const name = searchName(guru);
   const live = liveStocks(holdings);
   const q = guruQuarterLabel(guru);
   const hasData = live.length > 0;
-  const enPart = guru.nameEn && guru.nameEn !== name ? ` · ${guru.nameEn}` : '';
-  const title = hasData ? `${name} 포트폴리오${enPart} 13F 보유 종목 (${q}) | ${SITE_NAME}` : `${name} 포트폴리오${enPart} 13F | ${SITE_NAME}`;
+  const who = nameWithAliases(guru);
+  let title;
   let description;
   if (hasData) {
-    const top = live
+    const top = live[0];
+    title = seoTitle(`${name} ${searchTopic(guru)} · ${shortName(top, stockNames)} 보유 비중 ${fmtWeight(top.weight)}`, q);
+    const tops = live
       .slice(0, 5)
-      .map((h) => shortName(h, stockNames))
-      .join('·');
+      .map((h) => `${shortName(h, stockNames)} ${fmtWeight(h.weight)}`)
+      .join(', ');
     const buys = (holdings || []).filter((h) => isStock(h) && h.kind === 'new').length;
     const sells = (holdings || []).filter((h) => isStock(h) && h.kind === 'sell').length;
-    description = `${name}${guru.firmName && guru.firmName !== name ? `(${guru.firmName})` : ''}의 ${q} SEC 13F 공시: ${live.length}개 종목 보유, 상위 종목 ${top}. 신규 매수 ${buys}종목·전량 매도 ${sells}종목과 비중 변화를 한눈에.`;
+    description = `${who}의 ${q} SEC 13F 공시 미국주식 보유 종목 ${live.length}개: ${tops}. 신규 매수 ${buys}·전량 매도 ${sells}종목.`;
   } else {
-    description = `${name}${guru.firmName ? `(${guru.firmName})` : ''}의 투자 스타일과 SEC 13F 포트폴리오. ${guru.description || ''}`;
+    title = seoTitle(`${name} ${searchTopic(guru)} · 13F 보유 종목`);
+    description = `${who}의 투자 스타일과 SEC 13F 포트폴리오. ${guru.description || ''}`;
   }
   return { title, description: clip(description, 160), path: guruPath(guru.id), index: true };
 }
 
-/** 종목 상세 페이지 */
+/** 보유 거장을 한국에서 많이 찾는 순서 → 비중 순으로 */
+export function featuredHolders(stock) {
+  return (stock.holders || [])
+    .filter((x) => x.weight > 0)
+    .slice()
+    .sort((a, b) => featuredRank(a.guruId) - featuredRank(b.guruId) || b.weight - a.weight);
+}
+
+/** 종목 상세 페이지 — 예) 애플(AAPL) 주식 보유 거장 31곳 · 워런 버핏·국민연금 (2026년 3분기 13F) | 13F ARCADE */
 export function stockMeta(stock, gurusById = {}, { quarter = null } = {}) {
   const label = stock.nameKr || stock.companyName || stock.ticker;
-  const holders = (stock.holders || []).filter((x) => x.weight > 0);
-  const names = holders
-    .slice(0, 4)
-    .map((x) => gurusById[x.guruId]?.nameKr || x.guruId)
-    .join('·');
-  const q = quarter ? quarterLabelKr(quarter) : '최근 분기';
-  const title = `${label} (${stock.ticker}) 보유 구루 ${holders.length}곳 · 13F 기관 매매 | ${SITE_NAME}`;
+  const named = label === stock.ticker ? stock.ticker : `${label}(${stock.ticker})`;
+  const holders = featuredHolders(stock);
+  const nameOf = (x) => (gurusById[x.guruId] ? searchName(gurusById[x.guruId]) : x.guruId);
+  const q = quarter ? quarterLabelKr(quarter) : null;
+  const lead = holders.slice(0, 2).map(nameOf).join('·');
+  const title = seoTitle(`${named} 주식 보유 거장 ${holders.length}곳${lead ? ` · ${lead}` : ''}`, q);
+  const names = holders.slice(0, 4).map(nameOf).join('·');
   const moves = [stock.newCount ? `신규 매수 ${stock.newCount}곳` : '', stock.addCount ? `비중 확대 ${stock.addCount}곳` : '', stock.reduceCount ? `축소 ${stock.reduceCount}곳` : '', stock.exitCount ? `전량 매도 ${stock.exitCount}곳` : '']
     .filter(Boolean)
     .join(', ');
-  const description = `${label}(${stock.ticker}) 보유 거장·기관 ${holders.length}곳: ${names}${holders.length > 4 ? ' 등' : ''} (${q} SEC 13F 기준).${moves ? ` 이번 분기 ${moves}.` : ''}${stock.desc ? ` ${stock.desc}.` : ''}`;
+  const description = `${named} 주식을 가진 월가 거장·기관 ${holders.length}곳: ${names}${holders.length > 4 ? ' 등' : ''} (${q || '최근 분기'} SEC 13F 기준).${moves ? ` 이번 분기 ${moves}.` : ''}${stock.desc ? ` ${stock.desc}.` : ''}`;
   return { title, description: clip(description, 160), path: stockPath(stock.ticker), index: true };
 }
 
@@ -172,7 +278,8 @@ export function routeMeta(route, data) {
         index: false, // 조합이 너무 많아 색인하지 않는다 (구루·종목 페이지가 대표)
       };
     }
-    if (!ready) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: guruPath(params[0]), index: true };
+    // 데이터를 받기 전: 미리 만든 HTML 의 제목을 그대로 둔다 (pending → useDocumentMeta 가 건너뜀)
+    if (!ready) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: guruPath(params[0]), index: true, pending: true };
     const g = data.gurusById[params[0]];
     if (!g) return { title: `찾을 수 없는 구루 | ${SITE_NAME}`, description: DEFAULT_DESCRIPTION, path: null, index: false };
     const names = Object.fromEntries((data.stocks || []).map((s) => [s.ticker, s]));
@@ -180,7 +287,7 @@ export function routeMeta(route, data) {
   }
 
   if (name === 'stock' && params[0]) {
-    if (!ready) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: stockPath(params[0]), index: true };
+    if (!ready) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: stockPath(params[0]), index: true, pending: true };
     const t = String(params[0]).toUpperCase();
     const s = (data.stocks || []).find((x) => x.ticker === t);
     if (!s || !s.holderCount) return { title: `${t} 보유 구루 | ${SITE_NAME}`, description: DEFAULT_DESCRIPTION, path: null, index: false };
@@ -195,7 +302,7 @@ export function routeMeta(route, data) {
     return params[0] ? { ...base, path: null, index: false } : { ...base };
   }
 
-  const page = STATIC_PAGES[name];
+  const page = staticPageMeta(name, ready ? data : null);
   if (page) return { ...page, path: page.index ? page.path : null };
   return { title: `페이지를 찾을 수 없어요 | ${SITE_NAME}`, description: DEFAULT_DESCRIPTION, path: null, index: false };
 }

@@ -14,7 +14,7 @@ import { mapGuruRow, mapHoldingRow, latestSnapshotOnly } from '../src/lib/consen
 import { expandSnapshotRows, finalizeDataset } from '../src/lib/datasetCore.js';
 import { SITE_URL } from '../src/lib/site.js';
 import { GURUS_LIST } from '../src/data/gurusList.js';
-import { buildSeoPages, buildSitemap, buildRobots } from './lib/seo/render.js';
+import { buildSeoPages, buildSitemap, buildRobots, buildRss } from './lib/seo/render.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -90,7 +90,7 @@ async function main() {
   }
 
   const profiles = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
-  const { files, urls } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod });
+  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod });
 
   await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
@@ -103,11 +103,12 @@ async function main() {
   }
   await writeFile(path.join(DIST, 'sitemap.xml'), buildSitemap(urls, SITE_URL));
   await writeFile(path.join(DIST, 'robots.txt'), buildRobots(SITE_URL));
+  await writeFile(path.join(DIST, 'rss.xml'), buildRss(rssItems, SITE_URL, { buildDate: lastmod })); // v14: 네이버 RSS 제출용
 
   const gurus = files.filter((f) => f.file.startsWith('guru/')).length;
   const stocks = files.filter((f) => f.file.startsWith('stock/')).length;
   const types = files.filter((f) => f.file.startsWith('mbti/')).length;
-  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks} · 투자 MBTI 유형 ${types}) · sitemap 주소 ${urls.length}개`);
+  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks} · 투자 MBTI 유형 ${types}) · sitemap 주소 ${urls.length}개 · RSS ${Math.min(rssItems.length, 50)}개`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
