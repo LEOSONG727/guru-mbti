@@ -88,8 +88,8 @@ function Metric({ tab, row }) {
   }
 }
 
-export function RankingView({ data, initialTab = 'latest', initialStyle = 'all' }) {
-  const [tab, setTab] = useState(RANKING_TABS.some((t) => t.key === initialTab) ? initialTab : 'latest');
+export function RankingView({ data, initialTab = 'aum', initialStyle = 'all' }) {
+  const [tab, setTab] = useState(RANKING_TABS.some((t) => t.key === initialTab) ? initialTab : 'aum');
   const [style, setStyle] = useState(initialStyle);
   const rows = useMemo(() => (data.status === 'ready' ? buildRanking(data, tab, { style, limit: 50 }) : []), [data, tab, style]);
   if (data.status !== 'ready') return <LoadingBlock />;

@@ -5,8 +5,8 @@ import { matchesStyle, sortGurus } from './filters.js';
 import { portfolioChangePct } from './dex.js';
 
 export const RANKING_TABS = [
+  { key: 'aum', label: '운용 규모 TOP', en: 'AUM' }, // 기본 탭 (12-17: 운용규모가 먼저)
   { key: 'latest', label: '최신 공시 순', en: 'LATEST' },
-  { key: 'aum', label: '운용 규모 TOP', en: 'AUM' },
   { key: 'growth', label: '분기 성장률 TOP', en: 'QoQ' },
   { key: 'concentration', label: '초집중 몰빵 TOP', en: 'FOCUS' },
   { key: 'newbuys', label: '신규 매수 활발 TOP', en: 'NEW' },

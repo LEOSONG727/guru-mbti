@@ -271,7 +271,7 @@ describe('성향 × 이번 분기 액션 중첩 필터', () => {
 describe('RANKING 5개 탭 정렬', () => {
   const data = fixture();
   const ids = (tab, o) => buildRanking(data, tab, o).map((r) => r.guru.id);
-  it('5개 탭', () => expect(RANKING_TABS.map((t) => t.key)).toEqual(['latest', 'aum', 'growth', 'concentration', 'newbuys']));
+  it('5개 탭', () => expect(RANKING_TABS.map((t) => t.key)).toEqual(['aum', 'latest', 'growth', 'concentration', 'newbuys']));
   it('최신 공시 순', () => expect(ids('latest')).toEqual(['saudi-pif', 'warren-buffett', 'nps', 'citadel', 'cathie-wood', 'bill-ackman']));
   it('운용 규모 TOP + QoQ', () => {
     const r = buildRanking(data, 'aum');
@@ -318,11 +318,13 @@ describe('UI: 도감 필터 · 랭킹', () => {
     expect(screen.getByTestId('combo-badge').textContent).toBe('전체 × 액션만 · 8건'); // 버핏 4 + 국민연금 1 + PIF 1 + 시타델 2 (HOLD·옵션 제외)
   });
 
-  it('랭킹 페이지: 탭 전환 시 순위가 바뀐다', () => {
+  it('랭킹 페이지: 운용 규모 탭이 기본, 탭 전환 시 순위가 바뀐다', () => {
     render(<RankingView data={fixture()} />);
-    expect(screen.getAllByTestId('ranking-row')[0].textContent).toContain('PIF');
-    fireEvent.click(screen.getByRole('tab', { name: /운용 규모 TOP/ }));
+    expect(RANKING_TABS[0].key).toBe('aum');
+    expect(screen.getByRole('tab', { name: /운용 규모 TOP/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getAllByTestId('ranking-row')[0].textContent).toContain('시타델');
+    fireEvent.click(screen.getByRole('tab', { name: /최신 공시 순/ }));
+    expect(screen.getAllByTestId('ranking-row')[0].textContent).toContain('PIF');
     expect(screen.getByLabelText('1위 GOLD 메달')).toBeTruthy();
     expect(screen.getByTestId('ranking-trophy').getAttribute('src')).toBe('/portraits/bonus-ranking-trophy.png');
   });
