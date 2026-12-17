@@ -7,6 +7,7 @@
 //   /gurus                → 구루 목록
 //   /guru/:id             → 구루 상세 포트폴리오
 //   /mbti, /mbti/test, /mbti/result, /mbti/auth, /mbti/report
+//   /match                → 내 종목으로 닮은 구루 찾기, /match/:id → 공유된 결과
 //   /styles, /about, /feed, /guide, /privacy, /unsubscribe?t=
 //
 // 예전 해시 주소(#/guru/warren-buffett)로 들어오면 같은 실제 주소로 바꿔 준다 (공유된 옛 링크 유지).

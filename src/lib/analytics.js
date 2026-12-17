@@ -27,6 +27,8 @@ export function analyticsRoute(route) {
     // v13: 공유된 유형 페이지(/mbti/FCVS)는 한데 묶어서도 본다
     return /^[MF][TC][GV][SA]$/i.test(params[0]) ? '/mbti/[type]' : `/mbti/${params[0]}`;
   }
+  // v14: 공유된 닮은 구루 결과(/match/warren-buffett)도 한데 묶어서 본다
+  if (name === 'match') return params[0] ? '/match/[id]' : '/match';
   return `/${name}`;
 }
 

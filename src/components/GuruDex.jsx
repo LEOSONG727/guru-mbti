@@ -459,6 +459,10 @@ export function HomeView({ data, savedMbti }) {
               <span className="font-arcade text-[13px]">{savedMbti ? 'CONTINUE' : 'START MBTI'}</span>
               <span className="text-[13px]">{savedMbti ? '내 결과 보기' : '내 구루 찾기'}</span>
             </button>
+            {/* v14: 질문 대신 보유 종목으로 닮은 구루 찾기 */}
+            <a href="/match" className="arcade-btn w-full h-11 bg-white text-zinc-900 text-[13px]">
+              <Icon name="target" size={15} /> 내 보유 종목으로 찾기
+            </a>
           </div>
         </aside>
       </div>
