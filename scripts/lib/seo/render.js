@@ -12,11 +12,12 @@ import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensu
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
+import { matchPath } from '../../../src/lib/matchShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
-import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic } from '../../../src/lib/seo.js';
+import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, matchMeta } from '../../../src/lib/seo.js';
 import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames } from '../../../src/lib/season.js';
 
-export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season'];
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match'];
 // 종목 페이지: 3곳 이상이 보유했거나, 한글 종목 사전에 있는(관심 많은) 종목만 만든다 (내용이 얇은 페이지 방지)
 export const STOCK_MIN_HOLDERS = 3;
 export const STOCK_PAGE_LIMIT = 1500;
@@ -287,6 +288,23 @@ export function seasonBody(season, { gurusById = {} } = {}) {
   );
 }
 
+/** v14 닮은 구루 공유 페이지 (/match/warren-buffett) — 공유 링크가 열리는 곳. 도구로 이어지게 한다 */
+export function matchBody(guru, holdings, { stockNames = {} } = {}) {
+  const name = searchName(guru);
+  const top = (holdings || []).filter((h) => isStock(h) && h.weight > 0).sort((a, b) => b.weight - a.weight).slice(0, 10);
+  const label = (t) => (stockNames[t]?.nameKr ? `${stockNames[t].nameKr} (${t})` : t);
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: matchPath(), label: '내 종목으로 닮은 구루 찾기' }, { label: name }]),
+      `<h1 style="font-size:26px">친구의 포트폴리오와 가장 닮은 거장: ${esc(name)}</h1>`,
+      `<p><a href="${esc(guruPath(guru.id))}">${esc(name)}</a>${guru.firmName ? ` · ${esc(guru.firmName)}` : ''}</p>`,
+      top.length ? `<h2 style="font-size:18px">${esc(guruQuarterLabel(guru))} 13F 상위 보유 종목</h2><ul>${top.map((h) => `<li>${esc(label(h.ticker))} · ${esc(Math.round(h.weight * 10) / 10)}%</li>`).join('')}</ul>` : '',
+      `<p><a href="${esc(matchPath())}" style="font-weight:800">내 종목으로 닮은 구루 찾기 →</a></p>`,
+      `<p style="font-size:12px">입력한 종목은 저장하지 않아요 · SEC 공식 13F 기반 · 투자 권유 아님</p>`,
+    ].join(''),
+  );
+}
+
 /** 종목 페이지를 만들 종목 목록 */
 export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
   return (stocks || [])
@@ -361,6 +379,13 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
       breadcrumb([{ name: '홈', path: '/' }, { name: '국민연금·한국투자공사 미국주식', path: KOREA_FUNDS_PATH }]),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: KOREA_FUNDS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ]);
+  }
+
+  // v14: 닮은 구루 공유 페이지 — 거장마다 하나 (색인 안 함, 거장별 카드 이미지)
+  const stockNames = Object.fromEntries((data.stocks || []).map((s) => [s.ticker, s]));
+  for (const g of data.gurus || []) {
+    const meta = matchMeta(g, { siteUrl });
+    add(`match/${g.id}.html`, meta, matchBody(g, data.holdingsByGuru?.[g.id] || [], { stockNames }));
   }
 
   for (const g of data.gurus || []) {

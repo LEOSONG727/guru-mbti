@@ -3,11 +3,12 @@
 // 순수 함수 — 브라우저(useDocumentMeta)와 빌드 스크립트(scripts/prerender_seo.js)가 같은 문구를 쓴다.
 // ─────────────────────────────────────────────────────────────
 import { quarterLabelKr, periodQuarter, isStock } from './consensus.js';
-import { isUnmappedCusip } from './krFormat.js';
+import { isUnmappedCusip, josa } from './krFormat.js';
 import { buildPath } from './router.js';
 import { normalizeTypeCode, typeShareMeta } from './mbtiShare.js';
 import { KOREA_FUNDS_ROUTE, koreaFundsMeta } from './koreaFunds.js';
 import { buildSeason, seasonMeta } from './season.js';
+import { MATCH_PAGE_META, matchGuruMeta } from './matchShare.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -167,11 +168,12 @@ export const STATIC_PAGES = {
     description: '버핏·드러켄밀러 등 월가 거장들의 SEC 13F 공시가 나오는 대로, 가장 많이 산 종목과 판 종목 TOP10을 갱신합니다. 기관별 공시일과 제출 현황도 함께. 투자 권유 아님.',
     index: true,
   },
+  match: MATCH_PAGE_META, // v14 내 종목으로 닮은 구루 찾기
   unsubscribe: { path: '/unsubscribe', title: '알림 수신 거부 | 13F ARCADE', description: DEFAULT_DESCRIPTION, index: false },
 };
 
 // 이번 분기 데이터로 바뀌는 안내 페이지: 제목에 공시 분기를 붙인다
-export const QUARTER_STATIC_PAGES = ['consensus', 'ranking', 'feed'];
+export const QUARTER_STATIC_PAGES = ['consensus', 'ranking', 'feed', 'match'];
 
 /** 안내 페이지 메타 (빌드·화면 공용). data.quarter 가 있으면 분기 표기 */
 export function staticPageMeta(key, data = null) {
@@ -210,6 +212,13 @@ export function stockLabel(s) {
 
 export function guruQuarterLabel(g) {
   return quarterLabelKr(periodQuarter(g?.periodOfReport) || g?.quarter);
+}
+
+/** v14 닮은 구루 공유 페이지 (/match/<id>) 메타 — 화면·빌드 공용. 제목은 seoTitle 형식 (검색 표기 이름 + 공시 분기) */
+export function matchMeta(g, { siteUrl } = {}) {
+  const name = searchName(g);
+  const base = matchGuruMeta(g, { name, ...(siteUrl ? { siteUrl } : {}) });
+  return { ...base, title: seoTitle(`${josa(name, '과', '와')} 닮은 내 포트폴리오 · 닮은 구루 찾기`, guruQuarterLabel(g)) };
 }
 
 const liveStocks = (holdings) => (holdings || []).filter((h) => isStock(h) && h.weight > 0).sort((a, b) => b.weight - a.weight);
@@ -315,6 +324,12 @@ export function routeMeta(route, data) {
   if (name === KOREA_FUNDS_ROUTE) return params.length ? { ...koreaFundsMeta(null), path: null, index: false } : koreaFundsMeta(ready ? data : null);
 
   if (name === 'season') return seasonMeta(ready ? buildSeason(data) : null);
+  if (name === 'match' && params[0]) {
+    // v14: 공유된 닮은 구루 결과 (/match/warren-buffett) — 거장별 제목·카드 이미지, 색인하지 않음
+    const g = ready ? data.gurusById[params[0]] : null;
+    if (g && !params[1]) return matchMeta(g);
+    return { ...staticPageMeta('match', ready ? data : null), path: null, index: false };
+  }
 
   const page = staticPageMeta(name, ready ? data : null);
   if (page) return { ...page, path: page.index ? page.path : null };

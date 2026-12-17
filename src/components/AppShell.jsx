@@ -12,6 +12,7 @@ const NAV = [
   { key: 'season', label: '공시 시즌', icon: 'calendar', match: ['season'] },
   { key: 'search', label: '종목 검색', icon: 'search', match: ['search', 'stock'] },
   { key: 'feed', label: '13F 피드', icon: 'list', match: ['feed'] },
+  { key: 'match', label: '닮은 구루', icon: 'target', match: ['match'] }, // v14 내 종목으로 닮은 구루 찾기
 ];
 
 export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) {

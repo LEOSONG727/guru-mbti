@@ -10,6 +10,7 @@ import {
   Live13fScreen,
 } from "./components/MbtiScreens";
 import { MbtiShareView } from "./components/MbtiShareView";
+import { GuruMatchView } from "./components/GuruMatchView";
 import { ConsensusView, StockSearchView } from "./components/DataromaViews";
 import { HomeView, GuruDexGrid } from "./components/GuruDex";
 import { RankingView } from "./components/RankingView";
@@ -231,6 +232,10 @@ function App() {
       break;
     case "mbti":
       page = renderMbti(route.params[0]);
+      break;
+    case "match":
+      // v14: 내 종목으로 닮은 구루 찾기. /match/<거장 id> 는 공유받은 결과(배너) + 같은 도구
+      page = <GuruMatchView key={route.params[0] || "match"} data={data} sharedGuruId={route.params[0] || null} />;
       break;
     case "styles":
       page = <StylesScreen theme={BRAND_THEME} />;
