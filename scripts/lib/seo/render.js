@@ -12,7 +12,7 @@ import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensu
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
-import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel } from '../../../src/lib/seo.js';
+import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic } from '../../../src/lib/seo.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti'];
 // 종목 페이지: 3곳 이상이 보유했거나, 한글 종목 사전에 있는(관심 많은) 종목만 만든다 (내용이 얇은 페이지 방지)
@@ -122,10 +122,12 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
     .map((h) => `<tr><td ${TD}>${stockCell(h)}</td><td ${TD}>${pct(h.weight)}</td><td ${TD}>${esc(formatUsdKr(h.valueUsd))}</td><td ${TD}>${esc(KIND_LABEL_KR[h.kind] || '')}${h.pct != null && (h.kind === 'add' || h.kind === 'reduce') ? ` ${pct(h.pct)}` : ''}</td></tr>`)
     .join('');
   const others = (allGurus || []).filter((g) => g.id !== guru.id);
+  const sname = searchName(guru);
+  const alts = [guru.nameKr, guru.nameEn].filter((x, i, a) => x && x !== sname && a.indexOf(x) === i);
   return page(
     [
-      crumbs([{ href: '/', label: '홈' }, { href: '/gurus', label: '구루 도감' }, { label: guru.nameKr || guru.nameEn }]),
-      `<h1 style="font-size:26px">${esc(guru.nameKr || guru.nameEn)} 포트폴리오${guru.nameEn && guru.nameEn !== guru.nameKr ? ` <small>(${esc(guru.nameEn)})</small>` : ''}</h1>`,
+      crumbs([{ href: '/', label: '홈' }, { href: '/gurus', label: '구루 도감' }, { label: sname }]),
+      `<h1 style="font-size:26px">${esc(sname)} ${esc(searchTopic(guru))}${alts.length ? ` <small>(${esc(alts.join(' · '))})</small>` : ''}</h1>`,
       `<p>${esc(guru.firmName || '')} · ${esc(q)} SEC 13F 공시 기준 · 보유 ${live.length}종목${total > 0 ? ` · 현물 ${esc(formatUsdKr(total))}` : ''}</p>`,
       summary.length ? `<h2 style="font-size:18px">${esc(q)} 3줄 요약</h2><ul>${summary.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '',
       profile?.description ? `<h2 style="font-size:18px">투자 스타일</h2><p>${esc(profile.description)}</p>` : '',
@@ -152,7 +154,7 @@ export function stockBody(stock, { gurusById, quarter, related }) {
   return page(
     [
       crumbs([{ href: '/', label: '홈' }, { href: '/consensus', label: '구루 컨센서스' }, { label }]),
-      `<h1 style="font-size:26px">${esc(label)} 보유 구루 ${holders.length}곳</h1>`,
+      `<h1 style="font-size:26px">${esc(label)} 주식 보유 거장 ${holders.length}곳</h1>`,
       `<p>${esc(stock.companyName || '')}${stock.sector && stock.sector !== '기타' ? ` · ${esc(stock.sector)}` : ''} · ${esc(q)} SEC 13F 공시 기준</p>`,
       stock.desc ? `<p>${esc(stock.desc)}</p>` : '',
       `<p>신규 매수 ${stock.newCount || 0}곳 · 비중 확대 ${stock.addCount || 0}곳 · 축소 ${stock.reduceCount || 0}곳 · 전량 매도 ${stock.exitCount || 0}곳</p>`,
@@ -181,7 +183,7 @@ function homeBody(data, topStocks) {
 }
 
 function staticBody(key, data, topStocks) {
-  const p = STATIC_PAGES[key];
+  const p = staticPageMeta(key, data) || STATIC_PAGES[key];
   const extra =
     key === 'gurus' && data.gurus.length
       ? guruLinks(data.gurus)
@@ -233,11 +235,13 @@ export const guruFile = (id) => `guru/${id}.html`;
 export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null }) {
   const files = [];
   const urls = [];
-  const add = (file, meta, body, ld = null) => {
-    let html = applyHead(template, meta, siteUrl, ld ? jsonLd(ld) : '');
+  const rssItems = [];
+  const rssHead = `<link rel="alternate" type="application/rss+xml" title="${esc(SITE_NAME)} · 거장 13F 공시" href="${esc(siteUrl)}/rss.xml" />`;
+  const add = (file, meta, body, ld = null, pageLastmod = lastmod) => {
+    let html = applyHead(template, meta, siteUrl, [ld ? jsonLd(ld) : '', rssHead].filter(Boolean).join('\n    '));
     if (body) html = withBody(html, body);
     files.push({ file, html });
-    if (meta.index && meta.path) urls.push({ path: meta.path, lastmod });
+    if (meta.index && meta.path) urls.push({ path: meta.path, lastmod: pageLastmod || lastmod });
   };
   const breadcrumb = (items) => ({
     '@context': 'https://schema.org',
@@ -263,7 +267,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   });
 
   for (const key of STATIC_PAGE_KEYS) {
-    const p = STATIC_PAGES[key];
+    const p = staticPageMeta(key, data);
     add(`${key}.html`, p, staticBody(key, data, topStocks), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
   }
 
@@ -275,7 +279,10 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   for (const g of data.gurus || []) {
     const holdings = data.holdingsByGuru?.[g.id] || [];
     const meta = guruMeta(g, holdings, { stockNames: Object.fromEntries((data.stocks || []).map((s) => [s.ticker, s])) });
-    add(guruFile(g.id), meta, guruBody(g, holdings, { stockPages: stockMap, profile: profiles[g.id], allGurus: data.gurus }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 도감', path: '/gurus' }, { name: g.nameKr || g.nameEn, path: meta.path }]));
+    // sitemap·RSS 날짜: 그 구루의 13F 제출일 (없으면 동기화 날짜)
+    const filed = g.filingDate || lastmod;
+    add(guruFile(g.id), meta, guruBody(g, holdings, { stockPages: stockMap, profile: profiles[g.id], allGurus: data.gurus }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 도감', path: '/gurus' }, { name: searchName(g), path: meta.path }]), filed);
+    rssItems.push({ title: meta.title.replace(new RegExp(` \\| ${SITE_NAME}$`), ''), path: meta.path, description: meta.description, date: filed, guid: `${g.id}:${g.periodOfReport || g.quarter || ''}` });
   }
 
   for (const s of stockPages) {
@@ -284,7 +291,8 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     add(stockFile(s.ticker), meta, stockBody(s, { gurusById: data.gurusById || {}, quarter: data.quarter, related }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 컨센서스', path: '/consensus' }, { name: s.nameKr || s.companyName || s.ticker, path: meta.path }]));
   }
 
-  return { files, urls };
+  rssItems.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  return { files, urls, rssItems };
 }
 
 export function buildSitemap(urls, siteUrl) {
@@ -299,6 +307,57 @@ export function buildSitemap(urls, siteUrl) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join('\n')}\n</urlset>\n`;
 }
 
+// v14: 네이버 검색 로봇(Yeti)을 따로 적어 둔다. 로봇은 자기 이름이 적힌 묶음만 읽으므로 같은 규칙을 반복한다.
+export const ROBOT_AGENTS = ['*', 'Yeti'];
 export function buildRobots(siteUrl) {
-  return `User-agent: *\nAllow: /\nDisallow: /search\nDisallow: /unsubscribe\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
+  const rules = 'Allow: /\nDisallow: /search\nDisallow: /unsubscribe\n';
+  return `${ROBOT_AGENTS.map((a) => `User-agent: ${a}\n${rules}`).join('\n')}\nSitemap: ${siteUrl}/sitemap.xml\n`;
+}
+
+/** 'YYYY-MM-DD…' → RSS 날짜 (RFC 822, UTC 자정). 날짜가 아니면 null */
+export function rssDate(d) {
+  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  const t = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return Number.isNaN(t.getTime()) ? null : t.toUTCString();
+}
+
+/**
+ * v14: 네이버 서치어드바이저 RSS 제출용 피드 — 구루별 최신 13F 공시 페이지, 제출일 최신순.
+ * @param items buildSeoPages().rssItems
+ */
+export function buildRss(items, siteUrl, { limit = 50, buildDate = null } = {}) {
+  const list = (items || []).slice(0, limit).map((it) => {
+    const link = `${siteUrl}${it.path}`;
+    const pub = rssDate(it.date);
+    return [
+      '    <item>',
+      `      <title>${esc(it.title)}</title>`,
+      `      <link>${esc(link)}</link>`,
+      `      <description>${esc(it.description)}</description>`,
+      `      <guid isPermaLink="false">${esc(it.guid || link)}</guid>`,
+      pub ? `      <pubDate>${pub}</pubDate>` : '',
+      '    </item>',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  });
+  const built = rssDate(buildDate) || (items?.[0] && rssDate(items[0].date));
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '  <channel>',
+    `    <title>${esc(SITE_NAME)} · 월가 거장 13F 공시</title>`,
+    `    <link>${esc(siteUrl)}/</link>`,
+    `    <description>${esc(STATIC_PAGES.home.description)}</description>`,
+    '    <language>ko</language>',
+    `    <atom:link href="${esc(siteUrl)}/rss.xml" rel="self" type="application/rss+xml" />`,
+    built ? `    <lastBuildDate>${built}</lastBuildDate>` : '',
+    ...list,
+    '  </channel>',
+    '</rss>',
+    '',
+  ]
+    .filter((x) => x !== '')
+    .join('\n') + '\n';
 }

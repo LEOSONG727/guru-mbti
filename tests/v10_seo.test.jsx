@@ -33,13 +33,13 @@ describe('빌드 때 만드는 페이지', () => {
     const { byFile } = build();
     const wb = byFile['guru/warren-buffett.html'];
     expect(wb).toBeTruthy();
-    expect(titleOf(wb)).toBe('워렌 버핏 포트폴리오 · Warren Buffett 13F 보유 종목 (2026년 3분기) | 13F ARCADE');
+    expect(titleOf(wb)).toBe('워런 버핏 포트폴리오 · 애플 보유 비중 22% (2026년 3분기 13F) | 13F ARCADE');
     expect(canonicalOf(wb)).toBe('https://13farcade.com/guru/warren-buffett');
     expect(wb).toContain('<meta property="og:url" content="https://13farcade.com/guru/warren-buffett" />');
-    expect(wb).toMatch(/<meta name="description" content="워렌 버핏\(Berkshire Hathaway\)의 2026년 3분기 SEC 13F 공시: 5개 종목 보유, 상위 종목 애플·코카콜라·버크셔 해서웨이 B·엔비디아·Asml Hldg Nv\./);
+    expect(wb).toMatch(/<meta name="description" content="워런 버핏\(워렌 버핏·버크셔 해서웨이·Warren Buffett\)의 2026년 3분기 SEC 13F 공시 미국주식 보유 종목 5개: 애플 22%, 코카콜라 9%, 버크셔 해서웨이 B 1\.2%, 엔비디아 1%, Asml Hldg Nv 0\.5%\./);
     expect(wb).toContain('<meta name="robots" content="index,follow" />');
     // 본문: 제목·보유 종목 표·종목 페이지 링크·다른 구루 링크가 JS 없이 읽힌다
-    expect(wb).toContain('<h1 style="font-size:26px">워렌 버핏 포트폴리오');
+    expect(wb).toContain('<h1 style="font-size:26px">워런 버핏 포트폴리오 <small>(워렌 버핏 · Warren Buffett)</small>');
     expect(wb).toContain('<a href="/stock/AAPL">애플 (AAPL)</a>');
     expect(wb).toContain('<a href="/guru/cathie-wood">');
     expect(wb).toContain('"@type":"BreadcrumbList"');
@@ -64,7 +64,7 @@ describe('빌드 때 만드는 페이지', () => {
     expect(byFile['stock/N07059210.html']).toBeUndefined(); // 티커 변환 안 된 CUSIP
     expect(pickStockPages(data.stocks).map((s) => s.ticker)).not.toContain('N07059210');
     const nv = byFile['stock/NVDA.html'];
-    expect(titleOf(nv)).toBe('엔비디아 (NVDA) 보유 구루 3곳 · 13F 기관 매매 | 13F ARCADE');
+    expect(titleOf(nv)).toBe('엔비디아(NVDA) 주식 보유 거장 3곳 · 워런 버핏·국민연금 (2026년 3분기 13F) | 13F ARCADE');
     expect(canonicalOf(nv)).toBe('https://13farcade.com/stock/NVDA');
     expect(nv).toContain('<a href="/guru/nps">국민연금 (National Pension Service)</a>');
     expect(nv).toMatch(/신규 매수 1곳 · 비중 확대 2곳/);
@@ -82,7 +82,9 @@ describe('빌드 때 만드는 페이지', () => {
     expect(byFile['index.html']).toContain('<a href="/guru/warren-buffett">');
     expect(byFile['index.html']).toContain('"@type":"WebSite"');
     for (const k of ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti']) {
-      expect(titleOf(byFile[`${k}.html`])).toBe(esc(STATIC_PAGES[k].title));
+      // 컨센서스·순위·피드는 공시 분기가 붙는다 (v14)
+      const expected = ['consensus', 'ranking', 'feed'].includes(k) ? STATIC_PAGES[k].title.replace(' | 13F ARCADE', ' (2026년 3분기 13F) | 13F ARCADE') : STATIC_PAGES[k].title;
+      expect(titleOf(byFile[`${k}.html`])).toBe(esc(expected));
       expect(canonicalOf(byFile[`${k}.html`])).toBe(`https://13farcade.com${STATIC_PAGES[k].path}`);
     }
   });
@@ -130,7 +132,7 @@ describe('화면에서 바뀌는 제목·대표 주소', () => {
   const { data } = datasetFromPayload(payload);
   it('구루·종목 화면은 빌드 때와 같은 문구', () => {
     const m = routeMeta(parseRoute('/guru/warren-buffett'), data);
-    expect(m.title).toBe('워렌 버핏 포트폴리오 · Warren Buffett 13F 보유 종목 (2026년 3분기) | 13F ARCADE');
+    expect(m.title).toBe('워런 버핏 포트폴리오 · 애플 보유 비중 22% (2026년 3분기 13F) | 13F ARCADE');
     expect(m.path).toBe('/guru/warren-buffett');
     expect(routeMeta(parseRoute('/stock/nvda'), data).path).toBe('/stock/NVDA');
   });
