@@ -90,6 +90,8 @@ export function fundSummary(data, fund, { top = 20, moves = 10 } = {}) {
   const stocks = (holdings || []).filter(isStock);
   const byValue = (a, b) => (b.valueUsd || 0) - (a.valueUsd || 0);
   const heldTickers = new Set(held.map((h) => h.ticker));
+  const nameKey = (h) => String(h.companyName || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const heldNames = new Set(held.map(nameKey).filter(Boolean));
   return {
     fund,
     guru,
@@ -103,7 +105,7 @@ export function fundSummary(data, fund, { top = 20, moves = 10 } = {}) {
     newBuys: stocks.filter((h) => h.kind === 'new' && h.weight > 0).sort(byValue).slice(0, moves),
     adds: stocks.filter((h) => h.kind === 'add' && h.weight > 0).sort(byValue).slice(0, moves),
     // 같은 종목이 공시에 두 줄(예: 다른 CUSIP·종류)로 잡히면 한 줄은 '신규', 한 줄은 '매도'로 보일 수 있다 — 아직 들고 있으면 매도로 치지 않는다
-    exits: stocks.filter((h) => h.kind === 'sell' && !heldTickers.has(h.ticker)).sort((a, b) => (b.prevValueUsd || b.valueUsd || 0) - (a.prevValueUsd || a.valueUsd || 0)).slice(0, moves),
+    exits: stocks.filter((h) => h.kind === 'sell' && !heldTickers.has(h.ticker) && !heldNames.has(nameKey(h))).sort((a, b) => (b.prevValueUsd || b.valueUsd || 0) - (a.prevValueUsd || a.valueUsd || 0)).slice(0, moves),
   };
 }
 

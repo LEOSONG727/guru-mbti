@@ -18,7 +18,7 @@ const DATA = {
   gurus: [guru('nps', '국민연금'), guru('kic', '한국투자공사 (KIC)')],
   gurusById: { nps: guru('nps', '국민연금'), kic: guru('kic', '한국투자공사 (KIC)') },
   holdingsByGuru: {
-    nps: [h('NVDA', 6, 'add'), h('AAPL', 5), h('PLTR', 1, 'new'), h('INTC', 0, 'sell', { prevValueUsd: 3e8 }), h('PLTR', 0, 'sell', { prevValueUsd: 9e8 })],
+    nps: [h('NVDA', 6, 'add'), h('AAPL', 5), h('PLTR', 1, 'new'), h('INTC', 0, 'sell', { prevValueUsd: 3e8 }), h('PLTR', 0, 'sell', { prevValueUsd: 9e8 }), h('69331C108', 0, 'sell', { companyName: 'PLTR INC', prevValueUsd: 8e8 })],
     kic: [h('AAPL', 7), h('NVDA', 4), h('MSFT', 3)],
   },
   stocks: [],
