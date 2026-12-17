@@ -5,7 +5,7 @@
   "rewrites": [
     { "source": "/guru/:id", "destination": "/guru/:id.html" },
     { "source": "/stock/:ticker", "destination": "/stock/:ticker.html" },
-    { "source": "/:page(gurus|consensus|ranking|feed|guide|about|privacy|styles|mbti|season|match)", "destination": "/:page.html" },
+    { "source": "/:page(gurus|consensus|ranking|feed|guide|about|privacy|styles|mbti|match|season)", "destination": "/:page.html" },
     { "source": "/korea-funds", "destination": "/korea-funds.html" },
     { "source": "/mbti/:code([MF][TC][GV][SA])", "destination": "/mbti/:code.html" },
     { "source": "/match/:id([a-z0-9][a-z0-9-]*)", "destination": "/match/:id.html" },
