@@ -238,6 +238,7 @@ const R = {
   // ── v6 신규 기관 ──
   'saudi-pif': ['사막의 국부 수호자', (c) => { body(c, { outfit: C.W, shirt: C.T, skin: C.tan, skin2: C.tan2 }); HAT.ghutra(c); FACIAL.goatee(c, C.K); FACIAL.mustache(c, C.K); P.coin(c, 18, 18); c.outline(); EYES.dot(c); }],
   temasek: ['사자 도시 투자관', (c) => { body(c, { outfit: C.R, shirt: C.W }); HAT.beret(c, C.R); c.px(8, 4, C.W).px(10, 4, C.W).px(9, 5, C.W); P.coin(c, 0, 18); c.outline(); EYES.dot(c); MOUTH.smile(c); blush(c); }],
+  kic: ['태극 외환 항해사', (c) => { body(c, { outfit: C.b, shirt: C.W, tie: C.R }); HAT.captain(c, C.R); P.globe(c, 18, 17); P.coin(c, 0, 18); c.outline(); EYES.happy(c); MOUTH.smile(c); blush(c); }],
   'harvard-management': ['크림슨 학자', (c) => { body(c, { outfit: C.r, shirt: C.W }); HAT.mortar(c); P.scroll(c); c.outline(); EYES.round(c); MOUTH.smile(c); }],
   'swiss-national-bank': ['알프스 금고지기', (c) => { body(c, { outfit: C.R, shirt: C.W }); HAT.swiss(c); P.key(c); c.outline(); EYES.dot(c); FACIAL.mustache(c, C.N); MOUTH.flat(c); }],
   renaissance: ['수학자 퀀트 마스터', (c) => { body(c, { outfit: C.d, shirt: C.W }); HAIR.side(c, C.W); FACIAL.beard(c, C.W); c.sprite(['W.W', '.W.', 'W.W'], 1, 3, {}).sprite(['WWW', '.W.', 'WWW'], 19, 3, {}); P.sigma(c, C.Y); c.outline(); EYES.square(c); }],

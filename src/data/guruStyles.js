@@ -44,6 +44,7 @@ export const GURU_STYLES = {
   // v6 신규
   'saudi-pif': { tags: ['sovereign', 'popular'] },
   temasek: { tags: ['sovereign', 'popular'] },
+  kic: { tags: ['sovereign', 'popular'] },
   'harvard-management': { tags: ['sovereign'] },
   'swiss-national-bank': { tags: ['sovereign'], broad: true },
   renaissance: { tags: ['hedge', 'popular'], broad: true },

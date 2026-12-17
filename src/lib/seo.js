@@ -6,6 +6,7 @@ import { quarterLabelKr, periodQuarter, isStock } from './consensus.js';
 import { isUnmappedCusip } from './krFormat.js';
 import { buildPath } from './router.js';
 import { normalizeTypeCode, typeShareMeta } from './mbtiShare.js';
+import { KOREA_FUNDS_ROUTE, koreaFundsMeta } from './koreaFunds.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -301,6 +302,9 @@ export function routeMeta(route, data) {
     if (code) return typeShareMeta(code);
     return params[0] ? { ...base, path: null, index: false } : { ...base };
   }
+
+  // v14: 국민연금·한국투자공사 미국주식 (/korea-funds)
+  if (name === KOREA_FUNDS_ROUTE) return params.length ? { ...koreaFundsMeta(null), path: null, index: false } : koreaFundsMeta(ready ? data : null);
 
   const page = staticPageMeta(name, ready ? data : null);
   if (page) return { ...page, path: page.index ? page.path : null };
