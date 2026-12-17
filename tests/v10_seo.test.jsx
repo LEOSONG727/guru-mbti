@@ -120,7 +120,7 @@ describe('빌드 때 만드는 페이지', () => {
     const empty = { status: 'ready', gurus: [], gurusById: {}, holdingsByGuru: {}, stocks: [], quarter: null };
     const { files, urls } = buildSeoPages(empty, template, { siteUrl: SITE });
     expect(files.map((f) => f.file)).toEqual(expect.arrayContaining(['index.html', 'app.html', 'gurus.html', 'guide.html']));
-    expect(urls.length).toBe(10 + 16 + 1); // 안내 10 + 투자 MBTI 유형 16 (v13) + 국민연금·KIC (v14)
+    expect(urls.length).toBe(10 + 16 + 1 + 1); // 안내 10 + 투자 MBTI 유형 16 (v13) + 국민연금·KIC (v14) + 공시 시즌 (v14)
   });
 
   it('index.html 머리말 자리를 못 찾으면 조용히 넘어가지 않고 멈춘다', () => {
