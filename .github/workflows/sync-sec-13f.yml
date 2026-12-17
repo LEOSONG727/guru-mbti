@@ -87,6 +87,17 @@ jobs:
           ALERT_REPLY_TO: ${{ secrets.ALERT_REPLY_TO }}
         run: node scripts/send_13f_alerts.js
 
+      # v15: 동기화가 끝나면 사이트를 다시 배포한다. 페이지 제목의 분기 표시·사이트맵·RSS·구루/종목 HTML 은
+      #   배포 때 Supabase 스냅샷으로 미리 그려 두므로, 다시 배포해야 새 공시가 검색용 페이지에도 반영된다.
+      #   Vercel Deploy Hook URL 은 저장소 비밀값 VERCEL_DEPLOY_HOOK_URL 에 둔다 (없으면 건너뜀).
+      #   재배포 쪽 문제로 데이터 동기화 실행 전체가 실패로 보이지 않게 한다.
+      - name: Redeploy site (Vercel deploy hook)
+        if: ${{ env.IS_DRY != 'true' }}
+        continue-on-error: true
+        env:
+          VERCEL_DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: bash scripts/redeploy_site.sh
+
       - name: Upload dry-run snapshot
         if: ${{ env.IS_DRY == 'true' }}
         uses: actions/upload-artifact@v4
