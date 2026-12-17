@@ -27,6 +27,7 @@ import { normalizeTypeCode } from "./lib/mbtiShare";
 const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.GuidePage })));
 const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
 const UnsubscribePage = lazy(() => import("./components/UnsubscribePage").then((m) => ({ default: m.UnsubscribePage })));
+const KoreaFundsView = lazy(() => import("./components/KoreaFundsView").then((m) => ({ default: m.KoreaFundsView })));
 const ServiceAboutPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.ServiceAboutPage })));
 
 // Brand theme: Premium Fintech Indigo & Deep Slate
@@ -229,6 +230,9 @@ function App() {
       break;
     case "styles":
       page = <StylesScreen theme={BRAND_THEME} />;
+      break;
+    case "korea-funds": // v14: 국민연금·한국투자공사 미국주식
+      page = <KoreaFundsView data={data} />;
       break;
     case "about":
       page = <ServiceAboutPage />;

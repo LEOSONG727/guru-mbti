@@ -12,6 +12,7 @@ import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensu
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
+import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
 import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic } from '../../../src/lib/seo.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti'];
@@ -176,6 +177,7 @@ function homeBody(data, topStocks) {
     [
       `<h1 style="font-size:26px">월가 거장들의 13F 포트폴리오</h1>`,
       `<p>${esc(STATIC_PAGES.home.description)}</p>`,
+      `<p><a href="${KOREA_FUNDS_PATH}">국민연금·한국투자공사 미국주식 보유 종목 보기</a></p>`,
       data.gurus.length ? `<h2 style="font-size:18px">구루 도감 · ${data.gurus.length}곳</h2>${guruLinks(data.gurus)}` : '',
       topStocks.length ? `<h2 style="font-size:18px">거장들이 가장 많이 보유한 종목</h2><ul>${topStocks.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
     ].join(''),
@@ -215,6 +217,48 @@ export function typeBody(code, { gurusById = {} } = {}) {
   );
 }
 
+/** v14 국민연금·한국투자공사 미국주식 (/korea-funds) — 검색 로봇용 본문 */
+export function koreaFundsBody(data, { stockPages = new Map() } = {}) {
+  const byTicker = new Map((data.stocks || []).map((s) => [s.ticker, s]));
+  const cell = (h) => {
+    const t = displayTicker(h.ticker);
+    const label = `${stockNameKr(h, byTicker)}${t ? ` (${t})` : ''}`;
+    return t && stockPages.has(t) ? `<a href="${esc(stockPath(t))}">${esc(label)}</a>` : esc(label);
+  };
+  const asOf = (s) => `${s.quarterLabel} 말(${s.period || '-'}) 기준 · SEC 제출 ${dotDate(s.filingDate) || '-'}`;
+  const sums = KOREA_FUNDS.map((f) => [f, fundSummary(data, f)]);
+  const shared = sharedHoldings(data);
+  const fundBlock = ([f, s]) => {
+    if (!s) return `<h2 style="font-size:18px">${esc(f.full)}</h2><p>${esc(f.about)}</p><p>공시 데이터는 다음 주간 SEC 동기화 뒤에 표시됩니다.</p>`;
+    const rows = s.top
+      .map((h, i) => `<tr><td ${TD}>${i + 1}</td><td ${TD}>${cell(h)}</td><td ${TD}>${pct(h.weight)}</td><td ${TD}>${esc(formatUsdKr(h.valueUsd))}</td><td ${TD}>${esc(KIND_LABEL_KR[h.kind] || '')}</td></tr>`)
+      .join('');
+    const list = (rows) => (rows.length ? rows.map(cell).join(', ') : '없음');
+    return [
+      `<h2 style="font-size:18px">${esc(f.full)} 미국주식 비중 상위 ${s.top.length}</h2>`,
+      `<p>${esc(asOf(s))} · 미국주식 ${s.count}종목 · ${esc(formatUsdKr(s.totalUsd))} · <a href="${esc(guruPath(f.id))}">전체 포트폴리오</a>${s.filingUrl ? ` · <a href="${esc(s.filingUrl)}" rel="nofollow noopener">SEC 공시 원문</a>` : ''}</p>`,
+      `<p>${esc(f.about)}</p>`,
+      `<table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>종목</th><th ${TD}>비중</th><th ${TD}>평가액</th><th ${TD}>직전 분기 대비</th></tr></thead><tbody>${rows}</tbody></table>`,
+      `<h3 style="font-size:16px">${esc(f.short)} 직전 분기 대비 변화</h3>`,
+      `<p>신규 매수: ${list(s.newBuys)}</p><p>비중 확대: ${list(s.adds)}</p><p>전량 매도: ${list(s.exits)}</p>`,
+    ].join('');
+  };
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: '/gurus', label: '구루 도감' }, { label: '국민연금·한국투자공사' }]),
+      `<h1 style="font-size:26px">${esc(KOREA_FUNDS_TITLE)}</h1>`,
+      `<p>국민연금과 한국투자공사(KIC)가 미국 SEC에 직접 낸 13F 공시를 한국어로 정리했습니다.</p>`,
+      `<p><strong>실시간 매매가 아닙니다.</strong> 13F는 분기 마지막 날 보유 내역을 분기 종료 후 최대 45일 뒤에 공개하는 자료이며, 아래 숫자는 표시된 기준일 시점의 모습입니다. 투자 권유가 아닌 공시 정보입니다.</p>`,
+      sums.map(fundBlock).join(''),
+      shared.length
+        ? `<h2 style="font-size:18px">국민연금과 한국투자공사가 함께 담은 종목</h2><ol>${shared.map((r) => `<li>${cell(r)} · 국민연금 ${pct(r.byFund.nps.weight)} · KIC ${pct(r.byFund.kic.weight)}</li>`).join('')}</ol>`
+        : '',
+      `<p><a href="/consensus?nps=overlap">국민연금 vs 월가 구루 비교</a></p>`,
+      `<h2 style="font-size:18px">자주 묻는 질문</h2>${KOREA_FUNDS_FAQ.map(([q, a]) => `<h3 style="font-size:15px">${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`,
+    ].join(''),
+  );
+}
+
 /** 종목 페이지를 만들 종목 목록 */
 export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
   return (stocks || [])
@@ -238,7 +282,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   const rssItems = [];
   const rssHead = `<link rel="alternate" type="application/rss+xml" title="${esc(SITE_NAME)} · 거장 13F 공시" href="${esc(siteUrl)}/rss.xml" />`;
   const add = (file, meta, body, ld = null, pageLastmod = lastmod) => {
-    let html = applyHead(template, meta, siteUrl, [ld ? jsonLd(ld) : '', rssHead].filter(Boolean).join('\n    '));
+    let html = applyHead(template, meta, siteUrl, [...[].concat(ld || []).map(jsonLd), rssHead].join('\n    '));
     if (body) html = withBody(html, body);
     files.push({ file, html });
     if (meta.index && meta.path) urls.push({ path: meta.path, lastmod: pageLastmod || lastmod });
@@ -274,6 +318,15 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   for (const code of Object.keys(ROLE_MODEL)) {
     const meta = typeShareMeta(code, siteUrl);
     add(`mbti/${code}.html`, meta, typeBody(code, { gurusById: data.gurusById || {} }), breadcrumb([{ name: '홈', path: '/' }, { name: '투자 MBTI 테스트', path: '/mbti' }, { name: `${code} ${shareTypeInfo(code).name}`, path: meta.path }]));
+  }
+
+  // v14: 국민연금·한국투자공사 미국주식
+  {
+    const meta = koreaFundsMeta(data.status === 'ready' ? data : null);
+    add('korea-funds.html', meta, koreaFundsBody(data, { stockPages: stockMap }), [
+      breadcrumb([{ name: '홈', path: '/' }, { name: '국민연금·한국투자공사 미국주식', path: KOREA_FUNDS_PATH }]),
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: KOREA_FUNDS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ]);
   }
 
   for (const g of data.gurus || []) {

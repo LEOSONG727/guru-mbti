@@ -236,9 +236,14 @@ function PopularStocks({ data }) {
       </ol>
       <div className="flex items-center justify-between px-5 py-3 border-t-2 border-[#18181B] bg-[#FBF8F1]">
         {data.npsId ? (
-          <button onClick={() => navigate('consensus', [], { nps: 'overlap' })} className="text-[12.5px] font-bold text-zinc-600 hover:text-zinc-900">
-            🇰🇷 국민연금 vs 월가 구루 →
-          </button>
+          <span className="flex flex-wrap gap-x-3 gap-y-1">
+            <button onClick={() => navigate('consensus', [], { nps: 'overlap' })} className="text-[12.5px] font-bold text-zinc-600 hover:text-zinc-900">
+              🇰🇷 국민연금 vs 월가 구루 →
+            </button>
+            <a href="/korea-funds" className="text-[12.5px] font-bold text-zinc-600 hover:text-zinc-900">
+              국민연금·KIC 미국주식 →
+            </a>
+          </span>
         ) : (
           <span />
         )}
