@@ -9,6 +9,7 @@ const NAV = [
   { key: 'gurus', label: '구루 도감', icon: 'users', match: ['gurus', 'guru'] },
   { key: 'ranking', label: '전체 순위', arcade: 'RANKING', icon: 'trophy', match: ['ranking'] },
   { key: 'consensus', label: '컨센서스', icon: 'bar-chart', match: ['consensus'] },
+  { key: 'season', label: '공시 시즌', icon: 'calendar', match: ['season'] },
   { key: 'search', label: '종목 검색', icon: 'search', match: ['search', 'stock'] },
   { key: 'feed', label: '13F 피드', icon: 'list', match: ['feed'] },
 ];

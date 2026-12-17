@@ -4,6 +4,10 @@ on:
   schedule:
     # 매주 월요일 09:00 KST = 월요일 00:00 UTC
     - cron: '0 0 * * 1'
+    # v14 공시 시즌: 13F 마감(분기 말 +45일)이 있는 2·5·8·11월 1~20일은 매일 07:47 KST 에도 동기화
+    #   (전날 미국 장 마감 뒤 SEC 접수분까지 반영). 요일과 날짜를 한 줄에 같이 쓰면 OR 로 돌므로 따로 둔다.
+    #   이 일정은 src/lib/season.js 의 DAILY_SYNC_MONTHS · DAILY_SYNC_LAST_DAY 와 맞춘다.
+    - cron: '47 22 1-20 2,5,8,11 *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -72,8 +76,9 @@ jobs:
         run: node scripts/classify_gurus.js
 
       # v9: 새 공시 요약 메일. RESEND_API_KEY 가 없으면 요약 기록만 남기고 발송은 건너뛴다
+      # v14: 공시 시즌 매일 동기화 때는 보내지 않는다 (메일은 월요일 아침 한 번. 그사이 공시는 다음 월요일 요약에 모인다)
       - name: Send 13F alert emails
-        if: ${{ env.IS_DRY != 'true' && !inputs.guru }}
+        if: ${{ env.IS_DRY != 'true' && !inputs.guru && github.event.schedule != '47 22 1-20 2,5,8,11 *' }}
         # 메일 쪽 문제로 데이터 동기화 실행 전체가 실패로 보이지 않게 한다 (오류는 이 단계 로그에 남음)
         continue-on-error: true
         env:

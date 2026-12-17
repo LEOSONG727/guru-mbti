@@ -13,7 +13,7 @@ const ICON_MAP = {
   scale: Icons.Scale, target: Icons.Target, layers: Icons.Layers, crosshair: Icons.Crosshair, 'pie-chart': Icons.PieChart,
   'x-circle': Icons.XCircle, 'alert-triangle': Icons.AlertTriangle, 'chevron-left': Icons.ChevronLeft,
   'chevron-right': Icons.ChevronRight, 'chevron-down': Icons.ChevronDown, 'chevron-up': Icons.ChevronUp, lock: Icons.Lock,
-  check: Icons.Check, crown: Icons.Crown, 'rotate-ccw': Icons.RotateCcw, 'arrow-right': Icons.ArrowRight,
+  check: Icons.Check, calendar: Icons.CalendarDays, crown: Icons.Crown, 'rotate-ccw': Icons.RotateCcw, 'arrow-right': Icons.ArrowRight,
   'play-circle': Icons.PlayCircle, star: Icons.Star, 'shield-check': Icons.ShieldCheck, 'external-link': Icons.ExternalLink,
   user: Icons.User, 'log-out': Icons.LogOut, info: Icons.Info, 'help-circle': Icons.HelpCircle, mail: Icons.Mail,
   key: Icons.Key, bookmark: Icons.Bookmark, bell: Icons.Bell, smartphone: Icons.Smartphone, 'share-2': Icons.Share2,

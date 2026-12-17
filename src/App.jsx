@@ -13,6 +13,7 @@ import { MbtiShareView } from "./components/MbtiShareView";
 import { ConsensusView, StockSearchView } from "./components/DataromaViews";
 import { HomeView, GuruDexGrid } from "./components/GuruDex";
 import { RankingView } from "./components/RankingView";
+import { SeasonView } from "./components/SeasonView";
 import { GuruDetailV4, StockHistoryView } from "./components/GuruDetailV4";
 import { AppShell } from "./components/AppShell";
 import { calculateType, TYPES } from "./data/mbtiData";
@@ -213,6 +214,9 @@ function App() {
       break;
     case "ranking":
       page = <RankingView key={JSON.stringify(route.query)} data={data} initialTab={route.query.tab || "latest"} initialStyle={route.query.style || "all"} />;
+      break;
+    case "season":
+      page = <SeasonView data={data} />;
       break;
     case "guru":
       page =

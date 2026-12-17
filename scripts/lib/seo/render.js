@@ -14,8 +14,9 @@ import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
 import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic } from '../../../src/lib/seo.js';
+import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames } from '../../../src/lib/season.js';
 
-export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti'];
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season'];
 // 종목 페이지: 3곳 이상이 보유했거나, 한글 종목 사전에 있는(관심 많은) 종목만 만든다 (내용이 얇은 페이지 방지)
 export const STOCK_MIN_HOLDERS = 3;
 export const STOCK_PAGE_LIMIT = 1500;
@@ -259,6 +260,33 @@ export function koreaFundsBody(data, { stockPages = new Map() } = {}) {
   );
 }
 
+/** v14 공시 시즌 페이지 (/season) — 빌드 시점 순위·제출 현황을 정적으로. 화면은 앱이 최신 스냅샷으로 다시 그린다 */
+export function seasonBody(season, { gurusById = {} } = {}) {
+  const head = crumbs([{ href: '/', label: '홈' }, { label: '13F 공시 시즌' }]);
+  if (!season) return page(`${head}<h1 style="font-size:26px">13F 공시 시즌 · 이번 분기 구루들이 가장 많이 산 종목 TOP10</h1><p>${esc(seasonMeta(null).description)}</p>`);
+  const name = (s) => (s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`);
+  const list = (items, side) =>
+    `<ol>${items
+      .map((s) => {
+        const n = side === 'buy' ? s.buyCount : s.sellCount;
+        const who = moverNames(s, side, gurusById).slice(0, 3).join(', ');
+        return `<li><a href="${esc(stockPath(s.ticker))}">${esc(name(s))}</a> · ${n}곳${who ? ` (${esc(who)})` : ''}</li>`;
+      })
+      .join('')}</ol>`;
+  const filed = season.filed.map((r) => `<li>${esc(r.name)} · ${esc(dateKr(r.filingDate, { withYear: true }))} 공시</li>`).join('');
+  return page(
+    [
+      head,
+      `<h1 style="font-size:26px">${esc(season.rankLabel)} 월가 구루들이 가장 많이 산 종목 TOP10</h1>`,
+      `<p>${esc(season.targetLabel)} 13F 공시: 추적 중인 ${season.trackedCount}곳 중 ${season.filedCount}곳 제출. 마감 ${esc(dateKr(season.deadline, { withYear: true }))} (${esc(dDayLabel(season.daysLeft))}).</p>`,
+      season.topBuys.length ? `<h2 style="font-size:18px">가장 많이 산 종목 (신규 매수 + 비중 확대)</h2>${list(season.topBuys, 'buy')}` : '',
+      season.topSells.length ? `<h2 style="font-size:18px">가장 많이 판 종목 (전량 매도 + 비중 축소)</h2>${list(season.topSells, 'sell')}` : '',
+      filed ? `<h2 style="font-size:18px">기관별 공시일</h2><ul>${filed}</ul>` : '',
+      `<p style="font-size:12px">13F는 분기 말 보유 종목을 분기가 끝난 뒤 최대 45일 안에 공개하는 자료라 실시간 매매가 아닙니다. 정보 제공 목적이며 투자 권유가 아닙니다.</p>`,
+    ].join(''),
+  );
+}
+
 /** 종목 페이지를 만들 종목 목록 */
 export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
   return (stocks || [])
@@ -276,7 +304,7 @@ export const guruFile = (id) => `guru/${id}.html`;
  * @param template  빌드된 dist/index.html
  * @returns {{ files: Array<{file, html}>, urls: Array<{path, lastmod}> }}
  */
-export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null }) {
+export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date() }) {
   const files = [];
   const urls = [];
   const rssItems = [];
@@ -311,8 +339,14 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   });
 
   for (const key of STATIC_PAGE_KEYS) {
+    if (key === 'season') continue;
     const p = staticPageMeta(key, data);
     add(`${key}.html`, p, staticBody(key, data, topStocks), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+  }
+
+  {
+    const season = data.allGurus?.length ? buildSeason(data, { now }) : null;
+    add('season.html', seasonMeta(season, siteUrl), seasonBody(season, { gurusById: data.gurusById || {} }), breadcrumb([{ name: '홈', path: '/' }, { name: '13F 공시 시즌', path: '/season' }]));
   }
 
   for (const code of Object.keys(ROLE_MODEL)) {
