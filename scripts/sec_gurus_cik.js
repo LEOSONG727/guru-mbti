@@ -4,7 +4,8 @@
 // secNameIncludes: SEC submissions 응답의 실제 `name` 에 반드시 포함돼야 하는 키워드.
 //   sync 시 (dry_run 포함) 자동 검증하며, 불일치가 하나라도 있으면 DB 쓰기 전에 중단한다.
 // 아래 33개 CIK 는 2026-12-11, v6 추가 14개는 2026-12-12 SEC submissions API 의 name 과
-// 2026년 13F-HR 제출 기록으로 직접 확인했다.
+// 2026년 13F-HR 제출 기록으로 직접 확인했다. 한국투자공사(KIC)는 2026-12-17 EDGAR 13F-HR 공시
+// (CIK 0001441689, 'Korea Investment CORP', 2026년 3분기분까지 제출)로 확인했다.
 // category: 'guru'(개인 운용역 중심) | 'institution'(연기금 등, 구루 컨센서스 집계에서 제외)
 // isBroadQuantOrIndex: 수천 종목을 기계적으로 담는 초대형 퀀트·인덱스형. 도감·랭킹·검색에는 보이지만
 //   기본 "거장 확신 매수 컨센서스" 에서는 제외(토글로 포함 가능).
@@ -93,6 +94,8 @@ export const SEC_GURUS = [
     description: '사우디아라비아 국부펀드. 소수 대형주·성장주에 굵직하게 투자합니다.' },
   { id: 'temasek', cik: '0001021944', secNameIncludes: ['TEMASEK HOLDINGS'], nameEn: 'Temasek Holdings', nameKr: '테마섹', firm: 'Temasek Holdings (Private) Ltd', category: 'institution',
     description: '싱가포르 정부 투자회사. 금융·기술·헬스케어 중심의 장기 투자자입니다.' },
+  { id: 'kic', cik: '0001441689', secNameIncludes: ['KOREA INVESTMENT CORP'], nameEn: 'Korea Investment Corporation', nameKr: '한국투자공사 (KIC)', firm: '한국투자공사 (KIC)', category: 'institution',
+    description: '대한민국 국부펀드. 정부와 한국은행이 맡긴 외환보유액 일부를 해외 자산에 투자하며, 미국 상장주식은 지수에 가깝게 폭넓게 분산 보유합니다.' },
   { id: 'harvard-management', cik: '0001082621', secNameIncludes: ['HARVARD MANAGEMENT'], nameEn: 'Harvard Management Company', nameKr: '하버드 대학기금', firm: 'Harvard Management Co', category: 'institution',
     description: '하버드 대학 기금 운용사의 미국 상장주식 보유분입니다.' },
   { id: 'swiss-national-bank', cik: '0001582202', secNameIncludes: ['SWISS NATIONAL BANK'], nameEn: 'Swiss National Bank', nameKr: '스위스 중앙은행 (SNB)', firm: 'Swiss National Bank', category: 'institution',

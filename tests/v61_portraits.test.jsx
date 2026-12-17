@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// v6.1: public/portraits/<guru_id>.png 46장 + 보너스 아트
+// v6.1: public/portraits/<guru_id>.png 47장 + 보너스 아트
 import React from 'react';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ const pngSize = (file) => {
 };
 
 describe('일러스트 초상 파일', () => {
-  it('SEC 46곳과 1:1 — 빠진 파일·남는 파일 없음', () => {
+  it('SEC 47곳과 1:1 — 빠진 파일·남는 파일 없음', () => {
     expect([...LOCAL_PORTRAIT_IDS].sort()).toEqual(SEC_GURUS.map((g) => g.id).sort());
     const files = fs.readdirSync(dir).filter((f) => f.endsWith('.png') && !f.startsWith('bonus-'));
     expect(files.map((f) => f.replace(/\.png$/, '')).sort()).toEqual([...LOCAL_PORTRAIT_IDS].sort());
@@ -34,7 +34,7 @@ describe('일러스트 초상 파일', () => {
 });
 
 describe('초상 우선순위: 로컬 PNG → (실패 시에만) SVG 픽셀 캐릭터', () => {
-  it('46곳 전원이 /portraits/<id>.png 를 먼저 쓴다', () => {
+  it('47곳 전원이 /portraits/<id>.png 를 먼저 쓴다', () => {
     for (const g of SEC_GURUS) expect(portraitFor(g), g.id).toMatchObject({ kind: 'local', src: `/portraits/${g.id}.png` });
   });
 

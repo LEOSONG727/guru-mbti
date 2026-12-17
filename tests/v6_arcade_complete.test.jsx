@@ -32,10 +32,12 @@ const VERIFIED_SEC_NAMES = {
   'situational-awareness': ['0002045724', 'Situational Awareness LP'],
   dragoneer: ['0001602189', 'Dragoneer Investment Group, LLC'],
   'dell-foundation': ['0001599858', 'Michael & Susan Dell Foundation'],
+  // 2026-12-17 EDGAR 13F-HR 공시의 기관명
+  kic: ['0001441689', 'Korea Investment CORP'],
 };
 
 describe('v6 신규 기관 (SEC 검증)', () => {
-  it('검증된 13곳이 모두 등록되고 CIK 가 SEC 확인값과 같다', () => {
+  it('검증된 기관이 모두 등록되고 CIK 가 SEC 확인값과 같다', () => {
     for (const [id, [cik, secName]] of Object.entries(VERIFIED_SEC_NAMES)) {
       const g = SEC_GURUS.find((x) => x.id === id);
       expect(g, id).toBeTruthy();
@@ -44,10 +46,10 @@ describe('v6 신규 기관 (SEC 검증)', () => {
     }
   });
 
-  it('전체 목록: CIK 10자리 · id/CIK 중복 없음 · 46곳', () => {
-    expect(SEC_GURUS).toHaveLength(46);
-    expect(new Set(SEC_GURUS.map((g) => g.id)).size).toBe(46);
-    expect(new Set(SEC_GURUS.map((g) => g.cik)).size).toBe(46);
+  it('전체 목록: CIK 10자리 · id/CIK 중복 없음 · 47곳', () => {
+    expect(SEC_GURUS).toHaveLength(47);
+    expect(new Set(SEC_GURUS.map((g) => g.id)).size).toBe(47);
+    expect(new Set(SEC_GURUS.map((g) => g.cik)).size).toBe(47);
     for (const g of SEC_GURUS) expect(g.cik, g.id).toMatch(/^\d{10}$/);
   });
 
@@ -144,7 +146,7 @@ function fixture() {
 describe('24×24 커스텀 픽셀 캐릭터', () => {
   it('SEC 목록의 모든 구루·기관(실사 9명 fallback 포함)이 전용 캐릭터를 가진다', () => {
     for (const g of SEC_GURUS) expect(hasCharacter(g.id), g.id).toBe(true);
-    expect(CHARACTER_IDS).toHaveLength(46);
+    expect(CHARACTER_IDS).toHaveLength(47);
   });
 
   it('전원 고유 렌더링 — 같은 성향 컬러로 그려도 픽셀 격자가 서로 겹치지 않는다', () => {

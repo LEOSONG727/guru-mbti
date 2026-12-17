@@ -2,7 +2,7 @@
 // 구루 초상 (캐릭터 선택창 로스터)
 //
 // v6.1 우선순위:
-//   ① public/portraits/<guru_id>.png — 46곳 전원 일러스트 초상 (선명한 원본 컬러, 필터 없음)
+//   ① public/portraits/<guru_id>.png — 47곳 전원 초상 (한국투자공사는 픽셀 캐릭터를 키운 PNG) (선명한 원본 컬러, 필터 없음)
 //   ② (로컬 초상이 없는 구루만) 아래 Wikimedia Commons 실사 — 듀오톤
 //   ③ 이미지가 없거나 로드에 실패하면 그 구루 전용 24×24 SVG 픽셀 캐릭터
 //
@@ -137,7 +137,7 @@ export function validatePortraitEntry(entry) {
 }
 
 /** 구루 → 초상 렌더 정보 */
-/** public/portraits/<id>.png 가 있는 46곳 (scripts/sec_gurus_cik.js 와 1:1, 테스트로 검증) */
+/** public/portraits/<id>.png 가 있는 47곳 (scripts/sec_gurus_cik.js 와 1:1, 테스트로 검증) */
 export const LOCAL_PORTRAIT_IDS = [
   'warren-buffett', 'nps', 'cathie-wood', 'michael-burry', 'stanley-druckenmiller', 'bill-ackman', 'ray-dalio',
   'li-lu', 'terry-smith', 'mohnish-pabrai', 'chuck-akre', 'seth-klarman', 'howard-marks', 'prem-watsa', 'tom-gayner',
@@ -145,7 +145,7 @@ export const LOCAL_PORTRAIT_IDS = [
   'daniel-loeb', 'carl-icahn', 'paul-singer', 'chase-coleman', 'stephen-mandel', 'philippe-laffont', 'andreas-halvorsen',
   'brad-gerstner', 'ken-fisher', 'george-soros', 'david-tepper', 'bill-gates', 'saudi-pif', 'temasek',
   'harvard-management', 'swiss-national-bank', 'renaissance', 'citadel', 'point72', 'two-sigma', 'millennium',
-  'baillie-gifford', 'situational-awareness', 'dragoneer', 'dell-foundation',
+  'baillie-gifford', 'situational-awareness', 'dragoneer', 'dell-foundation', 'kic',
 ];
 const LOCAL_SET = new Set(LOCAL_PORTRAIT_IDS);
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
