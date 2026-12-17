@@ -2,6 +2,7 @@
 import React from 'react';
 import { Icon } from './ui.jsx';
 import { navigate, buildPath } from '../lib/router.js';
+import { CONTACT_EMAIL } from '../lib/site.js';
 
 const NAV = [
   { key: 'home', label: '홈', icon: 'home', match: ['home'] },
@@ -94,6 +95,11 @@ export function AppShell({ theme, route, user, onLogOut, savedMbti, children }) 
             <b className="font-arcade text-[11px] text-zinc-900">© 2026 13F ARCADE · 구루 도감</b>
             <p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시 (CUSIP→티커 변환: OpenFIGI). 13F는 분기 종료 후 최대 45일 뒤 공시되며 미국 상장 롱 포지션·옵션만 포함합니다.</p>
             <p>본 서비스는 정보 제공 목적이며 특정 종목의 매매를 권유하는 투자 조언이 아닙니다.</p>
+            {CONTACT_EMAIL ? (
+              <p>
+                문의: <a href={`mailto:${CONTACT_EMAIL}`} className="underline hover:text-zinc-900">{CONTACT_EMAIL}</a>
+              </p>
+            ) : null}
           </div>
           <nav className="flex flex-wrap gap-x-4 gap-y-2 font-bold shrink-0" aria-label="안내 페이지">
             <a href="/guide" className="hover:text-zinc-900">13F 공시 가이드</a>

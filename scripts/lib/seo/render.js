@@ -7,6 +7,7 @@
 //   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
+import { CONTACT_EMAIL } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
@@ -95,7 +96,7 @@ function siteNav() {
 }
 
 function footer() {
-  return `<footer style="margin-top:32px;font-size:12px;color:#52525b"><p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시. 본 서비스는 정보 제공 목적이며 투자 조언이 아닙니다.</p><p><a href="/guide">13F 공시 가이드</a> · <a href="/about">서비스 소개</a> · <a href="/privacy">개인정보처리방침 · 면책 조항</a></p></footer>`;
+  return `<footer style="margin-top:32px;font-size:12px;color:#52525b"><p>데이터 출처: 미국 SEC EDGAR 공식 13F-HR 공시. 본 서비스는 정보 제공 목적이며 투자 조언이 아닙니다.</p>${CONTACT_EMAIL ? `<p>문의: <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a></p>` : ''}<p><a href="/guide">13F 공시 가이드</a> · <a href="/about">서비스 소개</a> · <a href="/privacy">개인정보처리방침 · 면책 조항</a></p></footer>`;
 }
 
 function guruLinks(gurus) {
