@@ -271,7 +271,7 @@ describe('성향 × 이번 분기 액션 중첩 필터', () => {
 describe('RANKING 5개 탭 정렬', () => {
   const data = fixture();
   const ids = (tab, o) => buildRanking(data, tab, o).map((r) => r.guru.id);
-  it('5개 탭', () => expect(RANKING_TABS.map((t) => t.key)).toEqual(['aum', 'latest', 'growth', 'concentration', 'newbuys']));
+  it('6개 탭', () => expect(RANKING_TABS.map((t) => t.key)).toEqual(['aum', 'latest', 'growth', 'concentration', 'newbuys', 'return1y']));
   it('최신 공시 순', () => expect(ids('latest')).toEqual(['saudi-pif', 'warren-buffett', 'nps', 'citadel', 'cathie-wood', 'bill-ackman']));
   it('운용 규모 TOP + QoQ', () => {
     const r = buildRanking(data, 'aum');
