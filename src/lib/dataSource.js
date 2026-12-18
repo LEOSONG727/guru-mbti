@@ -4,10 +4,10 @@
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../utils/supabase';
 import { mapGuruRow, mapHoldingRow, mapQuarterRow, latestSnapshotOnly } from './consensus.js';
-import { expandSnapshotRows, finalizeDataset } from './datasetCore.js';
+import { expandSnapshotRows, buildCompactSnapshot, expandCompactSnapshot, finalizeDataset } from './datasetCore.js';
 import { loadFallbackDataset } from './fallbackDataset.js';
 
-export { expandSnapshotRows, finalizeDataset };
+export { expandSnapshotRows, buildCompactSnapshot, expandCompactSnapshot, finalizeDataset };
 
 const PAGE = 1000; // PostgREST 기본 max-rows
 
@@ -30,14 +30,32 @@ async function selectAll(client, table, eq = null) {
 export async function fetchSnapshotDataset(client) {
   const { data, error } = await client.from('dataset_snapshots').select('payload').eq('id', 'latest').maybeSingle();
   if (error || !data?.payload) return null;
-  const p = data.payload;
-  const holdingRows = expandSnapshotRows(p.holdingCols, p.holdings);
-  if (p.version !== 1 || !Array.isArray(p.gurus) || !p.gurus.length || !holdingRows.length) return null;
+  const expanded = expandCompactSnapshot(data.payload);
+  if (!expanded) return null;
   return {
-    gurus: p.gurus.map(mapGuruRow),
-    holdings: latestSnapshotOnly(holdingRows.map(mapHoldingRow)),
-    lastSyncedAt: p.lastRun?.finished_at || null,
+    gurus: expanded.gurus.map(mapGuruRow),
+    holdings: latestSnapshotOnly(expanded.holdings.map(mapHoldingRow)),
+    lastSyncedAt: expanded.lastSyncedAt,
   };
+}
+
+/** v15: 정적 배포된 compact 스냅샷(/data/snapshot.json) 우선 로드 (실패 시 null → Supabase 폴백) */
+export async function fetchStaticSnapshot(fetchImpl = globalThis.fetch) {
+  if (typeof fetchImpl !== 'function') return null;
+  try {
+    const res = await fetchImpl('/data/snapshot.json');
+    if (!res || !res.ok) return null;
+    const payload = await res.json();
+    const expanded = expandCompactSnapshot(payload);
+    if (!expanded) return null;
+    return {
+      gurus: expanded.gurus.map(mapGuruRow),
+      holdings: latestSnapshotOnly(expanded.holdings.map(mapHoldingRow)),
+      lastSyncedAt: expanded.lastSyncedAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchLiveDataset(client) {
@@ -69,9 +87,13 @@ export async function fetchLiveTables(client) {
   };
 }
 
-export async function loadGuruDataset({ client = supabase, configured = isSupabaseConfigured } = {}) {
+export async function loadGuruDataset({ client = supabase, configured = isSupabaseConfigured, fetchImpl = globalThis.fetch } = {}) {
   if (configured && client) {
     try {
+      if (typeof window !== 'undefined' && client === supabase) {
+        const staticSnap = await fetchStaticSnapshot(fetchImpl);
+        if (staticSnap) return finalizeDataset(staticSnap, 'live');
+      }
       return finalizeDataset(await fetchLiveDataset(client), 'live');
     } catch (err) {
       console.error('[data] Supabase 로드 실패, 샘플 데이터로 대체:', err);

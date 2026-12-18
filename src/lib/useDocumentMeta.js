@@ -44,7 +44,7 @@ export function applyDocumentMeta(meta, doc = document) {
 
 export function useDocumentMeta(route, data) {
   const meta = routeMeta(route, data);
-  const key = `${meta.title}|${meta.description}|${meta.path}|${meta.index}`;
+  const key = `${meta.title}|${meta.description}|${meta.path}|${meta.index}|${meta.image || ''}`;
   useEffect(() => {
     // v14: 구루·종목 화면에서 데이터를 받기 전에는 미리 만든 HTML 머리말을 건드리지 않는다
     // (검색 로봇이 JS 를 돌려도 기본 제목으로 덮이지 않게)
