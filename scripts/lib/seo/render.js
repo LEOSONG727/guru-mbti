@@ -14,10 +14,12 @@ import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { matchPath } from '../../../src/lib/matchShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
-import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, matchMeta } from '../../../src/lib/seo.js';
+import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
 import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames } from '../../../src/lib/season.js';
+import { POPULAR_MATCHUPS, compareGurus } from '../../../src/lib/guruVs.js';
+import { THEMES, buildThemeReport } from '../../../src/lib/themes.js';
 
-export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match'];
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz'];
 // 종목 페이지: 3곳 이상이 보유했거나, 한글 종목 사전에 있는(관심 많은) 종목만 만든다 (내용이 얇은 페이지 방지)
 export const STOCK_MIN_HOLDERS = 3;
 export const STOCK_PAGE_LIMIT = 1500;
@@ -188,13 +190,87 @@ function homeBody(data, topStocks) {
 
 function staticBody(key, data, topStocks) {
   const p = staticPageMeta(key, data) || STATIC_PAGES[key];
-  const extra =
-    key === 'gurus' && data.gurus.length
-      ? guruLinks(data.gurus)
-      : key === 'consensus' && topStocks.length
-        ? `<h2 style="font-size:18px">거장들이 가장 많이 보유한 종목</h2><ul>${topStocks.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>`
-        : '';
+  let extra = '';
+  if (key === 'gurus' && data.gurus.length) {
+    extra = guruLinks(data.gurus);
+  } else if (key === 'consensus' && topStocks.length) {
+    extra = `<h2 style="font-size:18px">거장들이 가장 많이 보유한 종목</h2><ul>${topStocks.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>`;
+  } else if (key === 'vs') {
+    extra = `<h2 style="font-size:18px">인기 구루 맞대결 20선</h2><ul>${POPULAR_MATCHUPS.map((m) => `<li><a href="/vs/${esc(m.slug)}">${esc(m.title)}</a> · ${esc(m.tagline)}</li>`).join('')}</ul>`;
+  } else if (key === 'themes') {
+    extra = `<h2 style="font-size:18px">6대 월가 투자 테마</h2><ul>${THEMES.map((t) => `<li><a href="/themes/${esc(t.slug)}">${esc(t.title)}</a> · ${esc(t.subtitle)}</li>`).join('')}</ul>`;
+  }
   return page(`${crumbs([{ href: '/', label: '홈' }, { label: p.title.split(' · ')[0] }])}<h1 style="font-size:26px">${esc(p.title.split(' | ')[0])}</h1><p>${esc(p.description)}</p>${extra}`);
+}
+
+/** v16 구루 VS 구루 대결 (/vs/<pair>) — 검색 로봇용 본문 */
+export function vsBody(matchup, data) {
+  const cmp = data?.status === 'ready' ? compareGurus(data, matchup.a, matchup.b) : null;
+  const gA = cmp?.guruA || data?.gurusById?.[matchup.a];
+  const gB = cmp?.guruB || data?.gurusById?.[matchup.b];
+  const nameA = gA ? searchName(gA) : matchup.a;
+  const nameB = gB ? searchName(gB) : matchup.b;
+  const heading = gA && gB ? `${nameA} vs ${nameB} · ${matchup.title}` : matchup.title;
+  const others = POPULAR_MATCHUPS.filter((m) => m.slug !== matchup.slug);
+
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: '/vs', label: '구루 VS 대결' }, { label: matchup.title }]),
+      `<h1 style="font-size:26px">${esc(heading)}</h1>`,
+      `<p>${esc(matchup.tagline)}</p>`,
+      cmp
+        ? [
+            `<p>${esc(cmp.verdict)}</p>`,
+            `<p>포트폴리오 겹침 ${pct(cmp.overlapPct)} · 공통 보유 ${cmp.shared.length}종목 · 매매 충돌 ${cmp.conflicts.length}종목</p>`,
+            `<p><a href="${esc(guruPath(cmp.guruA.id))}">${esc(nameA)} 포트폴리오 (${pct(cmp.statsA.top5Weight)} Top5)</a> vs <a href="${esc(guruPath(cmp.guruB.id))}">${esc(nameB)} 포트폴리오 (${pct(cmp.statsB.top5Weight)} Top5)</a></p>`,
+            cmp.shared.length
+              ? `<h2 style="font-size:18px">공통 보유 종목</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>${esc(nameA)} 비중</th><th ${TD}>${esc(nameB)} 비중</th></tr></thead><tbody>${cmp.shared
+                  .slice(0, 15)
+                  .map((s) => `<tr><td ${TD}><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a></td><td ${TD}>${pct(s.weightA)}</td><td ${TD}>${pct(s.weightB)}</td></tr>`)
+                  .join('')}</tbody></table>`
+              : '',
+            cmp.conflicts.length
+              ? `<h2 style="font-size:18px">매매 방향 충돌 종목</h2><ul>${cmp.conflicts.slice(0, 10).map((c) => `<li><a href="${esc(stockPath(c.ticker))}">${esc(c.nameKr ? `${c.nameKr} (${c.ticker})` : c.ticker)}</a></li>`).join('')}</ul>`
+              : '',
+          ].join('')
+        : '',
+      `<h2 style="font-size:18px">다른 구루 맞대결</h2><ul>${others.map((m) => `<li><a href="/vs/${esc(m.slug)}">${esc(m.title)}</a></li>`).join('')}</ul>`,
+    ].join(''),
+  );
+}
+
+/** v16 테마별 월가 픽 (/themes/<slug>) — 검색 로봇용 본문 + FAQ */
+export function themeBody(theme, report, { stockPages = new Map() } = {}) {
+  const stocks = report?.stocks || [];
+  const topGurus = report?.topGurus || [];
+  const stockCell = (s) => {
+    const label = s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName || s.ticker} (${s.ticker})`;
+    return stockPages.has(s.ticker) ? `<a href="${esc(stockPath(s.ticker))}">${esc(label)}</a>` : esc(label);
+  };
+  const rows = stocks
+    .slice(0, 20)
+    .map((s) => `<tr><td ${TD}>${stockCell(s)}</td><td ${TD}>${s.holderCount}곳</td><td ${TD}>${s.buyCount}곳</td><td ${TD}>${s.sellCount}곳</td><td ${TD}>${pct(s.avgWeight)}</td></tr>`)
+    .join('');
+  const others = THEMES.filter((t) => t.slug !== theme.slug);
+
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: '/themes', label: '테마별 월가 픽' }, { label: theme.title }]),
+      `<h1 style="font-size:26px">${esc(theme.title)} · 월가 구루 13F 테마 픽</h1>`,
+      `<p>${esc(theme.subtitle)}</p>`,
+      `<p>${esc(theme.description)}</p>`,
+      rows
+        ? `<h2 style="font-size:18px">${esc(theme.title)} 주요 종목 구루 수급</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>보유 구루</th><th ${TD}>매수</th><th ${TD}>매도</th><th ${TD}>평균 비중</th></tr></thead><tbody>${rows}</tbody></table>`
+        : '',
+      topGurus.length
+        ? `<h2 style="font-size:18px">${esc(theme.title)} 비중 상위 거장</h2><ul>${topGurus.slice(0, 10).map((r) => `<li><a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a> · 테마 합산 ${pct(r.themeWeight)}</li>`).join('')}</ul>`
+        : '',
+      theme.faqs?.length
+        ? `<h2 style="font-size:18px">자주 묻는 질문</h2>${theme.faqs.map((f) => `<h3 style="font-size:15px">${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}`
+        : '',
+      `<h2 style="font-size:18px">다른 월가 투자 테마</h2><ul>${others.map((t) => `<li><a href="/themes/${esc(t.slug)}">${esc(t.title)}</a></li>`).join('')}</ul>`,
+    ].join(''),
+  );
 }
 
 /** v13 투자 MBTI 유형 페이지 (/mbti/FCVS) — 공유 링크가 열리는 곳. 테스트로 이어지게 한다 */
@@ -378,6 +454,28 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     add('korea-funds.html', meta, koreaFundsBody(data, { stockPages: stockMap }), [
       breadcrumb([{ name: '홈', path: '/' }, { name: '국민연금·한국투자공사 미국주식', path: KOREA_FUNDS_PATH }]),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: KOREA_FUNDS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ]);
+  }
+
+  // v16: 구루 VS 대결 20선 (/vs/<slug>) + 테마별 월가 픽 6종 (/themes/<slug>)
+  for (const m of POPULAR_MATCHUPS) {
+    const meta = vsMeta(m.slug, data);
+    add(`vs/${m.slug}.html`, meta, vsBody(m, data), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 VS 대결', path: '/vs' }, { name: m.title, path: meta.path }]));
+  }
+  for (const t of THEMES) {
+    const meta = themeMeta(t.slug, data);
+    const report = buildThemeReport(data, t.slug);
+    add(`themes/${t.slug}.html`, meta, themeBody(t, report, { stockPages: stockMap }), [
+      breadcrumb([{ name: '홈', path: '/' }, { name: '테마별 월가 픽', path: '/themes' }, { name: t.title, path: meta.path }]),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: (t.faqs || []).map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
     ]);
   }
 

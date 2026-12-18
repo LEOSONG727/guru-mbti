@@ -9,6 +9,8 @@ import { normalizeTypeCode, typeShareMeta } from './mbtiShare.js';
 import { KOREA_FUNDS_ROUTE, koreaFundsMeta } from './koreaFunds.js';
 import { buildSeason, seasonMeta } from './season.js';
 import { MATCH_PAGE_META, matchGuruMeta } from './matchShare.js';
+import { POPULAR_MATCHUPS, parseVsPair, buildVsSlug } from './guruVs.js';
+import { THEMES, getThemeDef } from './themes.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -169,6 +171,30 @@ export const STATIC_PAGES = {
     index: true,
   },
   match: MATCH_PAGE_META, // v14 내 종목으로 닮은 구루 찾기
+  radar: {
+    path: '/radar',
+    title: '13F 레이더 · 거장보다 싼 미국주식·연속 매집·옵션·섹터 자금 | 13F ARCADE',
+    description: '일일 종가 기준 거장 보고가 대비 할인 미국주식, 2분기 이상 연속 매집 종목, 월가 풋·콜 옵션 베팅과 섹터별 자금 이동을 한눈에 확인하세요.',
+    index: true,
+  },
+  vs: {
+    path: '/vs',
+    title: '구루 VS 대결 · 워런 버핏 vs 캐시 우드 13F 포트폴리오 맞대결 | 13F ARCADE',
+    description: '워런 버핏·캐시 우드·국민연금·마이클 버리 등 월가 거장 2명의 13F 포트폴리오를 1:1로 비교해 공통 보유 종목과 매매 충돌 종목을 한눈에 봅니다.',
+    index: true,
+  },
+  themes: {
+    path: '/themes',
+    title: '테마별 월가 픽 · M7·AI 반도체·배당·클라우드·금융·바이오 13F | 13F ARCADE',
+    description: '매그니피센트 7, AI 반도체, 배당 가치주, 클라우드 SaaS, 금융 핀테크, 헬스케어 바이오 등 6대 테마별 월가 거장 보유·매수 흐름을 정리했습니다.',
+    index: true,
+  },
+  quiz: {
+    path: '/quiz',
+    title: '30초 13F 구루 퀴즈 · 거장들의 보유 종목 맞히기 아케이드 | 13F ARCADE',
+    description: '워런 버핏의 1위 종목부터 거장들이 함께 산 주식까지! SEC 13F 공시 데이터로 만든 30초 5문항 아케이드 퀴즈에 도전해 보세요.',
+    index: true,
+  },
   unsubscribe: { path: '/unsubscribe', title: '알림 수신 거부 | 13F ARCADE', description: DEFAULT_DESCRIPTION, index: false },
 };
 
@@ -276,6 +302,56 @@ export function stockMeta(stock, gurusById = {}, { quarter = null } = {}) {
   return { title, description: clip(description, 160), path: stockPath(stock.ticker), index: true };
 }
 
+/** v16 구루 VS 대결 (/vs/<pair>) 메타 */
+export function vsMeta(pairSlug, data = null) {
+  const parsed = parseVsPair(pairSlug);
+  if (!parsed) return { ...STATIC_PAGES.vs, path: null, index: false };
+  const slug = buildVsSlug(parsed.a, parsed.b);
+  const preset = POPULAR_MATCHUPS.find((m) => m.slug === slug) || null;
+  const ready = data?.status === 'ready';
+  const gA = ready ? data.gurusById?.[parsed.a] : null;
+  const gB = ready ? data.gurusById?.[parsed.b] : null;
+
+  if (!ready && !preset) {
+    return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: null, index: false, pending: true };
+  }
+  if (ready && (!gA || !gB) && !preset) {
+    return { title: `구루 대결을 찾을 수 없어요 | ${SITE_NAME}`, description: STATIC_PAGES.vs.description, path: null, index: false };
+  }
+
+  const nameA = gA ? searchName(gA) : parsed.a;
+  const nameB = gB ? searchName(gB) : parsed.b;
+  const q = ready && data?.quarter ? quarterLabelKr(data.quarter) : null;
+  const titleMain = gA && gB
+    ? `${nameA} vs ${nameB} · ${preset ? preset.title : '13F 포트폴리오 맞대결'}`
+    : preset?.title || '구루 VS 대결';
+  const descRaw = preset
+    ? `${preset.tagline}.${gA && gB ? ` ${nameA}·${nameB}의 공통 보유와 매매 충돌 종목을 비교합니다.` : ''}`
+    : `${nameA}와 ${nameB}의 SEC 13F 최신 보유 종목·비중·매매 충돌을 1:1로 비교해 보세요.`;
+
+  return {
+    title: seoTitle(titleMain, q),
+    description: clip(descRaw, 160),
+    path: preset ? `/vs/${preset.slug}` : null,
+    index: Boolean(preset),
+  };
+}
+
+/** v16 테마별 월가 픽 (/themes/<slug>) 메타 */
+export function themeMeta(slug, data = null) {
+  const theme = getThemeDef(slug);
+  if (!theme) {
+    return { title: `테마를 찾을 수 없어요 | ${SITE_NAME}`, description: STATIC_PAGES.themes.description, path: null, index: false };
+  }
+  const q = data?.status === 'ready' && data?.quarter ? quarterLabelKr(data.quarter) : null;
+  return {
+    title: seoTitle(`${theme.title} · 월가 구루 13F 테마 픽`, q),
+    description: clip(theme.description, 160),
+    path: `/themes/${theme.slug}`,
+    index: true,
+  };
+}
+
 /**
  * 현재 화면의 메타 정보. data 가 아직 없으면 화면 종류별 기본값.
  * @returns {{ title, description, path: string|null, index: boolean }}
@@ -329,6 +405,16 @@ export function routeMeta(route, data) {
     const g = ready ? data.gurusById[params[0]] : null;
     if (g && !params[1]) return matchMeta(g);
     return { ...staticPageMeta('match', ready ? data : null), path: null, index: false };
+  }
+
+  if (name === 'vs' && params[0]) {
+    return params[1] ? { ...STATIC_PAGES.vs, path: null, index: false } : vsMeta(params[0], data);
+  }
+  if (name === 'themes' && params[0]) {
+    return params[1] ? { ...STATIC_PAGES.themes, path: null, index: false } : themeMeta(params[0], data);
+  }
+  if ((name === 'radar' || name === 'quiz') && params.length) {
+    return { ...STATIC_PAGES[name], path: null, index: false };
   }
 
   const page = staticPageMeta(name, ready ? data : null);

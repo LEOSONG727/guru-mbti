@@ -147,17 +147,17 @@ export function GuruAvatar({ guru, size = 48, className = '', fetchPhoto = true 
 
 // 한국식 매매 시맨틱: 매수 = 코랄 레드/연분홍, 매도 = 스카이 블루/연파랑
 const ACTIVITY_STYLE = {
-  new: 'text-white bg-rose-600 border-rose-600',
-  add: 'text-rose-700 bg-rose-50 border-rose-200',
-  reduce: 'text-sky-700 bg-sky-50 border-sky-200',
-  sell: 'text-white bg-sky-700 border-sky-700',
-  hold: 'text-slate-500 bg-slate-50 border-slate-200',
+  new: 'text-white bg-[#E11D48] border-[#18181B]',
+  add: 'text-[#E11D48] bg-[#FFF1F2] border-[#E11D48]/50',
+  reduce: 'text-[#0369A1] bg-[#F0F9FF] border-[#0369A1]/50',
+  sell: 'text-white bg-[#0369A1] border-[#18181B]',
+  hold: 'text-zinc-600 bg-[#FBF8F1] border-zinc-300',
 };
 
 export function ActivityBadge({ kind = 'hold', pct = null, size = 'sm' }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap font-extrabold border rounded-lg ${ACTIVITY_STYLE[kind] || ACTIVITY_STYLE.hold} ${
+      className={`inline-flex items-center whitespace-nowrap font-extrabold font-stat border rounded-lg ${ACTIVITY_STYLE[kind] || ACTIVITY_STYLE.hold} ${
         size === 'lg' ? 'text-[13px] px-3 py-1' : 'text-[11px] px-2 py-0.5'
       }`}
     >
@@ -184,11 +184,11 @@ export function MbtiBadge({ code, withName = false, onClick }) {
   return (
     <Tag
       onClick={onClick}
-      className="inline-flex items-center gap-1 text-[10.5px] font-black px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap"
+      className="inline-flex items-center gap-1 text-[10.5px] font-black px-2 py-0.5 rounded-md bg-[#FBF8F1] text-zinc-900 border-2 border-[#18181B] whitespace-nowrap"
       title={t?.name}
     >
       {t?.emoji && <span>{t.emoji}</span>}
-      <span className="font-mono">{code}</span>
+      <span className="font-arcade">{code}</span>
       {withName && t && <span className="font-bold">· {t.name}</span>}
     </Tag>
   );
@@ -198,7 +198,7 @@ export function TickerBox({ ticker, size = 40 }) {
   const fs = ticker.length > 4 ? 10 : 11.5;
   return (
     <div
-      className="rounded-xl bg-slate-900 text-white flex items-center justify-center font-black font-mono shrink-0"
+      className="rounded-lg bg-[#18181B] text-[#FDE68A] border-2 border-[#18181B] flex items-center justify-center font-black font-stat shrink-0"
       style={{ width: size, height: size, fontSize: fs }}
     >
       {ticker}
@@ -208,8 +208,8 @@ export function TickerBox({ ticker, size = 40 }) {
 
 // ── v3: 옵션 포지션 배지 · SEC 신뢰 배지 ─────────────────────
 const POSITION_STYLE = {
-  PUT: { label: '풋옵션(하락 베팅)', cls: 'text-sky-700 bg-sky-50 border-sky-300 border-dashed' },
-  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-rose-700 bg-rose-50 border-rose-300 border-dashed' },
+  PUT: { label: '풋옵션(하락 베팅)', cls: 'text-[#0369A1] bg-[#F0F9FF] border-[#0369A1] border-dashed' },
+  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-[#E11D48] bg-[#FFF1F2] border-[#E11D48] border-dashed' },
 };
 
 export function PositionTypeBadge({ type }) {
@@ -224,14 +224,14 @@ const SEC_13F_FEED = 'https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent
 export function SecTrustBadge({ periodOfReport, filingUrl, filingDate, compact = false }) {
   const [open, setOpen] = useState(false);
   return (
-    <span className="relative inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-semibold text-slate-600">
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold">
+    <span className="relative inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-semibold text-zinc-600">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#059669] border border-[#059669]/40 font-extrabold">
         <Icon name="shield-check" size={12} /> SEC 공식 13F 기준
       </span>
-      <span>
+      <span className="font-stat">
         (기준일 {periodOfReport || '-'}
         {!compact && filingDate ? ` · 제출 ${filingDate}` : ''} /{' '}
-        <a href={filingUrl || SEC_13F_FEED} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:underline" onClick={(e) => e.stopPropagation()}>
+        <a href={filingUrl || SEC_13F_FEED} target="_blank" rel="noopener noreferrer" className="text-zinc-900 font-bold underline decoration-[#18181B]/40 hover:decoration-[#18181B]" onClick={(e) => e.stopPropagation()}>
           공시 원문 보기 ↗
         </a>
         )
@@ -245,13 +245,13 @@ export function SecTrustBadge({ periodOfReport, filingUrl, filingDate, compact =
         onBlur={() => setOpen(false)}
         aria-label="13F 공시 안내"
         aria-expanded={open}
-        className="text-slate-400 hover:text-slate-600"
+        className="text-zinc-500 hover:text-zinc-900"
         title="13F는 분기 종료 후 최대 45일 뒤 공시됩니다"
       >
         <Icon name="info" size={14} />
       </button>
       {open && (
-        <span role="tooltip" className="absolute left-0 top-full mt-1.5 z-30 w-[280px] rounded-xl bg-slate-900 text-white text-[12px] font-medium leading-relaxed p-3 shadow-xl">
+        <span role="tooltip" className="absolute left-0 top-full mt-1.5 z-30 w-[280px] rounded-lg border-2 border-[#18181B] bg-[#18181B] text-white text-[12px] font-medium leading-relaxed p-3 shadow-[4px_4px_0_#18181B]">
           13F는 분기 종료 후 <b>최대 45일 뒤</b> 공시됩니다. 지금 보이는 보유 종목은 기준일 시점의 스냅샷이며, 그 이후 매매는 반영되지 않습니다. 미국 상장 주식·옵션의 롱 포지션만 포함되고 공매도·현금·해외 주식은 빠집니다.
         </span>
       )}
@@ -275,18 +275,18 @@ export function FamilyChip({ family, size = 'sm' }) {
 
 export function StaleBadge({ period }) {
   return (
-    <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap" title={`최근 분기 13F 미제출 · 마지막 기준일 ${period || '-'}`}>
+    <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-[#FDE68A]/50 text-zinc-900 border border-[#18181B]/40 whitespace-nowrap" title={`최근 분기 13F 미제출 · 마지막 기준일 ${period || '-'}`}>
       최근 공시 없음
     </span>
   );
 }
 
 const STREAK_STYLE = {
-  buying: 'text-rose-700 bg-rose-50 border-rose-200',
-  selling: 'text-sky-700 bg-sky-50 border-sky-200',
-  holding: 'text-slate-700 bg-slate-100 border-slate-200',
+  buying: 'text-[#E11D48] bg-[#FFF1F2] border-[#E11D48]/50',
+  selling: 'text-[#0369A1] bg-[#F0F9FF] border-[#0369A1]/50',
+  holding: 'text-zinc-800 bg-[#FBF8F1] border-zinc-300',
 };
 export function StreakBadge({ type, count }) {
   const label = type === 'buying' ? `${count}분기 연속 매수` : type === 'selling' ? `${count}분기 연속 매도` : `${count}분기 보유`;
-  return <span className={`inline-flex items-center text-[11px] font-extrabold px-2 py-0.5 rounded-lg border whitespace-nowrap ${STREAK_STYLE[type]}`}>{label}</span>;
+  return <span className={`inline-flex items-center text-[11px] font-extrabold font-stat px-2 py-0.5 rounded-lg border whitespace-nowrap ${STREAK_STYLE[type]}`}>{label}</span>;
 }

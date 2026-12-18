@@ -43,26 +43,32 @@ export class ErrorBoundary extends React.Component {
     if (!this.state.hasError) return this.props.children;
     return (
       <div className="min-h-[50vh] flex items-center justify-center px-4 py-12" role="alert">
-        <div className="max-w-md w-full bg-white border border-zinc-200 rounded-2xl p-6 text-center shadow-sm">
-          <h2 className="text-lg font-extrabold text-zinc-900 mb-2">화면을 불러오는 중 문제가 생겼어요</h2>
-          <p className="text-sm text-zinc-600 mb-5">
-            일시적인 네트워크 오류이거나 새 버전이 배포되었을 수 있습니다. 새로고침하거나 홈으로 이동해 주세요.
-          </p>
-          <div className="flex items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={this.handleReload}
-              className="px-4 py-2 rounded-xl bg-zinc-900 text-white text-sm font-bold hover:bg-zinc-800 transition-colors"
-            >
-              새로고침
-            </button>
-            <button
-              type="button"
-              onClick={this.handleHome}
-              className="px-4 py-2 rounded-xl bg-zinc-100 text-zinc-800 border border-zinc-200 text-sm font-bold hover:bg-zinc-200 transition-colors"
-            >
-              홈으로
-            </button>
+        <div className="arcade-card max-w-md w-full overflow-hidden">
+          <div className="arcade-bar">
+            <span className="font-arcade text-[11px] text-[#FDE68A]">SYSTEM ERROR</span>
+            <span className="font-arcade text-[10px] text-zinc-400">13F ARCADE</span>
+          </div>
+          <div className="p-6 text-center space-y-4">
+            <h2 className="text-lg font-black text-zinc-900 break-keep">화면을 불러오는 중 문제가 생겼어요</h2>
+            <p className="text-sm font-medium text-zinc-600 break-keep">
+              일시적인 네트워크 오류이거나 새 버전이 배포되었을 수 있습니다. 새로고침하거나 홈으로 이동해 주세요.
+            </p>
+            <div className="flex items-center justify-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={this.handleReload}
+                className="arcade-btn h-10 px-4 bg-[#18181B] text-[#FDE68A] text-sm"
+              >
+                새로고침
+              </button>
+              <button
+                type="button"
+                onClick={this.handleHome}
+                className="arcade-btn h-10 px-4 bg-white text-zinc-900 text-sm"
+              >
+                홈으로
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -29,6 +29,8 @@ export function analyticsRoute(route) {
   }
   // v14: 공유된 닮은 구루 결과(/match/warren-buffett)도 한데 묶어서 본다
   if (name === 'match') return params[0] ? '/match/[id]' : '/match';
+  if (name === 'vs') return params[0] ? '/vs/[pair]' : '/vs';
+  if (name === 'themes') return params[0] ? '/themes/[slug]' : '/themes';
   return `/${name}`;
 }
 
