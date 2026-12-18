@@ -39,8 +39,8 @@ export function PortraitFrame({ guru, size = 64, className = '', showInitial = f
       data-variant={isLocal ? 'portrait' : isPhoto ? 'photo' : 'character'}
       title={credit || undefined}
     >
-      {useImage ? (
-        <>
+      {useImage ? (() => {
+        const imgEl = (
           <img
             src={p.src}
             alt={name}
@@ -54,9 +54,21 @@ export function PortraitFrame({ guru, size = 64, className = '', showInitial = f
             width={size}
             height={size}
           />
-          {isPhoto && <span className="absolute inset-0 pointer-events-none" style={{ background: fam.color, mixBlendMode: 'color', opacity: 0.42 }} data-testid="portrait-tint" aria-hidden="true" />}
-        </>
-      ) : (
+        );
+        return (
+          <>
+            {isLocal && p.src.endsWith('.png') ? (
+              <picture>
+                <source srcSet={p.src.replace(/\.png$/, '.webp')} type="image/webp" />
+                {imgEl}
+              </picture>
+            ) : (
+              imgEl
+            )}
+            {isPhoto && <span className="absolute inset-0 pointer-events-none" style={{ background: fam.color, mixBlendMode: 'color', opacity: 0.42 }} data-testid="portrait-tint" aria-hidden="true" />}
+          </>
+        );
+      })() : (
         <div className={`absolute inset-0 ${bounce ? 'pixel-bounce' : ''}`}>
           <GuruPixelCharacter id={guru?.id} color={fam.color} title={`${name} 픽셀 캐릭터${characterTitle(guru?.id) ? ` · ${characterTitle(guru?.id)}` : ''}`} />
         </div>

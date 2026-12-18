@@ -1,9 +1,9 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useDeferredValue } from "react";
 import { QUESTIONS, TYPES } from "../data/mbtiData";
 import { GROUP_CONSENSUS } from "../data/groupConsensus";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "../utils/supabase";
 import { Icon, GuruAvatar, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from "./ui.jsx";
-import { LoadingBlock, DataStatusBanner } from "./DataromaViews.jsx";
+import { LoadingBlock, DataStatusBanner } from "./SharedViews.jsx";
 import { ArcadeReport } from "./MbtiReport.jsx";
 import { ROLE_MODEL, similarGurus, typeFamily } from "../lib/mbtiReport.js";
 import { localPortraitUrl } from "../data/guruPortraits.js";
@@ -217,6 +217,7 @@ export function AuthScreen({ onLogin, onBack, theme, result }) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [infoMsg, setInfoMsg] = useState("");
 
   async function handleSocialLogin(provider) {
     if (!isSupabaseConfigured) {
@@ -225,6 +226,7 @@ export function AuthScreen({ onLogin, onBack, theme, result }) {
     }
     setLoading(true);
     setErrorMsg("");
+    setInfoMsg("");
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -253,6 +255,7 @@ export function AuthScreen({ onLogin, onBack, theme, result }) {
 
     setLoading(true);
     setErrorMsg("");
+    setInfoMsg("");
 
     try {
       if (isSignUp) {
@@ -267,15 +270,12 @@ export function AuthScreen({ onLogin, onBack, theme, result }) {
             }
           });
           if (error) throw error;
-          
-          if (data?.user) {
-            await supabase
-              .from('profiles')
-              .update({ mbti_type: result?.code || "FCVS" })
-              .eq('id', data.user.id);
+
+          if (data?.session) {
+            onLogin("email", data.user || data.session.user);
+          } else {
+            setInfoMsg("확인 메일을 보냈어요. 메일함에서 인증을 마친 뒤 로그인하시면 전체 리포트가 열립니다.");
           }
-          
-          onLogin("email", data.user);
         } else {
           const { data } = await fallbackAuth.signUp(email, password, result?.code || "FCVS");
           onLogin("email", data.user);
@@ -392,6 +392,13 @@ export function AuthScreen({ onLogin, onBack, theme, result }) {
             </div>
           )}
 
+          {infoMsg && (
+            <div role="status" className="text-[12.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl flex items-center gap-2">
+              <Icon name="mail" size={14} />
+              <span>{infoMsg}</span>
+            </div>
+          )}
+
           <button 
             type="submit" 
             disabled={loading}
@@ -408,7 +415,7 @@ export function AuthScreen({ onLogin, onBack, theme, result }) {
 
         <div className="text-center pt-2">
           <button 
-            onClick={() => { setIsSignUp(!isSignUp); setErrorMsg(""); }}
+            onClick={() => { setIsSignUp(!isSignUp); setErrorMsg(""); setInfoMsg(""); }}
             className="text-[13px] font-bold underline"
             style={{ color: theme.accent }}
           >
@@ -602,11 +609,12 @@ export function StylesScreen({ theme }) {
 export function Live13fScreen({ theme }) {
   const data = useGuruDataset();
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [filterAction, setFilterAction] = useState("buy");
 
   const rows = useMemo(() => {
     if (data.status !== "ready") return [];
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     return data.holdings
       .filter((h) => {
         const isBuy = h.kind === "new" || h.kind === "add";
@@ -623,7 +631,7 @@ export function Live13fScreen({ theme }) {
         const rank = { new: 0, sell: 1, add: 2, reduce: 3 };
         return (rank[a.kind] ?? 9) - (rank[b.kind] ?? 9) || b.weight - a.weight;
       });
-  }, [data, search, filterAction]);
+  }, [data, deferredSearch, filterAction]);
 
   if (data.status !== "ready") return <LoadingBlock />;
 
