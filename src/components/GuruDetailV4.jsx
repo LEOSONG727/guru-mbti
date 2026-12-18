@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import React, { useMemo, useState } from 'react';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge, StaleBadge, StreakBadge } from './ui.jsx';
-import { LoadingBlock, MbtiEvidence } from './DataromaViews.jsx';
+import { LoadingBlock, MbtiEvidence } from './SharedViews.jsx';
 import { PortraitFrame, PortraitCredit } from './Portrait.jsx';
 import { HoldingMixBars, WeightLineChart, ShareChangeBars } from './charts.jsx';
 import { shortQ } from '../lib/chartUtils.js';
@@ -67,9 +67,12 @@ const STREAK_TABS = [
   ['holding', '장기 보유'],
 ];
 
+const INITIAL_ROWS = 15;
+const PAGE_STEP = 50;
+
 export function GuruDetailV4({ data, guruId }) {
   const [filter, setFilter] = useState('all');
-  const [expanded, setExpanded] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
   const [streakTab, setStreakTab] = useState('buying');
   const holdings = useMemo(() => (data.status === 'ready' ? data.holdingsByGuru[guruId] || [] : []), [data, guruId]);
   if (data.status !== 'ready') return <LoadingBlock />;
@@ -98,7 +101,7 @@ export function GuruDetailV4({ data, guruId }) {
   const rows = stock
     .filter((h) => filter === 'all' || h.kind === filter)
     .sort((a, b) => b.weight - a.weight || (b.prevValueUsd || 0) - (a.prevValueUsd || 0));
-  const visible = expanded ? rows : rows.slice(0, 15);
+  const visible = rows.slice(0, visibleCount);
   const maxW = Math.max(1, ...stock.map((h) => h.weight));
   const streakList = streaks[streakTab];
 
@@ -251,7 +254,7 @@ export function GuruDetailV4({ data, guruId }) {
                     aria-selected={filter === k}
                     onClick={() => {
                       setFilter(k);
-                      setExpanded(false);
+                      setVisibleCount(INITIAL_ROWS);
                     }}
                     className={`arcade-btn shrink-0 h-9 px-3 text-[12.5px] ${filter === k ? TAB_ON : TAB_OFF}`}
                   >
@@ -292,10 +295,25 @@ export function GuruDetailV4({ data, guruId }) {
             );
           })}
           {rows.length === 0 && <p className="px-5 py-10 text-center text-[13px] text-zinc-500 border-t border-dashed border-zinc-300">해당하는 종목이 없어요.</p>}
-          {rows.length > 15 && (
-            <button onClick={() => setExpanded((v) => !v)} className="w-full h-12 border-t-2 border-[#18181B] bg-[#FDE68A] text-[13px] font-extrabold text-zinc-900 hover:brightness-95">
-              {expanded ? '접기' : `더 보기 (${rows.length - 15}종목)`}
-            </button>
+          {(rows.length > visibleCount || visibleCount > INITIAL_ROWS) && (
+            <div className="flex border-t-2 border-[#18181B]">
+              {rows.length > visibleCount && (
+                <button
+                  onClick={() => setVisibleCount((c) => c + PAGE_STEP)}
+                  className="flex-1 h-12 bg-[#FDE68A] text-[13px] font-extrabold text-zinc-900 hover:brightness-95"
+                >
+                  더 보기 ({rows.length - visibleCount <= PAGE_STEP ? rows.length - visibleCount : `${PAGE_STEP} / 남은 ${rows.length - visibleCount}`}종목)
+                </button>
+              )}
+              {visibleCount > INITIAL_ROWS && (
+                <button
+                  onClick={() => setVisibleCount(INITIAL_ROWS)}
+                  className={`h-12 px-5 text-[13px] font-extrabold ${rows.length > visibleCount ? 'border-l-2 border-[#18181B] bg-white text-zinc-700 hover:bg-zinc-50' : 'flex-1 bg-[#FDE68A] text-zinc-900 hover:brightness-95'}`}
+                >
+                  접기
+                </button>
+              )}
+            </div>
           )}
           {options.length > 0 && (
             <div className="border-t-2 border-[#18181B]">

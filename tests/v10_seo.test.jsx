@@ -194,7 +194,7 @@ describe('Vercel 설정', () => {
     expect(v.cleanUrls).toBe(false);
     expect(v.rewrites[0]).toEqual({ source: '/guru/:id', destination: '/guru/:id.html' });
     expect(v.rewrites[1]).toEqual({ source: '/stock/:ticker', destination: '/stock/:ticker.html' });
-    expect(v.rewrites.at(-1)).toEqual({ source: '/((?!assets/).*)', destination: '/app.html' });
+    expect(v.rewrites.at(-1)).toEqual({ source: '/((?!assets/|data/).*)', destination: '/app.html' });
     expect(JSON.parse(read('package.json')).scripts.build).toBe('vite build && node scripts/prerender_seo.js');
   });
   it('안내 페이지 목록이 빌드 때 만드는 파일과 같다', () => {

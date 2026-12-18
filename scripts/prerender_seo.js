@@ -11,7 +11,7 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mapGuruRow, mapHoldingRow, latestSnapshotOnly } from '../src/lib/consensus.js';
-import { expandSnapshotRows, finalizeDataset } from '../src/lib/datasetCore.js';
+import { buildCompactSnapshot, expandCompactSnapshot, finalizeDataset } from '../src/lib/datasetCore.js';
 import { SITE_URL } from '../src/lib/site.js';
 import { GURUS_LIST } from '../src/data/gurusList.js';
 import { buildSeoPages, buildSitemap, buildRobots, buildRss } from './lib/seo/render.js';
@@ -35,12 +35,12 @@ async function loadEnvLocal() {
 }
 
 export function datasetFromPayload(p) {
-  if (!p || p.version !== 1 || !Array.isArray(p.gurus)) throw new Error('스냅샷 형식이 맞지 않습니다');
-  const holdingRows = expandSnapshotRows(p.holdingCols, p.holdings);
-  if (!holdingRows.length) throw new Error('스냅샷에 보유 종목이 없습니다');
+  if (!p || (p.version !== 1 && p.version !== 2) || !Array.isArray(p.gurus)) throw new Error('스냅샷 형식이 맞지 않습니다');
+  const expanded = expandCompactSnapshot(p);
+  if (!expanded) throw new Error('스냅샷에 보유 종목이 없습니다');
   return {
     data: finalizeDataset(
-      { gurus: p.gurus.map(mapGuruRow), holdings: latestSnapshotOnly(holdingRows.map(mapHoldingRow)), lastSyncedAt: p.lastRun?.finished_at || null },
+      { gurus: expanded.gurus.map(mapGuruRow), holdings: latestSnapshotOnly(expanded.holdings.map(mapHoldingRow)), lastSyncedAt: expanded.lastSyncedAt },
       'live',
     ),
     lastmod: p.lastRun?.finished_at || p.builtAt || null,
@@ -83,8 +83,11 @@ async function main() {
 
   let data = EMPTY;
   let lastmod = null;
+  let rawPayload = null;
   try {
-    ({ data, lastmod } = datasetFromPayload(await fetchPayload()));
+    const payload = await fetchPayload();
+    ({ data, lastmod } = datasetFromPayload(payload));
+    rawPayload = payload;
   } catch (err) {
     console.warn(`[seo] ⚠️ 데이터 없이 안내 페이지만 만듭니다: ${err.message}`);
   }
@@ -96,11 +99,23 @@ async function main() {
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
   await rm(path.join(DIST, 'mbti'), { recursive: true, force: true }); // public/og/mbti 이미지는 dist/og/mbti 라 안전
   await rm(path.join(DIST, 'match'), { recursive: true, force: true }); // public/og/match 이미지도 dist/og/match 라 안전
+  await rm(path.join(DIST, 'data'), { recursive: true, force: true });
   for (const f of files) {
     const out = path.join(DIST, f.file);
     if (!out.startsWith(DIST + path.sep)) throw new Error(`잘못된 파일 경로: ${f.file}`);
     await mkdir(path.dirname(out), { recursive: true });
     await writeFile(out, f.html);
+  }
+  if (rawPayload) {
+    const v1Bytes = Buffer.byteLength(JSON.stringify(rawPayload), 'utf8');
+    const compact = rawPayload.version === 2 ? rawPayload : buildCompactSnapshot(rawPayload);
+    const compactJson = JSON.stringify(compact);
+    const v2Bytes = Buffer.byteLength(compactJson, 'utf8');
+    const snapOut = path.join(DIST, 'data', 'snapshot.json');
+    await mkdir(path.dirname(snapOut), { recursive: true });
+    await writeFile(snapOut, compactJson);
+    const savedPct = v1Bytes ? (((v1Bytes - v2Bytes) / v1Bytes) * 100).toFixed(1) : '0.0';
+    console.log(`[seo] 정적 스냅샷 dist/data/snapshot.json (${(v1Bytes / 1024).toFixed(1)}KB -> ${(v2Bytes / 1024).toFixed(1)}KB, -${savedPct}%)`);
   }
   await writeFile(path.join(DIST, 'sitemap.xml'), buildSitemap(urls, SITE_URL));
   await writeFile(path.join(DIST, 'robots.txt'), buildRobots(SITE_URL));

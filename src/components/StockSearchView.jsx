@@ -1,0 +1,226 @@
+// ─────────────────────────────────────────────────────────────
+// 종목 역검색 (/search · /stock/:ticker)
+// ─────────────────────────────────────────────────────────────
+import React, { useEffect, useMemo, useState } from 'react';
+import { PortraitFrame } from './Portrait.jsx';
+import { AdSlot } from './AdSlot.jsx';
+import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from './ui.jsx';
+import { LoadingBlock, DataStatusBanner, PageHeader } from './SharedViews.jsx';
+import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
+import { searchStocks } from '../lib/consensus.js';
+import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
+import { navigate } from '../lib/router.js';
+
+const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
+const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.companyName;
+const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
+const SEARCH_EXAMPLES = ['NVDA', '엔비디아', '애플', '마이크로소프트', '구글', '버크셔'];
+
+function StockDetail({ stock: s, data }) {
+  const meta = getStockMeta(s.ticker);
+  const holders = [...s.holders].sort((a, b) => b.weight - a.weight || (a.kind === 'sell') - (b.kind === 'sell'));
+  return (
+    <div className="space-y-5">
+      <section className="arcade-card p-5 md:p-7 space-y-5">
+        <div className="flex items-start gap-4">
+          <TickerBox ticker={tickerText(s.ticker)} size={56} />
+          <div className="flex-1 min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[22px] md:text-[26px] font-black text-zinc-900">{stockTitle(s)}</h2>
+              <SectorBadge sector={s.sector} />
+            </div>
+            <p className="text-[12.5px] text-zinc-500 font-semibold">
+              {s.ticker} · {s.companyName}
+            </p>
+            {meta?.desc && <p className="text-[13.5px] text-zinc-600 leading-relaxed pt-1">{meta.desc}</p>}
+          </div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            ['보유 구루', `${s.holderCount}명`, 'text-zinc-900'],
+            ['이번 분기 매수', `${s.buyCount}명`, 'text-rose-600'],
+            ['이번 분기 매도', `${s.sellCount}명`, 'text-sky-700'],
+            ['평균 비중', s.holderCount ? pct(s.avgWeight, 2) : '-', 'text-zinc-900'],
+          ].map(([label, value, cls]) => (
+            <div key={label} className="arcade-inset px-4 py-3">
+              <div className="text-[11.5px] font-bold text-zinc-500">{label}</div>
+              <div className={`text-[20px] font-black font-stat ${cls}`}>{value}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="arcade-card overflow-hidden">
+        <header className="px-5 py-4 border-b border-zinc-100">
+          <h3 className="text-[15.5px] font-extrabold text-zinc-900">보유 구루 & 이번 분기 변동</h3>
+          <p className="text-[11.5px] text-zinc-500">포트폴리오 내 비중순 · 구루를 누르면 전체 포트폴리오로 이동</p>
+        </header>
+        {holders.length === 0 && <p className="px-5 py-10 text-center text-[13px] text-zinc-500">이번 분기 이 종목을 보유한 구루가 없습니다.</p>}
+        {holders.map((h) => {
+          const g = data.gurusById[h.guruId] || { id: h.guruId, nameKr: h.guruId };
+          return (
+            <button
+              key={h.guruId}
+              onClick={() => navigate('guru', [h.guruId])}
+              className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]"
+            >
+              <PortraitFrame guru={g} size={38} showInitial={false} />
+              <div className="flex-1 min-w-0">
+                <div className="text-[14px] font-extrabold text-zinc-900 truncate">{g.nameKr}</div>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="hidden sm:inline-flex">
+                    <MbtiBadge code={g.mbtiType} />
+                  </span>
+                  <span className="text-[11.5px] text-zinc-500 truncate">{g.firmName}</span>
+                </div>
+              </div>
+              <div className="w-[26%] md:w-[30%] shrink-0 space-y-1">
+                <div className="flex items-center justify-end gap-2">
+                  <span className="text-[14px] font-black font-stat text-zinc-900">{h.kind === 'sell' && h.weight === 0 ? '0%' : pct(h.weight, 2)}</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-zinc-100 overflow-hidden">
+                  <div className="h-full rounded-full bg-zinc-700" style={{ width: `${Math.min(100, (h.weight / Math.max(s.maxWeight, 1)) * 100)}%` }} />
+                </div>
+              </div>
+              <div className="w-[84px] md:w-[110px] shrink-0 text-right">
+                <ActivityBadge kind={h.kind} pct={h.pct} />
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+      {(() => {
+        const opts = data.holdings.filter((h) => h.ticker === s.ticker && (h.positionType || 'STOCK') !== 'STOCK' && h.weight > 0);
+        if (!opts.length) return null;
+        return (
+          <section className="arcade-card overflow-hidden">
+            <header className="px-5 py-4 border-b border-zinc-100">
+              <h3 className="text-[15.5px] font-extrabold text-zinc-900">옵션 포지션 (현물과 별도)</h3>
+              <p className="text-[11.5px] text-zinc-500">13F 옵션 금액은 기초자산 명목가치 기준이며, 위 현물 보유 집계에는 포함하지 않습니다.</p>
+            </header>
+            {opts.map((h) => {
+              const g = data.gurusById[h.guruId] || { id: h.guruId, nameKr: h.guruId };
+              return (
+                <button key={`${h.guruId}-${h.positionType}`} onClick={() => navigate('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]">
+                  <PortraitFrame guru={g} size={34} showInitial={false} />
+                  <span className="flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{g.nameKr}</span>
+                  <PositionTypeBadge type={h.positionType} />
+                  <span className="w-[92px] text-right text-[12px] font-bold text-zinc-500 font-stat">{formatUsdKr(h.valueUsd)}</span>
+                </button>
+              );
+            })}
+          </section>
+        );
+      })()}
+      <AdSlot placement="stock" pageKey={s.ticker} />
+    </div>
+  );
+}
+
+export function StockSearchView({ data, query = '', ticker = null }) {
+  const [input, setInput] = useState(query);
+  useEffect(() => setInput(query), [query]);
+
+  // 입력 → URL(q) 동기화 (뒤로가기/공유 가능), 히스토리는 쌓지 않음
+  useEffect(() => {
+    if (ticker) return undefined;
+    const t = setTimeout(() => {
+      if (input !== query) navigate('search', [], { q: input }, { replace: true });
+    }, 200);
+    return () => clearTimeout(t);
+  }, [input, query, ticker]);
+
+  const results = useMemo(() => (data.status === 'ready' ? searchStocks(input, data.stocks, 20) : []), [data, input]);
+  if (data.status !== 'ready') return <LoadingBlock />;
+
+  const selected = ticker
+    ? data.stocks.find((s) => s.ticker === normalizeTicker(ticker)) || searchStocks(ticker, data.stocks, 1).find((s) => s.ticker === normalizeTicker(ticker))
+    : null;
+
+  return (
+    <div className="w-full max-w-[1150px] mx-auto px-4 py-6 md:py-8 space-y-6">
+      <PageHeader
+        eyebrow="REVERSE SEARCH"
+        title={
+          <>
+            이 종목, <span className="text-zinc-900">어떤 구루가</span> 갖고 있을까?
+          </>
+        }
+        desc="티커(NVDA) 또는 한글 종목명(엔비디아, 애플)으로 검색하면 보유 구루와 포트폴리오 비중, 이번 분기 변동을 보여줍니다."
+      />
+
+      <div className="sticky top-[112px] md:top-[72px] z-20 -mx-1 px-1 py-1 bg-zinc-50/90 backdrop-blur">
+        <div className="relative">
+          <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
+          <input
+            type="search"
+            value={input}
+            autoFocus={!ticker}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && results[0]) navigate('stock', [results[0].ticker]);
+            }}
+            placeholder="티커 또는 종목명 (예: NVDA, 엔비디아, 애플)"
+            aria-label="종목 검색"
+            className="arcade-card w-full h-14 pl-12 pr-4 text-[16px] font-bold text-zinc-900 placeholder-zinc-400 outline-none focus:shadow-[4px_4px_0_#F43F5E]"
+          />
+        </div>
+        {!input && !ticker && (
+          <div className="flex flex-wrap gap-2 pt-3">
+            {SEARCH_EXAMPLES.map((ex) => (
+              <button key={ex} onClick={() => setInput(ex)} className="arcade-btn px-3 h-9 text-[12.5px] bg-white text-zinc-800">
+                {ex}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {selected ? (
+        <StockDetail stock={selected} data={data} />
+      ) : ticker ? (
+        <p className="text-center py-16 text-zinc-500 text-[14px]">“{ticker}” 종목을 찾을 수 없습니다.</p>
+      ) : input ? (
+        results.length ? (
+          <div className="arcade-card overflow-hidden">
+            {results.map((s) => (
+              <button
+                key={s.ticker}
+                onClick={() => navigate('stock', [s.ticker])}
+                className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]"
+              >
+                <TickerBox ticker={tickerText(s.ticker)} />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[14.5px] font-extrabold text-zinc-900 truncate">{stockTitle(s)}</span>
+                    <SectorBadge sector={s.sector} />
+                  </div>
+                  <div className="text-[12px] text-zinc-500 truncate">{s.desc || s.companyName}</div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className={`text-[13px] font-black ${s.holderCount ? 'text-zinc-900' : 'text-zinc-500'}`}>
+                    {s.holderCount ? `구루 ${s.holderCount}명 보유` : '보유 구루 없음'}
+                  </div>
+                  {(s.buyCount > 0 || s.sellCount > 0) && (
+                    <div className="text-[11px] font-bold text-zinc-500">
+                      {s.buyCount > 0 && <span className="text-rose-600">매수 {s.buyCount}</span>}
+                      {s.buyCount > 0 && s.sellCount > 0 && ' · '}
+                      {s.sellCount > 0 && <span className="text-sky-700">매도 {s.sellCount}</span>}
+                    </div>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-center py-16 text-zinc-500 text-[14px]">“{input}” 검색 결과가 없습니다. 티커 또는 다른 한글명으로 검색해 보세요.</p>
+        )
+      ) : (
+        <DataStatusBanner data={data} />
+      )}
+    </div>
+  );
+}
+
+export default StockSearchView;

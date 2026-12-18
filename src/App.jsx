@@ -1,22 +1,8 @@
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { Analytics } from "@vercel/analytics/react";
-import {
-  LandingScreen,
-  TestScreen,
-  ResultScreen,
-  AuthScreen,
-  ReportScreen,
-  StylesScreen,
-  Live13fScreen,
-} from "./components/MbtiScreens";
-import { MbtiShareView } from "./components/MbtiShareView";
-import { GuruMatchView } from "./components/GuruMatchView";
-import { ConsensusView, StockSearchView } from "./components/DataromaViews";
 import { HomeView, GuruDexGrid } from "./components/GuruDex";
-import { RankingView } from "./components/RankingView";
-import { SeasonView } from "./components/SeasonView";
-import { GuruDetailV4, StockHistoryView } from "./components/GuruDetailV4";
 import { AppShell } from "./components/AppShell";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { calculateType, TYPES } from "./data/mbtiData";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "./utils/supabase";
 import { useGuruDataset } from "./lib/dataSource";
@@ -25,12 +11,53 @@ import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
 import { normalizeTypeCode } from "./lib/mbtiShare";
 
+// v15: 첫 화면(/) 외 서브 라우트는 필요할 때만 불러온다 — 메인 번들 크기 최소화
+const LandingScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.LandingScreen })));
+const TestScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.TestScreen })));
+const ResultScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.ResultScreen })));
+const AuthScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.AuthScreen })));
+const ReportScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.ReportScreen })));
+const StylesScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.StylesScreen })));
+const Live13fScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.Live13fScreen })));
+const MbtiShareView = lazy(() => import("./components/MbtiShareView").then((m) => ({ default: m.default || m.MbtiShareView })));
+const GuruMatchView = lazy(() => import("./components/GuruMatchView").then((m) => ({ default: m.default || m.GuruMatchView })));
+const ConsensusView = lazy(() => import("./components/ConsensusView").then((m) => ({ default: m.default || m.ConsensusView })));
+const StockSearchView = lazy(() => import("./components/StockSearchView").then((m) => ({ default: m.default || m.StockSearchView })));
+const GuruDetailV4 = lazy(() => import("./components/GuruDetailV4").then((m) => ({ default: m.GuruDetailV4 })));
+const StockHistoryView = lazy(() => import("./components/GuruDetailV4").then((m) => ({ default: m.StockHistoryView })));
+const RankingView = lazy(() => import("./components/RankingView").then((m) => ({ default: m.RankingView })));
+const SeasonView = lazy(() => import("./components/SeasonView").then((m) => ({ default: m.default || m.SeasonView })));
+
 // v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
 const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.GuidePage })));
 const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
 const UnsubscribePage = lazy(() => import("./components/UnsubscribePage").then((m) => ({ default: m.UnsubscribePage })));
 const KoreaFundsView = lazy(() => import("./components/KoreaFundsView").then((m) => ({ default: m.KoreaFundsView })));
 const ServiceAboutPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.ServiceAboutPage })));
+
+const safeStorage = {
+  getItem(key) {
+    try {
+      return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
+    } catch {
+      return null;
+    }
+  },
+  setItem(key, value) {
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(key, value);
+    } catch {
+      /* 스토리지 차단 브라우저 무시 */
+    }
+  },
+  removeItem(key) {
+    try {
+      if (typeof localStorage !== "undefined") localStorage.removeItem(key);
+    } catch {
+      /* 스토리지 차단 브라우저 무시 */
+    }
+  },
+};
 
 // Brand theme: Premium Fintech Indigo & Deep Slate
 const BRAND_THEME = {
@@ -56,7 +83,7 @@ function saveProfileMbti(user, code) {
       .from("profiles")
       .update({ mbti_type: code })
       .eq("id", user.id)
-      .then(() => localStorage.removeItem("guru_mbti_temp_result"));
+      .then(() => safeStorage.removeItem("guru_mbti_temp_result"));
   } else {
     fallbackAuth.updateProfileMbti(code);
   }
@@ -65,7 +92,7 @@ function saveProfileMbti(user, code) {
 /** 저장된 4축 점수 (유형과 맞을 때만 사용 — 다르면 리포트가 유형 기준 추정치로 표시) */
 function savedScores(code) {
   try {
-    const sc = JSON.parse(localStorage.getItem("guru_mbti_scores") || "null");
+    const sc = JSON.parse(safeStorage.getItem("guru_mbti_scores") || "null");
     if (!sc) return {};
     const c = (sc.F >= sc.M ? "F" : "M") + (sc.C >= sc.T ? "C" : "T") + (sc.V >= sc.G ? "V" : "G") + (sc.S >= sc.A ? "S" : "A");
     return c === code ? sc : {};
@@ -80,7 +107,7 @@ function App() {
   useDocumentMeta(route, data); // v10: 화면마다 제목·설명·대표 주소
   const [answers, setAnswers] = useState(null);
   const [resultCode, setResultCode] = useState(
-    () => localStorage.getItem("guru_mbti_result") || localStorage.getItem("guru_mbti_temp_result") || null,
+    () => safeStorage.getItem("guru_mbti_result") || safeStorage.getItem("guru_mbti_temp_result") || null,
   );
   const [user, setUser] = useState(null);
 
@@ -98,7 +125,7 @@ function App() {
       return undefined;
     }
     const syncCachedResult = (loggedInUser) => {
-      const cached = localStorage.getItem("guru_mbti_temp_result");
+      const cached = safeStorage.getItem("guru_mbti_temp_result");
       if (loggedInUser && cached) {
         saveProfileMbti(loggedInUser, cached);
         goMbti("report");
@@ -122,9 +149,9 @@ function App() {
     setAnswers(ans);
     const calculated = calculateType(ans);
     setResultCode(calculated.code);
-    localStorage.setItem("guru_mbti_temp_result", calculated.code);
-    localStorage.setItem("guru_mbti_result", calculated.code);
-    localStorage.setItem("guru_mbti_scores", JSON.stringify(calculated.scores)); // v7: 4축 스탯 바를 새로고침 후에도 유지
+    safeStorage.setItem("guru_mbti_temp_result", calculated.code);
+    safeStorage.setItem("guru_mbti_result", calculated.code);
+    safeStorage.setItem("guru_mbti_scores", JSON.stringify(calculated.scores)); // v7: 4축 스탯 바를 새로고침 후에도 유지
     if (user) {
       saveProfileMbti(user, calculated.code);
       goMbti("report");
@@ -142,7 +169,7 @@ function App() {
   async function handleLogOut() {
     if (isSupabaseConfigured) await supabase.auth.signOut();
     else await fallbackAuth.signOut();
-    localStorage.removeItem("guru_mbti_temp_result");
+    safeStorage.removeItem("guru_mbti_temp_result");
     setUser(null);
     navigate("home");
   }
@@ -150,9 +177,9 @@ function App() {
   function restart() {
     setAnswers(null);
     setResultCode(null);
-    localStorage.removeItem("guru_mbti_temp_result");
-    localStorage.removeItem("guru_mbti_result");
-    localStorage.removeItem("guru_mbti_scores");
+    safeStorage.removeItem("guru_mbti_temp_result");
+    safeStorage.removeItem("guru_mbti_result");
+    safeStorage.removeItem("guru_mbti_scores");
     goMbti();
   }
 
@@ -262,7 +289,9 @@ function App() {
   return (
     <>
       <AppShell theme={BRAND_THEME} route={route} user={user} onLogOut={handleLogOut} savedMbti={resultCode}>
-        <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>{page}</Suspense>
+        <ErrorBoundary resetKey={route.path} onHome={() => navigate("home")}>
+          <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>{page}</Suspense>
+        </ErrorBoundary>
       </AppShell>
       {/* v8: Vercel Web Analytics — X 등 유입 경로·인기 페이지 추적 (쿠키 없음). v10: 실제 경로 기준 */}
       <Analytics route={analyticsRoute(route)} path={analyticsPath(route)} beforeSend={beforeSendAnalytics} />
