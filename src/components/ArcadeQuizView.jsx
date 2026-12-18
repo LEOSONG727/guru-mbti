@@ -1,0 +1,347 @@
+// ─────────────────────────────────────────────────────────────
+// v16 30초 아케이드 퀴즈 (/quiz)
+// ─────────────────────────────────────────────────────────────
+import React, { useEffect, useMemo, useState } from 'react';
+import { Icon } from './ui.jsx';
+import { LoadingBlock } from './SharedViews.jsx';
+import { buildQuizRound, quizGrade } from '../lib/arcadeQuiz.js';
+import { quarterLabelKr } from '../lib/consensus.js';
+import { navigate } from '../lib/router.js';
+import { SITE_URL } from '../lib/site.js';
+
+const CHOICE_KEYS = ['A', 'B', 'C', 'D'];
+const ROUND_SECONDS = 30;
+
+function XGlyph({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+export function ArcadeQuizView({ data }) {
+  const [seed, setSeed] = useState(1);
+  const [stageIdx, setStageIdx] = useState(0);
+  const [selectedIdx, setSelectedIdx] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [secondsLeft, setSecondsLeft] = useState(ROUND_SECONDS);
+  const [copied, setCopied] = useState(false);
+
+  const questions = useMemo(() => {
+    if (data?.status !== 'ready') return [];
+    return buildQuizRound(data, { seed, count: 5 });
+  }, [data, seed]);
+
+  const total = questions.length;
+  const finished = total > 0 && stageIdx >= total;
+  const currentQ = !finished ? questions[stageIdx] : null;
+  const score = answers.filter((a) => a.correct).length;
+  const points = score * 100;
+
+  useEffect(() => {
+    if (data?.status !== 'ready' || finished || total === 0) return undefined;
+    const id = setInterval(() => {
+      setSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [data?.status, finished, total, seed]);
+
+  if (data?.status !== 'ready') return <LoadingBlock />;
+
+  if (total === 0) {
+    return (
+      <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6">
+        <div className="arcade-card p-6 text-center text-[14px] font-bold text-zinc-700 break-keep">
+          퀴즈를 생성할 SEC 13F 데이터가 아직 부족합니다.
+        </div>
+      </div>
+    );
+  }
+
+  function handlePickChoice(choiceIdx) {
+    if (selectedIdx !== null || !currentQ) return;
+    setSelectedIdx(choiceIdx);
+    const correct = choiceIdx === currentQ.answerIndex;
+    setAnswers((prev) => [...prev, { id: currentQ.id, prompt: currentQ.prompt, correct, chosen: choiceIdx, answerIndex: currentQ.answerIndex }]);
+  }
+
+  function handleNextStage() {
+    setSelectedIdx(null);
+    setStageIdx((prev) => prev + 1);
+  }
+
+  function handleReplay() {
+    setSeed((s) => s + 13);
+    setStageIdx(0);
+    setSelectedIdx(null);
+    setAnswers([]);
+    setSecondsLeft(ROUND_SECONDS);
+    setCopied(false);
+  }
+
+  const grade = quizGrade(score, total);
+  const rankTextCls = grade.rank === 'S' ? 'text-[#18181B]' : 'text-white';
+
+  function buildShareUrl(source) {
+    const qs = new URLSearchParams({
+      utm_source: source,
+      utm_medium: 'share',
+      utm_campaign: 'arcade_quiz',
+      utm_content: `rank_${grade.rank.toLowerCase()}`,
+    });
+    return `${SITE_URL}/quiz?${qs.toString()}`;
+  }
+
+  function handleShareX() {
+    const text = `13F ARCADE 30초 퀴즈 결과: ${grade.rank}랭크 (${score}/${total}, ${points}점) · "${grade.title}"\n너도 월가 거장 포트폴리오 실력을 테스트해 봐! #13F #미국주식`;
+    const url = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(buildShareUrl('x'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  async function handleCopyLink() {
+    const text = `13F ARCADE 30초 퀴즈 ${grade.rank}랭크 (${score}/${total}) 도전하기: ${buildShareUrl('copy_link')}`;
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="arcade-quiz-view">
+      <header className="text-center space-y-2">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
+          <span className="font-arcade text-[11px] text-[#FDE68A]">30S QUIZ</span>
+          <span className="text-[12px] font-bold">{quarterLabelKr(data.quarter)} SEC 13F</span>
+        </div>
+        <h1 className="text-[26px] md:text-[36px] font-black text-zinc-900 leading-tight break-keep">
+          30초 아케이드 13F 퀴즈
+        </h1>
+        <p className="text-[14px] font-semibold text-zinc-600 break-keep">
+          실제 SEC 13F 공시 데이터로 출제되는 5단계 스피드 퀴즈! 월가 거장들의 진짜 픽을 맞혀 보세요.
+        </p>
+      </header>
+
+      <div className="max-w-[780px] mx-auto">
+        {!finished && currentQ ? (
+          <section className="arcade-card overflow-hidden" data-testid="quiz-cabinet">
+            {/* 게임기 상단 상태바 */}
+            <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="font-arcade text-[11px] text-[#FDE68A]" data-testid="quiz-stage">
+                  STAGE <span className="font-stat">{stageIdx + 1}/{total}</span>
+                </span>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700">
+                  {currentQ.stageLabel}
+                </span>
+              </div>
+              <div className="flex items-center gap-3 font-arcade text-[11px]">
+                <span className={`font-stat ${secondsLeft <= 5 ? 'text-[#F43F5E]' : 'text-zinc-300'}`} data-testid="quiz-timer">
+                  {secondsLeft}s
+                </span>
+                <span className="text-[#FDE68A]" data-testid="quiz-score">
+                  SCORE <span className="font-stat">{String(points).padStart(3, '0')}</span>
+                </span>
+              </div>
+            </div>
+
+            {/* 진행 바 */}
+            <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5" aria-hidden="true">
+                {questions.map((q, i) => {
+                  const ans = answers[i];
+                  let bg = 'bg-zinc-200';
+                  if (ans) bg = ans.correct ? 'bg-[#059669]' : 'bg-[#E11D48]';
+                  else if (i === stageIdx) bg = 'bg-[#FDE68A]';
+                  return <span key={q.id} className={`w-7 h-2.5 rounded-sm border border-[#18181B] ${bg}`} />;
+                })}
+              </div>
+              <span className="font-stat text-[12px] font-bold text-zinc-600">
+                정답 <span className="text-zinc-900 font-black">{score}</span> / {total}
+              </span>
+            </div>
+
+            {/* 질문 & 보기 */}
+            <div className="p-5 md:p-7 space-y-5">
+              <div className="space-y-3">
+                <h2 className="text-[19px] md:text-[22px] font-black text-zinc-900 leading-snug break-keep" data-testid="quiz-prompt">
+                  {currentQ.prompt}
+                </h2>
+                <div className="arcade-inset px-4 py-3 flex items-start gap-2.5">
+                  <span className="font-arcade text-[10px] px-2 py-0.5 rounded bg-[#18181B] text-[#FDE68A] shrink-0 mt-0.5">
+                    CLUE
+                  </span>
+                  <p className="text-[13px] font-bold text-zinc-800 leading-relaxed break-keep" data-testid="quiz-clue">
+                    {currentQ.clue}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5" role="group" aria-label="퀴즈 선택지">
+                {currentQ.choices.map((choice, idx) => {
+                  const isAnswered = selectedIdx !== null;
+                  const isCorrect = idx === currentQ.answerIndex;
+                  const isChosen = idx === selectedIdx;
+
+                  let btnCls = 'bg-white text-zinc-900 hover:bg-[#FBF8F1]';
+                  if (isAnswered) {
+                    if (isCorrect) btnCls = 'bg-[#ECFDF5] text-[#059669] border-[#059669]';
+                    else if (isChosen) btnCls = 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]';
+                    else btnCls = 'bg-zinc-100 text-zinc-500';
+                  }
+
+                  return (
+                    <button
+                      key={`${currentQ.id}-${idx}`}
+                      type="button"
+                      disabled={isAnswered}
+                      onClick={() => handlePickChoice(idx)}
+                      data-testid={`quiz-choice-${idx}`}
+                      className={`arcade-btn w-full !justify-between px-4 py-3 text-left text-[14px] ${btnCls}`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span className="font-arcade text-[11px] w-7 h-7 rounded border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900 flex items-center justify-center shrink-0">
+                          {CHOICE_KEYS[idx]}
+                        </span>
+                        <span className="font-extrabold break-keep">{choice}</span>
+                      </span>
+                      {isAnswered && isCorrect && <span className="font-arcade text-[10px] shrink-0">OK</span>}
+                      {isAnswered && isChosen && !isCorrect && <span className="font-arcade text-[10px] shrink-0">MISS</span>}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedIdx !== null && (
+                <div
+                  className={`arcade-inset p-4 space-y-3 ${
+                    selectedIdx === currentQ.answerIndex ? 'bg-[#ECFDF5]' : 'bg-[#FFF1F2]'
+                  }`}
+                  data-testid="quiz-feedback"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-arcade text-[11px] ${
+                        selectedIdx === currentQ.answerIndex ? 'text-[#059669]' : 'text-[#E11D48]'
+                      }`}
+                    >
+                      {selectedIdx === currentQ.answerIndex ? '✓ 정답! +100 PTS' : '✕ 아쉽네요!'}
+                    </span>
+                    <span className="font-stat text-[12px] font-bold text-zinc-600">
+                      정답: {CHOICE_KEYS[currentQ.answerIndex]}
+                    </span>
+                  </div>
+                  <p className="text-[13.5px] font-bold text-zinc-800 leading-relaxed break-keep">
+                    {currentQ.explanation}
+                  </p>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={handleNextStage}
+                      className="arcade-btn h-10 px-5 bg-[#18181B] text-[#FDE68A] text-[13.5px]"
+                      data-testid="quiz-next"
+                    >
+                      {stageIdx + 1 >= total ? '최종 성적표 보기 →' : '다음 스테이지 →'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        ) : (
+          <section className="arcade-card overflow-hidden" data-testid="quiz-grade-card">
+            <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
+              <span className="font-arcade text-[11px] text-[#FDE68A]">GAME CLEAR · FINAL GRADE</span>
+              <span className="font-arcade text-[11px] text-white">
+                SCORE <span className="font-stat text-[#FDE68A]">{String(points).padStart(3, '0')}</span>
+              </span>
+            </div>
+
+            <div className="p-6 md:p-8 space-y-6 text-center">
+              <div className="flex flex-col items-center gap-3">
+                <div
+                  className={`w-24 h-24 rounded-xl border-2 border-[#18181B] flex flex-col items-center justify-center ${rankTextCls}`}
+                  style={{ background: grade.badgeColor, boxShadow: '4px 4px 0 #18181B' }}
+                  data-testid="quiz-rank"
+                >
+                  <span className="font-arcade text-[10px]">RANK</span>
+                  <span className="font-arcade text-[38px] leading-none">{grade.rank}</span>
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-[24px] md:text-[28px] font-black text-zinc-900 break-keep">{grade.title}</h2>
+                  <p className="font-stat text-[15px] font-black text-zinc-700">
+                    {score} / {total} 정답 · {points}점
+                  </p>
+                  <p className="text-[13.5px] font-semibold text-zinc-600 max-w-[520px] mx-auto break-keep">
+                    {grade.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="arcade-inset p-4 text-left space-y-2">
+                <div className="font-arcade text-[10.5px] text-zinc-600">STAGE LOG</div>
+                <ul className="divide-y divide-dashed divide-zinc-300">
+                  {answers.map((a, i) => (
+                    <li key={a.id} className="py-2 flex items-center justify-between gap-3 text-[12.5px]">
+                      <span className="font-bold text-zinc-800 truncate">
+                        <span className="font-stat mr-1.5 text-zinc-500">Q{i + 1}.</span>
+                        {a.prompt}
+                      </span>
+                      <span className={`font-arcade text-[10.5px] shrink-0 ${a.correct ? 'text-[#059669]' : 'text-[#E11D48]'}`}>
+                        {a.correct ? 'PASS' : 'MISS'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleReplay}
+                  className="arcade-btn h-11 px-5 bg-[#E11D48] text-white text-[13.5px]"
+                  data-testid="quiz-replay"
+                >
+                  <Icon name="rotate-ccw" size={15} /> 다시 도전하기
+                </button>
+                <button
+                  type="button"
+                  onClick={handleShareX}
+                  className="arcade-btn h-11 px-5 bg-[#18181B] text-white text-[13.5px]"
+                  data-testid="quiz-share-x"
+                >
+                  <XGlyph /> X에 공유
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyLink}
+                  className={`arcade-btn h-11 px-5 text-[13.5px] ${copied ? 'bg-[#059669] text-white' : 'bg-white text-zinc-900'}`}
+                  data-testid="quiz-copy-link"
+                >
+                  <Icon name={copied ? 'check' : 'share-2'} size={15} /> {copied ? '복사 완료!' : '결과 링크 복사'}
+                </button>
+              </div>
+
+              <div className="pt-2 flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={() => navigate('gurus')} className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]">
+                  구루 도감 보기
+                </button>
+                <button type="button" onClick={() => navigate('vs')} className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]">
+                  구루 VS 대결
+                </button>
+                <button type="button" onClick={() => navigate('themes')} className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]">
+                  테마별 월가 픽
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default ArcadeQuizView;
