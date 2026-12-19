@@ -1,0 +1,169 @@
+// ─────────────────────────────────────────────────────────────
+// v18 구루 실시간 발언 · 속보(/data/signals.json) 싱글톤 로더 & 13F 매칭 유틸
+// ─────────────────────────────────────────────────────────────
+import { useEffect, useState } from 'react';
+import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
+
+const UNAVAILABLE = Object.freeze({
+  status: 'unavailable',
+  updatedAt: null,
+  signals: [],
+});
+
+let defaultPromise = null;
+let defaultResolved = null;
+const customCache = new WeakMap();
+
+export const SIGNAL_TYPE_META = Object.freeze({
+  sec_13d: { label: 'SEC 13D/G', short: '13D', cls: 'bg-[#18181B] text-[#FDE68A] border-[#18181B]', group: 'sec' },
+  sec_form4: { label: 'SEC Form 4', short: 'FORM 4', cls: 'bg-[#18181B] text-white border-[#18181B]', group: 'sec' },
+  x_post: { label: 'X 발언', short: 'X POST', cls: 'bg-[#F0F9FF] text-[#0369A1] border-[#0369A1]', group: 'voice' },
+  interview: { label: '방송·인터뷰', short: 'ON AIR', cls: 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]', group: 'voice' },
+  letter: { label: '서한·메모', short: 'MEMO', cls: 'bg-[#FEF3C7] text-[#92400E] border-[#92400E]', group: 'voice' },
+  news: { label: '속보·보도', short: 'NEWS', cls: 'bg-[#FBF8F1] text-zinc-700 border-zinc-400', group: 'voice' },
+});
+
+export const STANCE_META = Object.freeze({
+  bullish: { label: '강세', cls: 'bg-[#ECFDF5] text-[#059669] border-[#059669]' },
+  bearish: { label: '약세', cls: 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]' },
+  neutral: { label: '중립', cls: 'bg-white text-zinc-600 border-zinc-300' },
+});
+
+export function resetGuruSignalsCache() {
+  defaultPromise = null;
+  defaultResolved = null;
+}
+
+function normalizeSignalPayload(payload) {
+  if (!payload || typeof payload !== 'object' || !Array.isArray(payload.signals)) {
+    return UNAVAILABLE;
+  }
+  const clean = payload.signals.filter((s) => s && typeof s === 'object' && s.id && s.url && s.titleKr);
+  return {
+    status: 'ready',
+    updatedAt: typeof payload.updatedAt === 'string' ? payload.updatedAt : null,
+    signals: clean,
+  };
+}
+
+async function fetchSignalsOnce(fetchImpl) {
+  if (typeof fetchImpl !== 'function') return UNAVAILABLE;
+  try {
+    const res = await fetchImpl('/data/signals.json');
+    if (!res || !res.ok) return UNAVAILABLE;
+    const json = await res.json();
+    return normalizeSignalPayload(json);
+  } catch {
+    return UNAVAILABLE;
+  }
+}
+
+export async function loadGuruSignals(fetchImpl = globalThis.fetch) {
+  const isDefault = fetchImpl === globalThis.fetch;
+  if (isDefault) {
+    if (typeof window === 'undefined') return UNAVAILABLE;
+    if (defaultResolved) return defaultResolved;
+    if (!defaultPromise) {
+      defaultPromise = fetchSignalsOnce(fetchImpl).then((res) => {
+        defaultResolved = res;
+        return res;
+      });
+    }
+    return defaultPromise;
+  }
+
+  if (typeof fetchImpl !== 'function') return UNAVAILABLE;
+  let cached = customCache.get(fetchImpl);
+  if (!cached) {
+    cached = fetchSignalsOnce(fetchImpl);
+    customCache.set(fetchImpl, cached);
+  }
+  return cached;
+}
+
+export function useGuruSignals() {
+  const [state, setState] = useState(
+    () =>
+      defaultResolved || {
+        status: typeof window === 'undefined' ? 'unavailable' : 'loading',
+        updatedAt: null,
+        signals: [],
+      },
+  );
+
+  useEffect(() => {
+    let active = true;
+    loadGuruSignals().then((res) => {
+      if (active) setState(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return state;
+}
+
+export function signalsForGuru(signals, guruId, limit = 5) {
+  if (!Array.isArray(signals) || !guruId) return [];
+  return signals.filter((s) => s && s.guruId === guruId).slice(0, limit);
+}
+
+export function signalsForTicker(signals, ticker, limit = 5) {
+  if (!Array.isArray(signals) || !ticker) return [];
+  const norm = normalizeTicker(ticker);
+  return signals
+    .filter((s) => Array.isArray(s?.tickers) && s.tickers.some((t) => normalizeTicker(t) === norm))
+    .slice(0, limit);
+}
+
+/**
+ * "말 vs 실제 13F 행동" 대비:
+ * 시그널에서 언급된 각 티커가 해당 구루의 최신 13F 포트폴리오에 실제 어떻게 들어 있는지 계산한다.
+ */
+export function matchSignalTo13F(signal, data) {
+  const tickers = Array.isArray(signal?.tickers) ? signal.tickers : [];
+  if (!tickers.length) return [];
+  const holdings = data?.holdingsByGuru?.[signal.guruId] || [];
+  const hasHoldingsData = holdings.length > 0;
+
+  return tickers.map((rawTicker) => {
+    const ticker = normalizeTicker(rawTicker);
+    const meta = getStockMeta(ticker);
+    const nameKr = meta?.nameKr || ticker;
+    if (!hasHoldingsData) {
+      return { ticker, nameKr, holdingStatus: 'unknown', label: '13F 확인', weight: null, kind: null };
+    }
+
+    const matching = holdings.filter((h) => normalizeTicker(h.ticker) === ticker);
+    const stockLive = matching.find((h) => (h.positionType || 'STOCK') === 'STOCK' && Number(h.weight) > 0);
+    const stockSold = matching.find((h) => (h.positionType || 'STOCK') === 'STOCK' && h.kind === 'sell');
+    const optPut = matching.find((h) => h.positionType === 'PUT' && Number(h.weight) > 0);
+    const optCall = matching.find((h) => h.positionType === 'CALL' && Number(h.weight) > 0);
+
+    if (stockLive) {
+      const w = Number(stockLive.weight);
+      if (stockLive.kind === 'new') {
+        return { ticker, nameKr, holdingStatus: 'new', label: `13F 신규 ${w.toFixed(1)}%`, weight: w, kind: 'new' };
+      }
+      return { ticker, nameKr, holdingStatus: 'held', label: `13F 보유 ${w.toFixed(1)}%`, weight: w, kind: stockLive.kind || 'hold' };
+    }
+    if (optPut) {
+      return { ticker, nameKr, holdingStatus: 'put', label: '13F 풋옵션', weight: Number(optPut.weight), kind: optPut.kind || null };
+    }
+    if (optCall) {
+      return { ticker, nameKr, holdingStatus: 'call', label: '13F 콜옵션', weight: Number(optCall.weight), kind: optCall.kind || null };
+    }
+    if (stockSold) {
+      return { ticker, nameKr, holdingStatus: 'sold', label: '13F 전량 매도', weight: 0, kind: 'sell' };
+    }
+    return { ticker, nameKr, holdingStatus: 'none', label: '최신 13F 미보유', weight: 0, kind: null };
+  });
+}
+
+export function formatSignalDate(iso) {
+  if (!iso) return '-';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '-';
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+}

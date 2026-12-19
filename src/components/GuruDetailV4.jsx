@@ -20,6 +20,8 @@ import { GuruBooks } from './GuruBooks.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
 import { WatchlistButton } from './WatchlistButton.jsx';
+import { SignalSection } from './SignalCard.jsx';
+import { signalsForGuru } from '../lib/signalSource.js';
 
 const CARD = 'arcade-card';
 const TAB_ON = 'bg-[#18181B] text-white';
@@ -97,7 +99,7 @@ const STREAK_TABS = [
 const INITIAL_ROWS = 15;
 const PAGE_STEP = 50;
 
-export function GuruDetailV4({ data, guruId }) {
+export function GuruDetailV4({ data, guruId, signals = null }) {
   const [filter, setFilter] = useState('all');
   const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
   const [streakTab, setStreakTab] = useState('buying');
@@ -280,6 +282,16 @@ export function GuruDetailV4({ data, guruId }) {
           {stats.sectorMix.length ? <HoldingMixBars items={stats.sectorMix.slice(0, 8)} color={fam.color} /> : <p className="text-[13px] text-zinc-500">데이터가 없습니다.</p>}
         </section>
       </div>
+
+      {/* 2.5. 최근 13F 이후 발언 · 속보 (말 vs 실제 13F 행동) */}
+      <SignalSection
+        title={`${guru.nameKr} · 최근 13F 이후 발언 · 속보`}
+        subtitle="최근 나온 SEC 13D/Form 4 · X · 방송 발언을 위 실제 13F 보유 비중과 비교해 보세요."
+        signals={signalsForGuru(signals?.signals, guru.id, 3)}
+        data={data}
+        showGuruLink={false}
+        testId="guru-live-signals"
+      />
 
       {/* 3. Position Streaks */}
       <section className={`${CARD} overflow-hidden`}>

@@ -10,13 +10,87 @@ import { formatUsdKr, shortDateKr } from '../lib/krFormat.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { AdSlot } from './AdSlot.jsx';
+import { SignalCard } from './SignalCard.jsx';
+import { SIGNAL_TYPE_META } from '../lib/signalSource.js';
 
 const RADAR_TABS = [
   { key: 'discount', en: 'DISCOUNT', label: '거장보다 싼 주식' },
   { key: 'streak', en: 'COMBO', label: '연속 매집 · 변심' },
   { key: 'options', en: 'OPTIONS', label: '풋/콜 옵션' },
   { key: 'sector', en: 'SECTOR', label: '섹터 머니 무브' },
+  { key: 'live', en: 'LIVE', label: '구루 발언 · 속보' },
 ];
+
+const LIVE_FILTERS = [
+  ['all', '전체'],
+  ['sec', 'SEC 공시'],
+  ['voice', 'X · 방송 발언'],
+  ['bullish', '강세'],
+  ['bearish', '약세'],
+];
+
+function LiveSignalTab({ data, signals }) {
+  const [filter, setFilter] = useState('all');
+  const rawList = Array.isArray(signals?.signals) ? signals.signals : [];
+  const filtered = rawList.filter((s) => {
+    if (filter === 'all') return true;
+    const grp = (SIGNAL_TYPE_META[s.type] || SIGNAL_TYPE_META.news).group;
+    if (filter === 'sec') return grp === 'sec';
+    if (filter === 'voice') return grp === 'voice';
+    return s.stance === filter;
+  });
+
+  if (signals?.status === 'loading') {
+    return (
+      <section className="arcade-card p-8 text-center text-[13.5px] font-semibold text-zinc-600" data-testid="radar-live-panel">
+        실시간 구루 발언 · 속보를 불러오는 중입니다…
+      </section>
+    );
+  }
+
+  return (
+    <section className="arcade-card overflow-hidden" data-testid="radar-live-panel">
+      <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 className="text-[16px] font-black text-zinc-900 break-keep">13F 이후 구루 실시간 발언 · SEC 속보</h2>
+          <p className="text-[12px] text-zinc-600 break-keep">
+            SEC 13D/13G · Form 4 공시와 주요 구루의 X·방송·인터뷰 발언을 최신 13F 보유 비중과 나란히 비교합니다.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {LIVE_FILTERS.map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={filter === k}
+              onClick={() => setFilter(k)}
+              className={`arcade-btn h-8 px-2.5 text-[12px] ${filter === k ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-700'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="p-4 md:p-5 space-y-3 bg-white">
+        {filtered.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {filtered.map((sig) => (
+              <SignalCard key={sig.id} signal={sig} data={data} />
+            ))}
+          </div>
+        ) : (
+          <p className="py-10 text-center text-[13.5px] font-semibold text-zinc-500 break-keep">
+            {rawList.length === 0 ? '아직 수집된 실시간 구루 발언·속보가 없습니다. 곧 자동 업데이트됩니다.' : '선택한 필터에 해당하는 속보가 없습니다.'}
+          </p>
+        )}
+        <p className="pt-2 text-[11px] font-semibold text-zinc-500 break-keep">
+          공식 분기 13F 공시 수치와 별도 집계 · 원문 출처를 기반으로 재작성한 요약 · 참고용 · 투자 권유 아님
+        </p>
+      </div>
+    </section>
+  );
+}
 
 const stockTitle = (item) => item.stockNameKr || item.nameKr || getStockMeta(item.ticker)?.nameKr || item.companyName || item.ticker;
 const formatUsdPrice = (p) => (Number.isFinite(Number(p)) ? `$${Number(p).toFixed(2)}` : '-');
@@ -458,7 +532,7 @@ function SectorTab({ sectors }) {
   );
 }
 
-export function RadarView({ data, prices = null, initialTab = 'discount' }) {
+export function RadarView({ data, prices = null, signals = null, initialTab = 'discount' }) {
   const validTab = (k) => (RADAR_TABS.some((t) => t.key === k) ? k : 'discount');
   const [tab, setTab] = useState(() => validTab(initialTab));
   const [includeBroad, setIncludeBroad] = useState(false);
@@ -562,7 +636,7 @@ export function RadarView({ data, prices = null, initialTab = 'discount' }) {
         ))}
       </div>
 
-      {tab !== 'options' && (
+      {tab !== 'options' && tab !== 'live' && (
         <BroadQuantBar
           broadCount={data.broadCount}
           includeBroad={includeBroad}
@@ -581,6 +655,7 @@ export function RadarView({ data, prices = null, initialTab = 'discount' }) {
       {tab === 'streak' && <StreakTab streakData={streakData} />}
       {tab === 'options' && <OptionsTab optionData={optionData} />}
       {tab === 'sector' && <SectorTab sectors={sectorData} />}
+      {tab === 'live' && <LiveSignalTab data={data} signals={signals} />}
 
       <div className="my-6">
         <AdSlot placement="radar" pageKey={tab} />

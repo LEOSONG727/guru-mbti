@@ -1,0 +1,46 @@
+name: Sync Live Signals
+
+on:
+  schedule:
+    # Mon-Fri 12:00 UTC (21:00 KST) and 23:00 UTC (08:00 KST)
+    - cron: '0 12,23 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-signals
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sync SEC 13D/Form 4 & Guru News RSS with Gemini AI
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEC_USER_AGENT: '13FArcade 13farcade@gmail.com'
+        run: node scripts/sync_signals.js
+
+      - name: Commit and push updated signals.json
+        run: |
+          if [ -z "$(git status --porcelain -- public/data/signals.json)" ]; then
+            echo "No changes to public/data/signals.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/signals.json
+          git commit -m "chore: sync live guru signals ($(date -u +%Y-%m-%d))"
+          git push

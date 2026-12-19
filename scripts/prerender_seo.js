@@ -99,7 +99,13 @@ async function main() {
   } catch {
     /* 주가 스냅샷 없음 — 레이더·1Y 요약은 안내 텍스트로 폴백 */
   }
-  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices });
+  let signals = null;
+  try {
+    signals = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'signals.json'), 'utf8'));
+  } catch {
+    /* 실시간 시그널 스냅샷 없음 — 생략 */
+  }
+  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals });
 
   await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
