@@ -169,6 +169,47 @@ export function cleanXmlText(raw) {
     .trim();
 }
 
+/** Bing News apiclick URL → 원문 퍼블리셔 직링크 추출 (실패 시 원본 반환) */
+export function unwrapBingNewsUrl(rawUrl) {
+  const s = String(rawUrl || '').trim();
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    if (/(^|\.)bing\.com$/i.test(u.hostname) && u.pathname.includes('/news/apiclick')) {
+      const target = u.searchParams.get('url');
+      if (target && /^https?:\/\//i.test(target)) return target;
+    }
+  } catch {
+    /* ignore invalid URL */
+  }
+  return s;
+}
+
+/** Bing News RSS XML → [{ title, description, link, pubDate, publishedAt, sourceName }] */
+export function parseBingNewsRss(xml) {
+  const src = String(xml || '');
+  const items = [];
+  const itemRe = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
+  let m;
+  while ((m = itemRe.exec(src)) !== null) {
+    const block = m[1];
+    const tag = (name) => {
+      const r = new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)<\\/${name}>`, 'i').exec(block);
+      return r ? cleanXmlText(r[1]) : '';
+    };
+    const title = tag('title');
+    const description = tag('description');
+    const link = unwrapBingNewsUrl(tag('link'));
+    const pubDate = tag('pubDate');
+    const sourceName = tag('News:Source') || tag('source') || 'News';
+    const parsedDate = pubDate ? new Date(pubDate) : null;
+    const publishedAt = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : null;
+    if (!title || !link || !/^https?:\/\//i.test(link)) continue;
+    items.push({ title, description, link, pubDate, publishedAt, sourceName });
+  }
+  return items;
+}
+
 /** Google News RSS XML → [{ title, link, pubDate, publishedAt, sourceName }] */
 export function parseGoogleNewsRss(xml) {
   const src = String(xml || '');
@@ -319,59 +360,77 @@ function shortHash(str) {
   return crypto.createHash('sha1').update(String(str || '')).digest('hex').slice(0, 12);
 }
 
-/** Track B: Google News RSS 로 스타 구루의 X·방송·인터뷰·주주서한 기사 수집 */
+/** Track B: Bing News RSS 우선 수집(클라우드 IP 안정) → 실패/빈 결과 시 Google News RSS fallback */
 export async function fetchGuruNewsSignals(
   gurus = SIGNAL_GURUS,
-  { fetchImpl = globalThis.fetch, maxAgeDays = 14, perGuruLimit = 3, now = new Date(), logger = console } = {},
+  { fetchImpl = globalThis.fetch, maxAgeDays = 14, perGuruLimit = 3, delayMs = 150, now = new Date(), logger = console } = {},
 ) {
   const cutoffMs = now.getTime() - maxAgeDays * 86400 * 1000;
   const seenTitles = new Set();
   const seenLinks = new Set();
   const results = [];
+  const headers = { 'User-Agent': 'Mozilla/5.0 (compatible; 13FArcadeBot/1.0; +https://13farcade.com)' };
 
-  for (const g of gurus) {
+  const fetchOneRss = async (url, parser, label) => {
     try {
-      const q = `(${g.query}) (stock OR portfolio OR bet OR short OR stake OR interview OR CNBC OR tweet OR X OR letter OR memo)`;
-      const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`;
-      const res = await fetchImpl(rssUrl, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; 13FArcadeBot/1.0; +https://13farcade.com)' },
+      const res = await fetchImpl(url, {
+        headers,
         signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined,
       });
-      if (!res.ok) {
-        logger.warn?.(`[signals:rss] ${g.id} HTTP ${res.status}`);
-        continue;
+      if (!res || !res.ok) {
+        logger.warn?.(`[signals:rss] ${label} HTTP ${res?.status ?? 'ERR'}`);
+        return [];
       }
       const xml = await res.text();
-      const parsed = parseGoogleNewsRss(xml);
-      let count = 0;
-      for (const it of parsed) {
-        if (count >= perGuruLimit) break;
-        if (!it.publishedAt) continue;
-        const ts = Date.parse(it.publishedAt);
-        if (Number.isNaN(ts) || ts < cutoffMs) continue;
-        const normTitle = it.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-        if (!normTitle || seenTitles.has(normTitle) || seenLinks.has(it.link)) continue;
-        seenTitles.add(normTitle);
-        seenLinks.add(it.link);
-
-        results.push({
-          id: `news:${g.id}:${shortHash(it.title + '|' + it.publishedAt.slice(0, 10))}`,
-          guruId: g.id,
-          guruNameKr: g.nameKr,
-          guruNameEn: g.nameEn,
-          firm: g.firm,
-          rawType: inferNewsType(it.title, it.sourceName),
-          sourceName: it.sourceName,
-          rawTitle: it.title,
-          rawSummary: '',
-          url: it.link,
-          publishedAt: it.publishedAt,
-          tickers: extractTickersFromText(it.title),
-        });
-        count += 1;
-      }
+      return parser(xml);
     } catch (err) {
-      logger.warn?.(`[signals:rss] ${g.id} 실패: ${err.message}`);
+      logger.warn?.(`[signals:rss] ${label} 실패: ${err.message}`);
+      return [];
+    }
+  };
+
+  for (let gi = 0; gi < gurus.length; gi += 1) {
+    const g = gurus[gi];
+    if (gi > 0 && delayMs > 0) {
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+    const q = `(${g.query}) (stock OR portfolio OR bet OR short OR interview OR CNBC)`;
+    const bingUrl = `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&mkt=en-US`;
+    let parsed = await fetchOneRss(bingUrl, parseBingNewsRss, `${g.id}:bing`);
+
+    if (!parsed.length) {
+      const gq = `(${g.query}) (stock OR portfolio OR bet OR short OR stake OR interview OR CNBC OR tweet OR X OR letter OR memo)`;
+      const googleUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(gq)}&hl=en-US&gl=US&ceid=US:en`;
+      parsed = await fetchOneRss(googleUrl, parseGoogleNewsRss, `${g.id}:google`);
+    }
+
+    let count = 0;
+    for (const it of parsed) {
+      if (count >= perGuruLimit) break;
+      if (!it.publishedAt) continue;
+      const ts = Date.parse(it.publishedAt);
+      if (Number.isNaN(ts) || ts < cutoffMs) continue;
+      const normTitle = it.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (!normTitle || seenTitles.has(normTitle) || seenLinks.has(it.link)) continue;
+      seenTitles.add(normTitle);
+      seenLinks.add(it.link);
+
+      const snippet = it.description || '';
+      results.push({
+        id: `news:${g.id}:${shortHash(it.title + '|' + it.publishedAt.slice(0, 10))}`,
+        guruId: g.id,
+        guruNameKr: g.nameKr,
+        guruNameEn: g.nameEn,
+        firm: g.firm,
+        rawType: inferNewsType(`${it.title} ${snippet}`, it.sourceName),
+        sourceName: it.sourceName,
+        rawTitle: it.title,
+        rawSummary: snippet,
+        url: it.link,
+        publishedAt: it.publishedAt,
+        tickers: extractTickersFromText(`${it.title} ${snippet}`),
+      });
+      count += 1;
     }
   }
   return results;
@@ -458,6 +517,7 @@ function buildGeminiPrompt(batch) {
     source: it.sourceName,
     date: String(it.publishedAt || '').slice(0, 10),
     title: it.rawTitle,
+    ...(it.rawSummary ? { snippet: clipText(it.rawSummary, 220) } : {}),
     hintTickers: it.tickers || [],
   }));
   return [
@@ -622,28 +682,58 @@ export async function syncSignals({
   apiKey = '',
   secUserAgent = DEFAULT_SEC_UA,
   fetchImpl = globalThis.fetch,
+  delayMs = 150,
   now = new Date(),
   logger = console,
 } = {}) {
+  const hasApiKey = Boolean(String(apiKey || '').trim());
   const existing = Array.isArray(existingData?.signals) ? existingData.signals : [];
   const existingAiIds = new Set(existing.filter((s) => s && s.aiSummarized).map((s) => s.id));
+  const guruById = new Map(gurus.map((g) => [g.id, g]));
 
   const secClient = createSecClient({ fetchImpl, userAgent: secUserAgent, logger });
   const [secRaw, newsRaw] = await Promise.all([
     fetchSecRealTimeSignals(gurus, { secClient, maxAgeDays: 45, perGuruLimit: 2, now, logger }),
-    fetchGuruNewsSignals(gurus, { fetchImpl, maxAgeDays: 14, perGuruLimit: 2, now, logger }),
+    fetchGuruNewsSignals(gurus, { fetchImpl, maxAgeDays: 14, perGuruLimit: 2, delayMs, now, logger }),
   ]);
 
   const combinedRaw = [...secRaw, ...newsRaw];
+  const combinedIds = new Set(combinedRaw.map((r) => r.id));
+
   // 이미 AI 요약된 id 는 재호출 생략 (Gemini 할당량 절약)
   const needsProcess = combinedRaw.filter((r) => !existingAiIds.has(r.id));
+
+  // API 키가 있을 때는 기존 aiSummarized=false 항목도 백필 큐에 넣어 AI 요약/노이즈 필터 적용
+  if (hasApiKey) {
+    for (const s of existing) {
+      if (!s || !s.id || s.aiSummarized || combinedIds.has(s.id)) continue;
+      const g = guruById.get(s.guruId) || SEC_BY_ID.get(s.guruId);
+      needsProcess.push({
+        id: s.id,
+        guruId: s.guruId,
+        guruNameKr: s.guruNameKr || g?.nameKr || s.guruId,
+        guruNameEn: g?.nameEn || s.guruId,
+        firm: g?.firm || '',
+        rawType: s.type || 'news',
+        sourceName: s.sourceName || 'News',
+        rawTitle: s.titleKr || '',
+        rawSummary: s.summaryKr || '',
+        url: s.url || '',
+        publishedAt: s.publishedAt || now.toISOString(),
+        tickers: Array.isArray(s.tickers) ? s.tickers : [],
+      });
+    }
+  }
+
   const processed = await summarizeSignalsWithGemini(needsProcess, {
     apiKey,
     fetchImpl,
     logger,
   });
 
-  const merged = mergeSignals(existing, processed, { maxAgeDays: 60, maxItems: 60, now });
+  // API 키가 있을 때는 백필에서 relevant:false 로 탈락한 기존 non-AI 항목이 남지 않도록 AI 완료분만 유지
+  const baseExisting = hasApiKey ? existing.filter((s) => s && s.aiSummarized) : existing;
+  const merged = mergeSignals(baseExisting, processed, { maxAgeDays: 60, maxItems: 60, now });
   const aiCount = merged.filter((s) => s.aiSummarized).length;
 
   return {
