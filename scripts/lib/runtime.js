@@ -195,7 +195,12 @@ export function createSupabaseDb(supabase) {
       return must(await supabase.from('alert_digests').insert(row).select().single(), 'alert_digests insert');
     },
     async listActiveSubscribers() {
-      return selectAll(() => supabase.from('alert_subscribers').select('id, email, unsubscribe_token, created_at').order('id'));
+      // v16 이후: 종목 맞춤 알림(tickers). 컬럼이 없는 DB(마이그레이션 전)면 예전 컬럼만 읽는다
+      try {
+        return await selectAll(() => supabase.from('alert_subscribers').select('id, email, unsubscribe_token, created_at, tickers').order('id'));
+      } catch {
+        return selectAll(() => supabase.from('alert_subscribers').select('id, email, unsubscribe_token, created_at').order('id'));
+      }
     },
     async listSends(digestIds) {
       if (!digestIds.length) return [];

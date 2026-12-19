@@ -331,7 +331,7 @@ export function vsMeta(pairSlug, data = null) {
     : preset?.title || '구루 VS 대결';
   const descRaw = preset
     ? `${preset.tagline}.${gA && gB ? ` ${nameA}·${nameB}의 공통 보유와 매매 충돌 종목을 비교합니다.` : ''}`
-    : `${nameA}와 ${nameB}의 SEC 13F 최신 보유 종목·비중·매매 충돌을 1:1로 비교해 보세요.`;
+    : `${josa(nameA, '과', '와')} ${nameB}의 SEC 13F 최신 보유 종목·비중·매매 충돌을 1:1로 비교해 보세요.`;
 
   return {
     title: seoTitle(titleMain, q),

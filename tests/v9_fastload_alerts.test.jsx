@@ -389,6 +389,29 @@ describe('알림 발송 흐름', () => {
     expect(mailer.send).toHaveBeenCalledTimes(2);
   });
 
+  it('v18.2: 관심 종목을 고른 구독자에게는 그 종목 매매를 메일 맨 위에 붙인다', async () => {
+    const subs = [
+      { ...SUBS[0], tickers: ['ASML', 'NVDA'] },
+      { ...SUBS[1], tickers: [] },
+    ];
+    const db = memoryDb({ subscribers: subs });
+    const mailer = { send: vi.fn(async ({ to }) => ({ id: `em-${to}` })) };
+    await runAlerts({ db, mailer, logger: silent }, { siteUrl: SITE, now: NOW });
+    const [withWatch, plain] = mailer.send.mock.calls.map((c) => c[0]);
+    expect(withWatch.text).toContain('■ 내 관심 종목');
+    expect(withWatch.text).toMatch(/ASML.*신규 매수/);
+    expect(withWatch.html).toContain('MY WATCHLIST');
+    expect(plain.text).not.toContain('내 관심 종목');
+    expect(plain.html).not.toContain('MY WATCHLIST');
+  });
+
+  it('v18.2: 관심 종목 매매가 없으면 없다고 알려 준다', async () => {
+    const db = memoryDb({ subscribers: [{ ...SUBS[0], tickers: ['NVDA'] }] });
+    const mailer = { send: vi.fn(async () => ({ id: 'x' })) };
+    await runAlerts({ db, mailer, logger: silent }, { siteUrl: SITE, now: NOW });
+    expect(mailer.send.mock.calls[0][0].text).toContain('관심 종목(NVDA)을 사고팔지 않았어요');
+  });
+
   it('실패한 발송은 다음 실행에 다시 보내되 3번까지만', async () => {
     const db = memoryDb({ subscribers: SUBS.slice(0, 1) });
     const mailer = { send: vi.fn(async () => { throw new Error('down'); }) };

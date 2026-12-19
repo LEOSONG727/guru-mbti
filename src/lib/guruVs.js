@@ -5,7 +5,7 @@ import { isStock, guruPortfolioStats } from './consensus.js';
 import { isBuyKind, isSellKind, KIND } from './activity.js';
 import { matchKey } from './guruMatch.js';
 import { getStockMeta, normalizeTicker, sectorOf } from '../data/koreanStockMeta.js';
-import { isUnmappedCusip } from './krFormat.js';
+import { isUnmappedCusip, josa } from './krFormat.js';
 
 const GURU_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const round1 = (n) => Math.round(Number(n || 0) * 10) / 10;
@@ -250,7 +250,7 @@ function buildVerdict({ guruA, guruB, statsA, statsB, overlapPct, shared, confli
     return `포트폴리오 겹침 ${overlapPct}%! ${lead} 등 ${shared.length}개 공통 보유 종목에서 강하게 통하는 매치업입니다.`;
   }
   if (shared.length > 0) {
-    return `공통 보유 ${shared.length}종목(겹침 ${overlapPct}%). ${nameA}(${statsA.topSector})와 ${nameB}(${statsB.topSector})의 주력 섹터 대비가 뚜렷합니다.`;
+    return `공통 보유 ${shared.length}종목(겹침 ${overlapPct}%). ${josa(`${nameA}(${statsA.topSector})`, '과', '와')} ${nameB}(${statsB.topSector})의 주력 섹터 대비가 뚜렷합니다.`;
   }
   return `단 1종목도 겹치지 않는 완벽한 평행선! ${nameA}(${statsA.topSector}) vs ${nameB}(${statsB.topSector})의 극과 극 승부입니다.`;
 }

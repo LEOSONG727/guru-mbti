@@ -219,8 +219,10 @@ describe('v18 신호 수집 파이프라인 (scripts/lib/signals.js)', () => {
     });
     const res = await fetchGuruNewsSignals([SIGNAL_GURUS[2]], { fetchImpl: fetchMock, delayMs: 0, now });
     expect(calls[0]).toContain('bing.com/news/search');
-    expect(calls[1]).toContain('news.google.com/rss/search');
+    expect(calls[1]).toContain('bing.com/news/search'); // v18.2: 이름만으로 한 번 더
+    expect(calls[2]).toContain('news.google.com/rss/search');
     expect(res).toHaveLength(1);
+    expect(res[0].feed).toBe('google');
     expect(res[0].tickers).toContain('GOOGL');
     expect(res[0].rawType).toBe('interview');
   });
@@ -314,7 +316,8 @@ describe('v18 신호 수집 파이프라인 (scripts/lib/signals.js)', () => {
     expect(res[0].url).toContain('sc13da.htm');
     expect(res[1].rawType).toBe('sec_form4');
     expect(res[1].url).toContain('form4.xml');
-    expect(res[1].url).not.toContain('xslF345X05');
+    // v18.2: 사람이 여는 링크는 SEC 가 표로 보여 주는 xsl 버전
+    expect(res[1].url).toContain('xslF345X05/form4.xml');
   });
 
   it('summarizeSignalsWithGemini: 정상 JSON 요약, irrelevant 필터링, 키 부재/실패 fallback', async () => {

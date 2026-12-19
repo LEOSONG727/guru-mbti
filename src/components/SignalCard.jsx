@@ -20,7 +20,7 @@ export function SignalCard({ signal, data = null, compact = false, showGuruLink 
   const typeMeta = SIGNAL_TYPE_META[signal.type] || SIGNAL_TYPE_META.news;
   const stanceMeta = STANCE_META[signal.stance] || STANCE_META.neutral;
   const matches = matchSignalTo13F(signal, data);
-  const guruName = signal.guruNameKr || data?.gurusById?.[signal.guruId]?.nameKr || signal.guruId;
+  const guruName = data?.gurusById?.[signal.guruId]?.nameKr || signal.guruNameKr || signal.guruId;
 
   return (
     <article
