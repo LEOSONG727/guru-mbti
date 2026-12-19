@@ -1,141 +1,98 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T01:54:44.637Z",
+  "updatedAt": "2026-12-19T02:02:34.327Z",
   "stats": {
     "secFetched": 18,
-    "newsFetched": 0,
-    "processed": 18,
-    "total": 52,
-    "aiSummarized": 18
+    "newsFetched": 27,
+    "processed": 33,
+    "total": 51,
+    "aiSummarized": 51
   },
   "signals": [
-    {
-      "id": "news:warren-buffett:e4d45c37b365",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "워런 버핏 시장 소식 · Bitcoin Crashes Because AI Exp…",
-      "summaryKr": "The Motley Fool 보도: Bitcoin Crashes Because AI Exposed This Major Flaw, Assessing Portfolio “Dogs,” and Lasting Lessons from Warren Buffett…",
-      "tickers": [],
-      "sourceName": "The Motley Fool",
-      "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOWExGYUNMVXItVVY2SXJLWDJrQ3cwMmVBZGJVSEh0RGVpbDdvR3JZdHJxR2Y5ME90THJNemRMODJVSzZyWnRrbnQ2d0k2S01iakYyUnRqUDJsR29HRUk0R05qYVR4X0ZMRmlxUmhhVG5RTkxUalF0aVZoU0N1YVNIcXlCS1NCLWVWR080YUFRNXVsMnFoams0RHFfdnB2cnJsaWVTanRxWkNheDFJSVZ4NUQ3TUtxdEROQUxialFtdDNOdEwyaFp4clo5a1ZHdnhYLURocWJRRVBuSnc5TlUzSmU3OHlWcHlVenB0QmZXWQ?oc=5",
-      "publishedAt": "2026-12-18T22:45:01.000Z",
-      "aiSummarized": false
-    },
-    {
-      "id": "news:michael-burry:3f61dc0dc618",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "마이클 버리 시장 소식 · Michael Burry sees new risk f…",
-      "summaryKr": "Yahoo Finance Australia 보도: Michael Burry sees new risk for Nvidia and Oracle stock. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [
-        "NVDA",
-        "ORCL"
-      ],
-      "sourceName": "Yahoo Finance Australia",
-      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQMTN4RjEzMUpLbG85NDB6MlAzLTFHaTZMQ29mSi1lUGo2eU0xMjQwSjhWU0NrNm9YQ3RuUFpucjZIN2Zoc1BVR1pUZE1HTTFrVFNPNXNTelBXUDJRU0RFd2NyVXlYRzZDQUpoM2lQc3VjM2o0ZW96MUs2SnpucHVUeno0SmtRZw?oc=5",
-      "publishedAt": "2026-12-18T21:07:00.000Z",
-      "aiSummarized": false
-    },
     {
       "id": "news:cathie-wood:c264b3ee89d7",
       "guruId": "cathie-wood",
       "guruNameKr": "캐시 우드",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "캐시 우드 시장 소식 · Cathie Wood's ARK Trimmed Its…",
-      "summaryKr": "24/7 Wall St. 보도: Cathie Wood's ARK Trimmed Its Joby Stake in the Third Quarter. Now the Stock Is Rising 7% Alongside Archer, Though It's S…",
+      "stance": "bearish",
+      "titleKr": "캐시 우드의 ARK, 3분기 조비 지분 축소",
+      "summaryKr": "캐시 우드의 ARK 인베스트먼트가 3분기 조비 아비에이션 지분을 일부 매도한 것으로 확인되었습니다.",
       "tickers": [],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxQQXBOZHhWQVRaRHJpSDNDa2ltWHVlczQ5Tkk3cXRtZC0xLXBwbDFVSjRneEFjeG92TmtCOVJFbzZIRzZuNHZfUXh3NjR5Q2ItZERyZmxiOHNGQVZmOFZTcjZOVWluT2NOUnBFeDFnUWFPeE4yUDNaVFhUbkh2aGR2QVRjcHRLd3F5UFoyamZaMmlqRjQ5QWY1c19odUVzbXJxQmo2ZGVmeWh0T0dxTzJZX0ZRZHpPNnd6d0pEN28ydFdJZDctU05xSVN0Y0lTNlE3SDNZbUN6Uk50OGlUV3RTMHJUWWVJcjV2SVNVOGZELUNhZkVzUTRCMEVFVnlMOUpWcmJkR2t3T0s1Z2Jq?oc=5",
       "publishedAt": "2026-12-18T19:54:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:david-tepper:30819af9077f",
       "guruId": "david-tepper",
       "guruNameKr": "데이비드 테퍼",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "데이비드 테퍼 시장 소식 · David Tepper's Appaloosa Add…",
-      "summaryKr": "24/7 Wall St. 보도: David Tepper's Appaloosa Added CoreWeave Shares in the Third Quarter. Now the Stock Is Climbing 6%, Up 25% in a Week. 원문…",
+      "stance": "bullish",
+      "titleKr": "아팔루사, 3분기 코어위브 지분 신규 매입",
+      "summaryKr": "데이비드 테퍼의 아팔루사가 3분기 포트폴리오에 코어위브 주식을 새롭게 편입한 것으로 나타났습니다.",
       "tickers": [],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNc2RMRXU2VGpNZU1vb1dGMWdYd2plTVQxcXJlRnpiQVRWNjc4aTZpelQtRzd5emtnWnNVYWVLYWRhdXE1WVp1V0lPZkRuZlh3SzJMOEZkUXJ5R1JHUVo5TlBITDRlV2FHV3FYeldSMEZPQktkT3p3eUNuc0tOcFdkdlM2eGpfTUJKZG41MGJueDRtTFhNTjlDMHlMWmVIMzJGZDJvT0preWtqN1poLURmd1J1NElCbTJ3UUV6TWYybElwdk9rN2pWbWNoRksyUFRVUWstRGZCTmFYVmk1dWZGVEpteTI0am94UF9B?oc=5",
       "publishedAt": "2026-12-18T18:56:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:stanley-druckenmiller:83b5d6347a6e",
       "guruId": "stanley-druckenmiller",
       "guruNameKr": "스탠리 드러켄밀러",
       "type": "news",
-      "stance": "bearish",
-      "titleKr": "스탠리 드러켄밀러 시장 소식 · Stanley Druckenmiller Open…",
-      "summaryKr": "24/7 Wall St. 보도: Stanley Druckenmiller Opened a New Western Digital Stake in the Third Quarter. Today It's Sliding 5% on Micron's Demand W…",
+      "stance": "bullish",
+      "titleKr": "스탠리 드러켄밀러, 3분기 웨스턴 디지털 신규 매수",
+      "summaryKr": "스탠리 드러켄밀러의 패밀리 오피스가 3분기 웨스턴 디지털 지분을 신규 취득한 것으로 나타났습니다.",
       "tickers": [
         "MU"
       ],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxPZTFpdHN4RDItQUhpWkhkQU9nYnhOaDNKWC04N1h2Wk9BdW5tWnBXcjlIVmZuWFVjbmxvNG5BaERsU0pUdUk1MGFyUm11bEFESkMyRjVXOUUyVzRiTE52UDMxLUFXRW14djRNZGxSUS1PR3M4OGJmWUl0aWRSdjU2V2s0OWtQWk1YMG5feTVMSFB4c285VkJUR2w2bWM2UE9qcW5UNEVtM19pM3RkUml6MmpwQVZWTWpuNFV1aE5Tc0VuRk9oa2s5ZFBoQ19hUHVBb1J6a1JEN1o1Q1BzSVl5cWo3M2FGS2t0ZDNSRHNDMG9rVjlMcU9VMlZnMA?oc=5",
       "publishedAt": "2026-12-18T17:58:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:bill-ackman:f04a60c0da22",
       "guruId": "bill-ackman",
       "guruNameKr": "빌 애크먼",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "빌 애크먼 시장 소식 · Space Stock Tracker: Bill Ackm…",
-      "summaryKr": "Benzinga 보도: Space Stock Tracker: Bill Ackman Backs SpaceX, Rocket Lab Closes Iridium Deal and More Sector News. 원문 기사에서 상세 발언과 맥락을 확인할 수 있…",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼의 스페이스X 지지 및 우주 섹터 동향",
+      "summaryKr": "빌 애크먼이 스페이스X를 지지하는 가운데 우주 항공 섹터의 주요 기업 투자 소식이 전해졌습니다.",
       "tickers": [
         "SPCX"
       ],
       "sourceName": "Benzinga",
       "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNd3ByRUJGeGtwX01vcFlKMFdrYXE3OHcyWWVlZXVscGZTal9PRnF4cHQweHNsY19zTUdkVTh3RUxoUnBIejdSYktBck1jSHJZMmZGdkk4aEs4T2FlTzkyb2xmQllWWlQ0Q0h1UDBKQXR1RW9fMnhTS2poS1RkdWJPZ21TNkJzSEpmR2s4bW1nTGsxak8z?oc=5",
       "publishedAt": "2026-12-18T17:52:42.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
-      "id": "news:warren-buffett:2dcdbe6db16a",
+      "id": "news:warren-buffett:485bb5519234",
       "guruId": "warren-buffett",
       "guruNameKr": "워런 버핏",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "워런 버핏 시장 소식 · Warren Buffett Revealed Who Ac…",
-      "summaryKr": "Yahoo Finance 보도: Warren Buffett Revealed Who Actually Wins (and Loses) in the Stock Market. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
+      "titleKr": "워런 버핏의 투자 철학과 버크셔 해서웨이의 미래",
+      "summaryKr": "버런 버핏의 투자 유산과 지속 가능한 교훈을 되돌아보고 버크셔 해서웨이의 향후 방향성을 조명합니다.",
+      "tickers": [
+        "BRK.B"
+      ],
       "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxORVBpc1l5R1A5S0drb09BTUJ6NWsycWl5OWdaaFBZcUtnMTVYS2Z3ZWlzQXhMUkI0TEJ6blVRQXMxWDB6SUx3UHplVU1aV3FYZUUwRnQ0aE9MRmFORnNXRVNRVFFVMTJaS0diRTd3X3RLTnRmendZcHU2Q2hheGxJRGNIRm1DZVVPMVNUd0tKbTRhWGNqclFuVnVfTW5Jb0lUamM2MQ?oc=5",
-      "publishedAt": "2026-12-18T17:00:39.000Z",
-      "aiSummarized": false
-    },
-    {
-      "id": "news:carl-icahn:fd2d9771beb5",
-      "guruId": "carl-icahn",
-      "guruNameKr": "칼 아이칸",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "칼 아이칸 시장 소식 · How Carl Icahn’s $25 Billion F…",
-      "summaryKr": "The New York Times 보도: How Carl Icahn’s $25 Billion Fortune Practically Vanished. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
-      "sourceName": "The New York Times",
-      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9UM1F1aC05S0VWUkpoWjEtVzZUNGhZS0FQdnp3Ui1iLWFwUmZDSUVUTkJQNkRxZWtSelRfOWIzdW5jUHFxdVl2MG5iTzJpcXpveXk0NVpqcl9TOVNtLWp0bGkzV0Z0bndQZGhjLU1MUkhreVlOQnc?oc=5",
-      "publishedAt": "2026-12-18T15:40:40.000Z",
-      "aiSummarized": false
+      "url": "https://finance.yahoo.com/markets/stocks/articles/warren-buffett-timeless-wisdom-ai-235002974.html",
+      "publishedAt": "2026-12-18T15:50:00.000Z",
+      "aiSummarized": true
     },
     {
       "id": "news:bill-ackman:0db4eb4aa2cc",
       "guruId": "bill-ackman",
       "guruNameKr": "빌 애크먼",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "빌 애크먼 시장 소식 · Bill Ackman Kept Buying Fannie…",
-      "summaryKr": "Yahoo Finance 보도: Bill Ackman Kept Buying Fannie Mae and Freddie Mac Stock as They Fell 67%. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼, 패니매와 프레디맥 주식 추가 매수",
+      "summaryKr": "패니매와 프레디맥 주가가 하락하는 동안 빌 애크먼이 지속적으로 지분을 매입했습니다.",
       "tickers": [
         "FNMA",
         "FMCC"
@@ -143,23 +100,25 @@
       "sourceName": "Yahoo Finance",
       "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPcGloTkVZLWFDZXhQWXU1OENvSFhNd1QtVWpSYTZiWTJmaXdNUTJtWlVVZjdnU2U5R0JGcXJ4c1lfcWFHY19tNW9lbEttbk1IWFg3VWVIUW10SkNSRzViSmFpcWk3VFQyNXBGZkxpVUI0VXdJVGg5b19IVms3c0NKbFhpVXBFTEg2OWNCYWF2RmlvSlpWemFOUmhabw?oc=5",
       "publishedAt": "2026-12-18T14:37:35.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
-      "id": "news:david-tepper:a05fea33e753",
-      "guruId": "david-tepper",
-      "guruNameKr": "데이비드 테퍼",
+      "id": "news:michael-burry:3f61dc0dc618",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "데이비드 테퍼 시장 소식 · David Tepper’s Biggest Holdi…",
-      "summaryKr": "Yahoo Finance 보도: David Tepper’s Biggest Holding Was Micron as of September. Today It’s Sliding 7% Despite a Record Quarter and a $36 Billi…",
+      "stance": "bearish",
+      "titleKr": "마이클 버리, 엔비디아와 오라클의 감가상각 리스크 경고",
+      "summaryKr": "마이클 버리는 증가하는 감가상각 비용이 월스트리트에 새로운 위험 요소가 될 수 있다고 강조했습니다.",
       "tickers": [
-        "MU"
+        "NVDA",
+        "ORCL",
+        "ATI"
       ],
       "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNSHQzVlBFWDdYQ2dMRjBYNHFKUjJfeWh4MnZyTlpSWWRhLXdwX042SkJiR2JRZXZqT21rNTBYZ0oxWmFmSWZFaGhSbW9ld3RlRVlEaF8tV05nbklaRDZ1SHhaZnp4Wm5oNkEtQXY2eC1XeTYxclpOXzMzRkJVckJSOGF3ZkVqSUR5LTJURV9RVHA0amJTSW1NSDJSalVsRG4zcXc?oc=5",
-      "publishedAt": "2026-12-18T14:11:49.000Z",
-      "aiSummarized": false
+      "url": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-sees-risk-nvidia-210700340.html",
+      "publishedAt": "2026-12-18T13:07:00.000Z",
+      "aiSummarized": true
     },
     {
       "id": "sec:0000949509:0001193125-26-503574",
@@ -190,34 +149,66 @@
       "aiSummarized": true
     },
     {
+      "id": "news:carl-icahn:fd2d9771beb5",
+      "guruId": "carl-icahn",
+      "guruNameKr": "칼 아이칸",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "칼 아이칸의 자산 축소 배경",
+      "summaryKr": "증시 및 유가 하락에 대한 숏베팅과 개인 대출 엉킴으로 칼 아이칸의 투자 제국이 타격을 입었습니다.",
+      "tickers": [],
+      "sourceName": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/18/business/carl-icahn-fortune.html",
+      "publishedAt": "2026-12-18T07:40:00.000Z",
+      "aiSummarized": true
+    },
+    {
       "id": "news:michael-burry:36128f5f55a4",
       "guruId": "michael-burry",
       "guruNameKr": "마이클 버리",
       "type": "news",
       "stance": "bearish",
-      "titleKr": "마이클 버리 시장 소식 · Should You Sell Palantir Stoc…",
-      "summaryKr": "The Motley Fool 보도: Should You Sell Palantir Stock After Michael Burry's Latest Bubble Warning?. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "마이클 버리의 버블 경고와 팔란티어",
+      "summaryKr": "마이클 버리의 최근 버블 경고와 연계하여 팔란티어 주식 매도 여부를 다룬 분석 기사입니다.",
       "tickers": [
         "PLTR"
       ],
       "sourceName": "The Motley Fool",
       "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQMUxGZ2dMVnpESDBNbkhaRDB1blBxWUFDN3FhQjlTVUFnNzZhUnctMWRSOXFpMXdlOGhoZWZNUzVfazgySFo3VllwRjRValpDblhJRFN0cXBhRUhwdzJvVmdZWlpDaXZpVWhaLVBacmlHVlh1dGdNTXNfZDBubUZocVE3eGRVYm5nUG9PX21ocDlhcXRhV1JHT2dvcURKNUs0UGtTWTRZSkZDRjdSdDRObGFna1Rud2FQ?oc=5",
       "publishedAt": "2026-12-18T06:52:01.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
-      "id": "news:carl-icahn:b2843f79d02b",
-      "guruId": "carl-icahn",
-      "guruNameKr": "칼 아이칸",
+      "id": "news:michael-burry:9851f785437e",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "마이클 버리, 사이버보안 대기업 공매도 진입",
+      "summaryKr": "마이클 버리의 사이언 자산운용이 주요 소프트웨어 종목에 대해 공매도 포지션을 구축한 것으로 드러났습니다.",
+      "tickers": [
+        "PANW"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/18/michael-burry-is-shorting-2-cybersecurity-giants-and-1-of-them-just-jumped-45-in-a-month/",
+      "publishedAt": "2026-12-18T06:49:00.000Z",
+      "aiSummarized": true
+    },
+    {
+      "id": "news:david-tepper:a05fea33e753",
+      "guruId": "david-tepper",
+      "guruNameKr": "데이비드 테퍼",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "칼 아이칸 시장 소식 · Carl Icahn Built a $26 Billion…",
-      "summaryKr": "Yahoo Finance 보도: Carl Icahn Built a $26 Billion Fortune on Borrowed Money — Now His Debt Has Him Trapped. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPNjZzNkE5ZVZtSVdJNUxQV1FBWjBGdG1ndXlaNXRzMVoyOV9rWEFmZjQwdFNQSlNsVmtsZ3F4cm1lb2I0bHo0c29NYWVaVTE5eV9uTTA0cjJxMnJJT1RVRkJwbVRpNXh0dS1zMG9CeHpzM1JmVW9kVHlCMnVVbWItbTM0amdiN1dETnFiTXRJam1Rd0RXMlZR?oc=5",
-      "publishedAt": "2026-12-17T20:30:06.000Z",
-      "aiSummarized": false
+      "titleKr": "데이비드 테퍼의 아발루사, 마이크론 최대 보유",
+      "summaryKr": "데이비드 테퍼의 아발루사 매니지먼트는 9월 말 기준 마이크론 테크놀로지를 가장 큰 비중으로 보유하고 있습니다.",
+      "tickers": [
+        "MU"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/18/david-teppers-biggest-holding-was-micron-as-of-september-today-its-sliding-7-despite-a-record-quarter-and-a-36-billion-buyback/",
+      "publishedAt": "2026-12-18T06:10:00.000Z",
+      "aiSummarized": true
     },
     {
       "id": "news:cathie-wood:abd3ea4c1c6b",
@@ -225,8 +216,8 @@
       "guruNameKr": "캐시 우드",
       "type": "news",
       "stance": "bearish",
-      "titleKr": "캐시 우드 시장 소식 · Cathie Wood Sells $1.4M in Nvi…",
-      "summaryKr": "Yahoo Finance 보도: Cathie Wood Sells $1.4M in Nvidia Stock; Trims Meta, Palantir, and Amazon. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "캐시 우드, 엔비디아 및 메타 등 주요 기술주 매도",
+      "summaryKr": "캐시 우드가 엔비디아 주식을 비롯해 메타, 팔란티어, 아마존 등의 지분을 일부 축소했습니다.",
       "tickers": [
         "NVDA",
         "AMZN",
@@ -236,7 +227,7 @@
       "sourceName": "Yahoo Finance",
       "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNOVNfVndnb3R0QUMwajlYTzhDUUJadlE0ZmV2SWVENXdQanJ2ZmU1SmljVE55TXBNczVJVVFYSFcyVGdaNGg2Z2g4Q2U1VHc0ZXlUQkRMQmZULUN6MTlHWmRMTGJuVzZ1VDIwb0dXTFFPcVdkMUhfTUZ0SnpzdVpJM1hvc2sxeFpzM1BHSWVOdl8?oc=5",
       "publishedAt": "2026-12-17T19:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0000921669:0001539497-26-003365",
@@ -272,27 +263,41 @@
       "guruNameKr": "하워드 막스",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "하워드 막스 시장 소식 · 3 Things to Know About Oaktre…",
-      "summaryKr": "Nasdaq 보도: 3 Things to Know About Oaktree Specialty Lending. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "오크트리 캐피탈의 스페셜티 렌딩 관련 주요 포인트",
+      "summaryKr": "하워드 막스가 이끄는 오크트리 캐피탈의 대출 및 금융 관련 사업에 대한 주요 분석 내용입니다.",
       "tickers": [],
       "sourceName": "Nasdaq",
       "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPQVFHN0s3SDNlY3lWV2hDY3BGcDRYMmNmTEZOM1JoLWl4WjRZY2YyLTBCUVAwd1k3ZlFYZUpGaWM5aDdQVzVYUkJvaDhsQmxnNGJvVlBPeElwYnF0N1N2ZTNJZW5iTGtUczFRbnJ2WU05QVl1RUNtWGV1QTZrZmd6RzVJRQ?oc=5",
       "publishedAt": "2026-12-17T09:41:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:ray-dalio:c2c0e93d07c0",
       "guruId": "ray-dalio",
       "guruNameKr": "레이 달리오",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "레이 달리오 시장 소식 · Bridgewater’s flagship China…",
-      "summaryKr": "South China Morning Post 보도: Bridgewater’s flagship China fund may post first annual loss amid stock rout. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "bearish",
+      "titleKr": "브리지워터 플래그십 중국 펀드, 첫 연간 손실 가능성",
+      "summaryKr": "중국 증시 약세 여파로 브리지워터의 주요 중국 펀드가 첫 연간 손실을 기록할 수 있다는 보도입니다.",
       "tickers": [],
       "sourceName": "South China Morning Post",
       "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQOFBVekd3SlRQQXdlRGkxMWFrY2tmYjJUa010UmxPc0I2bEpmaHo0RW9GaFR2RjFiemFuOS15SlY1dzVZbEdzZmpwSkNRalFzYUdGNHFxeU9rXzVGWjlRX0RwYmQtdEpYTXRBQmhhTTlfRk9VWGU0Y1gzdUdKTDBXbkRlZ1dyV080cUh3eXlFSE9hczJBMGtIXzU0dWU5WnJLVDNIMXJLdDV4UUVqaTZ3WGFOVDhYaEJCemVZRVFRdG9Xbmg4NHduRmowM2dhSGNmdGfSAdIBQVVfeXFMUGJKZUV0WTU1WXRIV1drWVVVbnNROGlPZUN1cC1wUVh2WUdKNnJNZ21ua25ubXNfWDhaVEYzaGVjOXl5bndJUFh4QUJsSVo3SWJPdHZ6cmFVNzVtSUpGNDZ0NFdubXFveU5TNXoweHJXbllSYXhNZmJIVVo3RmtSMlRnWkJaTHdfN1RYX2wzamtpOW9FVmhORHpOcVoybUg5OUlYakRxYUpjNVRfYktwQmZpWGkteVo0T2c2bTFHSV95b3dkQ05KeE9ILWRmemFQSGpB?oc=5",
       "publishedAt": "2026-12-17T03:25:37.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
+    },
+    {
+      "id": "news:ray-dalio:711da58b7fa3",
+      "guruId": "ray-dalio",
+      "guruNameKr": "레이 달리오",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "레이 달리오, 미국 국가부채 급증에 대한 경고",
+      "summaryKr": "미국 부채가 사상 최고치를 경신함에 따라 레이 달리오가 정부 차입에 따른 거시경제적 위험을 지적했습니다.",
+      "tickers": [],
+      "sourceName": "TheStreet",
+      "url": "https://www.thestreet.com/economy/ray-dalio-sends-a-stark-warning-as-us-debt-hits-40-8-trillion",
+      "publishedAt": "2026-12-16T16:33:00.000Z",
+      "aiSummarized": true
     },
     {
       "id": "news:brad-gerstner:d6d5c02a5bfb",
@@ -300,61 +305,75 @@
       "guruNameKr": "브래드 거스트너",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "브래드 거스트너 시장 소식 · Meta vs. Qualcomm: Brad Ger…",
-      "summaryKr": "Yahoo Finance 보도: Meta vs. Qualcomm: Brad Gerstner’s Full Exit Reveals Where AI Margins Live. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "알티미터 브래드 거스트너, 메타 대 퀄컴 지분 조정",
+      "summaryKr": "브래드 거스트너의 퀄컴 전량 매각 등 포트폴리오 조정을 통해 AI 마진의 향방을 분석했습니다.",
       "tickers": [
         "QCOM"
       ],
       "sourceName": "Yahoo Finance",
       "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOazE4Q0lVR0FLaFV5dU1kRV8yX0hJcXBVaGF3YjhSemdWa1VUM21mekF2Vno4UVV2SGdkNDV4NmxibmwwcXhkWnJ3aUc0Uk9Ua0xpMGEtM0R5ZlhrRndoajdiOTMzd3BGa1lJZ0d4UW1xT3NqUjY2VVRpcUFtZC03ejBLNEtkajdFNG1fb3VyOGJKaDVuWUoxeVV3aw?oc=5",
       "publishedAt": "2026-12-16T12:15:44.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:ray-dalio:af1e903b48c3",
       "guruId": "ray-dalio",
       "guruNameKr": "레이 달리오",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "레이 달리오 시장 소식 · Ray Dalio says heavily indebt…",
-      "summaryKr": "Fortune 보도: Ray Dalio says heavily indebted countries like the U.S. won’t default—instead, they’ll devalue their currency as inflation runs…",
+      "stance": "bearish",
+      "titleKr": "레이 달리오, 부채 국가의 통화 가치 절하 전망",
+      "summaryKr": "미국 등 고부채 국가들이 디폴트 대신 인플레이션을 통한 통화 가치 절하를 택할 것이라고 밝혔습니다.",
       "tickers": [
         "ATI"
       ],
       "sourceName": "Fortune",
       "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQQWh5NU82R1J4OTEwOFpnbXZGTURXN1VuQk5GSmRrSmg3Z25iNE9Pa25OYTEtWnp3ZEtRY0lMYndScW5CR2xPM0dzQklDOEVCMVRCSGpUSndtYVRaQUZUYlJyS1FMcGNKbmxROGZuaFZFLWpuV1JkZXhRWnExNEdCSlk5U2VaUlNzYVJuYWQyVGJGYmVaZC1MUmdOYm1uQ3otOWxmd3FwMEFxdTRjcWVQcWMwaGZ1ZU9jYnlVNFpmWm9BeVgtTUZ5NF9pSGtzRVFIS2J5WXp6cTZyM2ZxV2oxQ2NBYWFYVHM2RkxRbnl0RUZtNWlYMFE?oc=5",
       "publishedAt": "2026-12-16T11:47:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:chase-coleman:dbbb38b3f8dd",
       "guruId": "chase-coleman",
       "guruNameKr": "체이스 콜먼",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "체이스 콜먼 시장 소식 · Solid August Leaves Chase Col…",
-      "summaryKr": "Institutional Investor 보도: Solid August Leaves Chase Coleman Up 45 Percent This Year. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "bullish",
+      "titleKr": "체이스 콜먼의 타이거글로벌, 양호한 수익률 기록",
+      "summaryKr": "체이스 콜먼이 이끄는 타이거글로벌 매니지먼트가 견조한 실적을 바탕으로 연간 수익률을 끌어올렸습니다.",
       "tickers": [],
       "sourceName": "Institutional Investor",
       "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPVHNqMWF3d19WWjlHZS1qVEo5bGp3Vm9QeWhvQmlXdlZMM3F6V1l4UWptbFhRdktERFI0U3lMRm9CNnFuTVNlN3FGRlppYS1ONVR4NS05VDl4eWFhcHhoeWhYSF9xbkdOWlZBV0xqSnB3MF9sR3NobFhaaGN3ZnEzQlN1bTUzWnlGaThSR3lyNGdVbElOZGUtSmgwRGFMdHhOTEUteVhUMzRiM1VHWUJYckduOGctQi1kNUI1WVJvVlNYSWUzQlM5clowdzhSajRn?oc=5",
       "publishedAt": "2026-12-15T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:ken-fisher:59cbdac0a62a",
       "guruId": "ken-fisher",
       "guruNameKr": "켄 피셔",
       "type": "news",
-      "stance": "bearish",
-      "titleKr": "켄 피셔 시장 소식 · Cathie Wood, Ken Fisher and Ano…",
-      "summaryKr": "TIKR.com 보도: Cathie Wood, Ken Fisher and Another Famous Investor Own Deere. Here’s Who Sold Recently. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "neutral",
+      "titleKr": "디어(Deere) 지분 보유한 유명 투자자들의 동향",
+      "summaryKr": "캐시 우드, 켄 피셔 등 유명 투자자들의 디어(Deere) 주식 보유 및 최근 매도 동향을 다루었습니다.",
       "tickers": [
         "FIS"
       ],
       "sourceName": "TIKR.com",
       "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWWloVGtianpmU0gwS1Z0S2FkVkx4N3F4SldtS1VWXzJTTkRHSDdCOE5MVVJGcFlWX2ttRWhKWHNQOE90ZURreEV0Q2VPNHIxcHNTR3o5MEQzVHEwM3hKUm9SS0E1ZU5aZl84OFJDa0g0ZC1YTVM3VWpUX3QyeV9mQkJGVkhxeWRGN2RFTWxINXVqb193ZVMwekVKVzBNUld6cW5vbVVEYmw3OTBDM1JB?oc=5",
       "publishedAt": "2026-12-15T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
+    },
+    {
+      "id": "news:carl-icahn:68772cdde4cb",
+      "guruId": "carl-icahn",
+      "guruNameKr": "칼 아이칸",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "칼 아이칸, 자산 급감 및 채무 압박 직면",
+      "summaryKr": "칼 아이칸의 순자산이 급감한 가운데, 보유 지분이 개인 대출에 담보로 잡혀 채권단과 갈등을 빚고 있습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/14/carl-icahn-was-once-worth-26-1-billion-now-at-90-his-net-worth-has-fallen-below-1-billion-and-his-company-owes-1-4-billion-in-may/",
+      "publishedAt": "2026-12-14T18:22:00.000Z",
+      "aiSummarized": true
     },
     {
       "id": "news:philippe-laffont:211e61a77606",
@@ -362,8 +381,8 @@
       "guruNameKr": "필리프 라퐁",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "필리프 라퐁 시장 소식 · Who is Philippe Laffont? The…",
-      "summaryKr": "Nacionale 보도: Who is Philippe Laffont? The Coatue billionaire who trimmed Alphabet and added SpaceX shares. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "코투의 필리프 라퐁, 알파벳 줄이고 스페이스X 담아",
+      "summaryKr": "억만장자 투자자 필리프 라퐁이 알파벳 지분을 축소하고 스페이스X 주식을 포트폴리오에 추가했습니다.",
       "tickers": [
         "GOOGL",
         "SPCX"
@@ -371,23 +390,23 @@
       "sourceName": "Nacionale",
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPS3RBUE9ld0d3SGx5cEgwTVNaYkFPREVHT05rR0FnNTdOTzNEeWNXaUV2YUdMUGViajkySVR3cy1WUWU0Y2o0MFZhSGhieWQtcDRqdTNfVWN0VjV3R0dsSmZnVHIxcUx4cEVydndfQTNzM0R5RG1xTWpjSUFLN2tUSndkUXpSc3BhZWdZenFzejB6RDFUNzV0VWtR?oc=5",
       "publishedAt": "2026-12-14T17:27:13.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:philippe-laffont:05ab044bab17",
       "guruId": "philippe-laffont",
       "guruNameKr": "필리프 라퐁",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "필리프 라퐁 시장 소식 · Billionaire Philippe Laffont…",
-      "summaryKr": "Nasdaq 보도: Billionaire Philippe Laffont Sells Alphabet Stock and Buys an AI Stock That Could Soar 450% in 2027, According to a Wall Street…",
+      "stance": "bullish",
+      "titleKr": "필리프 라퐁, 알파벳 매도 후 AI 주식 매수",
+      "summaryKr": "코투 매니지먼트의 필리프 라퐁이 알파벳 주식을 매각하고 유망한 AI 관련주를 매입했습니다.",
       "tickers": [
         "GOOGL"
       ],
       "sourceName": "Nasdaq",
       "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQYUlVN1ZWZmRkNnk5emcwdm0tN19RSzlLTVJ0YnM3M0lGcEY2bEpwRDdadTQ1MjR0NDkwQkpxYlRON2EtbmNKOGtsVHplcy1QSTNxR1hJOXhpRmg3UnBXTXgtaDdqMDd0WDZ2U0VoM0NQT1gzeUI5eHR0MkM2Ul9YWTZ3S1hhbVdNa3BmZHNMTmdONFhUWHc4SklxaXgwY3k5YWhLNkFVNFN0NUQ3OVVwMEhRUk1sbVl2TTVn?oc=5",
       "publishedAt": "2026-12-14T09:50:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:stanley-druckenmiller:9079298aa7dd",
@@ -395,13 +414,13 @@
       "guruNameKr": "스탠리 드러켄밀러",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "스탠리 드러켄밀러 시장 소식 · Tracking Stanley Druckenmi…",
-      "summaryKr": "Seeking Alpha 보도: Tracking Stanley Druckenmiller's Duquesne Family Office Portfolio - Q3 2026 Update. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "스탠리 드러켄밀러의 듀케인 패밀리 오피스 3분기 포트폴리오",
+      "summaryKr": "스탠리 드러켄밀러의 투자 운용사인 듀케인 패밀리 오피스의 3분기 주요 포트폴리오 변동 내역입니다.",
       "tickers": [],
       "sourceName": "Seeking Alpha",
       "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOcWRMSGltaVU3S2tLNDhCNDJsNjBRV0RmX0tKOFJ0ZVo1dWtKT2YzRkhZbHVQVEdDMUtvUV8xUlhTMm9KbUJhM2M3ejQ2a3RHN09tbU1hbDh5aV81WF9RdkdGenNmV0JDN2VGTTRQTmJuVGJVUEVEbW5ka0NzVVpPLVZFQmVqekx1Q0JGdjZ1WXQxZGxKTFNNMjBtTENqWHNsTG9KZVBad0JNYTJCa09Ccmd3Qk9CcTRic1NDbg?oc=5",
       "publishedAt": "2026-12-12T03:27:43.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:brad-gerstner:8a4e966dde05",
@@ -409,27 +428,13 @@
       "guruNameKr": "브래드 거스트너",
       "type": "interview",
       "stance": "neutral",
-      "titleKr": "브래드 거스트너 방송·인터뷰 · Watch CNBC's full intervie…",
-      "summaryKr": "CNBC 보도: Watch CNBC's full interview with Altimeter Capital founder and CEO Brad Gerstner. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "브래드 거스트너 CNBC 인터뷰",
+      "summaryKr": "알티미터 캐피털의 브래드 거스트너 CEO가 CNBC에 출연해 시장 전망과 투자 전략에 대해 논의했습니다.",
       "tickers": [],
       "sourceName": "CNBC",
       "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQa2J3NzktYUo1d1UyTk1ISDVBMG5zWGpOX2VQNWp3MVZHTGpCeC1KbTNFY091WnF1Z3k3M0c1NmdiWThBSk1yblZTQTlDSWlPYUlzUHZaZFM5aFpXZDRRamk2dENwQk5zZnFublRYNTZvNC03N2RBWjJCX19CeWVaajAwOF9iMDZOZWRYcWV3Nkl2MEs0aF9kT3F4Sk9FUlJrTEhlSEtYSWVJSWIyaXpfa2RJQVViWDF5SVJLRkVFVQ?oc=5",
       "publishedAt": "2026-12-11T14:21:00.000Z",
-      "aiSummarized": false
-    },
-    {
-      "id": "news:li-lu:cc61856c1dc6",
-      "guruId": "li-lu",
-      "guruNameKr": "리 루",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "리 루 시장 소식 · Li Lu Net Worth",
-      "summaryKr": "Celebrity Net Worth 보도: Li Lu Net Worth. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
-      "sourceName": "Celebrity Net Worth",
-      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOb0dSV3EtYWFjUEhrTVRUcDFOWGFTUkFleFpURlJJVkpRelRnLXdzVXFVSjM0eUpabC1HbFNvaTZaaXgwbFJPX2RMZmIxTWZSNVgwbkY3RUhBWnBTWnpEVkowUTIzdkJEd090WjZIemdvNnhRZW5veXh6YVNzbElRS3VnRWRqeXVLU0E?oc=5",
-      "publishedAt": "2026-12-11T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0000949509:0001193125-26-493639",
@@ -451,31 +456,31 @@
       "guruNameKr": "세스 클라만",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "세스 클라만 시장 소식 · Billionaire Seth Klarman's Ba…",
-      "summaryKr": "24/7 Wall St. 보도: Billionaire Seth Klarman's Baupost Has Nearly 38% of Its $5 Billion Portfolio Invested in Just 3 Stocks. 원문 기사에서 상세 발언과 맥…",
+      "titleKr": "세스 클라만의 바우포스트, 상위 3개 종목 집중",
+      "summaryKr": "세스 클라만의 바우포스트 그룹이 5달러 규모 포트폴리오의 약 38%를 단 3개 종목에 투자하고 있습니다.",
       "tickers": [
         "KLAC"
       ],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNRWZVVFVUbU9nczVCZUpwRTBqQ2JKeXpobmJWdlNkLVN0d0VidHBndUtnd25lVVM5aGsxMzM3UUFUckpjZ3JDMmJ1YUUtSXAwbnNESWFZbFYxblBFZ19tMU1fRXkzUm9CTEkzNTRNMHlrc1liOTZEQjNrNUpfQ1dDU1E0UVVrb2IyTnZzR2N0N0YzYzBTbHlOUTA5S0lFd1lRc0U3RF9Ic2NPZ204LV90elJWRjVjUFFjbUNvYlRTQWZUY2VaY0ZlaUM1ZklOakQxMFJENENsTUF0UlNl?oc=5",
       "publishedAt": "2026-12-09T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:seth-klarman:a983abe82e2e",
       "guruId": "seth-klarman",
       "guruNameKr": "세스 클라만",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "세스 클라만 시장 소식 · 77% Conviction: The 5 Stocks…",
-      "summaryKr": "Yahoo Finance 보도: 77% Conviction: The 5 Stocks Billionaire Seth Klarman Trusts With Nearly His Entire 13F Portfolio. 원문 기사에서 상세 발언과 맥락을 확인할…",
+      "stance": "bullish",
+      "titleKr": "세스 클라만이 신뢰하는 13F 핵심 종목들",
+      "summaryKr": "세스 클라만이 13F 포트폴리오에서 높은 확신을 가지고 보유 중인 주요 종목들이 조명되었습니다.",
       "tickers": [
         "KLAC"
       ],
       "sourceName": "Yahoo Finance",
       "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQcExGeXRQSG82cTFKbVR4MDdFbUpla2dZM3JoeTEtRGFRUUNjakdjclpqY0RxRUxyXzR4QmRaajM1OHhEOTZBMmNoU0E3dHZ6OTAxcE04NExkdGlIQ21Ncm5aVEtnTUxtNUhPeTJ2bWN3VlFxZ1J2SlNyWFlfSmk0V0NQX0dsTVZJTEQ2aU53Y1RCZDEwZmpzQUhLT3ZuS3B5?oc=5",
       "publishedAt": "2026-12-09T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:citadel:e671ba186662",
@@ -483,36 +488,36 @@
       "guruNameKr": "시타델",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "시타델 시장 소식 · The 22 hedge funds currently thr…",
-      "summaryKr": "eFinancialCareers 보도: The 22 hedge funds currently thriving by Ken Griffin's measure. The 23 currently not. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "켄 그리핀의 시타델 성과 분석",
+      "summaryKr": "켄 그리핀의 기준에 따라 현재 시장에서 성과를 내고 부진한 헤지펀드 현황을 분석했습니다.",
       "tickers": [],
       "sourceName": "eFinancialCareers",
       "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE0xSERaTTBNVl9pOHNrNVdKbGkwRmRmclRRanRhVHZUUmE5VXRMMm83RWJfYmxTNDl4OXlFUjBaMEdsTHpIblAzdWQ2bVhCSE9QUlRya0l4MUcyNTAyd2RYbzFsTVJEVnFqbF8tUFhSTVBSWVNP?oc=5",
       "publishedAt": "2026-12-09T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:daniel-loeb:2050e96dc2f8",
       "guruId": "daniel-loeb",
       "guruNameKr": "대니얼 로브",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "대니얼 로브 시장 소식 · Daniel Loeb Increases Ares Be…",
-      "summaryKr": "TradingView 보도: Daniel Loeb Increases Ares Bet as Firm Maintains Strong Fundraising Outlook. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "bullish",
+      "titleKr": "대니얼 로브, 아레스 경영진 투자 확대",
+      "summaryKr": "대니얼 로브가 아레스에 대한 투자 비중을 높이며 펀드레이징 전망을 주시하고 있습니다.",
       "tickers": [],
       "sourceName": "TradingView",
       "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPTWQ4TVZUNDB3b2V2OVNfa25uRDNLaXZ1eGhpTGhhZUc3MVIyT21ZU3l5N1pVMnJFNGFreDdRWUhWS1lDSzJqQXFMaGJfdDBPbzdvd3daMGJ2bl9TZ180eU5NdlhGa2NTN3RsaW1IbjZ1MWQzcTFjQ1FWamJHaWkzZjE1eVh5TVJqQklPT3FuZ3MxWjM3NW5yZVJzS1c2QTZNVW5YVmRXM2ZmakhyekhnYkZadi1mVWVsel82UjVZTl92VVUwTFFGT3lBRHo5XzA?oc=5",
       "publishedAt": "2026-12-08T23:42:56.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:ken-fisher:b92257a41884",
       "guruId": "ken-fisher",
       "guruNameKr": "켄 피셔",
       "type": "news",
-      "stance": "bearish",
-      "titleKr": "켄 피셔 시장 소식 · Ken Fisher, Cathie Wood and Ano…",
-      "summaryKr": "TIKR.com 보도: Ken Fisher, Cathie Wood and Another Famous Investor Own Robinhood Markets. Here’s Who Sold Recently. 원문 기사에서 상세 발언과 맥락을 확인할 수…",
+      "stance": "neutral",
+      "titleKr": "로빈후드 주식 보유 및 매도 동향",
+      "summaryKr": "켄 피셔와 캐시 우드 등이 보유한 로빈후드 마켓의 최근 지분 변동 및 매도 현황을 다뤘습니다.",
       "tickers": [
         "HOOD",
         "FIS"
@@ -520,7 +525,7 @@
       "sourceName": "TIKR.com",
       "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQeFFjRFR5UG5GM3hzWDVUSnBVaUhkTDJVTnk4c1ZMUmp3b3NCai1Id3laWVJadGtKSVl3a0ttYzRxWXFUT3hiZ283S1hYSDVGMUI0SEMxeUhONGh3QlZDTHNmQzE0RDlFM2ZqMm5NQjFpN21kN1ZNWG5NMjFEZFJzeGhPSjMxQVhUbkl1a0o0VUxDMGRxeUR2M2ZlNU1HVmRkNmVtdWN5Yi1zdkc2YzFPN29kWGs3aWVsSlJhXzVNZw?oc=5",
       "publishedAt": "2026-12-08T17:06:38.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:daniel-loeb:57a243cf76b2",
@@ -528,15 +533,15 @@
       "guruNameKr": "대니얼 로브",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "대니얼 로브 시장 소식 · Tracking Dan Loeb's Third Poi…",
-      "summaryKr": "Seeking Alpha 보도: Tracking Dan Loeb's Third Point Portfolio - Q3 2026 Update (NYSE:SPNT). 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "대니얼 로브의 써드포인트 Q3 포트폴리오 현황",
+      "summaryKr": "대니얼 로브가 이끄는 써드포인트의 3분기 포트폴리오 변동 내역이 공개되었습니다.",
       "tickers": [
         "SPNT"
       ],
       "sourceName": "Seeking Alpha",
       "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQS0NBREdac1lGZVhTV3BzSjhFWTdSVlBjOHZhdU5nTDMteFd5UWlnTTl6YlBOS0NGRFQ5a1RXMTQ3UHliZ2N4ZTk0TWs1NktKSmFfT3B4ZF9FSlVqcjhkY09fc3pSVVZjN0pmVFVqTExvRElqcVl0Zl9STTY4ZUpLeXQtY1ZiUF9hOWp1LXZoTQ?oc=5",
       "publishedAt": "2026-12-08T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001697748:0001104659-26-135264",
@@ -571,14 +576,16 @@
       "guruId": "howard-marks",
       "guruNameKr": "하워드 막스",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "하워드 막스 시장 소식 · Howard Marks: Buffett’s lasti…",
-      "summaryKr": "Seeking Alpha 보도: Howard Marks: Buffett’s lasting lesson for investors is the discipline to wait (BRK.B:NYSE). 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니…",
-      "tickers": [],
+      "stance": "bullish",
+      "titleKr": "하워드 막스: 버핏의 투자 교훈은 인내",
+      "summaryKr": "하워드 막스는 투자에 있어 기다림의 규율이 워런 버핏의 가장 지속적인 교훈이라고 강조했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
       "sourceName": "Seeking Alpha",
       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQWWRreEpJcENsYXFLVzFhTWhCazRud1BjcGdNTlFhekZjaENMcGdSYkEzZUM1VkRCaFNRTlRxeG0zbVZlYWtWZnRjNkpDa1UtRmJzaURLcm94M3UteFdEckVfNEVKQklzeEZEdVlSOGlIWjFZSHRITndRR2JORHk4WU4xNkpTR0hMd3k4YllWLUdEcVZMeHdxLUhEYWRxbjNmbzdXemRlZUN0R2ZNMGlJUXVjTC1FUQ?oc=5",
       "publishedAt": "2026-12-06T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:chase-coleman:a232cc219da0",
@@ -586,27 +593,13 @@
       "guruNameKr": "체이스 콜먼",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "체이스 콜먼 시장 소식 · Tracking Chase Coleman’s Tige…",
-      "summaryKr": "Seeking Alpha 보도: Tracking Chase Coleman’s Tiger Global Portfolio – Q3 2026 Update. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "타이거 글로벌의 3분기 포트폴리오 업데이트 분석",
+      "summaryKr": "타이거 글로벌의 3분기 주식 포트폴리오 변동 내역과 주요 투자 종목들이 공개되었습니다.",
       "tickers": [],
       "sourceName": "Seeking Alpha",
       "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOdmhpeUI3Vm15cldqamZZb0s3WVNWNUpDU29zOHNhVnlwYklveGxXcWNGQWlxU1N4MjU5alJwOXpaNDByZFZ2c3BfaUMzazRQRUdlMEppOGdWZHpJSnFGdnBvQ3NuVE90QW9JRUxmbUlDNnB4cVhSWEJWR3lSTG1QMlN5cFVZcktxbnRjTDk2QjJ1RkVOZTI1QWFQUmJheTY3S2FBNA?oc=5",
       "publishedAt": "2026-12-06T08:00:00.000Z",
-      "aiSummarized": false
-    },
-    {
-      "id": "news:mohnish-pabrai:962290131938",
-      "guruId": "mohnish-pabrai",
-      "guruNameKr": "모니시 파브라이",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "모니시 파브라이 시장 소식 · Who is investor Mohnish Pab…",
-      "summaryKr": "Livemint 보도: Who is investor Mohnish Pabrai? Here’s why he called his $650,100 Warren Buffett lunch the ‘bargain of the century’. 원문 기사에서 상…",
-      "tickers": [],
-      "sourceName": "Livemint",
-      "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxNQ3pFTXpMZnpnSTBJNVczSG1mWnhpeXpSYzN5MFZDS21OWFJVMGs1V2xMek1USU9zeXotajc4WmVORWFEaUw2VU9xM1NPQzdYVk1Vbk1hOXVqa2VveXZFQ3VNUjRjbldLOWRDM0dVWUpBdlU0dHQtZHlPWFJkcEpBY3l1LWVBemhRSkg1OEVBLXdLN24zMWVPck9CTmQ2R3p0d1BSZVJHV2RhbFpGTUlLV19FN2Q4a3pSUWoxQkZQRExXLWdFdTFMWjlsZXlfNEZxd1g0MWVrZlVIMDdkUHZ1VFNwVF9YX1dlWDg4d042anEyeWdKR3BJM0lhNVpLTmtLOEc00gGIAkFVX3lxTFBvSEVZVkV1dThya2FNZVR3eDZycEtOdjU2WjdKOFZwaXp1TzFuN1lWVlZTMkxiQkVFVkNiRFhlQXhES0xrMWpsWUVyYkttYjdCUncwYkYySXVNOXkzOTNsNHkwRzQydXdBS1VhTFNnbnZfaFFkYVZKbThadmtUOU5UeWlvaHZTbTRpMElvSzlucW5rNjdFS1YzZF9XRWRoMTVKeXJhaGNKN09aRWNYdkU2dVQ5ZVl1Tll3TzMtU3lXTXkzZ3lXZGRYUTRiUUk3S1dtQTJnTEdNMVhqVnloSmF4a0hYLXc2V2hJU3FuNXN2OERIbDNtMU1KeGpRT2dTUzdINWZfdnpXRg?oc=5",
-      "publishedAt": "2026-12-05T08:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001067983:0001193125-26-468887",
@@ -628,13 +621,13 @@
       "guruNameKr": "워런 버핏",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "워런 버핏 · SEC 13D 5%+ 지분 정정 공시",
-      "summaryKr": "워런 버핏(Berkshire Hathaway)가 2026-11-17 SEC EDGAR에 SCHEDULE 13D/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "버크셔 해서웨이 5% 지분 공시",
+      "summaryKr": "워런 버핏의 버크셔 해서웨이가 SEC에 13D/A 대량 보유 지분 정정 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526465884/primary_doc.xml",
       "publishedAt": "2026-11-17T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001040273:0000899140-26-001375",
