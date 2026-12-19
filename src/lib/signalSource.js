@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
+import { sanitizeSignal } from './signalTickers.js';
 
 const UNAVAILABLE = Object.freeze({
   status: 'unavailable',
@@ -34,11 +35,12 @@ export function resetGuruSignalsCache() {
   defaultResolved = null;
 }
 
-function normalizeSignalPayload(payload) {
+export function normalizeSignalPayload(payload) {
   if (!payload || typeof payload !== 'object' || !Array.isArray(payload.signals)) {
     return UNAVAILABLE;
   }
-  const clean = payload.signals.filter((s) => s && typeof s === 'object' && s.id && s.url && s.titleKr);
+  // v18.2: 근거 없는 종목 태그·단위 빠진 금액은 화면에 내기 전에 정리한다 (예전에 저장된 항목 포함)
+  const clean = payload.signals.filter((s) => s && typeof s === 'object' && s.id && s.url && s.titleKr).map((s) => sanitizeSignal(s));
   return {
     status: 'ready',
     updatedAt: typeof payload.updatedAt === 'string' ? payload.updatedAt : null,
@@ -117,6 +119,9 @@ export function signalsForTicker(signals, ticker, limit = 5) {
     .slice(0, limit);
 }
 
+/** 0.05% 같은 작은 비중이 "0.0%"로 보이지 않게 */
+export const weightLabel = (w) => (Number(w) > 0 && Number(w) < 0.1 ? '0.1% 미만' : `${Number(w).toFixed(1)}%`);
+
 /**
  * "말 vs 실제 13F 행동" 대비:
  * 시그널에서 언급된 각 티커가 해당 구루의 최신 13F 포트폴리오에 실제 어떻게 들어 있는지 계산한다.
@@ -144,9 +149,9 @@ export function matchSignalTo13F(signal, data) {
     if (stockLive) {
       const w = Number(stockLive.weight);
       if (stockLive.kind === 'new') {
-        return { ticker, nameKr, holdingStatus: 'new', label: `13F 신규 ${w.toFixed(1)}%`, weight: w, kind: 'new' };
+        return { ticker, nameKr, holdingStatus: 'new', label: `13F 신규 ${weightLabel(w)}`, weight: w, kind: 'new' };
       }
-      return { ticker, nameKr, holdingStatus: 'held', label: `13F 보유 ${w.toFixed(1)}%`, weight: w, kind: stockLive.kind || 'hold' };
+      return { ticker, nameKr, holdingStatus: 'held', label: `13F 보유 ${weightLabel(w)}`, weight: w, kind: stockLive.kind || 'hold' };
     }
     if (optPut) {
       return { ticker, nameKr, holdingStatus: 'put', label: '13F 풋옵션', weight: Number(optPut.weight), kind: optPut.kind || null };

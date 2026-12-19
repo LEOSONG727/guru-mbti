@@ -240,6 +240,49 @@ export function buildDigest({ quarter, gurus, holdings, siteUrl }) {
   };
 }
 
+// ── v18.2 종목 맞춤 알림: 구독자가 고른 종목의 이번 공시 매매 ─────────────
+const WATCH_ACTION = { NEW: '신규 매수', ADD: '추가 매수', REDUCE: '비중 축소', SOLD: '전량 매도' };
+export const WATCH_LIMITS = { tickers: 5, perTicker: 4 };
+
+/**
+ * 구독자의 관심 종목(tickers)을 이번 요약에 실린 기관들의 보유 내역에서 찾는다.
+ * @returns null(관심 종목 없음) | { tickers, items: [{ ticker, label, url, moves, more }], quiet: [ticker] }
+ */
+export function buildWatchSection({ tickers, gurus, holdings, siteUrl, limits = WATCH_LIMITS }) {
+  const list = [...new Set((Array.isArray(tickers) ? tickers : []).map((t) => String(t || '').trim().toUpperCase()).filter(Boolean))];
+  if (!list.length) return null;
+  const rows = mergeCusipChanges(holdings || []).filter((h) => isStock(h) && cleanTicker(h.ticker));
+  const nameOf = new Map((gurus || []).map((g) => [g.id, g.name_kr || g.name_en || g.id]));
+  const items = [];
+  for (const t of list) {
+    const mine = rows.filter((h) => String(h.ticker).toUpperCase() === t);
+    const moves = mine
+      .filter((h) => WATCH_ACTION[h.change_code])
+      .sort((a, b) => num(b.weight) - num(a.weight) || num(b.prev_value_usd) - num(a.prev_value_usd))
+      .map((h) => ({ guru: nameOf.get(h.guru_id) || h.guru_id, action: WATCH_ACTION[h.change_code], code: h.change_code, weight: num(h.weight) }));
+    if (!moves.length) continue;
+    items.push({
+      ticker: t,
+      label: stockLabel(mine[0]),
+      url: `${siteUrl}/stock/${encodeURIComponent(t)}`,
+      moves: moves.slice(0, limits.perTicker),
+      more: Math.max(0, moves.length - limits.perTicker),
+    });
+  }
+  const shown = items.slice(0, limits.tickers);
+  return { tickers: list, items: shown, moreTickers: Math.max(0, items.length - shown.length), quiet: list.filter((t) => !items.some((i) => i.ticker === t)) };
+}
+
+/** 요약 메일에 관심 종목 섹션을 붙인 개인 메일 내용 (요약 자체는 그대로) */
+export function withWatchSection(digest, watch) {
+  if (!watch) return digest;
+  const top = watch.items[0];
+  const preheader = top ? `관심 종목 ${top.label}${watch.items.length > 1 ? ` 외 ${watch.items.length - 1}개` : ''}에 거장 매매가 있어요. ${digest.preheader}` : digest.preheader;
+  return { ...digest, preheader, watch };
+}
+
+const watchMove = (m) => `${m.guru} ${m.action}${m.code === 'SOLD' ? '' : ` (비중 ${pct(m.weight)})`}`;
+
 // ── 표시 ─────────────────────────────────────────────────
 const esc = (s) =>
   String(s ?? '')
@@ -257,6 +300,13 @@ const moreNote = (n, unit = '개') => (n ? ` 외 ${n}${unit}` : '');
 
 export function renderText(d, { unsubscribeUrl }) {
   const out = [`${d.quarterKr} 13F 공시가 새로 올라온 ${d.guruCount}곳의 핵심 움직임이에요.`, ''];
+  if (d.watch) {
+    out.push('■ 내 관심 종목');
+    for (const w of d.watch.items) out.push(`- ${w.label}: ${w.moves.map(watchMove).join(', ')}${moreNote(w.more, '곳')} ${w.url}`);
+    if (d.watch.moreTickers) out.push(`- 그 밖에 ${d.watch.moreTickers}개 종목도 움직임이 있어요: ${d.siteUrl}`);
+    if (!d.watch.items.length) out.push(`- 이번에 공시한 기관들은 관심 종목(${d.watch.tickers.join(', ')})을 사고팔지 않았어요.`);
+    out.push('');
+  }
   if (d.together.length) {
     out.push('■ 여러 곳이 함께 새로 산 종목');
     for (const t of d.together) out.push(`- ${t.label}: ${t.count}곳 (${t.who.join(', ')}${moreNote(t.whoMore, '곳')})`);
@@ -349,6 +399,20 @@ export function renderHtml(d, { unsubscribeUrl }) {
 
   const parts = [];
   let stage = 0;
+  if (d.watch) {
+    parts.push(stageHead('MY WATCHLIST', '내 관심 종목', '이번에 공시한 기관들이 관심 종목을 사고판 내역이에요.'));
+    const rows = d.watch.items.map((w, i) =>
+      rankRow(
+        i,
+        `${link(w.url, w.label, 'font-weight:800')}
+  <div style="font-size:13px;color:${C.muted};margin-top:3px">${esc(w.moves.map(watchMove).join(', '))}${w.more ? ` 외 ${w.more}곳` : ''}</div>`,
+      ),
+    );
+    if (!d.watch.items.length) {
+      rows.push(`<tr><td style="padding:12px;font-family:${SANS};font-size:14px;line-height:1.5;color:${C.ink}">이번에 공시한 기관들은 관심 종목(${esc(d.watch.tickers.join(', '))})을 사고팔지 않았어요.</td></tr>`);
+    }
+    parts.push(rowsTable(rows));
+  }
   if (d.together.length) {
     stage += 1;
     parts.push(stageHead(`STAGE ${stage} · CO-OP`, '여러 곳이 함께 새로 산 종목', '같은 분기에 두 곳 이상이 처음 담은 종목이에요.'));

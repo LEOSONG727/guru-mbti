@@ -8,7 +8,7 @@
 //   테스트: testTo 를 주면 그 주소 한 곳에만 미리보기를 보내고 DB 에는 아무것도 쓰지 않는다.
 //   미리보기: preview 를 주면 메일을 만들기만 하고 보내지도, DB 에 쓰지도 않는다.
 // ─────────────────────────────────────────────────────────────
-import { buildDigest, renderHtml, renderText, unsubscribeUrlFor } from './digest.js';
+import { buildDigest, buildWatchSection, renderHtml, renderText, unsubscribeUrlFor, withWatchSection } from './digest.js';
 import { periodToQuarter } from '../sec/filings.js';
 
 export const ALERT_LIMITS = { resendWindowDays: 7, maxAttempts: 3 };
@@ -16,11 +16,22 @@ export const ALERT_LIMITS = { resendWindowDays: 7, maxAttempts: 3 };
 const DAY = 86400000;
 const toTime = (v) => (v ? new Date(v).getTime() : 0);
 
-async function contentFor(db, gurus, guruIds, period, siteUrl) {
+async function loadContent(db, gurus, guruIds, period, siteUrl) {
   const set = new Set(guruIds);
   const rows = gurus.filter((g) => set.has(g.id));
   const holdings = rows.length ? await db.listAlertHoldings(rows.map((g) => g.id)) : [];
-  return buildDigest({ quarter: periodToQuarter(period), gurus: rows, holdings, siteUrl });
+  return { digest: buildDigest({ quarter: periodToQuarter(period), gurus: rows, holdings, siteUrl }), gurus: rows, holdings };
+}
+
+async function contentFor(db, gurus, guruIds, period, siteUrl) {
+  return (await loadContent(db, gurus, guruIds, period, siteUrl)).digest;
+}
+
+/** 구독자가 관심 종목을 골랐으면(v16 tickers) 그 종목 매매를 메일 맨 위에 붙인다 */
+export function personalDigest(content, subscriber, siteUrl) {
+  const tickers = Array.isArray(subscriber?.tickers) ? subscriber.tickers : [];
+  if (!tickers.length) return content.digest;
+  return withWatchSection(content.digest, buildWatchSection({ tickers, gurus: content.gurus, holdings: content.holdings, siteUrl }));
 }
 
 function message(digest, unsubscribeUrl) {
@@ -107,11 +118,12 @@ export async function runAlerts({ db, mailer = null, logger = console }, { siteU
     });
     skipped += targets.length - pending.length;
     if (!pending.length) continue;
-    const digest = await contentFor(db, gurus, d.guru_ids, period, siteUrl);
+    const content = await loadContent(db, gurus, d.guru_ids, period, siteUrl);
     for (const s of pending) {
       const prev = prevOf.get(`${d.id}:${s.id}`);
       const attempts = (prev?.attempts || 0) + 1;
       try {
+        const digest = personalDigest(content, s, siteUrl);
         const res = await mailer.send({ ...message(digest, unsubscribeUrlFor(siteUrl, s.unsubscribe_token)), to: s.email, idempotencyKey: `13f-digest-${d.id}-${s.id}` });
         await db.recordSend({ digest_id: d.id, subscriber_id: s.id, status: 'sent', attempts, provider_id: res.id, error: null });
         sent += 1;

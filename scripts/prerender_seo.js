@@ -15,6 +15,7 @@ import { buildCompactSnapshot, expandCompactSnapshot, finalizeDataset } from '..
 import { SITE_URL } from '../src/lib/site.js';
 import { GURUS_LIST } from '../src/data/gurusList.js';
 import { buildSeoPages, buildSitemap, buildRobots, buildRss } from './lib/seo/render.js';
+import { normalizeSignalPayload } from '../src/lib/signalSource.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -101,7 +102,10 @@ async function main() {
   }
   let signals = null;
   try {
-    signals = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'signals.json'), 'utf8'));
+    const rawSignals = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'signals.json'), 'utf8'));
+    // v18.2: 화면과 같은 정리(근거 없는 종목 태그 제거 등)를 검색용 페이지에도 적용
+    const norm = normalizeSignalPayload(rawSignals);
+    signals = norm.status === 'ready' ? { ...rawSignals, signals: norm.signals } : null;
   } catch {
     /* 실시간 시그널 스냅샷 없음 — 생략 */
   }

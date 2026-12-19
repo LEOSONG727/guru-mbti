@@ -9,7 +9,9 @@
 import crypto from 'node:crypto';
 import { SEC_GURUS } from '../sec_gurus_cik.js';
 import { createSecClient, DEFAULT_SEC_UA } from './sec/client.js';
-import { KOREAN_STOCK_META, normalizeTicker } from '../../src/data/koreanStockMeta.js';
+import { getStockMeta, normalizeTicker } from '../../src/data/koreanStockMeta.js';
+import { josa } from '../../src/lib/krFormat.js';
+import { sanitizeSignal, findTickersInText, tickerHasEvidence, hasImplausibleAmount, stripImplausibleAmount, OWN_FIRM_TICKERS } from '../../src/lib/signalTickers.js';
 
 export const SIGNAL_TYPES = ['sec_13d', 'sec_form4', 'x_post', 'interview', 'letter', 'news'];
 export const SIGNAL_STANCES = ['bullish', 'bearish', 'neutral'];
@@ -87,64 +89,6 @@ const TICKER_STOPWORDS = new Set([
   'BONDS', 'RATE', 'RATES', 'HEDGE', 'STOCK', 'VALUE', 'MACRO', 'TWEET', 'VOICE', 'NOTE',
   'A', 'I', 'X', 'S', 'B', 'C', 'D', 'G', 'J', 'K', 'M', 'N', 'P', 'R', 'T', 'U', 'W', 'Y', 'Z',
 ]);
-
-// 긴 별칭 우선 매칭 (예: "마이크로소프트" > "MS")
-const COMPANY_MATCH_LIST = (() => {
-  const entries = [];
-  for (const meta of Object.values(KOREAN_STOCK_META)) {
-    const terms = [meta.nameKr, ...(meta.aliases || [])].filter((t) => typeof t === 'string' && t.trim().length >= 2);
-    for (const term of terms) {
-      entries.push({ ticker: meta.ticker, term: term.trim(), lower: term.trim().toLowerCase() });
-    }
-  }
-  entries.sort((a, b) => b.term.length - a.term.length);
-  return entries;
-})();
-
-const ENGLISH_NAME_TO_TICKER = [
-  [/\bapple\b/i, 'AAPL'],
-  [/\bmicrosoft\b/i, 'MSFT'],
-  [/\bnvidia\b/i, 'NVDA'],
-  [/\bamazon\b/i, 'AMZN'],
-  [/\balphabet\b|\bgoogle\b/i, 'GOOGL'],
-  [/\bmeta platforms?\b|\bfacebook\b/i, 'META'],
-  [/\btesla\b/i, 'TSLA'],
-  [/\bberkshire hathaway\b/i, 'BRK.B'],
-  [/\bbroadcom\b/i, 'AVGO'],
-  [/\btsmc\b|\btaiwan semiconductor\b/i, 'TSM'],
-  [/\bnetflix\b/i, 'NFLX'],
-  [/\bpalantir\b/i, 'PLTR'],
-  [/\bamd\b|\badvanced micro\b/i, 'AMD'],
-  [/\bintel\b/i, 'INTC'],
-  [/\balibaba\b/i, 'BABA'],
-  [/\bcoinbase\b/i, 'COIN'],
-  [/\bmicron\b/i, 'MU'],
-  [/\bqualcomm\b/i, 'QCOM'],
-  [/\buber\b/i, 'UBER'],
-  [/\bnike\b/i, 'NKE'],
-  [/\bstarbucks\b/i, 'SBUX'],
-  [/\bchipotle\b/i, 'CMG'],
-  [/\boccidental\b/i, 'OXY'],
-  [/\bbank of america\b/i, 'BAC'],
-  [/\bjpmorgan\b|\bjp morgan\b/i, 'JPM'],
-  [/\bcoca[- ]cola\b/i, 'KO'],
-  [/\bcostco\b/i, 'COST'],
-  [/\bwalmart\b/i, 'WMT'],
-  [/\bdisney\b/i, 'DIS'],
-  [/\bboeing\b/i, 'BA'],
-  [/\boracle\b/i, 'ORCL'],
-  [/\bsalesforce\b/i, 'CRM'],
-  [/\bspotify\b/i, 'SPOT'],
-  [/\bshopify\b/i, 'SHOP'],
-  [/\brobinhood\b/i, 'HOOD'],
-  [/\bfannie mae\b/i, 'FNMA'],
-  [/\bfreddie mac\b/i, 'FMCC'],
-  [/\blennar\b/i, 'LEN'],
-  [/\bcapital one\b/i, 'COF'],
-  [/\bel[i]?\s*lilly\b/i, 'LLY'],
-  [/\bunitedhealth\b/i, 'UNH'],
-  [/\bhoward hughes\b/i, 'HHH'],
-];
 
 const VALID_TICKER_RE = /^[A-Z]{1,5}(?:\.[A-Z])?$/;
 
@@ -243,43 +187,9 @@ export function parseGoogleNewsRss(xml) {
   return items;
 }
 
-/** 텍스트에서 언급된 미국 주식 티커 추출 (최대 4개) */
+/** 텍스트에서 언급된 미국 주식 티커 추출 (최대 4개, 단어 경계 지킴 — src/lib/signalTickers.js 공용) */
 export function extractTickersFromText(text, max = 4) {
-  const src = String(text || '');
-  if (!src) return [];
-  const found = [];
-  const add = (tk) => {
-    const norm = normalizeTicker(tk);
-    if (!isValidSignalTicker(norm)) return;
-    if (!found.includes(norm)) found.push(norm);
-  };
-
-  // 1) $NVDA, $BRK.B
-  for (const m of src.matchAll(/\$([A-Z]{1,5}(?:\.[A-Z])?)\b/g)) {
-    add(m[1]);
-    if (found.length >= max) return found;
-  }
-  // 2) (NASDAQ: NVDA), (NYSE: OXY)
-  for (const m of src.matchAll(/\b(?:NASDAQ|NYSE|AMEX|NYSEARCA)\s*:\s*([A-Z]{1,5}(?:[.-][A-Z])?)\b/gi)) {
-    add(m[1].toUpperCase());
-    if (found.length >= max) return found;
-  }
-  // 3) 영문 주요 기업명
-  for (const [re, tk] of ENGLISH_NAME_TO_TICKER) {
-    if (re.test(src)) {
-      add(tk);
-      if (found.length >= max) return found;
-    }
-  }
-  // 4) 한글 종목명/별칭 사전
-  const lower = src.toLowerCase();
-  for (const entry of COMPANY_MATCH_LIST) {
-    if (lower.includes(entry.lower)) {
-      add(entry.ticker);
-      if (found.length >= max) return found;
-    }
-  }
-  return found;
+  return findTickersInText(text, { max, isValid: isValidSignalTicker });
 }
 
 const SEC_FORM_RULES = [
@@ -293,10 +203,65 @@ function classifySecForm(form) {
   return SEC_FORM_RULES.find((r) => r.match.test(f)) || null;
 }
 
-/** Track A: SEC EDGAR submissions API 에서 최근 13D/13G · Form 4 속보 수집 */
+/** SEC 공시 원문(XML)에서 대상 회사·보고자를 읽는다 (Form 4 · 13D/13G XML 공통, 없으면 빈 값) */
+export function parseSecFilingParties(xml) {
+  const src = String(xml || '');
+  const tagRe = (name) => new RegExp(`<(?:[\\w-]+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>`, 'gi');
+  const first = (names) => {
+    for (const n of names) {
+      const m = tagRe(n).exec(src);
+      const v = m ? cleanXmlText(m[1]) : '';
+      if (v) return v;
+    }
+    return '';
+  };
+  const all = (names) => {
+    const out = [];
+    for (const n of names) for (const m of src.matchAll(tagRe(n))) {
+      const v = cleanXmlText(m[1]);
+      if (v && !out.includes(v)) out.push(v);
+    }
+    return out;
+  };
+  const digits = (v) => String(v || '').replace(/\D/g, '');
+  return {
+    issuerName: first(['issuerName', 'nameOfIssuer']),
+    issuerCik: digits(first(['issuerCik', 'issuerCIK'])),
+    issuerTicker: first(['issuerTradingSymbol']).toUpperCase(),
+    ownerNames: all(['rptOwnerName', 'reportingPersonName', 'nameOfReportingPerson']),
+  };
+}
+
+/**
+ * 구루 CIK 의 공시 목록에는 구루가 '제출한' 공시뿐 아니라 구루 회사가 '대상'인 공시도 섞일 수 있다
+ * (예: 버크셔 임원의 Form 4, 다른 운용사의 버크셔 13G). 구루 회사가 대상인데 보고자가 구루 본인이 아니면 뺀다.
+ */
+export function isGurusOwnFiling(parties, guru) {
+  const issuerCik = parties?.issuerCik ? String(Number(parties.issuerCik)) : '';
+  if (!issuerCik || issuerCik !== String(Number(guru?.cik || 0))) return true;
+  const surname = String(guru?.nameEn || '').trim().split(/\s+/).pop().toUpperCase();
+  return Boolean(surname) && (parties.ownerNames || []).some((n) => String(n).toUpperCase().includes(surname));
+}
+
+/** "OCCIDENTAL PETROLEUM CORP /DE/" → "옥시덴탈 페트롤리엄"(종목 사전) 또는 "Occidental Petroleum Corp" */
+export function secIssuerLabel(issuerName, issuerTicker = '') {
+  const t = normalizeTicker(issuerTicker || '');
+  const fromTicker = t ? getStockMeta(t)?.nameKr : null;
+  if (fromTicker) return { label: fromTicker, ticker: t };
+  const name = String(issuerName || '')
+    .replace(/\s*\/[A-Z]{2,3}\/?\s*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const guess = findTickersInText(name, { max: 1 })[0] || (isValidSignalTicker(t) ? t : '');
+  const kr = guess ? getStockMeta(guess)?.nameKr : null;
+  const titled = name.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\b(Inc|Corp|Co|Ltd|Plc|Lp|Llc)\b\.?/g, (m) => m.replace(/^./, (c) => c.toUpperCase()));
+  return { label: kr || titled, ticker: guess || '' };
+}
+
+/** Track A: SEC EDGAR submissions API 에서 최근 13D/13G · Form 4 속보 수집 (+ 원문에서 대상 회사 확인) */
 export async function fetchSecRealTimeSignals(
   gurus = SIGNAL_GURUS,
-  { secClient, maxAgeDays = 45, perGuruLimit = 3, now = new Date(), logger = console } = {},
+  { secClient, maxAgeDays = 45, perGuruLimit = 3, now = new Date(), logger = console, readDocs = true } = {},
 ) {
   if (!secClient) throw new Error('secClient is required');
   const cutoffMs = now.getTime() - maxAgeDays * 86400 * 1000;
@@ -316,22 +281,30 @@ export async function fetchSecRealTimeSignals(
         if (!rule) continue;
         const filingDate = recent.filingDate?.[i];
         const acc = recent.accessionNumber?.[i];
-        const doc = recent.primaryDocument?.[i] || '';
+        const doc = String(recent.primaryDocument?.[i] || '');
         if (!filingDate || !acc) continue;
         const dt = new Date(`${filingDate}T12:00:00Z`);
         if (Number.isNaN(dt.getTime()) || dt.getTime() < cutoffMs) continue;
 
         const accNoDash = String(acc).replace(/-/g, '');
-        const cleanDoc = String(doc).replace(/^xsl[^/]+\//i, '');
-        const url = cleanDoc
-          ? `https://www.sec.gov/Archives/edgar/data/${intCik}/${accNoDash}/${cleanDoc}`
-          : `https://www.sec.gov/Archives/edgar/data/${intCik}/${accNoDash}/${acc}-index.htm`;
-        const formName = String(recent.form[i]).trim();
-        const isAmend = formName.endsWith('/A');
-        const formKr = rule.type === 'sec_13d'
-          ? (formName.includes('13G') ? `13G 대량 보유 공시${isAmend ? '(정정)' : ''}` : `13D 5%+ 지분 공시${isAmend ? '(정정)' : ''}`)
-          : `Form 4 내부자 거래 공시${isAmend ? '(정정)' : ''}`;
+        const base = `https://www.sec.gov/Archives/edgar/data/${intCik}/${accNoDash}`;
+        const rawDoc = doc.replace(/^xsl[^/]+\//i, '');
+        // 사람이 읽는 링크는 SEC 가 표로 보여 주는 xsl 버전, 기계가 읽는 건 원본 XML
+        const url = doc ? `${base}/${doc}` : `${base}/${acc}-index.htm`;
+        const rawDocUrl = rawDoc ? `${base}/${rawDoc}` : '';
 
+        let parties = null;
+        if (readDocs && rawDocUrl && /\.xml$/i.test(rawDocUrl) && typeof secClient.getText === 'function') {
+          try {
+            parties = parseSecFilingParties(await secClient.getText(rawDocUrl));
+          } catch (err) {
+            logger.warn?.(`[signals:sec] ${g.id} 원문 읽기 실패: ${err.message}`);
+          }
+        }
+        if (parties && !isGurusOwnFiling(parties, g)) continue; // 구루 회사가 '대상'일 뿐인 남의 공시
+
+        const formName = String(recent.form[i]).trim();
+        const issuer = parties?.issuerName ? secIssuerLabel(parties.issuerName, parties.issuerTicker) : null;
         results.push({
           id: `sec:${cik}:${acc}`,
           guruId: g.id,
@@ -341,11 +314,13 @@ export async function fetchSecRealTimeSignals(
           rawType: rule.type,
           form: formName,
           sourceName: `SEC EDGAR (${formName})`,
-          rawTitle: `${g.nameEn} filed SEC ${formName} (${formKr})`,
-          rawSummary: `${g.nameKr}(${g.firm})가 ${filingDate} 미국 SEC에 ${formName} 공시를 제출했습니다.`,
+          rawTitle: `${g.nameEn} filed SEC ${formName}${issuer ? ` on ${parties.issuerName}` : ''}`,
+          rawSummary: '',
+          issuerName: issuer?.label || '',
+          issuerTicker: issuer?.ticker || '',
           url,
           publishedAt: dt.toISOString(),
-          tickers: [],
+          tickers: issuer?.ticker && !(OWN_FIRM_TICKERS[g.id] || []).includes(issuer.ticker) ? [issuer.ticker] : [],
         });
         count += 1;
       }
@@ -395,10 +370,14 @@ export async function fetchGuruNewsSignals(
       await new Promise((r) => setTimeout(r, delayMs));
     }
     const q = `(${g.query}) (stock OR portfolio OR bet OR short OR interview OR CNBC)`;
-    const bingUrl = `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&mkt=en-US`;
-    let parsed = await fetchOneRss(bingUrl, parseBingNewsRss, `${g.id}:bing`);
+    const bingUrl = (query) => `https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss&mkt=en-US`;
+    let feed = 'bing';
+    let parsed = await fetchOneRss(bingUrl(q), parseBingNewsRss, `${g.id}:bing`);
+    // v18.2: 괄호·OR 이 겹친 긴 검색어는 Bing RSS 가 빈 결과를 주는 경우가 있어, 이름만으로 한 번 더 찾는다
+    if (!parsed.length) parsed = await fetchOneRss(bingUrl(g.query), parseBingNewsRss, `${g.id}:bing-simple`);
 
     if (!parsed.length) {
+      feed = 'google';
       const gq = `(${g.query}) (stock OR portfolio OR bet OR short OR stake OR interview OR CNBC OR tweet OR X OR letter OR memo)`;
       const googleUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(gq)}&hl=en-US&gl=US&ceid=US:en`;
       parsed = await fetchOneRss(googleUrl, parseGoogleNewsRss, `${g.id}:google`);
@@ -429,6 +408,7 @@ export async function fetchGuruNewsSignals(
         url: it.link,
         publishedAt: it.publishedAt,
         tickers: extractTickersFromText(`${it.title} ${snippet}`),
+        feed,
       });
       count += 1;
     }
@@ -459,37 +439,52 @@ function clipText(str, maxLen) {
   return `${s.slice(0, maxLen - 1).trim()}…`;
 }
 
+/**
+ * SEC 공시 시그널 (AI 를 거치지 않는 고정 문구): 누가 · 어느 회사 · 어떤 공시인지.
+ * 공시 메타데이터는 AI 가 더할 내용이 없고, 숫자·종목을 잘못 쓸 위험만 있다.
+ */
+export function buildSecSignal(raw, type = raw.rawType) {
+  const form = String(raw.form || '').toUpperCase();
+  const is13g = form.includes('13G');
+  const amend = form.endsWith('/A') ? ' 정정' : '';
+  const kind = type === 'sec_13d' ? (is13g ? `13G 대량보유${amend}` : `13D 5% 이상 지분${amend}`) : `Form 4 내부자 거래${amend}`;
+  const dateStr = String(raw.publishedAt || '').slice(0, 10);
+  const who = raw.firm ? `${raw.guruNameKr}(${raw.firm})` : raw.guruNameKr;
+  const issuer = raw.issuerName || '';
+  const titleKr = issuer ? `${raw.guruNameKr} · ${issuer} ${kind} 공시` : `${raw.guruNameKr} · SEC ${kind} 공시`;
+  const what =
+    type === 'sec_form4'
+      ? `${issuer ? `${issuer} ` : ''}주식 거래를 SEC에 신고(Form 4)했습니다.`
+      : `${issuer ? `${issuer} ` : ''}지분 ${is13g ? '대량보유' : '5% 이상 보유'} 공시(${raw.form})를 SEC에 제출했습니다.`;
+  const summaryKr = `${josa(who, '이', '가')} ${dateStr} ${what}${issuer ? '' : ' 대상 회사와 지분 변동은 원문에서 확인하세요.'}`;
+  return {
+    id: raw.id,
+    guruId: raw.guruId,
+    guruNameKr: raw.guruNameKr,
+    type,
+    stance: 'neutral',
+    titleKr: clipText(titleKr, 48),
+    summaryKr: clipText(summaryKr, 150),
+    tickers: Array.isArray(raw.tickers) ? raw.tickers.filter(isValidSignalTicker).slice(0, 4) : [],
+    ...(issuer ? { issuerName: issuer } : {}),
+    ...(raw.issuerTicker ? { issuerTicker: raw.issuerTicker } : {}),
+    sourceName: raw.sourceName,
+    url: raw.url,
+    publishedAt: raw.publishedAt,
+    aiSummarized: false,
+    tickersVerified: true,
+  };
+}
+
 /** Gemini 키 미설정·실패 시 규칙 기반 한국어 fallback */
 export function buildFallbackSignal(raw) {
   const isSec = raw.rawType === 'sec_13d' || raw.rawType === 'sec_form4';
-  const form = raw.form || '';
   const type = SIGNAL_TYPES.includes(raw.rawType) ? raw.rawType : inferNewsType(raw.rawTitle, raw.sourceName);
   const tickers = Array.isArray(raw.tickers) && raw.tickers.length
     ? raw.tickers.filter(isValidSignalTicker).slice(0, 4)
     : extractTickersFromText(raw.rawTitle);
 
-  if (isSec) {
-    const is13g = form.toUpperCase().includes('13G');
-    const isAmend = form.toUpperCase().endsWith('/A');
-    const dateStr = String(raw.publishedAt || '').slice(0, 10);
-    const kindKr = type === 'sec_13d'
-      ? (is13g ? `13G 대량 보유${isAmend ? ' 정정' : ''}` : `13D 5%+ 지분${isAmend ? ' 정정' : ''}`)
-      : `Form 4 내부자 거래${isAmend ? ' 정정' : ''}`;
-    return {
-      id: raw.id,
-      guruId: raw.guruId,
-      guruNameKr: raw.guruNameKr,
-      type,
-      stance: 'neutral',
-      titleKr: clipText(`${raw.guruNameKr} · SEC ${kindKr} 공시`, 45),
-      summaryKr: clipText(`${raw.guruNameKr}(${raw.firm})가 ${dateStr} SEC EDGAR에 ${form} 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.`, 140),
-      tickers,
-      sourceName: raw.sourceName,
-      url: raw.url,
-      publishedAt: raw.publishedAt,
-      aiSummarized: false,
-    };
-  }
+  if (isSec) return buildSecSignal(raw, type);
 
   const stance = inferStance(raw.rawTitle);
   const typeLabel = type === 'x_post' ? 'X 발언' : type === 'interview' ? '방송·인터뷰' : type === 'letter' ? '서한·메모' : '시장 소식';
@@ -506,6 +501,7 @@ export function buildFallbackSignal(raw) {
     url: raw.url,
     publishedAt: raw.publishedAt,
     aiSummarized: false,
+    tickersVerified: true,
   };
 }
 
@@ -528,7 +524,9 @@ function buildGeminiPrompt(batch) {
     '- `relevant`: true ONLY if genuinely about stock positions, short bets, portfolio moves, macro market outlook, shareholder letters/memos, SEC 13D/13G/Form 4 filings, or investing interviews/X posts. Set false for unrelated politics, celebrity gossip, sports, or generic clickbait listicles.',
     '- `titleKr`: concise original Korean headline (<= 42 chars). Do NOT copy English sentences verbatim.',
     '- `summaryKr`: 1-2 factual original Korean sentences (<= 130 chars). Neutral tone, NO investment advice, NO fabricated numbers not present in the input.',
-    '- `tickers`: up to 4 uppercase US stock tickers explicitly mentioned or clearly implied (e.g. ["NVDA","TSLA"]). Return [] if none.',
+    '- Money: convert units correctly ($5 billion = 50억 달러, $300 million = 3억 달러, $1.2 trillion = 1.2조 달러). If unsure, omit the amount.',
+    '- Use the investor name exactly as given in `guru` (Korean part).',
+    '- `tickers`: up to 4 uppercase US stock tickers of companies NAMED in the title/snippet (e.g. ["NVDA","TSLA"]). Do not guess unnamed companies. Return [] if none.',
     '- `stance`: "bullish" | "bearish" | "neutral".',
     '- `type`: "sec_13d" | "sec_form4" | "x_post" | "interview" | "letter" | "news". (Preserve sec_13d / sec_form4 for SEC filings.)',
     'Schema: [{"idx":0,"relevant":true,"titleKr":"...","summaryKr":"...","tickers":["NVDA"],"stance":"bullish","type":"interview"}]',
@@ -614,12 +612,14 @@ export async function summarizeSignalsWithGemini(
         continue;
       }
       const isSec = raw.rawType === 'sec_13d' || raw.rawType === 'sec_form4';
+      // v18.2: AI 가 붙인 티커는 원문 제목·스니펫·한국어 요약에 이름이 실제로 나올 때만 남긴다
+      const evidence = [raw.rawTitle, raw.rawSummary, ai.titleKr, ai.summaryKr];
       const tickers = [
         ...(Array.isArray(ai.tickers) ? ai.tickers : []),
         ...(Array.isArray(raw.tickers) ? raw.tickers : []),
       ]
         .map(normalizeTicker)
-        .filter((t, idx, arr) => isValidSignalTicker(t) && arr.indexOf(t) === idx)
+        .filter((t, idx, arr) => isValidSignalTicker(t) && arr.indexOf(t) === idx && tickerHasEvidence(t, evidence))
         .slice(0, 4);
 
       const type = isSec
@@ -629,7 +629,9 @@ export async function summarizeSignalsWithGemini(
           : raw.rawType;
       const stance = SIGNAL_STANCES.includes(ai.stance) ? ai.stance : 'neutral';
       const titleKr = clipText(ai.titleKr || buildFallbackSignal(raw).titleKr, 48);
-      const summaryKr = clipText(ai.summaryKr || buildFallbackSignal(raw).summaryKr, 150);
+      // 단위가 빠진 금액("5달러 규모")은 원문 billion/million 을 잘못 옮긴 것이라 지운다
+      const aiSummary = hasImplausibleAmount(ai.summaryKr) ? stripImplausibleAmount(ai.summaryKr) : ai.summaryKr;
+      const summaryKr = clipText(aiSummary || buildFallbackSignal(raw).summaryKr, 150);
 
       out.push({
         id: raw.id,
@@ -644,6 +646,7 @@ export async function summarizeSignalsWithGemini(
         url: raw.url,
         publishedAt: raw.publishedAt,
         aiSummarized: true,
+        tickersVerified: true,
       });
     }
   }
@@ -675,6 +678,8 @@ export function mergeSignals(existingSignals = [], incomingSignals = [], { maxAg
     .slice(0, maxItems);
 }
 
+const countBy = (list, key) => list.reduce((acc, x) => ({ ...acc, [key(x)]: (acc[key(x)] || 0) + 1 }), {});
+
 /** 전체 오케스트레이터: Track A(SEC) + Track B(RSS) + Track C(Gemini) + 병합 */
 export async function syncSignals({
   existingData = null,
@@ -697,16 +702,20 @@ export async function syncSignals({
     fetchGuruNewsSignals(gurus, { fetchImpl, maxAgeDays: 14, perGuruLimit: 2, delayMs, now, logger }),
   ]);
 
+  // v18.2: SEC 공시는 AI 없이 대상 회사가 들어간 고정 문구로 매번 다시 만든다 (원문에서 확인한 사실만)
+  const secSignals = secRaw.map((r) => buildSecSignal(r));
+  const isSecType = (s) => s && (s.type === 'sec_13d' || s.type === 'sec_form4');
+
   const combinedRaw = [...secRaw, ...newsRaw];
   const combinedIds = new Set(combinedRaw.map((r) => r.id));
 
   // 이미 AI 요약된 id 는 재호출 생략 (Gemini 할당량 절약)
-  const needsProcess = combinedRaw.filter((r) => !existingAiIds.has(r.id));
+  const needsProcess = newsRaw.filter((r) => !existingAiIds.has(r.id));
 
   // API 키가 있을 때는 기존 aiSummarized=false 항목도 백필 큐에 넣어 AI 요약/노이즈 필터 적용
   if (hasApiKey) {
     for (const s of existing) {
-      if (!s || !s.id || s.aiSummarized || combinedIds.has(s.id)) continue;
+      if (!s || !s.id || s.aiSummarized || combinedIds.has(s.id) || isSecType(s)) continue;
       const g = guruById.get(s.guruId) || SEC_BY_ID.get(s.guruId);
       needsProcess.push({
         id: s.id,
@@ -732,8 +741,12 @@ export async function syncSignals({
   });
 
   // API 키가 있을 때는 백필에서 relevant:false 로 탈락한 기존 non-AI 항목이 남지 않도록 AI 완료분만 유지
-  const baseExisting = hasApiKey ? existing.filter((s) => s && s.aiSummarized) : existing;
-  const merged = mergeSignals(baseExisting, processed, { maxAgeDays: 60, maxItems: 60, now });
+  let baseExisting = hasApiKey ? existing.filter((s) => s && (s.aiSummarized || isSecType(s))) : existing;
+  // SEC 를 이번에 읽어 왔으면 예전 SEC 항목(대상 회사 없는 문구)은 새 것으로 바꾼다. 못 읽었으면 그대로 둔다
+  if (secSignals.length) baseExisting = baseExisting.filter((s) => !isSecType(s));
+  // 예전에 저장된 뉴스 항목도 근거 없는 종목 태그·단위 빠진 금액을 정리한다
+  baseExisting = baseExisting.map((s) => (isSecType(s) ? s : sanitizeSignal(s)));
+  const merged = mergeSignals(baseExisting, [...secSignals, ...processed], { maxAgeDays: 60, maxItems: 60, now });
   const aiCount = merged.filter((s) => s.aiSummarized).length;
 
   return {
@@ -743,6 +756,7 @@ export async function syncSignals({
       secFetched: secRaw.length,
       newsFetched: newsRaw.length,
       processed: processed.length,
+      newsSources: countBy(newsRaw, (r) => r.feed || 'unknown'),
       total: merged.length,
       aiSummarized: aiCount,
     },
