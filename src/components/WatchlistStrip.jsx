@@ -152,7 +152,7 @@ export function WatchlistStrip({ data, prices = null }) {
                     <TickerBox ticker={ticker} size={36} />
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[13.5px] font-black text-zinc-900 truncate group-hover:underline">
+                        <span className="block min-w-0 text-[13.5px] font-black text-zinc-900 truncate group-hover:underline">
                           {title}
                         </span>
                         <span className="font-stat text-[11px] font-bold text-zinc-500 shrink-0">{ticker}</span>

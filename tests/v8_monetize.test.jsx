@@ -293,8 +293,9 @@ describe('애드센스 심사용 안내 페이지', () => {
     ]);
     const html = read('index.html');
     expect(html).toContain('<!-- SITE-VERIFICATION:START -->');
-    expect(html).toContain('google-site-verification');
+    expect(html).toContain('naver-site-verification');
     expect(html).toContain('google-adsense-account');
+    expect(html).not.toContain('ca-pub-0000000000000000');
     // 애드센스 사이트 연결: 메타태그와 코드가 표시 구간 안에 있고, ads.txt 와 같은 게시자 ID 다
     const block = html.split('<!-- SITE-VERIFICATION:START -->')[1].split('<!-- SITE-VERIFICATION:END -->')[0];
     expect(block).toContain('<meta name="google-adsense-account" content="ca-pub-7363278953620379" />');

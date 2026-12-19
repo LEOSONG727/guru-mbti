@@ -295,10 +295,14 @@ export function stockMeta(stock, gurusById = {}, { quarter = null } = {}) {
   const lead = holders.slice(0, 2).map(nameOf).join('·');
   const title = seoTitle(`${named} 주식 보유 거장 ${holders.length}곳${lead ? ` · ${lead}` : ''}`, q);
   const names = holders.slice(0, 4).map(nameOf).join('·');
-  const moves = [stock.newCount ? `신규 매수 ${stock.newCount}곳` : '', stock.addCount ? `비중 확대 ${stock.addCount}곳` : '', stock.reduceCount ? `축소 ${stock.reduceCount}곳` : '', stock.exitCount ? `전량 매도 ${stock.exitCount}곳` : '']
-    .filter(Boolean)
-    .join(', ');
-  const description = `${named} 주식을 가진 월가 거장·기관 ${holders.length}곳: ${names}${holders.length > 4 ? ' 등' : ''} (${q || '최근 분기'} SEC 13F 기준).${moves ? ` 이번 분기 ${moves}.` : ''}${stock.desc ? ` ${stock.desc}.` : ''}`;
+  const moveParts = [
+    stock.newCount ? `신규 ${stock.newCount}` : '',
+    stock.addCount ? `확대 ${stock.addCount}` : '',
+    stock.reduceCount ? `축소 ${stock.reduceCount}` : '',
+    stock.exitCount ? `청산 ${stock.exitCount}` : '',
+  ].filter(Boolean);
+  const moves = moveParts.length ? ` 이번 분기 변동(${moveParts.join('·')}).` : '';
+  const description = `${named} 현재 보유 ${holders.length}곳: ${names}${holders.length > 4 ? ' 등' : ''} (${q || '최근 분기'} SEC 13F).${moves}${stock.desc ? ` ${stock.desc}.` : ''}`;
   return { title, description: clip(description, 160), path: stockPath(stock.ticker), index: true };
 }
 

@@ -44,16 +44,42 @@ export function AdSlot({ placement, pageKey = '', config = AD_CONFIG, promo = PR
       const ins = document.createElement('ins');
       ins.className = 'adsbygoogle';
       ins.style.display = 'block';
+      ins.style.width = '100%';
       ins.setAttribute('data-ad-client', ad.client);
       ins.setAttribute('data-ad-slot', ad.slot);
       ins.setAttribute('data-ad-format', 'auto');
       ins.setAttribute('data-full-width-responsive', 'true');
       box.appendChild(ins);
-      try {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      } catch {
-        // 광고 차단기 등으로 실패해도 페이지는 그대로 둔다
+
+      let pushed = false;
+      const pushAd = () => {
+        if (pushed) return;
+        pushed = true;
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch {
+          // 광고 차단기 등으로 실패해도 페이지는 그대로 둔다
+        }
+      };
+
+      if (typeof IntersectionObserver === 'function') {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              observer.disconnect();
+              pushAd();
+            }
+          },
+          { rootMargin: '200px' },
+        );
+        observer.observe(box);
+        return () => {
+          observer.disconnect();
+          box.innerHTML = '';
+        };
       }
+      // jsdom 등 IntersectionObserver 미지원 환경 fallback
+      pushAd();
     }
     return () => {
       box.innerHTML = '';
@@ -67,10 +93,16 @@ export function AdSlot({ placement, pageKey = '', config = AD_CONFIG, promo = PR
     if (!p) return null;
     return <XPromo placement={placement} promo={p} />;
   }
+  const slotMinHeightCls = ad.provider === 'adfit' ? 'min-h-[100px]' : 'min-h-[250px] md:min-h-[120px]';
   return (
-    <aside className="arcade-card px-4 pt-2 pb-3 overflow-hidden" aria-label="광고" data-testid={`ad-slot-${placement}`} data-ad-provider={ad.provider}>
-      <div className="text-[10.5px] font-bold text-zinc-400 mb-1">광고</div>
-      <div ref={boxRef} className="flex justify-center min-h-[100px]" />
+    <aside
+      className="rounded-xl border border-zinc-300 bg-[#FBF8F1]/80 px-4 pt-2.5 pb-3.5 overflow-hidden"
+      aria-label="광고"
+      data-testid={`ad-slot-${placement}`}
+      data-ad-provider={ad.provider}
+    >
+      <div className="text-[11px] font-bold text-zinc-600 mb-1.5">광고</div>
+      <div ref={boxRef} className={`w-full block ${slotMinHeightCls}`} />
     </aside>
   );
 }

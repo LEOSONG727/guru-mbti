@@ -271,8 +271,8 @@ export function ArcadeReport({ result, data, children, onRestart }) {
                     <span className="font-arcade w-5 text-[13px] text-zinc-500">{i + 1}</span>
                     <TickerBox ticker={tickerText(s.ticker)} size={36} />
                     <span className="flex-1 min-w-0">
-                      <span className="flex items-center gap-1.5">
-                        <span className="text-[14px] font-extrabold text-zinc-900 truncate">{s.nameKr || s.companyName}</span>
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <span className="block min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{s.nameKr || s.companyName}</span>
                         <SectorBadge sector={s.sector} />
                       </span>
                       <span className="block text-[12px] font-semibold text-zinc-600 truncate">

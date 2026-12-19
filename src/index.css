@@ -1,5 +1,5 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
-@import url("https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -10,6 +10,8 @@
     @apply antialiased;
     color: #18181b;
     font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    word-break: keep-all;
+    overflow-wrap: break-word;
     /* v5 아케이드: 크림 화이트 + 은은한 1px 도트 그리드 */
     background-color: #f6f2e9;
     background-image: radial-gradient(#d9d1bf 1px, transparent 1px);
@@ -55,8 +57,9 @@
     outline-offset: 2px;
   }
   .font-arcade {
-    font-family: "Silkscreen", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    letter-spacing: 0.02em;
+    font-family: "Chakra Petch", "Pretendard", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: 0.04em;
   }
   .font-stat {
     font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;

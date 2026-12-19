@@ -349,9 +349,9 @@ function PortfolioHealthPanel({ data, picks, prices }) {
                       onClick={() => navigate('stock', [item.ticker])}
                       className="min-w-0 text-left group"
                     >
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[14px] font-black text-zinc-900 truncate group-hover:underline">{item.label}</span>
-                        <span className="font-stat text-[11px] font-bold text-zinc-500">{item.ticker}</span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="block min-w-0 text-[14px] font-black text-zinc-900 truncate group-hover:underline">{item.label}</span>
+                        <span className="font-stat text-[11px] font-bold text-zinc-500 shrink-0">{item.ticker}</span>
                       </div>
                       <div className="text-[11.5px] font-bold text-zinc-600 font-stat">
                         내 비중 {item.userWeight}% · {item.sector}
