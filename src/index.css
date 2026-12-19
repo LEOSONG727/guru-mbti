@@ -17,6 +17,9 @@
     background-image: radial-gradient(#d9d1bf 1px, transparent 1px);
     background-size: 18px 18px;
   }
+  p, li {
+    text-wrap: pretty;
+  }
 }
 
 /* ── v5 레트로 트레이딩 카드 / 아케이드 컴포넌트 ───────────────── */

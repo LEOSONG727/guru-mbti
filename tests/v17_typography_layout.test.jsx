@@ -14,6 +14,7 @@ import { RadarView } from '../src/components/RadarView.jsx';
 import { RankingView } from '../src/components/RankingView.jsx';
 import { mapGuruRow, mapHoldingRow } from '../src/lib/consensus.js';
 import { finalizeDataset } from '../src/lib/dataSource.js';
+import { splitKoreanClauses } from '../src/lib/krFormat.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -172,12 +173,76 @@ describe('v17 GuruDexCard — TOP 3 정렬 · 간결한 옵션 주석 · 시맨�
     expect(note.className).toContain('break-keep');
 
     const tabs = screen.getAllByRole('tab');
-    expect(tabs[0].className).toContain('items-baseline');
+    expect(tabs[0].className).toContain('items-center');
+    expect(tabs[0].className).not.toContain('items-baseline');
     expect(tabs[0].textContent).toContain('TOP 3');
     expect(tabs[0].textContent).toContain('매수');
 
     const openLink = screen.getByRole('link', { name: /카드 열기/ });
     expect(openLink.getAttribute('href')).toBe('/guru/warren-buffett');
+  });
+});
+
+describe('v17 한국어 절(clause) 줄바꿈 및 text-wrap: pretty', () => {
+  it('splitKoreanClauses 는 괄호 안 쉼표는 유지하고 괄호 밖 ", " 에서만 분리한다', () => {
+    expect(splitKoreanClauses('가장 크게 늘린 종목은 레나(LEN, +98.6%), 가장 크게 줄인 종목은 캐피탈원(COF, -61.7%)입니다.')).toEqual([
+      '가장 크게 늘린 종목은 레나(LEN, +98.6%),',
+      '가장 크게 줄인 종목은 캐피탈원(COF, -61.7%)입니다.',
+    ]);
+    expect(splitKoreanClauses('워런 버핏은 이번 분기 29개 종목(현물 3,042억 달러)을 보고했으며, 상위 5종목 집중도 68.5%를 유지했습니다.')).toEqual([
+      '워런 버핏은 이번 분기 29개 종목(현물 3,042억 달러)을 보고했으며,',
+      '상위 5종목 집중도 68.5%를 유지했습니다.',
+    ]);
+    expect(splitKoreanClauses('신규 편입은 1종목(벤딩 스푼스)이고, 전량 매도한 종목은 없습니다.')).toEqual([
+      '신규 편입은 1종목(벤딩 스푼스)이고,',
+      '전량 매도한 종목은 없습니다.',
+    ]);
+    expect(splitKoreanClauses('')).toEqual([]);
+  });
+
+  it('GuruDetailV4 3줄 요약은 절 단위 inline-block 으로 렌더하고 닫는 괄호+어미를 whitespace-nowrap 으로 묶는다', () => {
+    const data = finalizeDataset(
+      {
+        gurus: [
+          mapGuruRow({
+            id: 'warren-buffett',
+            name_en: 'Warren Buffett',
+            name_kr: '워런 버핏',
+            firm_name: 'Berkshire Hathaway',
+            category: 'guru',
+            mbti_type: 'FCVS',
+            portfolio_value_usd: 304200000000,
+            quarter: '2026-Q3',
+            period_of_report: '2026-09-30',
+            filing_date: '2026-11-16',
+          }),
+        ],
+        holdings: [
+          mapHoldingRow({ guru_id: 'warren-buffett', ticker: 'LEN', company_name: 'Lennar', weight: 30, value_usd: 90000000000, change_code: 'ADD', change_percent: 98.6, position_type: 'STOCK', quarter: '2026-Q3', period_of_report: '2026-09-30' }),
+          mapHoldingRow({ guru_id: 'warren-buffett', ticker: 'COF', company_name: 'Capital One', weight: 20, value_usd: 60000000000, change_code: 'REDUCE', change_percent: 61.7, position_type: 'STOCK', quarter: '2026-Q3', period_of_report: '2026-09-30' }),
+        ],
+        lastSyncedAt: '2026-12-15T00:00:00Z',
+      },
+      'live',
+    );
+    const { container } = render(<GuruDetailV4 data={data} guruId="warren-buffett" />);
+    const items = container.querySelectorAll('ol li');
+    expect(items.length).toBe(3);
+
+    const line2 = items[1];
+    expect(line2.textContent).toBe('2가장 크게 늘린 종목은 레나(LEN, +98.6%), 가장 크게 줄인 종목은 캐피탈원(COF, -61.7%)입니다.');
+    const clauses = line2.querySelectorAll('span.inline-block.max-w-full');
+    expect(clauses.length).toBe(2);
+    expect(clauses[0].textContent).toBe('가장 크게 늘린 종목은 레나(LEN, +98.6%),');
+    expect(clauses[1].textContent).toBe('가장 크게 줄인 종목은 캐피탈원(COF, -61.7%)입니다.');
+
+    const nowrapTail = Array.from(line2.querySelectorAll('span.whitespace-nowrap')).map((el) => el.textContent);
+    expect(nowrapTail).toContain('-61.7%)입니다.');
+  });
+
+  it('src/index.css 는 p, li 에 text-wrap: pretty 를 적용한다', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf8');
+    expect(css).toMatch(/p,\s*li\s*\{\s*text-wrap:\s*pretty;/);
   });
 });
 
