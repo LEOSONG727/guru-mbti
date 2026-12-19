@@ -270,8 +270,9 @@ function aboutStaticHtml(data) {
   ].join('');
 }
 
-function radarStaticHtml(data, { prices = null, stockPages = new Map() } = {}) {
+function radarStaticHtml(data, { prices = null, signals = null, stockPages = new Map() } = {}) {
   const ready = data?.status === 'ready' && data.gurus?.length > 0;
+  const liveSignals = Array.isArray(signals?.signals) ? signals.signals.slice(0, 5) : [];
   const discounts = ready && prices ? buildDiscountPicks(data, prices, { limit: 12 }) : [];
   const streak = ready ? buildStreakRadar(data, { limit: 10 }) : { accumulating: [], turnaroundSells: [] };
   const options = ready ? buildOptionRadar(data, { limit: 8 }) : { puts: [], calls: [], totalPuts: 0, totalCalls: 0, totalPutValueUsd: 0, totalCallValueUsd: 0 };
@@ -302,6 +303,11 @@ function radarStaticHtml(data, { prices = null, stockPages = new Map() } = {}) {
     options.puts.length || options.calls.length
       ? `<h2 style="font-size:18px">월가 풋·콜 옵션 포지션 요약</h2><p>집계된 현행 풋옵션 ${options.totalPuts}건(${esc(formatUsdKr(options.totalPutValueUsd))}), 콜옵션 ${options.totalCalls}건(${esc(formatUsdKr(options.totalCallValueUsd))}). 옵션 금액은 프리미엄이 아니라 기초자산의 명목가치이며, 풋옵션은 포트폴리오 방어(헤지) 목적일 수 있습니다.</p>${options.puts.length ? `<p>주요 풋옵션 기초자산: ${options.puts.slice(0, 5).map((p) => `${cell(p.ticker, p.nameKr, p.companyName)}(${p.guruCount}곳)`).join(', ')}</p>` : ''}${options.calls.length ? `<p>주요 콜옵션 기초자산: ${options.calls.slice(0, 5).map((c) => `${cell(c.ticker, c.nameKr, c.companyName)}(${c.guruCount}곳)`).join(', ')}</p>` : ''}`
       : `<h2 style="font-size:18px">풋·콜 옵션 레이더 읽는 법</h2><p>13F 공시에는 콜·풋 옵션의 행사가격과 만기 정보가 없으며 금액은 기초자산 명목가치로 기재됩니다. 따라서 13F ARCADE는 현물 주식 지표와 옵션 지표를 철저히 분리해 제공합니다.</p>`,
+    liveSignals.length
+      ? `<h2 style="font-size:18px">최근 구루 실시간 발언 · SEC 속보 TOP ${liveSignals.length}</h2><ul>${liveSignals
+          .map((sig) => `<li><strong>${esc(sig.guruNameKr || sig.guruId)}</strong> · ${esc(sig.titleKr)} (${esc(String(sig.publishedAt || '').slice(0, 10))}) — ${esc(sig.summaryKr || '')}</li>`)
+          .join('')}</ul>`
+      : '',
     `<h2 style="font-size:18px">데이터 해석 유의사항 및 면책 조항</h2>`,
     `<p>SEC 13F는 분기 말 스냅샷이 최대 45일 뒤 공개되는 지연 공시입니다. 거장 보고가는 실제 매수 평단가가 아니라 분기 말 종가 기준 평가 단가이므로 현재 주가와 차이가 날 수 있으며, 할인율 수치는 저평가나 매수 추천을 의미하지 않습니다. 자세한 공시 구조는 <a href="/guide">13F 공시 가이드</a>에서 확인하세요. 모든 투자 판단과 책임은 이용자 본인에게 있습니다.</p>`,
     `<p>함께 보기: <a href="/consensus">구루 컨센서스</a> · <a href="/ranking">13F 순위</a> · <a href="/themes">테마별 월가 픽</a> · <a href="/vs">구루 VS 대결</a></p>`,
@@ -406,7 +412,7 @@ function quizStaticHtml() {
   ].join('');
 }
 
-function staticBody(key, data, topStocks, { prices = null, stockPages = new Map() } = {}) {
+function staticBody(key, data, topStocks, { prices = null, signals = null, stockPages = new Map() } = {}) {
   const p = staticPageMeta(key, data) || STATIC_PAGES[key];
   let extra = '';
   if (key === 'gurus' && data.gurus.length) {
@@ -424,7 +430,7 @@ function staticBody(key, data, topStocks, { prices = null, stockPages = new Map(
   } else if (key === 'about') {
     extra = aboutStaticHtml(data);
   } else if (key === 'radar') {
-    extra = radarStaticHtml(data, { prices, stockPages });
+    extra = radarStaticHtml(data, { prices, signals, stockPages });
   } else if (key === 'ranking') {
     extra = rankingStaticHtml(data, { prices });
   } else if (key === 'feed') {
@@ -676,7 +682,7 @@ export const guruFile = (id) => `guru/${id}.html`;
  * @param template  빌드된 dist/index.html
  * @returns {{ files: Array<{file, html}>, urls: Array<{path, lastmod}> }}
  */
-export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, minHolders = STOCK_MIN_HOLDERS }) {
+export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, signals = null, minHolders = STOCK_MIN_HOLDERS }) {
   const files = [];
   const urls = [];
   const rssItems = [];
@@ -712,7 +718,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   for (const key of STATIC_PAGE_KEYS) {
     if (key === 'season') continue;
     const p = staticPageMeta(key, data);
-    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, stockPages: stockMap }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
   }
 
   {
@@ -787,6 +793,22 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
         description: radarDesc,
         date: radarDate,
         guid: `radar-briefing:${dateTag}`,
+        isStale: false,
+      });
+    }
+  }
+
+  // v18: 실시간 구루 발언·속보 상위 5건을 RSS 에 발행 (비수기 신선도 유지)
+  {
+    const liveList = Array.isArray(signals?.signals) ? signals.signals.slice(0, 5) : [];
+    for (const sig of liveList) {
+      if (!sig || !sig.id || !sig.titleKr) continue;
+      rssItems.push({
+        title: `[LIVE] ${sig.guruNameKr ? `${sig.guruNameKr} · ` : ''}${sig.titleKr}`,
+        path: sig.guruId ? guruPath(sig.guruId) : '/radar?tab=live',
+        description: sig.summaryKr || sig.titleKr,
+        date: sig.publishedAt || lastmod,
+        guid: `signal:${sig.id}`,
         isStale: false,
       });
     }

@@ -7,6 +7,7 @@ import { calculateType, TYPES } from "./data/mbtiData";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "./utils/supabase";
 import { useGuruDataset } from "./lib/dataSource";
 import { useMarketPrices } from "./lib/priceSource";
+import { useGuruSignals } from "./lib/signalSource";
 import { useRoute, navigate } from "./lib/router";
 import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
@@ -110,6 +111,7 @@ function App() {
   const route = useRoute();
   const data = useGuruDataset();
   const prices = useMarketPrices();
+  const signals = useGuruSignals();
   useDocumentMeta(route, data); // v10: 화면마다 제목·설명·대표 주소
   const [answers, setAnswers] = useState(null);
   const [resultCode, setResultCode] = useState(
@@ -224,13 +226,13 @@ function App() {
       page = <ConsensusView key={route.query.nps || "all"} data={data} theme={BRAND_THEME} savedMbti={resultCode} initialNps={route.query.nps || "all"} />;
       break;
     case "search":
-      page = <StockSearchView data={data} prices={prices} query={route.query.q || ""} />;
+      page = <StockSearchView data={data} prices={prices} signals={signals} query={route.query.q || ""} />;
       break;
     case "stock":
-      page = <StockSearchView data={data} prices={prices} ticker={route.params[0]} />;
+      page = <StockSearchView data={data} prices={prices} signals={signals} ticker={route.params[0]} />;
       break;
     case "radar":
-      page = <RadarView data={data} prices={prices} initialTab={route.query.tab || "discount"} />;
+      page = <RadarView data={data} prices={prices} signals={signals} initialTab={route.query.tab || "discount"} />;
       break;
     case "vs":
       page = <GuruVsView key={route.params[0] || "vs"} data={data} pair={route.params[0] || null} />;
@@ -269,7 +271,7 @@ function App() {
         route.params[1] === "stock" && route.params[2] ? (
           <StockHistoryView key={route.path} data={data} guruId={route.params[0]} ticker={route.params[2]} />
         ) : (
-          <GuruDetailV4 key={route.params[0]} data={data} guruId={route.params[0]} />
+          <GuruDetailV4 key={route.params[0]} data={data} guruId={route.params[0]} signals={signals} />
         );
       break;
     case "feed":
@@ -301,7 +303,7 @@ function App() {
       page = <UnsubscribePage token={route.query.t || ""} />;
       break;
     default:
-      page = <HomeView data={data} savedMbti={resultCode} prices={prices} />;
+      page = <HomeView data={data} savedMbti={resultCode} prices={prices} signals={signals} />;
   }
 
   return (

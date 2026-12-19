@@ -17,6 +17,7 @@ import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { AlertSignup } from './AlertSignup.jsx';
+import { SignalCard } from './SignalCard.jsx';
 
 const nameOf = (h) => getStockMeta(h.ticker)?.nameKr || h.companyName || h.ticker;
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
@@ -600,14 +601,44 @@ function TodayArcadeRadar({ data, prices }) {
   );
 }
 
+function LiveSignalStrip({ data, signals }) {
+  const list = Array.isArray(signals?.signals) ? signals.signals.slice(0, 3) : [];
+  if (!list.length) return null;
+  return (
+    <section className="arcade-card overflow-hidden" data-testid="home-live-signals">
+      <div className="bg-[#18181B] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0" aria-hidden="true" />
+          <span className="font-arcade text-[12px] text-[#FDE68A] shrink-0">LIVE SIGNAL</span>
+          <h2 className="text-[14.5px] md:text-[15.5px] font-black text-white break-keep">구루 실시간 발언 · SEC 속보</h2>
+        </div>
+        <a href="/radar?tab=live" className="font-arcade text-[10.5px] text-[#FDE68A] hover:underline shrink-0 whitespace-nowrap">
+          ALL LIVE →
+        </a>
+      </div>
+      <div className="p-4 md:p-5 bg-[#FBF8F1] space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {list.map((sig) => (
+            <SignalCard key={sig.id} signal={sig} data={data} compact />
+          ))}
+        </div>
+        <p className="text-[11px] font-semibold text-zinc-500 break-keep">
+          말(최근 발언·속보) vs 행동(최신 13F 보유) 비교 · 참고용 · 투자 권유 아님
+        </p>
+      </div>
+    </section>
+  );
+}
+
 // ── 홈 ────────────────────────────────────────────────────────
-export function HomeView({ data, savedMbti, prices = null }) {
+export function HomeView({ data, savedMbti, prices = null, signals = null }) {
   if (data.status !== 'ready') return <LoadingBlock />;
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-8 md:space-y-10">
       <HeroSearch data={data} />
       <WatchlistStrip data={data} prices={prices} />
       <TodayArcadeRadar data={data} prices={prices} />
+      <LiveSignalStrip data={data} signals={signals} />
       <LatestTimeline data={data} />
       <div className="flex justify-center">
         {data.isSec ? (

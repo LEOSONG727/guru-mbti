@@ -6,6 +6,8 @@ import { PortraitFrame } from './Portrait.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { WatchlistButton } from './WatchlistButton.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
+import { SignalSection } from './SignalCard.jsx';
+import { signalsForTicker } from '../lib/signalSource.js';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from './ui.jsx';
 import { LoadingBlock, DataStatusBanner, PageHeader } from './SharedViews.jsx';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
@@ -57,7 +59,7 @@ function resolvePriceSummary(ticker, data, prices) {
   return { currentPrice, avgReported: avgReported ? Math.round(avgReported * 100) / 100 : null, diffPct, r1y };
 }
 
-function StockDetail({ stock: s, data, prices = null }) {
+function StockDetail({ stock: s, data, prices = null, signals = null }) {
   const meta = getStockMeta(s.ticker);
   const normTicker = normalizeTicker(s.ticker);
   const holders = [...s.holders].sort((a, b) => b.weight - a.weight || (a.kind === 'sell') - (b.kind === 'sell'));
@@ -214,6 +216,15 @@ function StockDetail({ stock: s, data, prices = null }) {
         );
       })()}
 
+      {/* 구루들의 최근 발언 · 속보 */}
+      <SignalSection
+        title={`${stockTitle(s)} · 구루들의 최근 발언 · 속보`}
+        subtitle="이 종목이 언급된 최근 X · 방송 발언 및 SEC 공시와 해당 구루의 실제 13F 비중을 비교합니다."
+        signals={signalsForTicker(signals?.signals, s.ticker, 4)}
+        data={data}
+        testId="stock-live-signals"
+      />
+
       {/* 맥락형 크로스셀: 포함 테마 · 레이더 · 동일 섹터 종목 */}
       <section className="arcade-card overflow-hidden" data-testid="stock-cross-sell">
         <div className="arcade-subbar">
@@ -273,7 +284,7 @@ function StockDetail({ stock: s, data, prices = null }) {
   );
 }
 
-export function StockSearchView({ data, prices = null, query = '', ticker = null }) {
+export function StockSearchView({ data, prices = null, signals = null, query = '', ticker = null }) {
   const [input, setInput] = useState(query);
   useEffect(() => setInput(query), [query]);
 
@@ -333,7 +344,7 @@ export function StockSearchView({ data, prices = null, query = '', ticker = null
       </div>
 
       {selected ? (
-        <StockDetail stock={selected} data={data} prices={prices} />
+        <StockDetail stock={selected} data={data} prices={prices} signals={signals} />
       ) : ticker ? (
         <p className="text-center py-16 text-zinc-500 text-[14px]">“{ticker}” 종목을 찾을 수 없습니다.</p>
       ) : input ? (
