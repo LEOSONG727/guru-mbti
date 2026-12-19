@@ -8,11 +8,15 @@ import React from 'react';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import {
   SIGNAL_GURUS,
+  unwrapBingNewsUrl,
+  parseBingNewsRss,
   parseGoogleNewsRss,
   extractTickersFromText,
   fetchSecRealTimeSignals,
+  fetchGuruNewsSignals,
   summarizeSignalsWithGemini,
   mergeSignals,
+  syncSignals,
 } from '../scripts/lib/signals.js';
 import {
   loadGuruSignals,
@@ -176,6 +180,111 @@ describe('v18 신호 수집 파이프라인 (scripts/lib/signals.js)', () => {
     expect(items[0].title).toBe('Bill Ackman says Alphabet & AI look cheap');
     expect(items[0].sourceName).toBe('CNBC');
     expect(items[0].publishedAt).toBe('2026-12-18T14:00:00.000Z');
+  });
+
+  it('unwrapBingNewsUrl 과 parseBingNewsRss 는 원문 직링크와 요약을 추출한다', () => {
+    const wrapped = 'https://www.bing.com/news/apiclick.aspx?ref=FexRss&url=https%3A%2F%2Fseekingalpha.com%2Fnews%2F4683643-burry&mkt=en-US';
+    expect(unwrapBingNewsUrl(wrapped)).toBe('https://seekingalpha.com/news/4683643-burry');
+    expect(unwrapBingNewsUrl('https://www.cnbc.com/direct')).toBe('https://www.cnbc.com/direct');
+
+    const xml = `<?xml version="1.0"?><rss><channel><item>
+      <title>Michael Burry buys Nvidia calls</title>
+      <link>${wrapped.replace(/&/g, '&amp;')}</link>
+      <description>Burry closed puts on $NVDA and bought calls.</description>
+      <pubDate>Thu, 17 Dec 2026 04:18:00 GMT</pubDate>
+      <News:Source>Seeking Alpha</News:Source>
+    </item></channel></rss>`;
+    const items = parseBingNewsRss(xml);
+    expect(items).toHaveLength(1);
+    expect(items[0].link).toBe('https://seekingalpha.com/news/4683643-burry');
+    expect(items[0].sourceName).toBe('Seeking Alpha');
+    expect(items[0].description).toContain('$NVDA');
+  });
+
+  it('fetchGuruNewsSignals 는 Bing 우선, 실패 시 Google RSS fallback 한다', async () => {
+    const now = new Date('2026-12-19T00:00:00Z');
+    const calls = [];
+    const fetchMock = vi.fn(async (url) => {
+      calls.push(url);
+      if (url.includes('bing.com')) return { ok: false, status: 503 };
+      return {
+        ok: true,
+        text: async () => `<rss><channel><item>
+          <title>Bill Ackman discusses $GOOGL stake on CNBC - CNBC</title>
+          <link>https://news.google.com/rss/articles/ackman</link>
+          <pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate>
+          <source>CNBC</source>
+        </item></channel></rss>`,
+      };
+    });
+    const res = await fetchGuruNewsSignals([SIGNAL_GURUS[2]], { fetchImpl: fetchMock, delayMs: 0, now });
+    expect(calls[0]).toContain('bing.com/news/search');
+    expect(calls[1]).toContain('news.google.com/rss/search');
+    expect(res).toHaveLength(1);
+    expect(res[0].tickers).toContain('GOOGL');
+    expect(res[0].rawType).toBe('interview');
+  });
+
+  it('syncSignals 는 Gemini 키가 있으면 기존 aiSummarized=false 항목을 백필하고 irrelevant 는 제거한다', async () => {
+    const now = new Date('2026-12-19T00:00:00Z');
+    const existingData = {
+      version: 1,
+      signals: [
+        {
+          id: 'old-keep',
+          guruId: 'michael-burry',
+          guruNameKr: '마이클 버리',
+          type: 'news',
+          stance: 'neutral',
+          titleKr: 'Burry sees risk for Nvidia',
+          summaryKr: 'Burry warns about NVDA valuation.',
+          tickers: ['NVDA'],
+          sourceName: 'Yahoo',
+          url: 'https://finance.yahoo.com/1',
+          publishedAt: '2026-12-18T10:00:00.000Z',
+          aiSummarized: false,
+        },
+        {
+          id: 'old-drop',
+          guruId: 'warren-buffett',
+          guruNameKr: '워런 버핏',
+          type: 'news',
+          stance: 'neutral',
+          titleKr: 'Random clickbait listicle',
+          summaryKr: 'Unrelated generic article.',
+          tickers: [],
+          sourceName: 'Blog',
+          url: 'https://example.com/spam',
+          publishedAt: '2026-12-18T09:00:00.000Z',
+          aiSummarized: false,
+        },
+      ],
+    };
+    const fetchMock = vi.fn(async (url) => {
+      if (url.includes('generativelanguage.googleapis.com')) {
+        return {
+          ok: true,
+          json: async () => ({
+            candidates: [{
+              content: {
+                parts: [{
+                  text: JSON.stringify([
+                    { idx: 0, relevant: true, titleKr: '버리, 엔비디아 리스크 지적', summaryKr: '엔비디아 밸류에이션 리스크를 경고했습니다.', tickers: ['NVDA'], stance: 'bearish', type: 'news' },
+                    { idx: 1, relevant: false, titleKr: '제외', summaryKr: '제외', tickers: [], stance: 'neutral', type: 'news' },
+                  ]),
+                }],
+              },
+            }],
+          }),
+        };
+      }
+      if (url.includes('data.sec.gov')) return { ok: true, json: async () => ({ filings: { recent: { form: [] } } }) };
+      return { ok: false, status: 503 };
+    });
+
+    const out = await syncSignals({ existingData, gurus: [SIGNAL_GURUS[1]], apiKey: 'k', fetchImpl: fetchMock, delayMs: 0, now });
+    expect(out.signals).toHaveLength(1);
+    expect(out.signals[0]).toMatchObject({ id: 'old-keep', aiSummarized: true, titleKr: '버리, 엔비디아 리스크 지적', stance: 'bearish' });
   });
 
   it('extractTickersFromText 는 $TICKER · 거래소 표기 · 기업명을 추출하고 불용어를 제외한다', () => {
