@@ -156,7 +156,7 @@ export function ActionFeed({ data, style, action, pageSize = 30 }) {
               >
                 <span className="col-span-6 md:col-span-3 flex items-center gap-2 min-w-0">
                   <PortraitFrame guru={it.guru} size={28} />
-                  <span className="text-[13px] font-extrabold text-zinc-900 truncate">{it.guru.nameKr}</span>
+                  <span className="block min-w-0 text-[13px] font-extrabold text-zinc-900 truncate">{it.guru.nameKr}</span>
                 </span>
                 <span className="col-span-4 md:col-span-3 flex items-center gap-2 min-w-0">
                   <TickerBox ticker={tickerText(it.ticker)} size={30} />

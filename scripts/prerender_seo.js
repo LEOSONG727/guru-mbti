@@ -93,7 +93,13 @@ async function main() {
   }
 
   const profiles = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
-  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod });
+  let prices = null;
+  try {
+    prices = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'prices.json'), 'utf8'));
+  } catch {
+    /* 주가 스냅샷 없음 — 레이더·1Y 요약은 안내 텍스트로 폴백 */
+  }
+  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices });
 
   await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });

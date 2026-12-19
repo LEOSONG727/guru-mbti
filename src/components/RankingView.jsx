@@ -10,8 +10,9 @@ import { styleDef } from '../lib/filters.js';
 import { guruFamily } from '../lib/guruFamily.js';
 import { formatUsdKr, shortDateKr } from '../lib/krFormat.js';
 import { quarterLabelKr, periodQuarter } from '../lib/consensus.js';
-import { navigate } from '../lib/router.js';
+import { buildPath } from '../lib/router.js';
 import { BONUS_ART } from '../data/guruPortraits.js';
+import { AdSlot } from './AdSlot.jsx';
 
 const MEDAL = {
   1: { bg: '#FACC15', fg: '#18181B', label: 'GOLD' },
@@ -30,7 +31,7 @@ function RankBadge({ rank }) {
   return m ? (
     <span className="w-10 h-10 shrink-0 rounded-full border-2 border-[#18181B] flex flex-col items-center justify-center leading-none" style={{ background: m.bg, color: m.fg, boxShadow: '2px 2px 0 #18181B' }} aria-label={`${rank}위 ${m.label} 메달`}>
       <span className="font-stat text-[15px] font-black">{rank}</span>
-      <span className="font-arcade text-[6.5px]">{m.label}</span>
+      <span className="font-arcade text-[8px] tracking-wider">{m.label}</span>
     </span>
   ) : (
     <span className="w-10 h-10 shrink-0 flex items-center justify-center font-stat text-[15px] font-black text-zinc-600">{rank}</span>
@@ -103,22 +104,9 @@ function Metric({ tab, row, amount }) {
     case 'latest':
     default:
       return (
-        <span className="flex items-center gap-2 text-right">
-          <span>
-            <span className="block font-stat text-[13.5px] font-black text-zinc-900">{shortDateKr(g.filingDate)} 제출</span>
-            <span className="block text-[11.5px] font-bold text-zinc-600">{quarterLabelKr(periodQuarter(g.periodOfReport))} 기준</span>
-          </span>
-          {g.filingUrl && (
-            <a
-              href={g.filingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="arcade-btn hidden sm:inline-flex h-8 px-2.5 bg-[#FDE68A] text-zinc-900 text-[11.5px] whitespace-nowrap"
-            >
-              SEC 원문 ↗
-            </a>
-          )}
+        <span className="text-right shrink-0">
+          <span className="block font-stat text-[13.5px] font-black text-zinc-900">{shortDateKr(g.filingDate)} 제출</span>
+          <span className="block text-[11.5px] font-bold text-zinc-600">{quarterLabelKr(periodQuarter(g.periodOfReport))} 기준</span>
         </span>
       );
   }
@@ -251,23 +239,37 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
         )}
         <ol>
           {rows.map((r) => (
-            <li key={r.guru.id} className="border-b border-dashed border-zinc-300 last:border-0">
-              <button onClick={() => navigate('guru', [r.guru.id])} className="group w-full flex items-center gap-3 px-3 md:px-5 py-3 text-left hover:bg-[#FBF3E4]" data-testid="ranking-row">
+            <li key={r.guru.id} className="border-b border-dashed border-zinc-300 last:border-0 flex items-center hover:bg-[#FBF3E4]">
+              <a href={buildPath('guru', [r.guru.id])} className="group flex-1 min-w-0 flex items-center gap-3 px-3 md:px-5 py-3 text-left" data-testid="ranking-row">
                 <RankBadge rank={r.rank} />
                 <PortraitFrame guru={r.guru} size={44} />
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[14.5px] font-extrabold text-zinc-900 truncate">{r.guru.nameKr}</span>
+                    <span className="block min-w-0 text-[14.5px] font-extrabold text-zinc-900 truncate">{r.guru.nameKr}</span>
                     {tab === 'return1y' && r.guru.isStale && <StaleBadge period={r.guru.periodOfReport} />}
                   </span>
                   <span className="block text-[11.5px] text-zinc-600 truncate">{r.guru.firmName}</span>
                 </span>
                 <Metric tab={tab} row={r} amount={amount} />
-              </button>
+              </a>
+              {tab === 'latest' && r.guru.filingUrl && (
+                <a
+                  href={r.guru.filingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="arcade-btn hidden sm:inline-flex shrink-0 mr-4 h-8 px-2.5 bg-[#FDE68A] text-zinc-900 text-[11.5px] whitespace-nowrap"
+                >
+                  SEC 원문 ↗
+                </a>
+              )}
             </li>
           ))}
         </ol>
       </section>
+
+      <div className="mt-6">
+        <AdSlot placement="ranking" pageKey={tab} />
+      </div>
     </div>
   );
 }

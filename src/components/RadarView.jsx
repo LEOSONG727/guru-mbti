@@ -8,7 +8,8 @@ import { LoadingBlock, DataStatusBanner } from './SharedViews.jsx';
 import { buildDiscountPicks, buildOptionRadar, buildSectorMoneyMove, buildStreakRadar } from '../lib/radar.js';
 import { formatUsdKr, shortDateKr } from '../lib/krFormat.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
-import { navigate } from '../lib/router.js';
+import { buildPath, navigate } from '../lib/router.js';
+import { AdSlot } from './AdSlot.jsx';
 
 const RADAR_TABS = [
   { key: 'discount', en: 'DISCOUNT', label: '거장보다 싼 주식' },
@@ -100,33 +101,32 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
       ) : (
         <div className="divide-y divide-dashed divide-zinc-300">
           {picks.map((item, idx) => (
-            <button
+            <a
               key={item.ticker}
-              type="button"
-              onClick={() => navigate('stock', [item.ticker])}
+              href={buildPath('stock', [item.ticker])}
               className="w-full text-left px-4 md:px-5 py-3.5 hover:bg-[#FBF3E4] flex flex-col md:flex-row md:items-center gap-3"
               data-testid="discount-pick-row"
             >
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <span className="w-6 text-center font-stat text-[13px] font-black text-zinc-500">{idx + 1}</span>
+                <span className="w-6 text-center font-stat text-[13px] font-black text-zinc-500 shrink-0">{idx + 1}</span>
                 <TickerBox ticker={item.ticker} size={40} />
                 <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[14.5px] font-extrabold text-zinc-900 truncate">{stockTitle(item)}</span>
-                    <span className="font-stat text-[11.5px] font-bold text-zinc-500">{item.ticker}</span>
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="block min-w-0 text-[14.5px] font-extrabold text-zinc-900 truncate">{stockTitle(item)}</span>
+                    <span className="font-stat text-[11.5px] font-bold text-zinc-500 shrink-0">{item.ticker}</span>
                     <SectorBadge sector={item.sector} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-zinc-600">
+                  <div className="text-[11.5px] text-zinc-600 truncate">
                     <span>
                       보유 <b className="font-stat text-zinc-900">{item.holderCount}</b>명
                     </span>
                     {item.buyCount > 0 && (
                       <span className="text-[#E11D48] font-bold">
-                        · 이번 분기 매수 <span className="font-stat">{item.buyCount}</span>명
+                        {' '}· 이번 분기 매수 <span className="font-stat">{item.buyCount}</span>명
                       </span>
                     )}
-                    <span className="text-zinc-500 truncate">
-                      · {item.gurus.slice(0, 3).map((g) => `${g.nameKr}(${formatUsdPrice(g.reportedPrice)})`).join(', ')}
+                    <span className="text-zinc-500">
+                      {' '}· {item.gurus.slice(0, 3).map((g) => `${g.nameKr}(${formatUsdPrice(g.reportedPrice)})`).join(', ')}
                       {item.gurus.length > 3 ? ` 외 ${item.gurus.length - 3}` : ''}
                     </span>
                   </div>
@@ -146,7 +146,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
                   {signedPct(item.discountPct, 1)} 할인
                 </span>
               </div>
-            </button>
+            </a>
           ))}
         </div>
       )}
@@ -178,16 +178,15 @@ function StreakTab({ streakData }) {
         ) : (
           <div className="divide-y divide-dashed divide-zinc-300">
             {accumulating.map((item) => (
-              <button
+              <a
                 key={item.ticker}
-                type="button"
-                onClick={() => navigate('stock', [item.ticker])}
+                href={buildPath('stock', [item.ticker])}
                 className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF3E4] flex items-center gap-3"
               >
                 <TickerBox ticker={item.ticker} size={38} />
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(item)}</span>
+                    <span className="block min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(item)}</span>
                     <SectorBadge sector={item.sector} />
                   </div>
                   <div className="text-[11.5px] text-zinc-600 truncate">
@@ -204,7 +203,7 @@ function StreakTab({ streakData }) {
                   </span>
                   <div className="font-stat text-[11px] font-bold text-zinc-600">{item.guruCount}명 동시 매집</div>
                 </div>
-              </button>
+              </a>
             ))}
           </div>
         )}
@@ -226,17 +225,16 @@ function StreakTab({ streakData }) {
         ) : (
           <div className="divide-y divide-dashed divide-zinc-300">
             {turnaroundSells.map((item) => (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => navigate('guru', [item.guruId, 'stock', item.ticker])}
+                href={buildPath('guru', [item.guruId, 'stock', item.ticker])}
                 className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF3E4] flex items-center gap-3"
               >
                 <TickerBox ticker={item.ticker} size={38} />
                 <div className="flex-1 min-w-0 space-y-0.5">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="text-[14px] font-extrabold text-zinc-900 truncate">{item.nameKr}</span>
-                    <span className="text-[12px] font-bold text-zinc-500 truncate">→ {stockTitle(item)}</span>
+                    <span className="text-[14px] font-extrabold text-zinc-900 truncate shrink-0 max-w-[45%]">{item.nameKr}</span>
+                    <span className="block flex-1 min-w-0 text-[12px] font-bold text-zinc-500 truncate">→ {stockTitle(item)}</span>
                   </div>
                   <div className="font-stat text-[11.5px] text-zinc-600">
                     {item.holdingQuarters}분기 보유{item.prevValueUsd > 0 ? ` · 직전 ${formatUsdKr(item.prevValueUsd)}` : ''}
@@ -245,7 +243,7 @@ function StreakTab({ streakData }) {
                 <div className="shrink-0 text-right">
                   <ActivityBadge kind={item.kind} pct={item.pct} />
                 </div>
-              </button>
+              </a>
             ))}
           </div>
         )}
@@ -282,17 +280,16 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
       ) : (
         <div className="divide-y divide-dashed divide-zinc-300">
           {items.map((item) => (
-            <button
+            <a
               key={`${type}-${item.ticker}`}
-              type="button"
-              onClick={() => navigate('stock', [item.ticker])}
+              href={buildPath('stock', [item.ticker])}
               className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF3E4] flex items-center gap-3"
             >
               <TickerBox ticker={item.ticker} size={38} />
               <div className="flex-1 min-w-0 space-y-0.5">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(item)}</span>
-                  <span className="font-stat text-[11px] font-bold text-zinc-500">{item.ticker}</span>
+                  <span className="block min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(item)}</span>
+                  <span className="font-stat text-[11px] font-bold text-zinc-500 shrink-0">{item.ticker}</span>
                 </div>
                 <div className="text-[11.5px] text-zinc-600 truncate">
                   {item.gurus
@@ -306,7 +303,7 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
                 <div className={`font-stat text-[13.5px] font-black ${isPut ? 'text-[#0369A1]' : 'text-[#E11D48]'}`}>{item.guruCount}곳</div>
                 <div className="font-stat text-[11px] font-bold text-zinc-600">{item.totalValueUsd > 0 ? formatUsdKr(item.totalValueUsd) : '-'}</div>
               </div>
-            </button>
+            </a>
           ))}
         </div>
       )}
@@ -431,26 +428,24 @@ function SectorTab({ sectors }) {
                 {(s.topBought.length > 0 || s.topSold.length > 0) && (
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     {s.topBought.map((t) => (
-                      <button
+                      <a
                         key={`b-${t.ticker}`}
-                        type="button"
-                        onClick={() => navigate('stock', [t.ticker])}
+                        href={buildPath('stock', [t.ticker])}
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E11D48] bg-[#FFF1F2] text-[#E11D48] text-[11px] font-bold hover:brightness-95"
                       >
                         <span className="font-stat">▲ {t.ticker}</span>
                         <span className="font-stat">({t.buyCount})</span>
-                      </button>
+                      </a>
                     ))}
                     {s.topSold.map((t) => (
-                      <button
+                      <a
                         key={`s-${t.ticker}`}
-                        type="button"
-                        onClick={() => navigate('stock', [t.ticker])}
+                        href={buildPath('stock', [t.ticker])}
                         className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#0369A1] bg-[#F0F9FF] text-[#0369A1] text-[11px] font-bold hover:brightness-95"
                       >
                         <span className="font-stat">▼ {t.ticker}</span>
                         <span className="font-stat">({t.sellCount})</span>
-                      </button>
+                      </a>
                     ))}
                   </div>
                 )}
@@ -586,6 +581,10 @@ export function RadarView({ data, prices = null, initialTab = 'discount' }) {
       {tab === 'streak' && <StreakTab streakData={streakData} />}
       {tab === 'options' && <OptionsTab optionData={optionData} />}
       {tab === 'sector' && <SectorTab sectors={sectorData} />}
+
+      <div className="my-6">
+        <AdSlot placement="radar" pageKey={tab} />
+      </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <button type="button" onClick={() => navigate('ranking', [], { tab: 'return1y' })} className="arcade-btn h-9 px-3.5 bg-[#FDE68A] text-zinc-900 text-[12.5px]">

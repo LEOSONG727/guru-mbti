@@ -18,10 +18,10 @@ const payload = JSON.parse(read('tests/fixtures/seo/snapshot.json'));
 const template = read('index.html');
 const titleOf = (html) => html.match(/<title>([\s\S]*?)<\/title>/)[1];
 
-function build(mutate) {
+function build(mutate, opts = {}) {
   const { data, lastmod } = datasetFromPayload(payload);
   if (mutate) mutate(data);
-  const out = buildSeoPages(data, template, { siteUrl: SITE, lastmod });
+  const out = buildSeoPages(data, template, { siteUrl: SITE, lastmod, ...opts });
   return { data, lastmod, ...out, byFile: Object.fromEntries(out.files.map((f) => [f.file, f.html])) };
 }
 
@@ -64,7 +64,7 @@ describe('빌드 결과', () => {
     expect(byFile['guru/nps.html']).toContain('<h1 style="font-size:26px">국민연금 미국주식 포트폴리오');
   });
   it('종목 페이지 제목·본문', () => {
-    const { byFile } = build();
+    const { byFile } = build(null, { minHolders: 3 });
     expect(titleOf(byFile['stock/AAPL.html'])).toBe('애플(AAPL) 주식 보유 거장 4곳 · 워런 버핏·국민연금 (2026년 3분기 13F) | 13F ARCADE');
     expect(byFile['stock/AAPL.html']).toContain('<h1 style="font-size:26px">애플 (AAPL) 주식 보유 거장 4곳</h1>');
   });

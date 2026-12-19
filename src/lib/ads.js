@@ -11,12 +11,26 @@ export const AD_CONFIG = {
   adfit: {
     guru: '', // 구루 상세 하단 (예: 'DAN-abc123XYZ')
     stock: '', // 종목 상세 하단
+    guide: '', // 13F 가이드 본문 섹션 사이
+    'korea-funds': '', // 국민연금·KIC 페이지
+    theme: '', // 테마별 월가 픽
+    vs: '', // 구루 VS 구루
+    consensus: '', // 거장 컨센서스
+    ranking: '', // 구루 랭킹
+    radar: '', // 주간 레이더
   },
   adsense: {
     client: '', // 'ca-pub-0000000000000000'
     slots: {
       guru: '', // 광고단위 슬롯 번호 (숫자 10자리 안팎)
       stock: '',
+      guide: '',
+      'korea-funds': '',
+      theme: '',
+      vs: '',
+      consensus: '',
+      ranking: '',
+      radar: '',
     },
   },
 };
@@ -30,7 +44,7 @@ export const PROMO_CONFIG = {
   },
 };
 
-export const AD_PLACEMENTS = ['guru', 'stock'];
+export const AD_PLACEMENTS = ['guru', 'stock', 'guide', 'korea-funds', 'theme', 'vs', 'consensus', 'ranking', 'radar'];
 
 export const ADFIT_SCRIPT_SRC = 'https://t1.daumcdn.net/kas/static/ba.min.js';
 export const ADSENSE_SCRIPT_BASE = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';

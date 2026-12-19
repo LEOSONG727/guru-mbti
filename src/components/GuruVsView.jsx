@@ -5,12 +5,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityBadge, Icon, MbtiBadge, SectorBadge, TickerBox } from './ui.jsx';
 import { PortraitFrame } from './Portrait.jsx';
 import { LoadingBlock } from './SharedViews.jsx';
+import { AdSlot } from './AdSlot.jsx';
 import { POPULAR_MATCHUPS, buildVsSlug, compareGurus, parseVsPair } from '../lib/guruVs.js';
 import { guruClassTitle, guruFamily } from '../lib/guruFamily.js';
 import { formatUsdKr } from '../lib/krFormat.js';
 import { quarterLabelKr, periodQuarter } from '../lib/consensus.js';
 import { navigate } from '../lib/router.js';
-import { SITE_URL } from '../lib/site.js';
+import { buildShareUrl, copyShareText, openXShare, shareNative } from '../lib/share.js';
 
 const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const guruLabel = (g) => g?.nameKr || g?.nameEn || g?.id || '';
@@ -172,29 +173,43 @@ export function GuruVsView({ data, pair = null }) {
     navigate('vs', [nextSlug]);
   }
 
-  function buildShareUrl(source) {
-    const qs = new URLSearchParams({
-      utm_source: source,
-      utm_medium: 'share',
-      utm_campaign: 'guru_vs',
-      utm_content: slug,
+  function makeVsShareUrl(source) {
+    return buildShareUrl(`/vs/${slug}`, {
+      source,
+      medium: 'share',
+      campaign: 'guru_vs',
+      content: slug,
     });
-    return `${SITE_URL}/vs/${slug}?${qs.toString()}`;
+  }
+
+  async function handleShareNative() {
+    const url = makeVsShareUrl('native');
+    const text = `${guruLabel(guruA)} vs ${guruLabel(guruB)} — 포트폴리오 겹침 ${overlapPct}%! ${verdict}`;
+    const ok = await shareNative({
+      title: `${guruLabel(guruA)} vs ${guruLabel(guruB)} | 13F ARCADE`,
+      text,
+      url,
+    });
+    if (!ok) {
+      const didCopy = await copyShareText(`${text}\n${url}`);
+      if (didCopy) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    }
   }
 
   function handleShareX() {
     const text = `${guruLabel(guruA)} vs ${guruLabel(guruB)} — 포트폴리오 겹침 ${overlapPct}%!\n${verdict}\n#13F #미국주식`;
-    const url = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(buildShareUrl('x'))}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openXShare({ text, url: makeVsShareUrl('x') });
   }
 
   async function handleCopyLink() {
-    const url = buildShareUrl('copy_link');
-    try {
-      await navigator.clipboard?.writeText(url);
+    const ok = await copyShareText(makeVsShareUrl('copy_link'));
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
-    } catch {
+    } else {
       setCopied(false);
     }
   }
@@ -313,6 +328,9 @@ export function GuruVsView({ data, pair = null }) {
               {verdict}
             </p>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onClick={handleShareNative} className="arcade-btn h-9 px-3.5 bg-[#FDE68A] text-zinc-900 text-[12.5px]" data-testid="vs-share-native">
+                <Icon name="share-2" size={14} /> 공유하기
+              </button>
               <button type="button" onClick={handleShareX} className="arcade-btn h-9 px-3.5 bg-[#18181B] text-white text-[12.5px]" data-testid="vs-share-x">
                 <XGlyph /> X 공유
               </button>
@@ -394,9 +412,12 @@ export function GuruVsView({ data, pair = null }) {
           <ul className="divide-y divide-dashed divide-zinc-300">
             {conflicts.map((c) => (
               <li key={c.ticker}>
-                <button
-                  type="button"
-                  onClick={() => navigate('stock', [c.ticker])}
+                <a
+                  href={`/stock/${c.ticker}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('stock', [c.ticker]);
+                  }}
                   className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF8F1] flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -422,7 +443,7 @@ export function GuruVsView({ data, pair = null }) {
                       <ActivityBadge kind={c.kindB} pct={c.pctB} />
                     </span>
                   </div>
-                </button>
+                </a>
               </li>
             ))}
           </ul>
@@ -446,9 +467,12 @@ export function GuruVsView({ data, pair = null }) {
           <ul className="divide-y divide-dashed divide-zinc-300">
             {shared.slice(0, 12).map((s) => (
               <li key={s.ticker}>
-                <button
-                  type="button"
-                  onClick={() => navigate('stock', [s.ticker])}
+                <a
+                  href={`/stock/${s.ticker}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('stock', [s.ticker]);
+                  }}
                   className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF8F1] flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -474,7 +498,7 @@ export function GuruVsView({ data, pair = null }) {
                       <div className="text-[13px] font-black text-zinc-900">{pct(s.weightB)}</div>
                     </div>
                   </div>
-                </button>
+                </a>
               </li>
             ))}
           </ul>
@@ -494,7 +518,14 @@ export function GuruVsView({ data, pair = null }) {
             <ul className="divide-y divide-dashed divide-zinc-300">
               {onlyA.map((item) => (
                 <li key={item.ticker}>
-                  <button type="button" onClick={() => navigate('stock', [item.ticker])} className="w-full text-left px-4 py-2.5 hover:bg-[#FFF1F2] flex items-center justify-between gap-2">
+                  <a
+                    href={`/stock/${item.ticker}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate('stock', [item.ticker]);
+                    }}
+                    className="w-full text-left px-4 py-2.5 hover:bg-[#FFF1F2] flex items-center justify-between gap-2"
+                  >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <TickerBox ticker={item.ticker} size={32} />
                       <span className="min-w-0">
@@ -506,7 +537,7 @@ export function GuruVsView({ data, pair = null }) {
                       <ActivityBadge kind={item.kind} pct={item.pct} />
                       <span className="font-stat text-[13.5px] font-black text-zinc-900 w-14 text-right">{pct(item.weight)}</span>
                     </span>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -524,7 +555,14 @@ export function GuruVsView({ data, pair = null }) {
             <ul className="divide-y divide-dashed divide-zinc-300">
               {onlyB.map((item) => (
                 <li key={item.ticker}>
-                  <button type="button" onClick={() => navigate('stock', [item.ticker])} className="w-full text-left px-4 py-2.5 hover:bg-[#F0F9FF] flex items-center justify-between gap-2">
+                  <a
+                    href={`/stock/${item.ticker}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate('stock', [item.ticker]);
+                    }}
+                    className="w-full text-left px-4 py-2.5 hover:bg-[#F0F9FF] flex items-center justify-between gap-2"
+                  >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <TickerBox ticker={item.ticker} size={32} />
                       <span className="min-w-0">
@@ -536,13 +574,17 @@ export function GuruVsView({ data, pair = null }) {
                       <ActivityBadge kind={item.kind} pct={item.pct} />
                       <span className="font-stat text-[13.5px] font-black text-zinc-900 w-14 text-right">{pct(item.weight)}</span>
                     </span>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
           )}
         </div>
       </section>
+
+      <div className="my-6">
+        <AdSlot placement="vs" pageKey={slug} />
+      </div>
 
       <p className="text-[11.5px] font-semibold text-zinc-500 text-center break-keep">
         ※ SEC 13F 공시 기준(현물 보유 비중 합산). 동일 기업 다중 클래스(예: GOOG·GOOGL, BRK.A·BRK.B)는 합산 비교하며 투자 권유가 아닙니다.

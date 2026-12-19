@@ -111,7 +111,7 @@ describe('상위 5종목 집중도 라벨 · 툴팁', () => {
     const [buyTab, sellTab] = within(card).getAllByRole('tab');
     expect(buyTab.textContent).toMatch(/매수\s*4$/);
     expect(sellTab.textContent).toMatch(/매도\s*5$/);
-    expect(screen.getByTestId('option-note').textContent).toContain('옵션(콜·풋) 거래 4건');
+    expect(screen.getByTestId('option-note').textContent).toContain('옵션(콜·풋) 4건 별도 집계');
   });
 });
 

@@ -461,10 +461,10 @@ export function ReportScreen({ result, onRestart }) {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {groupStats.sectorMix.map((sec) => (
-              <div key={sec.name} className="flex items-center gap-2 text-[12.5px]">
+              <div key={sec.name} className="flex items-center gap-2 text-[12.5px] min-w-0">
                 <span className="w-2.5 h-2.5 shrink-0 border border-[#18181B]" style={{ background: sectorColor(sec.name) }} />
-                <span className="text-zinc-700 truncate">{sec.name}</span>
-                <span className="ml-auto font-stat font-bold text-zinc-900">{sec.value}%</span>
+                <span className="block min-w-0 text-zinc-700 truncate">{sec.name}</span>
+                <span className="ml-auto font-stat font-bold text-zinc-900 shrink-0">{sec.value}%</span>
               </div>
             ))}
           </div>
@@ -536,7 +536,7 @@ export function AboutScreen({ onStart }) {
           <p className="text-[15.5px] font-bold text-zinc-800 leading-relaxed max-w-[680px] mx-auto break-keep">
             "투자는 똑똑한 사람보다는 감정을 잘 통제하는 사람이 이기는 게임이다. 시장의 변동성에 흔들리지 않는 대가들의 발자취가 가장 확실한 나침반입니다."
           </p>
-          <div className="font-arcade text-[11px] text-zinc-600">— 13F ARCADE 리서치 센터</div>
+          <div className="text-[12px] font-bold text-zinc-600">— <span className="font-arcade text-[11px] tracking-wider">13F ARCADE</span> 리서치 센터</div>
         </div>
       </div>
 
@@ -594,7 +594,7 @@ export function StylesScreen() {
               </div>
 
               <div className="px-4 py-3 border-t-2 border-[#18181B] bg-[#FBF8F1] space-y-1">
-                <span className="font-arcade text-[9.5px] text-zinc-500 uppercase tracking-wide block">소속 대표 거장</span>
+                <span className="text-[10.5px] font-extrabold text-zinc-500 tracking-wide block">소속 대표 거장</span>
                 {gurus.length > 0 ? (
                   <button type="button" onClick={() => navigate("gurus", [], { mbti: code })} className="text-left text-[12px] font-extrabold text-zinc-800 hover:text-zinc-900 hover:underline">
                     {gurus.slice(0, 6).map((g) => g.nameKr).join(", ")}{gurus.length > 6 ? ` 외 ${gurus.length - 6}명` : ""} →

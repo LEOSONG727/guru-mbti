@@ -7,10 +7,28 @@ import { LoadingBlock } from './SharedViews.jsx';
 import { buildQuizRound, quizGrade } from '../lib/arcadeQuiz.js';
 import { quarterLabelKr } from '../lib/consensus.js';
 import { navigate } from '../lib/router.js';
-import { SITE_URL } from '../lib/site.js';
+import { buildShareUrl, copyShareText, openXShare, shareNative } from '../lib/share.js';
+import { AlertSignup } from './AlertSignup.jsx';
 
 const CHOICE_KEYS = ['A', 'B', 'C', 'D'];
 const ROUND_SECONDS = 30;
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/** 한국 표준시(KST) 기준 YYYYMMDD 정수 일일 시드 */
+// eslint-disable-next-line react-refresh/only-export-components
+export function dailyKstSeed(date = new Date()) {
+  const kst = new Date(date.getTime() + KST_OFFSET_MS);
+  const y = kst.getUTCFullYear();
+  const m = kst.getUTCMonth() + 1;
+  const d = kst.getUTCDate();
+  return y * 10000 + m * 100 + d;
+}
+
+function formatSeedDate(seed) {
+  const s = String(Math.floor(Number(seed) || 0));
+  if (!/^\d{8}$/.test(s)) return null;
+  return `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6, 8)}`;
+}
 
 function XGlyph({ size = 14 }) {
   return (
@@ -20,13 +38,15 @@ function XGlyph({ size = 14 }) {
   );
 }
 
-export function ArcadeQuizView({ data }) {
-  const [seed, setSeed] = useState(1);
+export function ArcadeQuizView({ data, initialSeed = null }) {
+  const dailySeed = useMemo(() => dailyKstSeed(), []);
+  const [seed, setSeed] = useState(() => (initialSeed !== null && initialSeed !== undefined ? initialSeed : dailySeed));
   const [stageIdx, setStageIdx] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState(null);
   const [answers, setAnswers] = useState([]);
   const [secondsLeft, setSecondsLeft] = useState(ROUND_SECONDS);
   const [copied, setCopied] = useState(false);
+  const dailyDateLabel = formatSeedDate(dailySeed);
 
   const questions = useMemo(() => {
     if (data?.status !== 'ready') return [];
@@ -83,29 +103,40 @@ export function ArcadeQuizView({ data }) {
   const grade = quizGrade(score, total);
   const rankTextCls = grade.rank === 'S' ? 'text-[#18181B]' : 'text-white';
 
-  function buildShareUrl(source) {
-    const qs = new URLSearchParams({
-      utm_source: source,
-      utm_medium: 'share',
-      utm_campaign: 'arcade_quiz',
-      utm_content: `rank_${grade.rank.toLowerCase()}`,
+  function makeQuizShareUrl(source) {
+    return buildShareUrl('/quiz', {
+      source,
+      medium: 'share',
+      campaign: 'arcade_quiz',
+      content: `rank_${grade.rank.toLowerCase()}`,
     });
-    return `${SITE_URL}/quiz?${qs.toString()}`;
+  }
+
+  async function handleShareNative() {
+    const url = makeQuizShareUrl('native');
+    const text = `오늘의 13F 퀴즈 결과: ${grade.rank}랭크 (${score}/${total}, ${points}점) · "${grade.title}"`;
+    const ok = await shareNative({ title: '오늘의 13F 퀴즈 | 13F ARCADE', text, url });
+    if (!ok) {
+      const didCopy = await copyShareText(`${text}\n${url}`);
+      if (didCopy) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    }
   }
 
   function handleShareX() {
     const text = `13F ARCADE 30초 퀴즈 결과: ${grade.rank}랭크 (${score}/${total}, ${points}점) · "${grade.title}"\n너도 월가 거장 포트폴리오 실력을 테스트해 봐! #13F #미국주식`;
-    const url = `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(buildShareUrl('x'))}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    openXShare({ text, url: makeQuizShareUrl('x') });
   }
 
   async function handleCopyLink() {
-    const text = `13F ARCADE 30초 퀴즈 ${grade.rank}랭크 (${score}/${total}) 도전하기: ${buildShareUrl('copy_link')}`;
-    try {
-      await navigator.clipboard?.writeText(text);
+    const text = `13F ARCADE 30초 퀴즈 ${grade.rank}랭크 (${score}/${total}) 도전하기: ${makeQuizShareUrl('copy_link')}`;
+    const ok = await copyShareText(text);
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
-    } catch {
+    } else {
       setCopied(false);
     }
   }
@@ -113,9 +144,19 @@ export function ArcadeQuizView({ data }) {
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="arcade-quiz-view">
       <header className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">30S QUIZ</span>
-          <span className="text-[12px] font-bold">{quarterLabelKr(data.quarter)} SEC 13F</span>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
+            <span className="font-arcade text-[11px] text-[#FDE68A]">30S QUIZ</span>
+            <span className="text-[12px] font-bold">{quarterLabelKr(data.quarter)} SEC 13F</span>
+          </div>
+          {dailyDateLabel && (
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900 text-[12px] font-black font-stat"
+              data-testid="quiz-daily-badge"
+            >
+              오늘의 13F 퀴즈 · {dailyDateLabel}
+            </span>
+          )}
         </div>
         <h1 className="text-[26px] md:text-[36px] font-black text-zinc-900 leading-tight break-keep">
           30초 아케이드 13F 퀴즈
@@ -309,6 +350,14 @@ export function ArcadeQuizView({ data }) {
                 </button>
                 <button
                   type="button"
+                  onClick={handleShareNative}
+                  className="arcade-btn h-11 px-5 bg-[#FDE68A] text-zinc-900 text-[13.5px]"
+                  data-testid="quiz-share-native"
+                >
+                  <Icon name="share-2" size={15} /> 공유하기
+                </button>
+                <button
+                  type="button"
                   onClick={handleShareX}
                   className="arcade-btn h-11 px-5 bg-[#18181B] text-white text-[13.5px]"
                   data-testid="quiz-share-x"
@@ -325,16 +374,51 @@ export function ArcadeQuizView({ data }) {
                 </button>
               </div>
 
-              <div className="pt-2 flex flex-wrap justify-center gap-2">
-                <button type="button" onClick={() => navigate('gurus')} className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]">
-                  구루 도감 보기
-                </button>
-                <button type="button" onClick={() => navigate('vs')} className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]">
+              <nav className="pt-2 flex flex-wrap justify-center gap-2" aria-label="다음 탐색 링크">
+                <a
+                  href="/mbti"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('mbti');
+                  }}
+                  className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]"
+                >
+                  투자성향 MBTI
+                </a>
+                <a
+                  href="/vs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('vs');
+                  }}
+                  className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]"
+                >
                   구루 VS 대결
-                </button>
-                <button type="button" onClick={() => navigate('themes')} className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]">
+                </a>
+                <a
+                  href="/gurus"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('gurus');
+                  }}
+                  className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]"
+                >
+                  구루 도감 보기
+                </a>
+                <a
+                  href="/themes"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('themes');
+                  }}
+                  className="arcade-btn h-9 px-3.5 bg-[#FBF8F1] text-zinc-800 text-[12.5px]"
+                >
                   테마별 월가 픽
-                </button>
+                </a>
+              </nav>
+
+              <div className="pt-4 text-left">
+                <AlertSignup sourcePage="home" />
               </div>
             </div>
           </section>

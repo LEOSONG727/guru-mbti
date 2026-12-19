@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import React from 'react';
 import { Icon } from './ui.jsx';
+import { AdSlot } from './AdSlot.jsx';
 import { navigate } from '../lib/router.js';
 import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, SITE_HOST } from '../lib/site.js';
 
@@ -182,6 +183,79 @@ export function GuidePage() {
         />
       </Section>
 
+      <div className="my-6">
+        <AdSlot placement="guide" pageKey="guide" />
+      </div>
+
+      <Section id="tax" stage="STAGE 6" title="미국주식 13F 투자자 세금·수수료 기초">
+        <p>
+          13F 공시를 참고해 미국 상장주식을 직접 살펴보는 국내 투자자라면, 수익률 계산 전에 <b>양도소득세·배당소득세·환전 비용</b>의 기본 구조를 이해해 두는 것이 도움이 됩니다.
+        </p>
+        <Bullets
+          items={[
+            <>
+              <b>해외주식 양도소득세 (연 250만 원 기본공제):</b> 한 해 동안 해외주식을 매도해 얻은 실현 차익(환차익 포함)과 실현 차손을 통산한 순이익에서 <b>연 250만 원</b>을 공제한 뒤, 초과 금액에 <b>22%(양도세 20% + 지방소득세 2%)</b> 세율이 적용됩니다. 매년 5월에 종합소득과 별도로 신고·납부합니다.
+            </>,
+            <>
+              <b>미국주식 배당소득세 (현지 15% 원천징수):</b> 미국 기업이 지급하는 배당금은 한미 조세조약에 따라 일반적으로 미국에서 <b>15%</b>가 원천징수된 뒤 입금됩니다. 국내 금융소득종합과세 기준(연 2,000만 원)과 합산 여부는 개인 상황에 따라 달라질 수 있습니다.
+            </>,
+            <>
+              <b>환전 스프레드와 거래 수수료:</b> 원화를 달러로 바꿀 때 적용되는 매매기준율 대비 우대율(환전 스프레드)과 해외주식 매수·매도 시 발생하는 위탁 수수료, 미국 SEC Fee 같은 유관기관 제비용이 실질 수익률에 영향을 줍니다.
+            </>,
+          ]}
+        />
+        <Callout>
+          세법과 수수료 체계는 시점·개인의 거주자 요건·금융소득 규모에 따라 달라질 수 있어요. 위 내용은 일반적인 제도 개념 정리이며, 세무 신고나 절세 판단은 국세청 안내 또는 세무 전문가에게 확인하세요.
+        </Callout>
+      </Section>
+
+      <Section id="etf-vs-13f" stage="STAGE 7" title="ETF vs 거장 13F 포트폴리오 활용법">
+        <p>
+          지수를 따라가는 <b>대표 ETF(S&amp;P 500·나스닥100 등)</b>와 <b>월가 거장의 13F 포트폴리오</b>는 성격이 전혀 다른 도구예요. 둘의 차이를 알고 나란히 보면 13F를 훨씬 안전하고 입체적으로 읽을 수 있습니다.
+        </p>
+        <div className="overflow-hidden rounded-lg border-2 border-[#18181B]">
+          <table className="w-full text-left text-[13px]">
+            <caption className="sr-only">지수 ETF와 거장 13F 포트폴리오 비교</caption>
+            <thead className="bg-[#18181B] text-white">
+              <tr>
+                <th scope="col" className="px-3 py-2 font-extrabold w-28">비교 항목</th>
+                <th scope="col" className="px-3 py-2 font-extrabold">지수 ETF</th>
+                <th scope="col" className="px-3 py-2 font-extrabold">거장 13F 참고</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-t border-dashed border-zinc-300 bg-white align-top">
+                <th scope="row" className="px-3 py-2 font-bold text-zinc-900">정보 시차</th>
+                <td className="px-3 py-2 text-zinc-700">구성 종목이 매일 공개되며 실시간 추적</td>
+                <td className="px-3 py-2 text-zinc-700">분기 말 기준 <b>최대 45일 지연</b> 공시</td>
+              </tr>
+              <tr className="border-t border-dashed border-zinc-300 bg-white align-top">
+                <th scope="row" className="px-3 py-2 font-bold text-zinc-900">분산·집중</th>
+                <td className="px-3 py-2 text-zinc-700">수백 개 종목에 자동 분산, 개별 기업 리스크 완화</td>
+                <td className="px-3 py-2 text-zinc-700">집중 투자자는 상위 5종목이 60~90%에 달하기도 함</td>
+              </tr>
+              <tr className="border-t border-dashed border-zinc-300 bg-white align-top">
+                <th scope="row" className="px-3 py-2 font-bold text-zinc-900">리밸런싱</th>
+                <td className="px-3 py-2 text-zinc-700">지수 규칙에 따라 자동 조정(운용보수 발생)</td>
+                <td className="px-3 py-2 text-zinc-700">분기 중간 매매는 비공개라 직접 추적·검증 필요</td>
+              </tr>
+              <tr className="border-t border-dashed border-zinc-300 bg-white align-top">
+                <th scope="row" className="px-3 py-2 font-bold text-zinc-900">활용 포인트</th>
+                <td className="px-3 py-2 text-zinc-700">시장 평균 흐름과 자산배분의 기준점</td>
+                <td className="px-3 py-2 text-zinc-700">거장들의 섹터 시각·기업 리서치 아이디어 발굴</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <Bullets
+          items={[
+            '13F에 자주 등장하는 섹터나 연속 매수 종목이 지수 비중과 얼마나 다른지 비교해 보면 거장들의 차별화된 시각이 보입니다.',
+            '공시 시차 때문에 매매 타이밍을 그대로 따라 하는 대신, 관심 기업 목록을 추리고 재무제표와 사업 모델을 직접 공부하는 출발점으로 활용해 보세요.',
+            '이 비교 역시 정보 제공을 위한 개념 안내이며, 특정 ETF나 개별 종목의 매수·매도 권유가 아닙니다.',
+          ]}
+        />
+      </Section>
+
       <Section id="faq" stage="BONUS" title="자주 묻는 질문">
         <dl className="space-y-4">
           {FAQ.map(([q, a]) => (
@@ -270,20 +344,27 @@ export function PrivacyPage() {
       <Section id="ads" stage="05" title="쿠키와 광고">
         <p>
           서비스에는 <b>Google AdSense</b>와 <b>카카오 애드핏(AdFit)</b> 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는
-          쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줄 수 있습니다.
+          <b>Google DART 쿠키</b>를 비롯한 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 보여 줄 수 있습니다.
         </p>
         <Bullets
           items={[
             <>
               Google 맞춤 광고는 Google 광고 설정(
               <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="underline font-bold text-zinc-900">adssettings.google.com</a>
-              )에서 끌 수 있습니다.
+              )에서 끌 수 있으며, Google의 광고 쿠키 사용 정책은{' '}
+              <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" className="underline font-bold text-zinc-900">policies.google.com/technologies/ads</a>
+              에서 확인할 수 있습니다.
+            </>,
+            <>
+              제3자 광고 사업자의 맞춤형 광고 쿠키 사용은{' '}
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="underline font-bold text-zinc-900">aboutads.info/choices</a>
+              에서 선택적으로 거부할 수 있습니다.
             </>,
             '카카오 애드핏 광고도 브라우저 쿠키 설정에서 차단하거나 삭제할 수 있습니다.',
             '브라우저 설정에서 모든 쿠키 저장을 거부할 수 있지만, 일부 기능이 제대로 동작하지 않을 수 있습니다.',
             <>
-              구루 상세의 <b>"이 거장의 필독서"</b> 링크는 쿠팡 파트너스 제휴 링크입니다. 링크를 누르면 쿠팡으로 이동하며, 쿠팡이 구매 기록 확인을 위해 쿠키를 사용할 수 있습니다.
-              이 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.
+              구루 상세의 <b>"이 거장의 필독서"</b> 추천 링크가 표시되는 경우 쿠팡 파트너스 등 제휴 링크입니다. 링크를 누르면 해당 쇼핑몰로 이동하며, 구매 기록 확인을 위해 쿠키가 사용될 수 있습니다.
+              쿠팡 파트너스 링크가 표시되는 경우 해당 활동의 일환으로 이에 따른 일정액의 수수료를 제공받을 수 있습니다.
             </>,
           ]}
         />
@@ -394,7 +475,7 @@ export function ServiceAboutPage() {
       <Section id="sync" stage="AUTO SAVE" title="주간 자동 동기화 방식">
         <ol className="space-y-2.5 list-none">
           {[
-            ['매주 월요일 오전 9시(한국 시간)', '자동 작업이 SEC EDGAR에서 47개 기관의 최신 13F-HR과 정정 공시를 확인해요.'],
+            ['매주 월요일 오전 9시(한국 시간)', `자동 작업이 SEC EDGAR에서 ${total}개 기관의 최신 13F-HR과 정정 공시를 확인해요.`],
             ['원문 정보표 수집', '공시의 보유 내역 XML을 내려받아 같은 종목의 분할 행을 합치고, 옵션(콜·풋)은 현물과 분리해요.'],
             ['티커 변환', 'CUSIP 코드를 OpenFIGI로 티커에 연결해요. 연결되지 않으면 N/A로 표시해요.'],
             ['검증 후 반영', '기관명 대조, 공시 표지의 합계와 행 합계 대조, 티커 연결 비율, 기존 데이터 대비 급감 여부를 모두 통과해야 데이터베이스에 반영해요. 실패하면 기존 데이터를 그대로 유지해요.'],

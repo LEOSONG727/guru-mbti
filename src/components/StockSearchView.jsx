@@ -11,7 +11,8 @@ import { LoadingBlock, DataStatusBanner, PageHeader } from './SharedViews.jsx';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
 import { isStock, searchStocks } from '../lib/consensus.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
-import { navigate } from '../lib/router.js';
+import { THEMES } from '../lib/themes.js';
+import { buildPath, navigate } from '../lib/router.js';
 
 const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.companyName;
@@ -58,8 +59,20 @@ function resolvePriceSummary(ticker, data, prices) {
 
 function StockDetail({ stock: s, data, prices = null }) {
   const meta = getStockMeta(s.ticker);
+  const normTicker = normalizeTicker(s.ticker);
   const holders = [...s.holders].sort((a, b) => b.weight - a.weight || (a.kind === 'sell') - (b.kind === 'sell'));
   const priceInfo = useMemo(() => resolvePriceSummary(s.ticker, data, prices), [s.ticker, data, prices]);
+  const matchingThemes = useMemo(
+    () => THEMES.filter((t) => t.tickers.some((tk) => normalizeTicker(tk) === normTicker)),
+    [normTicker],
+  );
+  const sectorPeers = useMemo(() => {
+    if (!s.sector) return [];
+    return (data.stocks || [])
+      .filter((peer) => peer.sector === s.sector && normalizeTicker(peer.ticker) !== normTicker && peer.holderCount > 0)
+      .sort((a, b) => b.holderCount - a.holderCount)
+      .slice(0, 6);
+  }, [data.stocks, s.sector, normTicker]);
 
   return (
     <div className="space-y-5">
@@ -101,17 +114,22 @@ function StockDetail({ stock: s, data, prices = null }) {
                 )}
               </div>
               {priceInfo.diffPct !== null && (
-                <span
-                  className={`font-stat text-[12px] font-black px-2.5 py-1 rounded-md border-2 ${
-                    priceInfo.diffPct < 0
-                      ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]'
-                      : 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
-                  }`}
-                >
-                  {priceInfo.diffPct < 0
-                    ? `거장 보고가 대비 ${priceInfo.diffPct.toFixed(1)}% 할인`
-                    : `거장 보고가 대비 +${priceInfo.diffPct.toFixed(1)}%`}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`font-stat text-[12px] font-black px-2.5 py-1 rounded-md border-2 whitespace-nowrap ${
+                      priceInfo.diffPct < 0
+                        ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]'
+                        : 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
+                    }`}
+                  >
+                    {priceInfo.diffPct < 0
+                      ? `거장 보고가 대비 ${priceInfo.diffPct.toFixed(1)}% 할인`
+                      : `거장 보고가 대비 +${priceInfo.diffPct.toFixed(1)}%`}
+                  </span>
+                  <span className="text-[11px] font-semibold text-zinc-500 whitespace-nowrap" data-testid="stock-ymyl-disclaimer">
+                    참고용 · 투자 권유 아님
+                  </span>
+                </div>
               )}
             </div>
           )}
@@ -141,19 +159,19 @@ function StockDetail({ stock: s, data, prices = null }) {
         {holders.map((h) => {
           const g = data.gurusById[h.guruId] || { id: h.guruId, nameKr: h.guruId };
           return (
-            <button
+            <a
               key={h.guruId}
-              onClick={() => navigate('guru', [h.guruId])}
+              href={buildPath('guru', [h.guruId])}
               className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]"
             >
               <PortraitFrame guru={g} size={38} showInitial={false} />
               <div className="flex-1 min-w-0">
                 <div className="text-[14px] font-extrabold text-zinc-900 truncate">{g.nameKr}</div>
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="hidden sm:inline-flex">
+                  <span className="hidden sm:inline-flex shrink-0">
                     <MbtiBadge code={g.mbtiType} />
                   </span>
-                  <span className="text-[11.5px] text-zinc-500 truncate">{g.firmName}</span>
+                  <span className="block flex-1 min-w-0 text-[11.5px] text-zinc-500 truncate">{g.firmName}</span>
                 </div>
               </div>
               <div className="w-[26%] md:w-[30%] shrink-0 space-y-1">
@@ -167,7 +185,7 @@ function StockDetail({ stock: s, data, prices = null }) {
               <div className="w-[84px] md:w-[110px] shrink-0 text-right">
                 <ActivityBadge kind={h.kind} pct={h.pct} />
               </div>
-            </button>
+            </a>
           );
         })}
       </section>
@@ -184,20 +202,73 @@ function StockDetail({ stock: s, data, prices = null }) {
             {opts.map((h) => {
               const g = data.gurusById[h.guruId] || { id: h.guruId, nameKr: h.guruId };
               return (
-                <button key={`${h.guruId}-${h.positionType}`} onClick={() => navigate('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]">
+                <a key={`${h.guruId}-${h.positionType}`} href={buildPath('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]">
                   <PortraitFrame guru={g} size={34} showInitial={false} />
-                  <span className="flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{g.nameKr}</span>
+                  <span className="block flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{g.nameKr}</span>
                   <PositionTypeBadge type={h.positionType} />
-                  <span className="w-[92px] text-right text-[12px] font-bold text-zinc-500 font-stat">{formatUsdKr(h.valueUsd)}</span>
-                </button>
+                  <span className="w-[92px] text-right text-[12px] font-bold text-zinc-500 font-stat shrink-0">{formatUsdKr(h.valueUsd)}</span>
+                </a>
               );
             })}
           </section>
         );
       })()}
 
+      {/* 맥락형 크로스셀: 포함 테마 · 레이더 · 동일 섹터 종목 */}
+      <section className="arcade-card overflow-hidden" data-testid="stock-cross-sell">
+        <div className="arcade-subbar">
+          <h3 className="inline-flex items-baseline gap-2 text-[15.5px] font-black text-zinc-900">
+            <span className="font-arcade text-[11px] tracking-wider text-zinc-500">EXPLORE</span>
+            <span>함께 보면 좋은 테마 · 동일 섹터</span>
+          </h3>
+          <a href="/radar" className="text-[12px] font-bold text-[#059669] hover:underline shrink-0 whitespace-nowrap">
+            할인주·옵션 레이더 →
+          </a>
+        </div>
+        <div className="p-4 md:p-5 space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {matchingThemes.map((t) => (
+              <a
+                key={t.slug}
+                href={buildPath('themes', [t.slug])}
+                className="arcade-btn h-8 px-3 bg-[#FDE68A] text-zinc-900 text-[12px]"
+              >
+                <Icon name="layers" size={13} />
+                <span>{t.title}</span>
+              </a>
+            ))}
+            <a href="/radar" className="arcade-btn h-8 px-3 bg-white text-zinc-800 text-[12px]">
+              <Icon name="crosshair" size={13} />
+              <span>13F 시그널 레이더</span>
+            </a>
+          </div>
+          {sectorPeers.length > 0 && (
+            <div className="space-y-2">
+              <div className="text-[12px] font-extrabold text-zinc-600">{s.sector} 섹터의 다른 주요 종목</div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                {sectorPeers.map((peer) => (
+                  <a
+                    key={peer.ticker}
+                    href={buildPath('stock', [peer.ticker])}
+                    className="p-2.5 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] hover:bg-[#FEF3C7] transition min-w-0"
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-stat text-[12px] font-black text-zinc-900 truncate">{tickerText(peer.ticker)}</span>
+                      <span className="font-stat text-[10.5px] font-bold text-zinc-600 shrink-0">{peer.holderCount}명</span>
+                    </div>
+                    <div className="text-[12px] font-bold text-zinc-700 truncate mt-0.5">{stockTitle(peer)}</div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
       <AlertSignup sourcePage="stock" ticker={s.ticker} stockName={stockTitle(s)} />
-      <AdSlot placement="stock" pageKey={s.ticker} />
+      <div className="mt-6">
+        <AdSlot placement="stock" pageKey={s.ticker} />
+      </div>
     </div>
   );
 }
@@ -269,15 +340,15 @@ export function StockSearchView({ data, prices = null, query = '', ticker = null
         results.length ? (
           <div className="arcade-card overflow-hidden">
             {results.map((s) => (
-              <button
+              <a
                 key={s.ticker}
-                onClick={() => navigate('stock', [s.ticker])}
+                href={buildPath('stock', [s.ticker])}
                 className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]"
               >
                 <TickerBox ticker={tickerText(s.ticker)} />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[14.5px] font-extrabold text-zinc-900 truncate">{stockTitle(s)}</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="block min-w-0 text-[14.5px] font-extrabold text-zinc-900 truncate">{stockTitle(s)}</span>
                     <SectorBadge sector={s.sector} />
                   </div>
                   <div className="text-[12px] text-zinc-500 truncate">{s.desc || s.companyName}</div>
@@ -294,7 +365,7 @@ export function StockSearchView({ data, prices = null, query = '', ticker = null
                     </div>
                   )}
                 </div>
-              </button>
+              </a>
             ))}
           </div>
         ) : (

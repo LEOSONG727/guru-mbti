@@ -27,7 +27,7 @@ function MoverRow({ s, rank, side, gurusById }) {
       <TickerBox ticker={tickerText(s.ticker)} size={38} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(s)}</span>
+          <span className="block min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(s)}</span>
           <span className="hidden sm:inline-flex">
             <SectorBadge sector={s.sector} />
           </span>

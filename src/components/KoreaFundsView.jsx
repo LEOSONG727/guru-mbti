@@ -2,11 +2,13 @@
 // v14 /korea-funds — 국민연금·한국투자공사(KIC) 미국주식 13F 한눈에
 // 계산·문구는 src/lib/koreaFunds.js (빌드 때 만드는 검색용 HTML 과 같은 함수)
 // ─────────────────────────────────────────────────────────────
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { PortraitFrame } from './Portrait.jsx';
-import { ActivityBadge, TickerBox } from './ui.jsx';
+import { ActivityBadge, Icon, TickerBox } from './ui.jsx';
+import { AdSlot } from './AdSlot.jsx';
 import { formatUsdKr } from '../lib/krFormat.js';
 import { navigate } from '../lib/router.js';
+import { buildShareUrl, copyShareText, openXShare, shareNative } from '../lib/share.js';
 import {
   KOREA_FUNDS,
   KOREA_FUNDS_TITLE,
@@ -44,12 +46,20 @@ function AsOf({ s }) {
   );
 }
 
+function XGlyph({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
 function FundHeader({ fund, s }) {
   return (
     <div className="arcade-card p-4 flex gap-3.5 items-start" data-testid={`fund-card-${fund.id}`}>
       <PortraitFrame guru={{ id: fund.id, nameKr: fund.full, category: 'institution' }} size={64} />
       <div className="min-w-0 space-y-1">
-        <h2 className="text-[17px] font-black text-zinc-900">{fund.full}</h2>
+        <h2 className="text-[17px] font-black text-zinc-900 break-keep">{fund.full}</h2>
         {s ? (
           <>
             <AsOf s={s} />
@@ -78,12 +88,8 @@ function FundHeader({ fund, s }) {
 
 function HoldingRow({ rank, h, stockByTicker, right }) {
   const t = displayTicker(h.ticker);
-  return (
-    <button
-      type="button"
-      onClick={() => t && navigate('stock', [t])}
-      className="w-full text-left flex items-center gap-2.5 px-4 md:px-5 py-2.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]"
-    >
+  const content = (
+    <>
       {rank != null && <span className="w-6 text-[12px] font-black text-zinc-400 font-stat text-right">{rank}</span>}
       <TickerBox ticker={t || 'N/A'} size={32} />
       <span className="min-w-0 flex-1">
@@ -91,7 +97,23 @@ function HoldingRow({ rank, h, stockByTicker, right }) {
         {t && <span className="block text-[11px] font-bold text-zinc-500">{t}</span>}
       </span>
       {right}
-    </button>
+    </>
+  );
+  const rowCls = 'w-full text-left flex items-center gap-2.5 px-4 md:px-5 py-2.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]';
+  if (!t) {
+    return <div className={rowCls}>{content}</div>;
+  }
+  return (
+    <a
+      href={`/stock/${t}`}
+      onClick={(e) => {
+        e.preventDefault();
+        navigate('stock', [t]);
+      }}
+      className={rowCls}
+    >
+      {content}
+    </a>
   );
 }
 
@@ -156,11 +178,40 @@ function MovesCard({ s, stockByTicker }) {
 }
 
 export function KoreaFundsView({ data }) {
+  const [copied, setCopied] = useState(false);
   const ready = data?.status === 'ready';
   const sums = useMemo(() => KOREA_FUNDS.map((f) => [f, ready ? fundSummary(data, f) : null]), [data, ready]);
   const shared = useMemo(() => (ready ? sharedHoldings(data) : []), [data, ready]);
   const stockByTicker = useMemo(() => new Map((ready ? data.stocks || [] : []).map((x) => [x.ticker, x])), [data, ready]);
   const present = sums.filter(([, s]) => s);
+
+  const shareText = `${KOREA_FUNDS_TITLE} — 국민연금·한국투자공사(KIC) 최신 13F 미국주식 보유 내역 한눈에 보기 #국민연금 #13F #미국주식`;
+
+  async function handleShareNative() {
+    const url = buildShareUrl('/korea-funds', { source: 'native', campaign: 'korea_funds', content: 'header' });
+    const ok = await shareNative({ title: `${KOREA_FUNDS_TITLE} | 13F ARCADE`, text: shareText, url });
+    if (!ok) {
+      const didCopy = await copyShareText(`${shareText}\n${url}`);
+      if (didCopy) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    }
+  }
+
+  function handleShareX() {
+    const url = buildShareUrl('/korea-funds', { source: 'x', campaign: 'korea_funds', content: 'header' });
+    openXShare({ text: shareText, url });
+  }
+
+  async function handleCopyLink() {
+    const url = buildShareUrl('/korea-funds', { source: 'copy_link', campaign: 'korea_funds', content: 'header' });
+    const ok = await copyShareText(url);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  }
 
   return (
     <article className="w-full max-w-[980px] mx-auto px-4 py-8 md:py-12 space-y-6" data-testid="korea-funds">
@@ -177,6 +228,21 @@ export function KoreaFundsView({ data }) {
           <p className="text-[12.5px] leading-relaxed rounded-lg border-2 border-[#18181B] bg-[#FFF7E0] px-3 py-2 text-zinc-800 break-keep" role="note">
             <b>실시간 매매가 아니에요.</b> 13F는 분기 마지막 날 보유 내역을 분기가 끝나고 최대 45일 뒤에 공개하는 자료라, 아래 숫자는 모두 표시된 기준일 시점의 모습이에요. 투자 권유가 아닌 공시 정보입니다.
           </p>
+          <div className="flex flex-wrap items-center gap-2 pt-1" data-testid="korea-funds-share-bar">
+            <button type="button" onClick={handleShareNative} className="arcade-btn h-9 px-3 bg-[#FDE68A] text-zinc-900 text-[12.5px]">
+              <Icon name="share-2" size={14} /> 공유하기
+            </button>
+            <button type="button" onClick={handleShareX} className="arcade-btn h-9 px-3 bg-[#18181B] text-white text-[12.5px]">
+              <XGlyph /> X 공유
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className={`arcade-btn h-9 px-3 text-[12.5px] ${copied ? 'bg-[#059669] text-white' : 'bg-white text-zinc-800'}`}
+            >
+              <Icon name={copied ? 'check' : 'share-2'} size={14} /> {copied ? '복사됨!' : '링크 복사'}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -220,6 +286,10 @@ export function KoreaFundsView({ data }) {
           </a>
         </p>
       )}
+
+      <div className="my-6">
+        <AdSlot placement="korea-funds" pageKey="korea-funds" />
+      </div>
 
       <Card id="faq" stage="FAQ" title="자주 묻는 질문">
         <div className="divide-y divide-zinc-100">

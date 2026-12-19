@@ -5,13 +5,71 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Icon, SectorBadge, TickerBox } from './ui.jsx';
 import { PortraitFrame } from './Portrait.jsx';
 import { LoadingBlock } from './SharedViews.jsx';
+import { AdSlot } from './AdSlot.jsx';
 import { THEMES, buildThemeReport, getThemeDef } from '../lib/themes.js';
 import { quarterLabelKr } from '../lib/consensus.js';
 import { navigate } from '../lib/router.js';
+import { buildShareUrl, copyShareText, openXShare, shareNative } from '../lib/share.js';
 
 const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const guruLabel = (g) => g?.nameKr || g?.nameEn || g?.id || '';
 const stockLabel = (s) => s?.nameKr || s?.companyName || s?.ticker || '';
+
+function XGlyph({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function ThemeShareBar({ path, campaign, content, title, text }) {
+  const [copied, setCopied] = useState(false);
+
+  async function onNative() {
+    const url = buildShareUrl(path, { source: 'native', campaign, content });
+    const ok = await shareNative({ title, text, url });
+    if (!ok) {
+      const didCopy = await copyShareText(`${text}\n${url}`);
+      if (didCopy) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    }
+  }
+
+  function onX() {
+    const url = buildShareUrl(path, { source: 'x', campaign, content });
+    openXShare({ text, url });
+  }
+
+  async function onCopy() {
+    const url = buildShareUrl(path, { source: 'copy_link', campaign, content });
+    const ok = await copyShareText(url);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 shrink-0" data-testid="theme-share-bar">
+      <button type="button" onClick={onNative} className="arcade-btn h-9 px-3 bg-[#FDE68A] text-zinc-900 text-[12.5px]">
+        <Icon name="share-2" size={14} /> 공유하기
+      </button>
+      <button type="button" onClick={onX} className="arcade-btn h-9 px-3 bg-[#18181B] text-white text-[12.5px]">
+        <XGlyph /> X 공유
+      </button>
+      <button
+        type="button"
+        onClick={onCopy}
+        className={`arcade-btn h-9 px-3 text-[12.5px] ${copied ? 'bg-[#059669] text-white' : 'bg-white text-zinc-800'}`}
+      >
+        <Icon name={copied ? 'check' : 'share-2'} size={14} /> {copied ? '복사됨!' : '링크 복사'}
+      </button>
+    </div>
+  );
+}
 
 function FlowBadge({ netFlow }) {
   if (netFlow > 0) {
@@ -54,6 +112,15 @@ function ThemeHub({ data, unknownSlug, onOpenTheme }) {
         <p className="text-[14px] font-semibold text-zinc-600 break-keep">
           서학개미 핵심 6대 테마별로 월가 거장들이 어떤 종목을 사고팔았는지 한눈에 비교해 보세요.
         </p>
+        <div className="flex justify-center pt-1">
+          <ThemeShareBar
+            path="/themes"
+            campaign="themes_hub"
+            content="hub"
+            title="테마별 월가 픽 | 13F ARCADE"
+            text="서학개미 핵심 6대 테마별 월가 거장 13F 매수·매도 현황 한눈에 비교 #13F #미국주식"
+          />
+        </div>
       </header>
 
       {unknownSlug && (
@@ -130,6 +197,10 @@ function ThemeHub({ data, unknownSlug, onOpenTheme }) {
           );
         })}
       </div>
+
+      <div className="my-6">
+        <AdSlot placement="theme" pageKey="hub" />
+      </div>
     </div>
   );
 }
@@ -177,12 +248,21 @@ function ThemeDetail({ data, report, onOpenTheme }) {
           <span className="font-stat text-[11.5px] font-bold text-zinc-300">{quarterLabelKr(data.quarter)} 13F 기준</span>
         </div>
         <div className="p-5 md:p-7 space-y-5">
-          <div className="space-y-1.5">
-            <h1 className="text-[26px] md:text-[34px] font-black text-zinc-900 leading-tight break-keep">
-              {theme.title} · 월가 거장 픽
-            </h1>
-            <p className="text-[13.5px] font-extrabold text-zinc-700 break-keep">{theme.subtitle}</p>
-            <p className="text-[13.5px] font-medium text-zinc-600 leading-relaxed break-keep">{theme.description}</p>
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div className="space-y-1.5 min-w-0">
+              <h1 className="text-[26px] md:text-[34px] font-black text-zinc-900 leading-tight break-keep">
+                {theme.title} · 월가 거장 픽
+              </h1>
+              <p className="text-[13.5px] font-extrabold text-zinc-700 break-keep">{theme.subtitle}</p>
+              <p className="text-[13.5px] font-medium text-zinc-600 leading-relaxed break-keep">{theme.description}</p>
+            </div>
+            <ThemeShareBar
+              path={`/themes/${theme.slug}`}
+              campaign="themes"
+              content={theme.slug}
+              title={`${theme.title} · 월가 거장 픽 | 13F ARCADE`}
+              text={`${theme.title} 테마 이번 분기 월가 거장 매수 ${summary.totalBuyCount}건 vs 매도 ${summary.totalSellCount}건 #13F #미국주식`}
+            />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -311,6 +391,10 @@ function ThemeDetail({ data, report, onOpenTheme }) {
           })}
         </div>
       </section>
+
+      <div className="my-6">
+        <AdSlot placement="theme" pageKey={theme.slug} />
+      </div>
 
       {/* 4. FAQ */}
       <section className="arcade-card overflow-hidden" data-testid="theme-faqs">

@@ -7,21 +7,24 @@
 //   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
-import { CONTACT_EMAIL } from '../../../src/lib/site.js';
+import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, SITE_HOST } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { matchPath } from '../../../src/lib/matchShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
-import { STATIC_PAGES, SITE_NAME, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
+import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
 import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames } from '../../../src/lib/season.js';
 import { POPULAR_MATCHUPS, compareGurus } from '../../../src/lib/guruVs.js';
 import { THEMES, buildThemeReport } from '../../../src/lib/themes.js';
+import { getStockMeta } from '../../../src/data/koreanStockMeta.js';
+import { buildDiscountPicks, buildStreakRadar, buildOptionRadar, buildSectorMoneyMove } from '../../../src/lib/radar.js';
+import { buildRanking } from '../../../src/lib/rankings.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz'];
-// 종목 페이지: 3곳 이상이 보유했거나, 한글 종목 사전에 있는(관심 많은) 종목만 만든다 (내용이 얇은 페이지 방지)
-export const STOCK_MIN_HOLDERS = 3;
+// 종목 페이지: 5곳 이상 보유한 종목만 색인해 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
+export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
 
 export function esc(s) {
@@ -119,7 +122,8 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
   const total = live.reduce((s, h) => s + (h.valueUsd || 0), 0);
   const summary = live.length ? buildGuruSummary({ ...guru, quarterLabel: q }, holdings) : [];
   const stockCell = (h) => {
-    const label = stockPages.get(h.ticker)?.nameKr ? `${stockPages.get(h.ticker).nameKr} (${h.ticker})` : `${h.companyName || h.ticker} (${h.ticker})`;
+    const nameKr = stockPages.get(h.ticker)?.nameKr || getStockMeta(h.ticker)?.nameKr;
+    const label = nameKr ? `${nameKr} (${h.ticker})` : `${h.companyName || h.ticker} (${h.ticker})`;
     return stockPages.has(h.ticker) ? `<a href="${esc(stockPath(h.ticker))}">${esc(label)}</a>` : esc(label);
   };
   const rows = live
@@ -162,7 +166,7 @@ export function stockBody(stock, { gurusById, quarter, related }) {
       `<h1 style="font-size:26px">${esc(label)} 주식 보유 거장 ${holders.length}곳</h1>`,
       `<p>${esc(stock.companyName || '')}${stock.sector && stock.sector !== '기타' ? ` · ${esc(stock.sector)}` : ''} · ${esc(q)} SEC 13F 공시 기준</p>`,
       stock.desc ? `<p>${esc(stock.desc)}</p>` : '',
-      `<p>신규 매수 ${stock.newCount || 0}곳 · 비중 확대 ${stock.addCount || 0}곳 · 축소 ${stock.reduceCount || 0}곳 · 전량 매도 ${stock.exitCount || 0}곳</p>`,
+      `<p>현재 보유 ${holders.length}곳 · 이번 분기 변동(신규 ${stock.newCount || 0}·확대 ${stock.addCount || 0}·축소 ${stock.reduceCount || 0}·청산 ${stock.exitCount || 0})</p>`,
       rows ? `<h2 style="font-size:18px">${esc(stock.ticker)}를 보유한 거장·기관</h2><table ${TABLE}><thead><tr><th ${TD}>거장·기관</th><th ${TD}>포트폴리오 비중</th><th ${TD}>이번 분기</th></tr></thead><tbody>${rows}</tbody></table>` : '',
       exits.length
         ? `<h2 style="font-size:18px">이번 분기 전량 매도</h2><p>${exits
@@ -171,7 +175,7 @@ export function stockBody(stock, { gurusById, quarter, related }) {
             .map((g) => `<a href="${esc(guruPath(g.id))}">${esc(g.nameKr || g.nameEn)}</a>`)
             .join(', ')}</p>`
         : '',
-      related?.length ? `<h2 style="font-size:18px">거장들이 많이 보유한 다른 종목</h2><ul>${related.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
+      related?.length ? `<h2 style="font-size:18px">함께 보유하거나 같은 섹터의 다른 종목</h2><ul>${related.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
     ].join(''),
   );
 }
@@ -188,7 +192,221 @@ function homeBody(data, topStocks) {
   );
 }
 
-function staticBody(key, data, topStocks) {
+const ABOUT_LINEUP = [
+  ['한국 투자자 관심 1순위', 7, '워런 버핏, 국민연금, 캐시 우드, 마이클 버리, 드러켄밀러, 빌 애크먼, 레이 달리오'],
+  ['가치·집중 투자', 12, '하워드 막스, 세스 클라만, 모니시 파브라이, 리 루, 테리 스미스, 조엘 그린블랫 등'],
+  ['행동주의·이벤트', 5, '칼 아이칸, 넬슨 펠츠, 대니얼 로브, 폴 싱어, 크리스토퍼 혼'],
+  ['성장·테크', 6, '타이거 글로벌, 론 파인, 코투, 바이킹 글로벌, 알티미터, 켄 피셔'],
+  ['매크로', 3, '조지 소로스, 데이비드 테퍼, 빌 게이츠 재단'],
+  ['국부펀드·중앙은행·대학기금', 5, '한국투자공사(KIC), 사우디 PIF, 테마섹, 스위스 중앙은행, 하버드 대학기금'],
+  ['퀀트·멀티스트래티지', 5, '르네상스, 시타델, 포인트72, 투시그마, 밀레니엄'],
+  ['글로벌 테크·AI·패밀리 오피스', 4, '베일리 기포드, 시추에이셔널 어웨어니스, 드래고니어, 마이클 델 재단'],
+];
+
+const GUIDE_FAQ = [
+  ['13F에 나온 종목을 지금 따라 사도 되나요?', '13F는 분기 말 기준 스냅샷이 최대 45일 늦게 공개되는 자료입니다. 공시가 뜬 시점에는 이미 매도했거나 평균 매수 단가가 현재 주가와 크게 다를 수 있습니다. 거장의 투자 논리를 이해하는 참고 자료로 활용하고 매매 판단은 직접 해야 합니다.'],
+  ['데이터는 언제 업데이트되나요?', '매주 월요일 오전 9시(한국 시간)에 SEC EDGAR를 확인해 새 공시와 정정 공시를 반영합니다. 주요 제출 마감은 2월·5월·8월·11월 중순입니다.'],
+  ['뉴스에서 본 매매가 왜 여기엔 없나요?', '13F는 미국 상장 주식과 일부 ETF·옵션 같은 13(f) 증권만 담습니다. 해외 상장 주식, 공매도, 채권, 현금, 비상장 지분은 제외되며 기밀 처리 승인을 받은 포지션은 나중에 공개되기도 합니다.'],
+  ['국민연금은 왜 컨센서스 집계에서 빠지나요?', '국민연금·국부펀드·대학기금 같은 기관은 수백~수천 종목을 분산 보유해 거장 컨센서스에 포함하면 거의 모든 종목의 보유 수가 1씩 부풉니다. 따라서 도감·검색에는 표시하되 컨센서스에서는 별도로 비교합니다.'],
+  ['공시 금액이 실제 매수 금액인가요?', '아닙니다. 공시 금액은 분기 말 시장가로 평가한 보유 평가액입니다. 언제 얼마에 매수했는지 정확한 평단가는 13F로 알 수 없습니다.'],
+];
+
+function guideStaticHtml() {
+  return [
+    `<h2 style="font-size:18px">1. Form 13F-HR 공시란 무엇인가요?</h2>`,
+    `<p>Form 13F는 미국 증권거래법 13(f)조에 따라 운용 재량이 있는 13(f) 증권을 1억 달러 이상 운용하는 기관투자자가 매 분기 미국 증권거래위원회(SEC)에 제출하는 보유 내역 보고서입니다. 헤지펀드, 자산운용사, 연기금, 보험사, 국부펀드 등이 제출 대상이며 누구나 SEC EDGAR에서 원문을 무료로 열람할 수 있습니다.</p>`,
+    `<ul><li>포함되는 자산: 미국 거래소 상장 주식, 일부 ETF, 상장 콜·풋 옵션, 일부 전환사채</li><li>제외되는 자산: 공매도(숏) 포지션, 해외 상장 주식, 대부분의 채권, 현금, 비상장 기업 지분, 원자재·선물</li><li>금액 단위: 2023년부터 달러 단위로 보고하며 13F ARCADE는 억·만 달러 단위로 환산해 표시합니다.</li></ul>`,
+    `<h2 style="font-size:18px">2. 13F 공시 읽는 법과 핵심 지표</h2>`,
+    `<p>13F 마감일은 분기 종료 후 45일입니다. 3월 말 보유분은 5월 중순, 6월 말은 8월 중순, 9월 말은 11월 중순, 12월 말은 다음 해 2월 중순까지 공개되므로 화면에 보이는 포트폴리오는 최대 4개월 반 전의 스냅샷일 수 있습니다. 분기 중간에 샀다가 판 종목은 흔적이 남지 않으며 정정 공시(13F-HR/A)가 올라오면 수치가 바뀔 수 있습니다.</p>`,
+    `<ul><li>콜·풋 옵션 해석 주의: 옵션 금액은 프리미엄이 아니라 기초자산 주식의 명목가치입니다. 풋옵션은 하락 베팅이 아니라 보유 주식을 방어하는 헤지 목적일 수 있습니다. 13F ARCADE는 비중·컨센서스·MBTI 집계를 현물 주식만으로 계산하고 옵션은 별도로 표시합니다.</li><li>상위 5종목 집중도: 현물 보유액 중 비중이 가장 큰 5종목의 합산 비율입니다. 집중 투자자는 60~90%대로 높고, 퀀트·연기금은 10%대 이하로 낮습니다.</li><li>연속 매수(Streaks): 최근 최대 6개 분기를 연결해 주식 수 기준으로 몇 분기 연속 늘렸는지, 줄였는지 계산합니다. 주가 상승만으로 평가액이 늘어난 경우는 매수로 세지 않습니다.</li></ul>`,
+    `<h2 style="font-size:18px">3. 미국주식 투자자를 위한 세금·수수료 기초</h2>`,
+    `<p>13F 공시를 참고해 미국주식을 직접 매매할 때는 세금과 부대비용 구조를 함께 이해해야 합니다. 아래 내용은 한국 거주 개인투자자 기준의 일반적인 개념 정리이며, 개별 과세 판단은 국세청 및 세무 전문가 안내를 확인하세요.</p>`,
+    `<ul><li>해외주식 양도소득세: 연간(1월 1일~12월 31일 결제 기준) 해외주식 매매차익에서 매매차손을 상계한 뒤 연 250만 원 기본공제를 적용하고, 초과 금액에 대해 지방소득세 포함 22%를 다음 해 5월에 신고·납부합니다.</li><li>배당소득세: 미국 상장 주식의 현금 배당은 현지에서 15%가 원천징수된 뒤 입금됩니다. 한국 내 금융소득(이자+배당)이 연 2,000만 원을 초과하면 금융소득종합과세 대상이 됩니다.</li><li>환전 스프레드 및 거래수수료: 원화를 달러로 바꿀 때 발생하는 환율 우대율(스프레드)과 증권사별 해외주식 거래수수료, 매도 시 SEC 수수료(극소액) 등이 누적 수익률에 영향을 줍니다.</li></ul>`,
+    `<h2 style="font-size:18px">4. ETF 투자 vs 거장 13F 포트폴리오 활용 비교</h2>`,
+    `<p>S&amp;P500(SPY·VOO)이나 나스닥100(QQQ) 같은 광역 지수 ETF는 낮은 총보수와 자동 분산, 실시간 시장 반영이 강점입니다. 반면 월가 거장의 13F 포트폴리오는 고집중 아이디어 발굴과 섹터 자금 흐름 파악에는 유용하지만, 45일 공시 시차와 분기 리밸런싱 간격 때문에 그대로 복제하면 슬리피지와 변동성이 커질 수 있습니다.</p>`,
+    `<ul><li>지수 ETF: 낮은 보수, 자동 분산, 분기·반기 기계적 리밸런싱, 시장 평균 수익률 추구</li><li>거장 13F 참고: 확신 종목 집중도 확인, 신규 매수·연속 매집 아이디어 탐색, 리스크 헤지(옵션) 흐름 관찰</li><li>실전 활용 팁: 핵심 자산은 분산 ETF로 두면서 13F는 관심 기업을 추려내는 리서치 출발점으로 활용하는 접근이 일반적입니다.</li></ul>`,
+    `<h2 style="font-size:18px">5. 자주 묻는 질문</h2>`,
+    `<dl>${GUIDE_FAQ.map(([q, a]) => `<dt style="font-weight:700;margin-top:10px">Q. ${esc(q)}</dt><dd style="margin:4px 0 0 0">${esc(a)}</dd>`).join('')}</dl>`,
+    `<p style="margin-top:16px"><strong>면책 조항:</strong> 13F ARCADE의 모든 정보는 미국 SEC 공식 공시를 정리한 참고 자료이며 특정 종목의 매수·매도를 권유하는 투자 조언이 아닙니다. <a href="/gurus">구루 도감</a> · <a href="/radar">13F 레이더</a> · <a href="/ranking">13F 순위</a> · <a href="/privacy">개인정보처리방침 · 면책 조항</a></p>`,
+  ].join('');
+}
+
+function privacyStaticHtml() {
+  return [
+    `<p>${esc(SITE_NAME)}(${esc(SITE_HOST)}, 이하 "서비스")는 이용자의 개인정보를 꼭 필요한 만큼만 수집하고, 목적이 달성되면 지체 없이 파기합니다. 시행일: ${esc(PRIVACY_EFFECTIVE_DATE)}.</p>`,
+    `<h2 style="font-size:18px">1. 수집하는 개인정보 항목 및 수집 방법</h2>`,
+    `<ul><li>13F 공시 알림 신청(선택): 이메일 주소, 신청 화면(홈·구루 상세), 신청 구루 식별값, 신청 일시, 유입 경로(utm 값·이전 도메인·최초 경로). 이용자가 직접 입력하고 동의했을 때만 수집하며, 유입 경로는 신청 전 기기 로컬 저장소에 최대 30일 보관되고 신청하지 않으면 서버로 전송되지 않습니다.</li><li>로그인(선택): 투자성향 결과 저장을 위해 카카오·구글 로그인을 이용할 때 제공자가 전달하는 계정 식별값, 이메일, 저장한 투자성향 유형을 보관합니다.</li><li>방문 통계(자동): Vercel Web Analytics로 페이지 경로, 유입 경로, 국가, 브라우저·기기 종류를 집계합니다. 쿠키를 사용하지 않으며 개인을 식별하지 않는 통계 형태만 확인합니다.</li><li>브라우저 저장소(localStorage): 투자성향 테스트 결과는 이용자 기기에 저장되며 서버로 자동 전송되지 않습니다.</li></ul>`,
+    `<h2 style="font-size:18px">2. 개인정보의 이용 목적</h2>`,
+    `<ul><li>알림 이메일: 새 13F 공시 주간 요약 발송 및 알림 수요 통계 파악</li><li>로그인 정보: 투자성향 결과 저장 및 불러오기</li><li>방문 통계: 인기 페이지와 유입 경로 파악을 통한 서비스 품질 개선</li></ul>`,
+    `<p>수집한 이메일은 별도 사전 고지 및 명시적 동의 없이 광고성 정보 발송이나 제3자 제공에 사용하지 않습니다.</p>`,
+    `<h2 style="font-size:18px">3. 보관 기간, 수신 거부 및 철회</h2>`,
+    `<ul><li>알림 이메일은 수신 거부(구독 철회) 시까지 보관하며, 철회 요청 즉시 또는 서비스 종료 시 지체 없이 파기합니다.</li><li>모든 알림 메일 하단의 수신 거부 링크를 누르거나 회신해 철회할 수 있으며, 언제든 개인정보 열람·정정·삭제·처리 정지를 요청할 수 있습니다.</li><li>로그인 정보는 회원 탈퇴 요청 시 지체 없이 삭제합니다.</li></ul>`,
+    `<h2 style="font-size:18px">4. 처리 위탁과 국외 이전</h2>`,
+    `<ul><li>Supabase Inc. — 데이터베이스 및 로그인 인증(저장 위치: 대한민국 서울 리전)</li><li>Vercel Inc.(미국) — 웹사이트 호스팅 및 쿠키리스 방문 통계</li><li>Resend(Plus Five Five, Inc., 미국) — 13F 알림 이메일 발송(수신 거부 시까지 메일 발송 시 네트워크 전송)</li></ul>`,
+    `<h2 style="font-size:18px">5. 쿠키, 광고 및 제휴 링크 고지</h2>`,
+    `<p>서비스에는 Google AdSense 및 카카오 애드핏(AdFit) 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는 DART 쿠키 등 쿠키를 사용해 이용자의 본 사이트 및 타 사이트 방문 기록을 바탕으로 맞춤형 광고를 제공할 수 있습니다.</p>`,
+    `<ul><li>Google 맞춤 광고 설정 해제: <a href="https://adssettings.google.com" rel="noopener noreferrer">adssettings.google.com</a></li><li>Google 광고 및 쿠키 기술 안내: <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">policies.google.com/technologies/ads</a></li><li>제3자 광고 네트워크 맞춤형 광고 옵트아웃: <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer">aboutads.info/choices</a></li><li>브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있으며, 카카오 애드핏 광고 역시 브라우저 쿠키 차단 설정으로 제어할 수 있습니다.</li><li>제휴 링크 고지: 구루 상세의 도서 추천 링크가 표시되는 경우 쿠팡 파트너스 등 제휴 마케팅 링크가 포함될 수 있으며, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</li></ul>`,
+    `<h2 style="font-size:18px">6. 개인정보 보호책임자 및 문의</h2>`,
+    `<p>개인정보 열람·정정·삭제·침해 관련 문의: ${CONTACT_EMAIL ? `<a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : '알림 메일 회신'}. 외부 상담은 개인정보침해 신고센터(118) 또는 개인정보 분쟁조정위원회(1833-6972)를 이용할 수 있습니다.</p>`,
+    `<h2 style="font-size:18px">7. 면책 조항</h2>`,
+    `<ul><li>보유 종목·금액은 미국 SEC EDGAR Form 13F-HR 공식 공시를 정리한 자료이며, CUSIP→티커 변환에는 OpenFIGI를 사용합니다.</li><li>13F는 분기 종료 후 최대 45일 뒤 공개되는 과거 시점 자료로 현재 보유 상태와 다를 수 있으며, 공매도·해외 주식·채권·현금은 포함되지 않습니다.</li><li>자동 수집·변환 과정의 지연이나 오류 가능성이 있으며 정보의 완전성과 정확성을 보증하지 않습니다.</li><li>서비스의 모든 내용(순위, 컨센서스, 레이더, 요약, 투자성향 테스트)은 정보 제공 목적이며 투자 조언이 아닙니다. 모든 투자 판단과 결과의 책임은 이용자 본인에게 있습니다.</li></ul>`,
+  ].join('');
+}
+
+function aboutStaticHtml(data) {
+  const lineupTotal = ABOUT_LINEUP.reduce((s, [, n]) => s + n, 0);
+  const liveCount = data?.gurus?.length || lineupTotal;
+  const rows = ABOUT_LINEUP.map(([name, n, ex]) => `<tr><td ${TD}><strong>${esc(name)}</strong></td><td ${TD}>${n}곳</td><td ${TD}>${esc(ex)}</td></tr>`).join('');
+  return [
+    `<h2 style="font-size:18px">기획 의도</h2>`,
+    `<p>"버핏이 애플을 줄였다", "버리가 풋옵션을 매수했다" 같은 헤드라인은 매 분기 쏟아지지만, 원문인 SEC 13F는 영어로 된 방대한 XML 표여서 일반 투자자가 직접 검증하기 어렵습니다. 그 과정에서 옵션의 명목가치를 실제 베팅 금액처럼 과장하거나 분기 시차를 놓치는 오해가 반복됩니다.</p>`,
+    `<p>13F ARCADE는 SEC EDGAR 원문 공시를 그대로 수집해 한국어로 오해 없이 정리하는 것을 목표로 합니다. 개별 기관의 포트폴리오뿐만 아니라 여러 거장이 동시에 사거나 판 종목(컨센서스), 여러 분기 연속으로 수량을 늘린 종목(연속 매수), 섹터 자금 흐름, 투자 성향 비교를 한곳에서 제공합니다.</p>`,
+    `<h2 style="font-size:18px">기관 선정 기준 및 라인업 요약 (현재 활성 ${liveCount}곳 · 전체 후보군 ${lineupTotal}곳)</h2>`,
+    `<ul><li>한국 투자자가 자주 찾는 대표 거장과 투자 철학이 뚜렷한 운용사를 우선 선정했으며, 비교 기준이 되는 연기금·국부펀드·중앙은행·대학기금·퀀트도 함께 포함합니다.</li><li>모든 기관은 SEC EDGAR 고유번호(CIK)와 실제 기관명을 대조해 검증하고 실제 13F-HR 제출 이력이 확인된 곳만 수록합니다.</li><li>국민연금·국부펀드·중앙은행·대학기금·재단 등 광범위 분산 기관은 거장 컨센서스 왜곡을 막기 위해 별도 비교하며, 초대형 퀀트·인덱스형 기관 역시 기본 컨센서스에서 분리합니다.</li></ul>`,
+    `<table ${TABLE}><thead><tr><th ${TD}>분야</th><th ${TD}>기관 수</th><th ${TD}>대표 기관</th></tr></thead><tbody>${rows}</tbody></table>`,
+    `<h2 style="font-size:18px">주간 자동 동기화 및 검증 절차</h2>`,
+    `<ol><li>매주 월요일 오전 9시(한국 시간) SEC EDGAR에서 추적 기관의 최신 13F-HR 및 정정 공시(13F-HR/A)를 점검합니다.</li><li>보유 내역 XML을 내려받아 분할 보고된 동일 종목을 합산하고, 콜·풋 옵션은 현물 주식과 분리합니다.</li><li>CUSIP 코드를 OpenFIGI로 티커에 매핑하며, 연결되지 않는 항목은 임의 추정 없이 미매핑으로 표시합니다.</li><li>기관명 일치, 표지 합계와 종목 합계 대조, 티커 매핑 비율, 급격한 감소 여부를 검증해 모두 통과한 경우에만 스냅샷을 갱신합니다.</li><li>최근 최대 6개 분기 데이터를 연결해 신규·확대·축소·청산 및 연속 매수·매도 분기 수를 계산합니다.</li></ol>`,
+    `<p><strong>면책 조항:</strong> 13F ARCADE는 정보 제공 서비스이며 특정 종목의 매수·매도를 권유하거나 투자 조언을 하지 않습니다. 자세한 한계와 개인정보 정책은 <a href="/guide">13F 공시 가이드</a>와 <a href="/privacy">개인정보처리방침 · 면책 조항</a>을 참고해 주세요.${CONTACT_EMAIL ? ` 제휴·문의: <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>` : ''}</p>`,
+  ].join('');
+}
+
+function radarStaticHtml(data, { prices = null, stockPages = new Map() } = {}) {
+  const ready = data?.status === 'ready' && data.gurus?.length > 0;
+  const discounts = ready && prices ? buildDiscountPicks(data, prices, { limit: 12 }) : [];
+  const streak = ready ? buildStreakRadar(data, { limit: 10 }) : { accumulating: [], turnaroundSells: [] };
+  const options = ready ? buildOptionRadar(data, { limit: 8 }) : { puts: [], calls: [], totalPuts: 0, totalCalls: 0, totalPutValueUsd: 0, totalCallValueUsd: 0 };
+  const sectors = ready ? buildSectorMoneyMove(data) : [];
+  const cell = (t, nameKr, companyName) => {
+    const label = nameKr ? `${nameKr} (${t})` : `${companyName || t} (${t})`;
+    return stockPages.has(t) ? `<a href="${esc(stockPath(t))}">${esc(label)}</a>` : esc(label);
+  };
+  const updated = prices?.updatedAt ? String(prices.updatedAt).slice(0, 10) : null;
+  return [
+    `<p>13F 레이더는 분기별 SEC 13F 공시 데이터에 평일 종가 스냅샷${updated ? `(${esc(updated)} 기준)` : ''}을 결합해 거장들의 평균 보고가보다 할인 거래되는 미국주식, 여러 분기 연속 매집 종목, 섹터별 자금 이동, 풋·콜 옵션 포지션을 한눈에 보여 주는 분석 허브입니다.</p>`,
+    discounts.length
+      ? `<h2 style="font-size:18px">거장 보고가 대비 할인 미국주식 TOP ${discounts.length}</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>현재가</th><th ${TD}>보고가 평균</th><th ${TD}>할인율</th><th ${TD}>보유/매수 거장</th></tr></thead><tbody>${discounts
+          .map((d) => `<tr><td ${TD}>${cell(d.ticker, d.nameKr, d.companyName)}</td><td ${TD}>$${d.currentPrice}</td><td ${TD}>$${d.reportedPrice}</td><td ${TD}>${d.discountPct}%</td><td ${TD}>${d.holderCount}곳 / ${d.buyCount}곳</td></tr>`)
+          .join('')}</tbody></table>`
+      : `<h2 style="font-size:18px">거장보다 싼 미국주식 분석 기준</h2><p>분기 말 SEC 13F 공시의 평가액÷보유주식 수로 산출한 거장별 보고가 평균과 최신 일일 종가를 비교합니다. 액면분할 등 극단적 괴리(-75% 미만 또는 +300% 초과)는 자동 제외하며, 현재가가 보고가보다 낮은 종목을 할인율 순으로 정렬합니다.</p>`,
+    streak.accumulating.length
+      ? `<h2 style="font-size:18px">2분기 이상 연속 매집 종목 TOP ${streak.accumulating.length}</h2><ul>${streak.accumulating
+          .map((a) => `<li>${cell(a.ticker, a.nameKr, a.companyName)} · 최대 ${a.maxStreak}분기 연속 매집 · ${a.guruCount}곳 참여 (평균 비중 ${pct(a.avgWeight)})</li>`)
+          .join('')}</ul>`
+      : `<h2 style="font-size:18px">연속 매집 및 장기 보유 변심 추적</h2><p>주가가 올라 평가액만 커진 경우는 제외하고, 오직 주식 수 기준으로 2분기 이상 연속 확대한 종목을 연속 매집 레이더로 추립니다. 반대로 4분기 이상 보유하던 종목을 축소·청산한 경우 변심 시그널로 별도 표시합니다.</p>`,
+    sectors.length
+      ? `<h2 style="font-size:18px">섹터별 13F 자금 이동 요약</h2><table ${TABLE}><thead><tr><th ${TD}>섹터</th><th ${TD}>전분기 대비 증감</th><th ${TD}>매수/매도 건수</th><th ${TD}>현재 보유 평가액</th></tr></thead><tbody>${sectors
+          .slice(0, 10)
+          .map((s) => `<tr><td ${TD}>${esc(s.sector)}</td><td ${TD}>${s.netDeltaPct !== null ? `${s.netDeltaPct > 0 ? '+' : ''}${s.netDeltaPct}%` : '-'}</td><td ${TD}>${s.buyCount} / ${s.sellCount}</td><td ${TD}>${esc(formatUsdKr(s.currentValueUsd))}</td></tr>`)
+          .join('')}</tbody></table>`
+      : '',
+    options.puts.length || options.calls.length
+      ? `<h2 style="font-size:18px">월가 풋·콜 옵션 포지션 요약</h2><p>집계된 현행 풋옵션 ${options.totalPuts}건(${esc(formatUsdKr(options.totalPutValueUsd))}), 콜옵션 ${options.totalCalls}건(${esc(formatUsdKr(options.totalCallValueUsd))}). 옵션 금액은 프리미엄이 아니라 기초자산의 명목가치이며, 풋옵션은 포트폴리오 방어(헤지) 목적일 수 있습니다.</p>${options.puts.length ? `<p>주요 풋옵션 기초자산: ${options.puts.slice(0, 5).map((p) => `${cell(p.ticker, p.nameKr, p.companyName)}(${p.guruCount}곳)`).join(', ')}</p>` : ''}${options.calls.length ? `<p>주요 콜옵션 기초자산: ${options.calls.slice(0, 5).map((c) => `${cell(c.ticker, c.nameKr, c.companyName)}(${c.guruCount}곳)`).join(', ')}</p>` : ''}`
+      : `<h2 style="font-size:18px">풋·콜 옵션 레이더 읽는 법</h2><p>13F 공시에는 콜·풋 옵션의 행사가격과 만기 정보가 없으며 금액은 기초자산 명목가치로 기재됩니다. 따라서 13F ARCADE는 현물 주식 지표와 옵션 지표를 철저히 분리해 제공합니다.</p>`,
+    `<h2 style="font-size:18px">데이터 해석 유의사항 및 면책 조항</h2>`,
+    `<p>SEC 13F는 분기 말 스냅샷이 최대 45일 뒤 공개되는 지연 공시입니다. 거장 보고가는 실제 매수 평단가가 아니라 분기 말 종가 기준 평가 단가이므로 현재 주가와 차이가 날 수 있으며, 할인율 수치는 저평가나 매수 추천을 의미하지 않습니다. 자세한 공시 구조는 <a href="/guide">13F 공시 가이드</a>에서 확인하세요. 모든 투자 판단과 책임은 이용자 본인에게 있습니다.</p>`,
+    `<p>함께 보기: <a href="/consensus">구루 컨센서스</a> · <a href="/ranking">13F 순위</a> · <a href="/themes">테마별 월가 픽</a> · <a href="/vs">구루 VS 대결</a></p>`,
+  ].join('');
+}
+
+function rankingStaticHtml(data, { prices = null } = {}) {
+  const ready = data?.status === 'ready' && data.gurus?.length > 0;
+  const aum = ready ? buildRanking(data, 'aum', { limit: 15 }) : [];
+  const focus = ready ? buildRanking(data, 'concentration', { limit: 10 }) : [];
+  const ret1y = ready && prices ? buildRanking(data, 'return1y', { limit: 10, prices }) : [];
+  const newbuys = ready ? buildRanking(data, 'newbuys', { limit: 10 }) : [];
+  return [
+    `<p>13F 순위 페이지는 SEC 13F-HR 공식 공시를 제출한 월가 거장·헤지펀드·연기금·국부펀드 포트폴리오를 운용 규모(AUM), 상위 5종목 집중도, 분기 신규 매수 활동성, 최근 1년 주가 기반 시뮬레이션 수익률 등 여러 기준으로 정렬해 비교할 수 있는 랭킹 보드입니다.</p>`,
+    aum.length
+      ? `<h2 style="font-size:18px">현물 운용 규모(AUM) TOP ${aum.length}</h2><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>현물 규모</th><th ${TD}>Top5 집중도</th><th ${TD}>공시 분기</th></tr></thead><tbody>${aum
+          .map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a></td><td ${TD}>${esc(formatUsdKr(r.value))}</td><td ${TD}>${pct(r.guru.top5Weight)}</td><td ${TD}>${esc(guruQuarterLabel(r.guru))}</td></tr>`)
+          .join('')}</tbody></table>`
+      : `<h2 style="font-size:18px">운용 규모(AUM) 비교 기준</h2><p>현물 주식(STOCK) 평가액 합계를 기준으로 순위를 산출하며, 콜·풋 옵션 명목가치와 공시되지 않는 채권·현금·해외 상장 주식은 제외됩니다. 연기금·국부펀드와 집중 투자 헤지펀드의 규모 차이를 한눈에 파악할 수 있습니다.</p>`,
+    focus.length
+      ? `<h2 style="font-size:18px">상위 5종목 초집중도 TOP ${focus.length}</h2><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>Top5 비중</th><th ${TD}>현물 규모</th></tr></thead><tbody>${focus
+          .map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a></td><td ${TD}>${pct(r.value)}</td><td ${TD}>${esc(formatUsdKr(r.guru.portfolioValueUsd))}</td></tr>`)
+          .join('')}</tbody></table>`
+      : `<h2 style="font-size:18px">상위 5종목 집중도(Focus) 읽는 법</h2><p>현물 보유액 중 비중이 큰 상위 5종목이 차지하는 비율입니다. 60~90%대 기관은 소수 핵심 아이디어에 강하게 베팅하는 스타일이고, 10%대 이하 기관은 퀀트 또는 광역 분산 운용을 뜻합니다.</p>`,
+    ret1y.length
+      ? `<h2 style="font-size:18px">최근 1년 수익률 시뮬레이터 TOP ${ret1y.length} (참고 추정치)</h2><p>현재 공개된 포트폴리오의 현물 비중과 최근 1년 개별 종목 주가 수익률을 가중 평균한 추정치입니다(가격 커버리지 45% 이상 기관 대상, 벤치마크 SPY·QQQ 대비 비교 제공). 실제 펀드 수익률이 아니며 배당·거래비용·분기 리밸런싱은 반영되지 않습니다.</p><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>1Y 추정 수익률</th><th ${TD}>SPY 대비</th><th ${TD}>커버리지</th></tr></thead><tbody>${ret1y
+          .map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a></td><td ${TD}>${r.value > 0 ? '+' : ''}${r.value}%</td><td ${TD}>${r.vsSpy !== null ? `${r.vsSpy > 0 ? '+' : ''}${r.vsSpy}%p` : '-'}</td><td ${TD}>${r.coveragePct}%</td></tr>`)
+          .join('')}</tbody></table>`
+      : `<h2 style="font-size:18px">1년 수익률 시뮬레이터 산출 방식</h2><p>각 거장의 최신 13F 현물 보유 비중을 기준으로 최근 1년 주가 수익률이 확인되는 종목 비중이 45% 이상일 때 가중 평균 수익률을 계산합니다. 이는 백테스트·참고 지표이며 과거 펀드의 실제 운용 성과나 미래 수익을 보장하지 않습니다.</p>`,
+    newbuys.length
+      ? `<h2 style="font-size:18px">이번 분기 신규 매수 활발 TOP ${newbuys.length}</h2><ul>${newbuys
+          .map((r) => `<li>${r.rank}위 <a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a> · 신규 ${r.value}종목${r.newBuys.tickers.length ? ` (${esc(r.newBuys.tickers.join(', '))})` : ''}</li>`)
+          .join('')}</ul>`
+      : `<h2 style="font-size:18px">신규 매수·분기 성장률 해석</h2><p>직전 분기 대비 새로 편입한 현물 종목 수와 포트폴리오 평가액 증감률(QoQ)은 최근 공시를 제출한 정상 상태 기관을 대상으로 집계합니다. 2분기 이상 공시가 지연된 기관은 최신 활동 순위에서 제외합니다.</p>`,
+    `<h2 style="font-size:18px">순위 활용 안내 및 면책 조항</h2>`,
+    `<p>모든 순위는 미국 SEC EDGAR 공식 13F-HR 현물 주식 보고를 기준으로 작성됩니다. 13F는 분기 말 기준 최대 45일 지연 공시이며 해외 주식·채권·현금·공매도는 반영되지 않습니다. 특정 기관이나 종목의 투자 성과를 보장하거나 매수·매도를 권유하지 않는 참고 자료입니다. 더 자세한 해석 기준은 <a href="/guide">13F 공시 가이드</a>를 확인하세요.</p>`,
+    `<p>함께 보기: <a href="/radar">13F 레이더</a> · <a href="/consensus">구루 컨센서스</a> · <a href="/gurus">구루 도감</a> · <a href="/season">공시 시즌</a></p>`,
+  ].join('');
+}
+
+function feedStaticHtml(data) {
+  const recent = [...(data?.gurus || [])]
+    .filter((g) => g.filingDate)
+    .sort((a, b) => Number(Boolean(a.isStale)) - Number(Boolean(b.isStale)) || String(b.filingDate || '').localeCompare(String(a.filingDate || '')))
+    .slice(0, 15);
+  return [
+    `<p>거장·기관이 최근 미국 SEC EDGAR에 제출한 Form 13F-HR 공시 내역을 제출일 최신순으로 모아 봅니다. 신규 매수, 비중 확대, 축소, 전량 매도 흐름을 확인하고 2분기 이상 지연된 기관은 별도로 구분합니다.</p>`,
+    recent.length
+      ? `<h2 style="font-size:18px">최근 SEC 13F 공시 제출 기관</h2><ul>${recent
+          .map((g) => `<li><a href="${esc(guruPath(g.id))}">${esc(guruLabel(g))}</a> · ${esc(guruQuarterLabel(g))} · 제출 ${esc(dotDate(g.filingDate) || g.filingDate)}${g.isStale ? ' (지연 공시)' : ''}</li>`)
+          .join('')}</ul>`
+      : '',
+    `<p>함께 보기: <a href="/season">13F 공시 시즌 TOP10</a> · <a href="/consensus">구루 컨센서스</a> · <a href="/radar">13F 레이더</a></p>`,
+  ].join('');
+}
+
+function mbtiTypesListHtml() {
+  return `<ul>${Object.keys(ROLE_MODEL)
+    .map((code) => {
+      const t = shareTypeInfo(code);
+      return `<li><a href="${esc(typeSharePath(code))}">${esc(code)} · ${esc(t.name)}</a> — ${esc(t.tagline)} (롤모델: ${esc(t.role.nameKr)})</li>`;
+    })
+    .join('')}</ul>`;
+}
+
+function stylesStaticHtml() {
+  return [
+    `<p>집중 vs 분산(F/B), 가치 vs 성장(V/G), 장기 보유 vs 적극 매매(H/T), 확신 베팅 vs 시장 추종(C/S) 4개 축으로 월가 거장과 개인 투자자의 성향을 16가지 유형으로 분류했습니다.</p>`,
+    `<h2 style="font-size:18px">16가지 투자 성향 도감</h2>`,
+    mbtiTypesListHtml(),
+    `<p><a href="/mbti">12문항 투자 MBTI 테스트 시작하기 →</a> · <a href="/gurus">구루 도감 보기</a></p>`,
+  ].join('');
+}
+
+function mbtiStaticHtml() {
+  return [
+    `<p>간단한 12개 질문에 답하면 4가지 투자 축을 분석해 나만의 투자 DNA 4자리 코드와 가장 닮은 월가 거장을 매칭해 줍니다. 테스트 결과는 기기 브라우저에만 저장되며 별도 가입 없이 바로 확인할 수 있습니다.</p>`,
+    `<p><a href="/mbti/test" style="font-weight:800">투자 MBTI 테스트 바로 시작하기 →</a></p>`,
+    `<h2 style="font-size:18px">전체 16가지 투자 DNA 유형</h2>`,
+    mbtiTypesListHtml(),
+    `<p style="font-size:12px">재미와 학습을 위한 콘텐츠이며 금융투자상품 적합성 평가나 투자 조언이 아닙니다.</p>`,
+  ].join('');
+}
+
+function matchStaticHtml(data) {
+  const gurus = data?.gurus || [];
+  const featured = FEATURED_GURU_ORDER.map((id) => gurus.find((g) => g.id === id)).filter(Boolean);
+  const sample = (featured.length ? featured : gurus).slice(0, 12);
+  return [
+    `<p>내가 보유 중인 미국주식 티커를 2~10개 입력하면, SEC 13F 공시를 제출한 월가 거장·기관 포트폴리오와의 코사인 유사도를 즉시 계산해 가장 닮은 거장을 찾아 줍니다. 입력한 종목은 서버로 전송하거나 저장하지 않습니다.</p>`,
+    sample.length
+      ? `<h2 style="font-size:18px">주요 비교 대상 거장·기관</h2><ul>${sample.map((g) => `<li><a href="${esc(matchPath(g.id))}">${esc(searchName(g))}와 닮은 포트폴리오 보기</a> · <a href="${esc(guruPath(g.id))}">13F 상세</a></li>`).join('')}</ul>`
+      : '',
+    `<p>함께 보기: <a href="/mbti">투자 MBTI 테스트</a> · <a href="/vs">구루 VS 대결</a> · <a href="/gurus">구루 도감</a></p>`,
+  ].join('');
+}
+
+function quizStaticHtml() {
+  return [
+    `<p>SEC 13F 공식 공시 데이터로 만든 30초 5문항 아케이드 퀴즈입니다. 워런 버핏의 최상위 보유 종목, 월가 거장들이 함께 담은 컨센서스 주식, 최근 신규 매수·전량 매도 기록을 재미있게 맞혀 보세요. 매일 새로운 문제가 출제됩니다.</p>`,
+    `<h2 style="font-size:18px">함께 즐기는 아케이드 콘텐츠</h2><ul><li><a href="/mbti">12문항 투자 MBTI 테스트</a> — 내 투자 성향과 닮은 거장 찾기</li><li><a href="/vs">구루 VS 대결 20선</a> — 버핏 vs 캐시 우드 등 1:1 포트폴리오 맞대결</li><li><a href="/themes">테마별 월가 픽</a> — M7·AI 반도체·배당·클라우드·금융·바이오 13F 흐름</li><li><a href="/radar">13F 레이더</a> — 거장 보고가 대비 할인주·연속 매집·섹터 자금</li></ul>`,
+  ].join('');
+}
+
+function staticBody(key, data, topStocks, { prices = null, stockPages = new Map() } = {}) {
   const p = staticPageMeta(key, data) || STATIC_PAGES[key];
   let extra = '';
   if (key === 'gurus' && data.gurus.length) {
@@ -199,6 +417,26 @@ function staticBody(key, data, topStocks) {
     extra = `<h2 style="font-size:18px">인기 구루 맞대결 20선</h2><ul>${POPULAR_MATCHUPS.map((m) => `<li><a href="/vs/${esc(m.slug)}">${esc(m.title)}</a> · ${esc(m.tagline)}</li>`).join('')}</ul>`;
   } else if (key === 'themes') {
     extra = `<h2 style="font-size:18px">6대 월가 투자 테마</h2><ul>${THEMES.map((t) => `<li><a href="/themes/${esc(t.slug)}">${esc(t.title)}</a> · ${esc(t.subtitle)}</li>`).join('')}</ul>`;
+  } else if (key === 'guide') {
+    extra = guideStaticHtml();
+  } else if (key === 'privacy') {
+    extra = privacyStaticHtml();
+  } else if (key === 'about') {
+    extra = aboutStaticHtml(data);
+  } else if (key === 'radar') {
+    extra = radarStaticHtml(data, { prices, stockPages });
+  } else if (key === 'ranking') {
+    extra = rankingStaticHtml(data, { prices });
+  } else if (key === 'feed') {
+    extra = feedStaticHtml(data);
+  } else if (key === 'styles') {
+    extra = stylesStaticHtml();
+  } else if (key === 'mbti') {
+    extra = mbtiStaticHtml();
+  } else if (key === 'match') {
+    extra = matchStaticHtml(data);
+  } else if (key === 'quiz') {
+    extra = quizStaticHtml();
   }
   return page(`${crumbs([{ href: '/', label: '홈' }, { label: p.title.split(' · ')[0] }])}<h1 style="font-size:26px">${esc(p.title.split(' | ')[0])}</h1><p>${esc(p.description)}</p>${extra}`);
 }
@@ -384,9 +622,49 @@ export function matchBody(guru, holdings, { stockNames = {} } = {}) {
 /** 종목 페이지를 만들 종목 목록 */
 export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
   return (stocks || [])
-    .filter((s) => isIndexableTicker(s.ticker) && s.holderCount > 0 && (s.holderCount >= minHolders || s.nameKr))
+    .filter((s) => isIndexableTicker(s.ticker) && s.holderCount >= minHolders)
     .sort((a, b) => b.holderCount - a.holderCount || a.ticker.localeCompare(b.ticker))
     .slice(0, limit);
+}
+
+/** 관련 종목 개인화: 동일 섹터 + 동시 보유 거장 수 우선, 부족하면 topStocks로 보충 */
+export function pickRelatedStocks(stock, stockPages, topStocks, limit = 10) {
+  const holders = new Set((stock.holders || []).filter((x) => x.weight > 0).map((x) => x.guruId));
+  const hasSector = stock.sector && stock.sector !== '기타';
+  const scored = [];
+  for (const c of stockPages) {
+    if (c.ticker === stock.ticker) continue;
+    let overlap = 0;
+    for (const h of c.holders || []) {
+      if (h.weight > 0 && holders.has(h.guruId)) overlap += 1;
+    }
+    const sameSector = Boolean(hasSector && c.sector === stock.sector);
+    if (overlap > 0 || sameSector) {
+      scored.push({ stock: c, score: overlap * 2 + (sameSector ? 3 : 0), overlap, sameSector });
+    }
+  }
+  scored.sort(
+    (a, b) =>
+      b.score - a.score ||
+      Number(b.sameSector) - Number(a.sameSector) ||
+      b.stock.holderCount - a.stock.holderCount ||
+      a.stock.ticker.localeCompare(b.stock.ticker),
+  );
+  const picked = [];
+  const seen = new Set([stock.ticker]);
+  for (const item of scored) {
+    if (picked.length >= limit) break;
+    seen.add(item.stock.ticker);
+    picked.push(item.stock);
+  }
+  for (const fallback of topStocks) {
+    if (picked.length >= limit) break;
+    if (!seen.has(fallback.ticker)) {
+      seen.add(fallback.ticker);
+      picked.push(fallback);
+    }
+  }
+  return picked;
 }
 
 /** ticker → 파일 이름 (BRK.B → stock/BRK.B.html) */
@@ -398,7 +676,7 @@ export const guruFile = (id) => `guru/${id}.html`;
  * @param template  빌드된 dist/index.html
  * @returns {{ files: Array<{file, html}>, urls: Array<{path, lastmod}> }}
  */
-export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date() }) {
+export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, minHolders = STOCK_MIN_HOLDERS }) {
   const files = [];
   const urls = [];
   const rssItems = [];
@@ -415,7 +693,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: `${siteUrl}${it.path}` })),
   });
 
-  const stockPages = pickStockPages(data.stocks);
+  const stockPages = pickStockPages(data.stocks, { minHolders });
   const stockMap = new Map(stockPages.map((s) => [s.ticker, s]));
   const topStocks = rankMostHeld(stockPages, 30);
 
@@ -429,13 +707,12 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     name: SITE_NAME,
     url: `${siteUrl}/`,
     inLanguage: 'ko-KR',
-    potentialAction: { '@type': 'SearchAction', target: `${siteUrl}/search?q={query}`, 'query-input': 'required name=query' },
   });
 
   for (const key of STATIC_PAGE_KEYS) {
     if (key === 'season') continue;
     const p = staticPageMeta(key, data);
-    add(`${key}.html`, p, staticBody(key, data, topStocks), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, stockPages: stockMap }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
   }
 
   {
@@ -492,16 +769,37 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     // sitemap·RSS 날짜: 그 구루의 13F 제출일 (없으면 동기화 날짜)
     const filed = g.filingDate || lastmod;
     add(guruFile(g.id), meta, guruBody(g, holdings, { stockPages: stockMap, profile: profiles[g.id], allGurus: data.gurus }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 도감', path: '/gurus' }, { name: searchName(g), path: meta.path }]), filed);
-    rssItems.push({ title: meta.title.replace(new RegExp(` \\| ${SITE_NAME}$`), ''), path: meta.path, description: meta.description, date: filed, guid: `${g.id}:${g.periodOfReport || g.quarter || ''}` });
+    rssItems.push({ title: meta.title.replace(new RegExp(` \\| ${SITE_NAME}$`), ''), path: meta.path, description: meta.description, date: filed, guid: `${g.id}:${g.periodOfReport || g.quarter || ''}`, isStale: Boolean(g.isStale) });
+  }
+
+  // 비수기 피드 신선도 확보: 주간 13F 아케이드 레이더 브리핑 아이템 추가
+  {
+    const radarDate = prices?.updatedAt || lastmod;
+    const topDiscounts = data.status === 'ready' && prices ? buildDiscountPicks(data, prices, { limit: 3 }) : [];
+    const radarDesc = topDiscounts.length
+      ? `거장 보고가 대비 할인 상위: ${topDiscounts.map((d) => `${d.nameKr || d.ticker}(${d.discountPct}%)`).join(', ')}. 연속 매집·섹터 자금 이동·옵션 현황까지.`
+      : STATIC_PAGES.radar.description;
+    if (radarDate) {
+      const dateTag = String(radarDate).slice(0, 10);
+      rssItems.push({
+        title: `13F 아케이드 레이더 브리핑 (${dateTag}) · 할인주·연속 매집·섹터 자금`,
+        path: '/radar',
+        description: radarDesc,
+        date: radarDate,
+        guid: `radar-briefing:${dateTag}`,
+        isStale: false,
+      });
+    }
   }
 
   for (const s of stockPages) {
     const meta = stockMeta(s, data.gurusById || {}, { quarter: data.quarter });
-    const related = topStocks.filter((x) => x.ticker !== s.ticker).slice(0, 10);
+    const related = pickRelatedStocks(s, stockPages, topStocks, 10);
     add(stockFile(s.ticker), meta, stockBody(s, { gurusById: data.gurusById || {}, quarter: data.quarter, related }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 컨센서스', path: '/consensus' }, { name: s.nameKr || s.companyName || s.ticker, path: meta.path }]));
   }
 
-  rssItems.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  // 지연(isStale) 구루는 RSS 하단으로 내리고, 최신 정상 항목끼리 날짜 내림차순 정렬
+  rssItems.sort((a, b) => Number(Boolean(a.isStale)) - Number(Boolean(b.isStale)) || String(b.date || '').localeCompare(String(a.date || '')));
   return { files, urls, rssItems };
 }
 

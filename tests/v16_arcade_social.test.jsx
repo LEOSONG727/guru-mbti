@@ -273,7 +273,7 @@ describe('Feature ⑧ 30초 아케이드 퀴즈', () => {
     const data = buildFixtureData();
     const expectedRound = buildQuizRound(data, { seed: 1, count: 5 });
 
-    render(<ArcadeQuizView data={data} />);
+    render(<ArcadeQuizView data={data} initialSeed={1} />);
     expect(screen.getByTestId('quiz-stage').textContent).toContain('1/5');
     expect(screen.getByTestId('quiz-score').textContent).toContain('000');
 
