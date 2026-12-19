@@ -11,7 +11,7 @@ import { guruPortfolioStats, optionPositions, periodQuarter, quarterLabelKr, pos
 import { holdingCounts, portfolioChangePct } from '../lib/dex.js';
 import { guruFamily, guruClassTitle } from '../lib/guruFamily.js';
 import { SegmentGauge } from './GuruDex.jsx';
-import { formatUsdKr, buildGuruSummary, isUnmappedCusip } from '../lib/krFormat.js';
+import { formatUsdKr, buildGuruSummary, isUnmappedCusip, splitKoreanClauses } from '../lib/krFormat.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { useGuruTickerHistory } from '../lib/dataSource.js';
 import { buildPath, navigate } from '../lib/router.js';
@@ -28,6 +28,31 @@ const nameOf = (h) => getStockMeta(h.ticker)?.nameKr || h.companyName || h.ticke
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const qLabel = (q, before) => (q ? `${quarterLabelKr(q)}${before ? ' 이전부터' : ''}` : '-');
+
+const PAREN_TAIL_RE = /([^\s(]*\)[가-힣.,·!?]+)/g;
+
+function renderClauseText(clause) {
+  const parts = clause.split(PAREN_TAIL_RE);
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <span key={idx} className="whitespace-nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
+function renderSummaryLine(line) {
+  const clauses = splitKoreanClauses(line);
+  return clauses.map((clause, idx) => (
+    <React.Fragment key={idx}>
+      {idx > 0 ? ' ' : null}
+      <span className="inline-block max-w-full">{renderClauseText(clause)}</span>
+    </React.Fragment>
+  ));
+}
 
 function Chip({ children, href }) {
   const cls = 'inline-flex items-center gap-1 h-8 px-2.5 rounded-md border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-800 text-[12px] font-bold whitespace-nowrap font-stat';
@@ -238,7 +263,7 @@ export function GuruDetailV4({ data, guruId }) {
                 <span className="w-6 h-6 shrink-0 rounded-[4px] border-2 border-[#18181B] text-white text-[12px] font-black font-stat flex items-center justify-center" style={{ background: fam.color }}>
                   {i + 1}
                 </span>
-                <span className="break-keep">{line}</span>
+                <span className="break-keep">{renderSummaryLine(line)}</span>
               </li>
             ))}
           </ol>

@@ -136,3 +136,29 @@ export function shortDateKr(iso) {
   return m ? `${Number(m[1])}월 ${Number(m[2])}일` : '-';
 }
 
+/**
+ * 한국어 문장을 괄호 바깥(depth 0)의 ", " 기준으로만 절(clause) 단위 분리한다.
+ * 예) "레나(LEN, +98.6%), 캐피탈원(COF, -61.7%)입니다."
+ *   → ["레나(LEN, +98.6%),", "캐피탈원(COF, -61.7%)입니다."]
+ */
+export function splitKoreanClauses(text) {
+  const s = String(text || '').trim();
+  if (!s) return [];
+  const clauses = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (ch === '(') depth += 1;
+    else if (ch === ')' && depth > 0) depth -= 1;
+    else if (ch === ',' && depth === 0 && s[i + 1] === ' ') {
+      clauses.push(s.slice(start, i + 1));
+      start = i + 2;
+      i += 1;
+    }
+  }
+  const tail = s.slice(start).trim();
+  if (tail) clauses.push(tail);
+  return clauses;
+}
+

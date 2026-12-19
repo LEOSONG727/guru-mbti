@@ -316,7 +316,7 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
               role="tab"
               aria-selected={side === k}
               onClick={() => setSide(k)}
-              className={`arcade-btn h-9 px-2 inline-flex items-baseline justify-center gap-1 whitespace-nowrap ${side === k ? on : 'bg-white text-zinc-600'}`}
+              className={`arcade-btn h-9 px-2 inline-flex items-center justify-center gap-1 whitespace-nowrap ${side === k ? on : 'bg-white text-zinc-600'}`}
             >
               <span className="font-arcade text-[11px] leading-none">TOP 3</span>
               <span className="text-[12px] font-extrabold leading-none">{kindLabel}</span>
