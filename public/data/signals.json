@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T01:50:15.260Z",
+  "updatedAt": "2026-12-19T01:54:44.637Z",
   "stats": {
     "secFetched": 18,
-    "newsFetched": 33,
-    "processed": 51,
-    "total": 51,
-    "aiSummarized": 0
+    "newsFetched": 0,
+    "processed": 18,
+    "total": 52,
+    "aiSummarized": 18
   },
   "signals": [
     {
@@ -167,13 +167,27 @@
       "guruNameKr": "하워드 막스",
       "type": "sec_form4",
       "stance": "neutral",
-      "titleKr": "하워드 막스 · SEC Form 4 내부자 거래 공시",
-      "summaryKr": "하워드 막스(Oaktree Capital Management)가 2026-12-18 SEC EDGAR에 4 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "하워드 막스 Form 4 내부자 거래 공시",
+      "summaryKr": "오크트리캐피털의 하워드 막스와 관련된 SEC Form 4 내부자 거래 서류가 공시되었습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (4)",
       "url": "https://www.sec.gov/Archives/edgar/data/949509/000119312526503574/ownership.xml",
       "publishedAt": "2026-12-18T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
+    },
+    {
+      "id": "sec:0001067983:0001193125-26-503585",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "sec_form4",
+      "stance": "neutral",
+      "titleKr": "워런 버핏 Form 4 내부자 거래 공시",
+      "summaryKr": "버크셔 해서웨이의 워런 버핏과 관련된 SEC Form 4 내부자 거래 공시가 제출되었습니다.",
+      "tickers": [],
+      "sourceName": "SEC EDGAR (4)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526503585/ownership.xml",
+      "publishedAt": "2026-12-18T12:00:00.000Z",
+      "aiSummarized": true
     },
     {
       "id": "news:michael-burry:36128f5f55a4",
@@ -230,13 +244,13 @@
       "guruNameKr": "칼 아이칸",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "칼 아이칸 · SEC 13D 5%+ 지분 정정 공시",
-      "summaryKr": "칼 아이칸(Icahn Capital)가 2026-12-17 SEC EDGAR에 SCHEDULE 13D/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "칼 아이칸 13D 지분 공시 정정",
+      "summaryKr": "아이칸 캐피털의 칼 아이칸이 SEC에 13D 지분 보유 정정 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003365/primary_doc.xml",
       "publishedAt": "2026-12-17T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0000921669:0001539497-26-003364",
@@ -244,13 +258,13 @@
       "guruNameKr": "칼 아이칸",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "칼 아이칸 · SEC 13D 5%+ 지분 정정 공시",
-      "summaryKr": "칼 아이칸(Icahn Capital)가 2026-12-17 SEC EDGAR에 SCHEDULE 13D/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "칼 아이칸 13D 지분 공시 정정",
+      "summaryKr": "아이칸 캐피털의 칼 아이칸과 관련된 SEC 13D 지분 변동 정정 공시가 등록되었습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003364/primary_doc.xml",
       "publishedAt": "2026-12-17T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:howard-marks:599dce7af2e4",
@@ -423,13 +437,13 @@
       "guruNameKr": "하워드 막스",
       "type": "sec_form4",
       "stance": "neutral",
-      "titleKr": "하워드 막스 · SEC Form 4 내부자 거래 공시",
-      "summaryKr": "하워드 막스(Oaktree Capital Management)가 2026-12-10 SEC EDGAR에 4 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "하워드 막스 Form 4 내부자 거래 공시",
+      "summaryKr": "오크트리캐피털 하워드 막스의 SEC Form 4 내부자 거래 내역이 공시되었습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (4)",
       "url": "https://www.sec.gov/Archives/edgar/data/949509/000119312526493639/ownership.xml",
       "publishedAt": "2026-12-10T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:seth-klarman:81a32028f0f6",
@@ -530,13 +544,13 @@
       "guruNameKr": "캐시 우드",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "캐시 우드 · SEC 13G 대량 보유 정정 공시",
-      "summaryKr": "캐시 우드(ARK Investment Management)가 2026-12-07 SEC EDGAR에 SCHEDULE 13G/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "캐시 우드 13G 대량보유 공시 정정",
+      "summaryKr": "ARK 인베스트먼트의 캐시 우드가 SEC에 13G 대량 보유 내역 정정 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1697748/000110465926135264/primary_doc.xml",
       "publishedAt": "2026-12-07T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001697748:0001104659-26-135263",
@@ -544,13 +558,13 @@
       "guruNameKr": "캐시 우드",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "캐시 우드 · SEC 13G 대량 보유 정정 공시",
-      "summaryKr": "캐시 우드(ARK Investment Management)가 2026-12-07 SEC EDGAR에 SCHEDULE 13G/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "캐시 우드 13G 대량보유 공시 정정",
+      "summaryKr": "ARK 인베스트먼트의 캐시 우드가 제출한 SEC 13G 지분 보유 정정 공시입니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1697748/000110465926135263/primary_doc.xml",
       "publishedAt": "2026-12-07T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "news:howard-marks:532aa5e882d9",
@@ -600,13 +614,13 @@
       "guruNameKr": "워런 버핏",
       "type": "sec_form4",
       "stance": "neutral",
-      "titleKr": "워런 버핏 · SEC Form 4 내부자 거래 공시",
-      "summaryKr": "워런 버핏(Berkshire Hathaway)가 2026-11-19 SEC EDGAR에 4 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "워런 버핏 Form 4 내부자 거래 공시",
+      "summaryKr": "버크셔 해서웨이의 워런 버핏 관련 SEC Form 4 내부자 거래 서류가 공시되었습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (4)",
       "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526468887/ownership.xml",
       "publishedAt": "2026-11-19T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001067983:0001193125-26-465884",
@@ -628,13 +642,13 @@
       "guruNameKr": "대니얼 로브",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "대니얼 로브 · SEC 13G 대량 보유 정정 공시",
-      "summaryKr": "대니얼 로브(Third Point)가 2026-11-16 SEC EDGAR에 SCHEDULE 13G/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "대니얼 로브 13G 대량보유 공시 정정",
+      "summaryKr": "서드포인트의 대니얼 로브가 SEC에 제출한 13G 지분 보유 정정 공시입니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1040273/000089914026001375/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001541617:0001541617-26-000011",
@@ -642,13 +656,13 @@
       "guruNameKr": "브래드 거스트너",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "브래드 거스트너 · SEC 13G 대량 보유 정정 공시",
-      "summaryKr": "브래드 거스트너(Altimeter Capital)가 2026-11-16 SEC EDGAR에 SCHEDULE 13G/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "브래드 거스트너, 13G 대량보유 정정 공시 제출",
+      "summaryKr": "브래드 거스트너의 알티미터 캐피탈이 SEC에 13G 지분 변동 관련 정정 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1541617/000154161726000011/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001135730:0000919574-26-008162",
@@ -656,13 +670,13 @@
       "guruNameKr": "필리프 라퐁",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "필리프 라퐁 · SEC 13G 대량 보유 정정 공시",
-      "summaryKr": "필리프 라퐁(Coatue Management)가 2026-11-16 SEC EDGAR에 SCHEDULE 13G/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "필리프 라퐁, 13G 대량보유 정정 공시 제출",
+      "summaryKr": "필리프 라퐁의 코투 마니지먼트가 SEC에 13G 지분 보유에 대한 정정 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008162/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001135730:0000919574-26-008160",
@@ -670,13 +684,13 @@
       "guruNameKr": "필리프 라퐁",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "필리프 라퐁 · SEC 13G 대량 보유 정정 공시",
-      "summaryKr": "필리프 라퐁(Coatue Management)가 2026-11-16 SEC EDGAR에 SCHEDULE 13G/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "필리프 라퐁, 추가 13G 대량보유 정정 공시 제출",
+      "summaryKr": "코투 마니지먼트의 필리프 라퐁이 SEC를 통해 또 다른 13G 대량 보유 정정 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008160/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001423053:0001104659-26-128278",
@@ -684,13 +698,13 @@
       "guruNameKr": "시타델",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "시타델 · SEC 13G 대량 보유 공시",
-      "summaryKr": "시타델(Citadel Advisors)가 2026-11-16 SEC EDGAR에 SCHEDULE 13G 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "켄 그리핀 시타델, 13G 대량보유 공시 제출",
+      "summaryKr": "켄 그리핀의 시타델 어드바이저스가 SEC에 13G 대량 보유 신규 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G)",
       "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128278/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001423053:0001104659-26-128275",
@@ -698,13 +712,13 @@
       "guruNameKr": "시타델",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "시타델 · SEC 13G 대량 보유 공시",
-      "summaryKr": "시타델(Citadel Advisors)가 2026-11-16 SEC EDGAR에 SCHEDULE 13G 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "켄 그리핀 시타델, 추가 13G 대량보유 공시 제출",
+      "summaryKr": "시타델 어드바이저스가 SEC에 또 다른 13G 대량 보유 보고서를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G)",
       "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128275/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001061768:0001061768-26-000014",
@@ -712,15 +726,13 @@
       "guruNameKr": "세스 클라만",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "세스 클라만 · SEC 13G 대량 보유 정정 공시",
-      "summaryKr": "세스 클라만(Baupost Group)가 2026-11-13 SEC EDGAR에 SCHEDULE 13G/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
-      "tickers": [
-        "KLAC"
-      ],
+      "titleKr": "세스 클라만, 13G 대량보유 정정 공시 제출",
+      "summaryKr": "세스 클라만의 바우포스트 그룹이 SEC에 13G 대량 보유 내역에 대한 정정 공시를 제출했습니다.",
+      "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1061768/000106176826000014/primary_doc.xml",
       "publishedAt": "2026-11-13T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001791786:0000919574-26-007484",
@@ -728,13 +740,13 @@
       "guruNameKr": "폴 싱어",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "폴 싱어 · SEC 13D 5%+ 지분 정정 공시",
-      "summaryKr": "폴 싱어(Elliott Investment Management)가 2026-11-06 SEC EDGAR에 SCHEDULE 13D/A 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "폴 싱어 13D 지분 공시 정정",
+      "summaryKr": "엘리엇 인베스트먼트의 폴 싱어가 SEC에 13D 지분 보유 정정 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1791786/000091957426007484/primary_doc.xml",
       "publishedAt": "2026-11-06T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001336528:0001140361-26-042135",
@@ -742,13 +754,13 @@
       "guruNameKr": "빌 애크먼",
       "type": "sec_form4",
       "stance": "neutral",
-      "titleKr": "빌 애크먼 · SEC Form 4 내부자 거래 공시",
-      "summaryKr": "빌 애크먼(Pershing Square Capital Management)가 2026-11-05 SEC EDGAR에 4 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "빌 애크먼 Form 4 내부자 거래 공시",
+      "summaryKr": "퍼싱스퀘어의 빌 애크먼과 관련된 SEC Form 4 내부자 거래 공시가 이루어졌습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (4)",
       "url": "https://www.sec.gov/Archives/edgar/data/1336528/000114036126042135/form4.xml",
       "publishedAt": "2026-11-05T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     },
     {
       "id": "sec:0001040273:0000899140-26-001217",
@@ -756,13 +768,13 @@
       "guruNameKr": "대니얼 로브",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "대니얼 로브 · SEC 13D 5%+ 지분 공시",
-      "summaryKr": "대니얼 로브(Third Point)가 2026-11-05 SEC EDGAR에 SCHEDULE 13D 공시를 제출했습니다. 원문에서 대상 종목과 지분 변동을 확인하세요.",
+      "titleKr": "대니얼 로브 13D 5% 지분 공시",
+      "summaryKr": "서드포인트의 대니얼 로브가 SEC에 5% 이상 지분 보유를 뜻하는 13D 공시를 제출했습니다.",
       "tickers": [],
       "sourceName": "SEC EDGAR (SCHEDULE 13D)",
       "url": "https://www.sec.gov/Archives/edgar/data/1040273/000089914026001217/primary_doc.xml",
       "publishedAt": "2026-11-05T12:00:00.000Z",
-      "aiSummarized": false
+      "aiSummarized": true
     }
   ]
 }
