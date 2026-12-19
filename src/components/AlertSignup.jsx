@@ -1,25 +1,40 @@
 // v8: "새 13F 공시, 매주 월요일 아침 요약 받기" 이메일 신청 폼 (v9: 주 1회 동기화에 맞춰 문구 수정)
 // v12: 주소 끝이 #subscribe 이면 이 칸으로 바로 스크롤하고 이메일 칸에 커서를 둔다 (X 글 링크용).
 //      신청할 때 첫 방문의 유입 경로(utm 등)를 함께 저장한다.
-import React, { useEffect, useId, useRef, useState } from 'react';
+// v16: 종목(/stock/:ticker) · 관심 리스트(watchlist) 맞춤 알림 지원 (tickers 배열 + 전용 안내 문구)
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from './ui.jsx';
-import { subscribeAlert, validateEmail, SUBSCRIBE_ANCHOR, isSubscribeHash } from '../lib/alerts.js';
+import { subscribeAlert, validateEmail, sanitizeAlertTickers, SUBSCRIBE_ANCHOR, isSubscribeHash } from '../lib/alerts.js';
 import { supabase } from '../utils/supabase.js';
 import { navigate } from '../lib/router.js';
 import { readAttributionInBrowser } from '../lib/attribution.js';
 
 const TONE = {
-  success: 'bg-[#ECFDF5] text-[#065F46]',
-  duplicate: 'bg-[#FEF3C7] text-[#78350F]',
-  invalid: 'bg-[#FFF1F2] text-[#9F1239]',
-  consent: 'bg-[#FFF1F2] text-[#9F1239]',
-  unavailable: 'bg-[#FFF1F2] text-[#9F1239]',
+  success: 'bg-[#ECFDF5] text-[#059669]',
+  duplicate: 'bg-[#FDE68A] text-zinc-900',
+  invalid: 'bg-[#FFF1F2] text-[#E11D48]',
+  consent: 'bg-[#FFF1F2] text-[#E11D48]',
+  unavailable: 'bg-[#FFF1F2] text-[#E11D48]',
 };
 
-export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '', client = supabase, readAttribution = readAttributionInBrowser }) {
+export function AlertSignup({
+  sourcePage = 'home',
+  guruId = null,
+  guruName = '',
+  ticker = null,
+  tickers = null,
+  stockName = '',
+  client = supabase,
+  readAttribution = readAttributionInBrowser,
+}) {
   const uid = useId();
   const sectionRef = useRef(null);
   const inputRef = useRef(null);
+
+  const cleanTickers = useMemo(() => {
+    const raw = ticker ? [ticker, ...(Array.isArray(tickers) ? tickers : tickers ? [tickers] : [])] : tickers;
+    return sanitizeAlertTickers(raw);
+  }, [ticker, tickers]);
 
   // #subscribe 로 들어오면 이 칸을 화면 가운데로. 위쪽 이미지가 늦게 떠 밀릴 수 있어 잠깐 뒤 한 번 더 맞춘다.
   useEffect(() => {
@@ -65,29 +80,69 @@ export function AlertSignup({ sourcePage = 'home', guruId = null, guruName = '',
     } catch {
       attribution = null;
     }
-    const r = await subscribeAlert({ client, email, consent, sourcePage, guruId, attribution });
+    const r = await subscribeAlert({
+      client,
+      email,
+      consent,
+      sourcePage,
+      guruId,
+      tickers: cleanTickers.length > 0 ? cleanTickers : null,
+      attribution,
+    });
     setBusy(false);
     setResult(r);
     if (r.status === 'success') setEmail('');
+  }
+
+  const primaryTicker = cleanTickers[0] || '';
+  let heading = '새 13F 공시, 매주 월요일 아침 요약 받기';
+  let desc = `${guruName ? `${guruName}을(를) 포함한 ` : ''}46개 기관 중 새 공시가 올라온 주에는 매주 월요일 아침 누가 무엇을 사고팔았는지 핵심만 메일로 보내 드려요. 언제든 수신 거부할 수 있어요.`;
+
+  if (sourcePage === 'stock') {
+    if (stockName && primaryTicker) {
+      heading = `${stockName}(${primaryTicker}) 거장 매매 변동 시 메일 받기`;
+    } else if (primaryTicker) {
+      heading = `${primaryTicker} 거장 매매 변동 시 메일 받기`;
+    } else {
+      heading = '관심 종목 거장 매매 변동 시 메일 받기';
+    }
+    desc = `매주 월요일 아침 새 13F 공시에서 ${stockName || primaryTicker || '이 종목'}의 신규 매수·비중 변동 소식을 핵심 요약과 함께 보내 드려요. 언제든 수신 거부할 수 있어요.`;
+  } else if (sourcePage === 'watchlist') {
+    heading = cleanTickers.length > 0 ? `내 관심 종목(${cleanTickers.length}개) 13F 변동 알림 받기` : '내 관심 리스트 13F 변동 알림 받기';
+    desc = `매주 월요일 아침 새 13F 공시가 올라오면 ${guruName ? `${guruName} 및 ` : ''}내가 담은 관심 종목의 매수·매도 변동을 우선 요약해 보내 드려요. 언제든 수신 거부할 수 있어요.`;
   }
 
   const done = result?.status === 'success';
   const errorId = `${uid}-msg`;
   return (
     <section ref={sectionRef} id={SUBSCRIBE_ANCHOR} className="arcade-card overflow-hidden scroll-mt-24" aria-labelledby={`${uid}-title`} data-testid="alert-signup">
-      <div className="bg-[#18181B] text-white px-5 py-3 flex items-center justify-between gap-3">
+      <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 min-w-0">
           <Icon name="bell" size={15} className="text-[#FDE68A] shrink-0" />
-          <span className="font-arcade text-[11px] text-[#FDE68A]">NEXT STAGE ALERT</span>
+          <span className="font-arcade text-[11px] text-[#FDE68A]">
+            {sourcePage === 'stock' ? 'TICKER ALERT' : sourcePage === 'watchlist' ? 'WATCHLIST ALERT' : 'NEXT STAGE ALERT'}
+          </span>
         </span>
         <span className="font-arcade text-[10px] text-zinc-300 shrink-0">FREE</span>
       </div>
       <div className="p-5 space-y-3">
         <h2 id={`${uid}-title`} className="text-[17px] md:text-[19px] font-black text-zinc-900 leading-snug break-keep">
-          새 13F 공시, 매주 월요일 아침 요약 받기
+          {heading}
         </h2>
+        {cleanTickers.length > 0 && (
+          <div className="flex flex-wrap gap-1.5" data-testid="alert-ticker-chips">
+            {cleanTickers.map((t) => (
+              <span
+                key={t}
+                className="inline-flex items-center px-2 py-0.5 rounded border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900 font-stat text-[11.5px] font-black"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        )}
         <p className="text-[13px] text-zinc-600 leading-relaxed break-keep">
-          {guruName ? `${guruName}을(를) 포함한 ` : ''}46개 기관 중 새 공시가 올라온 주에는 매주 월요일 아침 누가 무엇을 사고팔았는지 핵심만 메일로 보내 드려요. 언제든 수신 거부할 수 있어요.
+          {desc}
         </p>
         <form onSubmit={onSubmit} noValidate className="space-y-2.5">
           <div className="flex flex-col sm:flex-row gap-2">

@@ -6,6 +6,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { calculateType, TYPES } from "./data/mbtiData";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "./utils/supabase";
 import { useGuruDataset } from "./lib/dataSource";
+import { useMarketPrices } from "./lib/priceSource";
 import { useRoute, navigate } from "./lib/router";
 import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
@@ -25,8 +26,12 @@ const ConsensusView = lazy(() => import("./components/ConsensusView").then((m) =
 const StockSearchView = lazy(() => import("./components/StockSearchView").then((m) => ({ default: m.default || m.StockSearchView })));
 const GuruDetailV4 = lazy(() => import("./components/GuruDetailV4").then((m) => ({ default: m.GuruDetailV4 })));
 const StockHistoryView = lazy(() => import("./components/GuruDetailV4").then((m) => ({ default: m.StockHistoryView })));
-const RankingView = lazy(() => import("./components/RankingView").then((m) => ({ default: m.RankingView })));
+const RankingView = lazy(() => import("./components/RankingView").then((m) => ({ default: m.default || m.RankingView })));
 const SeasonView = lazy(() => import("./components/SeasonView").then((m) => ({ default: m.default || m.SeasonView })));
+const RadarView = lazy(() => import("./components/RadarView").then((m) => ({ default: m.default || m.RadarView })));
+const GuruVsView = lazy(() => import("./components/GuruVsView").then((m) => ({ default: m.default || m.GuruVsView })));
+const ThemesView = lazy(() => import("./components/ThemesView").then((m) => ({ default: m.default || m.ThemesView })));
+const ArcadeQuizView = lazy(() => import("./components/ArcadeQuizView").then((m) => ({ default: m.default || m.ArcadeQuizView })));
 
 // v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
 const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.GuidePage })));
@@ -104,6 +109,7 @@ function savedScores(code) {
 function App() {
   const route = useRoute();
   const data = useGuruDataset();
+  const prices = useMarketPrices();
   useDocumentMeta(route, data); // v10: 화면마다 제목·설명·대표 주소
   const [answers, setAnswers] = useState(null);
   const [resultCode, setResultCode] = useState(
@@ -218,10 +224,22 @@ function App() {
       page = <ConsensusView key={route.query.nps || "all"} data={data} theme={BRAND_THEME} savedMbti={resultCode} initialNps={route.query.nps || "all"} />;
       break;
     case "search":
-      page = <StockSearchView data={data} query={route.query.q || ""} />;
+      page = <StockSearchView data={data} prices={prices} query={route.query.q || ""} />;
       break;
     case "stock":
-      page = <StockSearchView data={data} ticker={route.params[0]} />;
+      page = <StockSearchView data={data} prices={prices} ticker={route.params[0]} />;
+      break;
+    case "radar":
+      page = <RadarView data={data} prices={prices} initialTab={route.query.tab || "discount"} />;
+      break;
+    case "vs":
+      page = <GuruVsView key={route.params[0] || "vs"} data={data} pair={route.params[0] || null} />;
+      break;
+    case "themes":
+      page = <ThemesView key={route.params[0] || "themes"} data={data} slug={route.params[0] || null} />;
+      break;
+    case "quiz":
+      page = <ArcadeQuizView data={data} />;
       break;
     case "gurus":
       page = (
@@ -241,7 +259,7 @@ function App() {
       );
       break;
     case "ranking":
-      page = <RankingView key={JSON.stringify(route.query)} data={data} initialTab={route.query.tab || "aum"} initialStyle={route.query.style || "all"} />;
+      page = <RankingView key={JSON.stringify(route.query)} data={data} prices={prices} initialTab={route.query.tab || "aum"} initialStyle={route.query.style || "all"} />;
       break;
     case "season":
       page = <SeasonView data={data} />;
@@ -262,7 +280,7 @@ function App() {
       break;
     case "match":
       // v14: 내 종목으로 닮은 구루 찾기. /match/<거장 id> 는 공유받은 결과(배너) + 같은 도구
-      page = <GuruMatchView key={route.params[0] || "match"} data={data} sharedGuruId={route.params[0] || null} />;
+      page = <GuruMatchView key={route.params[0] || "match"} data={data} prices={prices} sharedGuruId={route.params[0] || null} />;
       break;
     case "styles":
       page = <StylesScreen theme={BRAND_THEME} />;
@@ -283,7 +301,7 @@ function App() {
       page = <UnsubscribePage token={route.query.t || ""} />;
       break;
     default:
-      page = <HomeView data={data} savedMbti={resultCode} />;
+      page = <HomeView data={data} savedMbti={resultCode} prices={prices} />;
   }
 
   return (

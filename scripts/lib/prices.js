@@ -1,0 +1,298 @@
+// ─────────────────────────────────────────────────────────────
+// Yahoo Finance v8 chart price pipeline (순수 로직 + 동시성 제어)
+// ─────────────────────────────────────────────────────────────
+import { readFile } from 'node:fs/promises';
+import { KOREAN_STOCK_META, normalizeTicker } from '../../src/data/koreanStockMeta.js';
+import { expandCompactSnapshot } from '../../src/lib/datasetCore.js';
+import { isUnmappedCusip } from '../../src/lib/krFormat.js';
+
+export const BENCHMARKS = ['SPY', 'QQQ'];
+export const SNAPSHOT_URL = 'https://13farcade.com/data/snapshot.json';
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
+const round = (n, d) => {
+  const f = 10 ** d;
+  return Math.round(n * f) / f;
+};
+const roundPrice = (n) => (n >= 1 ? round(n, 2) : round(n, 4));
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** 캐노니컬 티커('BRK.B') → Yahoo Finance URL 심볼('BRK-B') */
+export function toYahooSymbol(ticker) {
+  return String(ticker || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[./]/g, '-');
+}
+
+/** 13F 스냅샷의 티커 중 Yahoo 조회가 가능한 미국 상장 주식·ETF 티커만 선별 */
+export function isValidStockTicker(ticker) {
+  const t = normalizeTicker(ticker);
+  if (!t || isUnmappedCusip(t)) return false;
+  if (/\.WS$/.test(t) || /^CREST\d+$/.test(t)) return false;
+  return /^[A-Z]{1,5}(\.[A-Z]{1,2})?$/.test(t);
+}
+
+/**
+ * Yahoo Finance v8 chart 응답 JSON → { p, p1y, r1y, d1 }
+ * @returns {{ p: number, p1y: number|null, r1y: number|null, d1: number|null } | null}
+ */
+export function parseYahooChart(payload) {
+  const result = payload?.chart?.result?.[0];
+  if (!result || payload?.chart?.error) return null;
+
+  const meta = result.meta || {};
+  const closes = result?.indicators?.quote?.[0]?.close || [];
+  const validCloses = closes.filter((v) => typeof v === 'number' && Number.isFinite(v) && v > 0);
+
+  let rawP = Number(meta.regularMarketPrice);
+  if (!Number.isFinite(rawP) || rawP <= 0) {
+    rawP = validCloses.length ? validCloses[validCloses.length - 1] : NaN;
+  }
+  if (!Number.isFinite(rawP) || rawP <= 0) return null;
+
+  let rawP1y = null;
+  if (validCloses.length >= 2) {
+    rawP1y = validCloses[0];
+  } else if (Number.isFinite(Number(meta.chartPreviousClose)) && Number(meta.chartPreviousClose) > 0) {
+    rawP1y = Number(meta.chartPreviousClose);
+  } else if (validCloses.length === 1) {
+    rawP1y = validCloses[0];
+  }
+
+  const p = roundPrice(rawP);
+  const p1y = rawP1y && rawP1y > 0 ? roundPrice(rawP1y) : null;
+  const r1y = rawP1y && rawP1y > 0 ? round(((rawP - rawP1y) / rawP1y) * 100, 1) : null;
+
+  const rawChg = meta.regularMarketChangePercent ?? meta.fulldayChangePercent;
+  let d1 = null;
+  if (rawChg !== null && rawChg !== undefined && rawChg !== '' && Number.isFinite(Number(rawChg))) {
+    d1 = round(Number(rawChg), 2);
+  } else if (Number.isFinite(Number(meta.previousClose)) && Number(meta.previousClose) > 0) {
+    const prev = Number(meta.previousClose);
+    d1 = round(((rawP - prev) / prev) * 100, 2);
+  }
+
+  return { p, p1y, r1y, d1 };
+}
+
+/**
+ * 스냅샷(온라인 우선, 오프라인 시 로컬 파일/메타 사전 폴백) + koreanStockMeta.js 로 조회 티커 목록 생성
+ */
+export async function discoverTickers({
+  fetchImpl = globalThis.fetch,
+  snapshotUrl = SNAPSHOT_URL,
+  localSnapshotPath = null,
+  cap = 350,
+  logger = console,
+} = {}) {
+  let snapPayload = null;
+  if (typeof fetchImpl === 'function' && snapshotUrl) {
+    try {
+      const res = await fetchImpl(snapshotUrl, {
+        headers: { 'User-Agent': UA, Accept: 'application/json' },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (res && res.ok) {
+        snapPayload = await res.json();
+      } else {
+        logger.warn?.(`[prices] snapshot HTTP ${res?.status} — 로컬/사전 폴백으로 진행`);
+      }
+    } catch (err) {
+      logger.warn?.(`[prices] snapshot 조회 실패 (${err.message}) — 로컬/사전 폴백으로 진행`);
+    }
+  }
+
+  if (!snapPayload && localSnapshotPath) {
+    try {
+      snapPayload = JSON.parse(await readFile(localSnapshotPath, 'utf8'));
+    } catch {
+      /* 로컬 스냅샷 없음 */
+    }
+  }
+
+  const rankedSnapshot = [];
+  if (snapPayload) {
+    const expanded = expandCompactSnapshot(snapPayload);
+    if (expanded?.holdings?.length) {
+      const stats = new Map();
+      for (const h of expanded.holdings) {
+        if ((h.position_type || 'STOCK') !== 'STOCK') continue;
+        const t = normalizeTicker(h.ticker);
+        if (!isValidStockTicker(t)) continue;
+        const w = Number(h.weight) || 0;
+        const cur = stats.get(t) || { ticker: t, gurus: new Set(), weightSum: 0, maxWeight: 0 };
+        if (w > 0) cur.gurus.add(h.guru_id);
+        cur.weightSum += w;
+        if (w > cur.maxWeight) cur.maxWeight = w;
+        stats.set(t, cur);
+      }
+      rankedSnapshot.push(
+        ...[...stats.values()]
+          .sort(
+            (a, b) =>
+              b.gurus.size - a.gurus.size ||
+              (b.maxWeight >= 3 ? 1 : 0) - (a.maxWeight >= 3 ? 1 : 0) ||
+              b.weightSum - a.weightSum ||
+              a.ticker.localeCompare(b.ticker),
+          )
+          .map((x) => x.ticker),
+      );
+    }
+  }
+
+  const metaTickers = Object.keys(KOREAN_STOCK_META).map(normalizeTicker).filter(isValidStockTicker);
+  const seen = new Set();
+  const list = [];
+  const pushUnique = (t) => {
+    const canon = normalizeTicker(t);
+    if (!canon || seen.has(canon) || list.length >= cap) return;
+    seen.add(canon);
+    list.push(canon);
+  };
+
+  for (const b of BENCHMARKS) pushUnique(b);
+  for (const t of rankedSnapshot.slice(0, 300)) pushUnique(t);
+  for (const t of metaTickers) pushUnique(t);
+
+  return list;
+}
+
+export async function fetchYahooChart(ticker, { fetchImpl = globalThis.fetch, timeoutMs = 10000 } = {}) {
+  const sym = toYahooSymbol(ticker);
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1y&interval=1mo`;
+  const res = await fetchImpl(url, {
+    headers: { 'User-Agent': UA, Accept: 'application/json' },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res || !res.ok) {
+    const err = new Error(`Yahoo HTTP ${res?.status ?? 'ERR'} for ${sym}`);
+    err.status = res?.status ?? 0;
+    throw err;
+  }
+  const json = await res.json();
+  const parsed = parseYahooChart(json);
+  if (!parsed) {
+    const err = new Error(`Yahoo chart empty/invalid for ${sym}`);
+    err.status = 422;
+    throw err;
+  }
+  return parsed;
+}
+
+/**
+ * 전체 티커 목록에 대해 정중한 동시성(4~5개) + 요청 간격(150ms) + 429/5xx 1회 재시도로 가격 수집.
+ * 개별 티커 실패 시 기존 캐시(existingData)의 해당 티커 값을 보존한다.
+ */
+export async function syncPrices({
+  fetchImpl = globalThis.fetch,
+  existingData = null,
+  snapshotUrl = SNAPSHOT_URL,
+  localSnapshotPath = null,
+  tickers = null,
+  cap = 350,
+  concurrency = 5,
+  spacingMs = 150,
+  retries = 1,
+  retryDelayMs = 600,
+  logger = console,
+  now = new Date(),
+} = {}) {
+  const universe = Array.isArray(tickers) && tickers.length
+    ? [...new Set(tickers.map(normalizeTicker).filter(Boolean))]
+    : await discoverTickers({ fetchImpl, snapshotUrl, localSnapshotPath, cap, logger });
+
+  const prevPrices = existingData?.prices || {};
+  const prevBenchmarks = existingData?.benchmarks || {};
+  const results = new Map();
+  let nextSlotAt = 0;
+  let slotChain = Promise.resolve();
+  let idx = 0;
+  let fetchedCount = 0;
+  let cachedCount = 0;
+  let failedCount = 0;
+
+  const acquireSlot = async () => {
+    if (spacingMs <= 0) return;
+    let release;
+    const prev = slotChain;
+    slotChain = new Promise((r) => {
+      release = r;
+    });
+    await prev;
+    const wait = Math.max(0, nextSlotAt - Date.now());
+    nextSlotAt = Math.max(Date.now(), nextSlotAt) + spacingMs;
+    release();
+    if (wait > 0) await sleep(wait);
+  };
+
+  const fetchWithRetry = async (ticker) => {
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+      await acquireSlot();
+      try {
+        return await fetchYahooChart(ticker, { fetchImpl });
+      } catch (err) {
+        const retriable = err.status === 429 || err.status >= 500 || err.status === 0 || err.name === 'TimeoutError';
+        if (attempt < retries && retriable) {
+          await sleep(retryDelayMs * (attempt + 1));
+          continue;
+        }
+        throw err;
+      }
+    }
+    return null;
+  };
+
+  const workerCount = Math.max(1, Math.min(concurrency, universe.length));
+  await Promise.all(
+    Array.from({ length: workerCount }, async () => {
+      while (idx < universe.length) {
+        const myIdx = idx;
+        idx += 1;
+        const ticker = universe[myIdx];
+        try {
+          const quote = await fetchWithRetry(ticker);
+          results.set(ticker, quote);
+          fetchedCount += 1;
+        } catch (err) {
+          const fallback = prevPrices[ticker] || prevBenchmarks[ticker];
+          if (fallback && Number(fallback.p) > 0) {
+            results.set(ticker, fallback);
+            cachedCount += 1;
+          } else {
+            failedCount += 1;
+          }
+          logger.warn?.(`[prices] ${ticker} 실패 (${err.message})${fallback ? ' — 캐시 유지' : ''}`);
+        }
+      }
+    }),
+  );
+
+  const benchmarks = {};
+  for (const b of BENCHMARKS) {
+    const val = results.get(b) || prevBenchmarks[b] || prevPrices[b];
+    if (val) benchmarks[b] = val;
+  }
+
+  const prices = {};
+  for (const [ticker, val] of results.entries()) {
+    prices[ticker] = val;
+  }
+
+  return {
+    payload: {
+      version: 1,
+      updatedAt: now.toISOString(),
+      source: 'yahoo-finance-v8',
+      benchmarks,
+      prices,
+    },
+    stats: {
+      requested: universe.length,
+      fetched: fetchedCount,
+      cached: cachedCount,
+      failed: failedCount,
+      total: Object.keys(prices).length,
+    },
+  };
+}

@@ -18,6 +18,7 @@ import { navigate } from '../lib/router.js';
 import { GuruBooks } from './GuruBooks.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
+import { WatchlistButton } from './WatchlistButton.jsx';
 
 const CARD = 'arcade-card';
 const TAB_ON = 'bg-[#18181B] text-white';
@@ -145,6 +146,14 @@ export function GuruDetailV4({ data, guruId }) {
                 {guru.periodOfReport && <Chip>기준 {quarterLabelKr(periodQuarter(guru.periodOfReport))}</Chip>}
                 {guru.filingDate && <Chip>제출 {guru.filingDate}</Chip>}
                 <InfoTip />
+                <WatchlistButton kind="guru" id={guru.id} label={guru.nameKr} />
+                <a
+                  href={`/vs/${guru.id}-vs-${guru.id === 'warren-buffett' ? 'cathie-wood' : 'warren-buffett'}`}
+                  className="arcade-btn h-8 px-2.5 bg-[#FDE68A] text-zinc-900 text-[12px] whitespace-nowrap"
+                  data-testid="guru-vs-link"
+                >
+                  <Icon name="scale" size={13} /> VS 대결
+                </a>
               </div>
             </div>
             {guru.portfolioValueUsd ? (

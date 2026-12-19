@@ -2,7 +2,7 @@ import React, { useState, useMemo, useDeferredValue } from "react";
 import { QUESTIONS, TYPES } from "../data/mbtiData";
 import { GROUP_CONSENSUS } from "../data/groupConsensus";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "../utils/supabase";
-import { Icon, GuruAvatar, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from "./ui.jsx";
+import { Icon, PositionTypeBadge, ActivityBadge } from "./ui.jsx";
 import { LoadingBlock, DataStatusBanner } from "./SharedViews.jsx";
 import { ArcadeReport } from "./MbtiReport.jsx";
 import { ROLE_MODEL, similarGurus, typeFamily } from "../lib/mbtiReport.js";
@@ -23,17 +23,17 @@ export function LandingScreen({ onStart }) {
   const data = useGuruDataset();
   const total = data.status === "ready" ? data.gurus.length : 46;
   return (
-    <div className="w-full max-w-[1100px] mx-auto px-4 py-8 md:py-14 space-y-10">
+    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-8">
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
-            <span className="font-arcade text-[11px]">PLAYER 1</span>
+            <span className="font-arcade text-[11px] text-[#FDE68A]">PLAYER 1</span>
             <span className="text-[12px] font-bold">투자 DNA 진단 · 12문항</span>
           </div>
-          <h1 className="text-[32px] md:text-[48px] leading-[1.18] font-black text-zinc-900" style={{ wordBreak: "keep-all" }}>
-            내 투자 본능은 <span className="text-[#15803D]">워런 버핏</span>일까,
+          <h1 className="text-[32px] md:text-[48px] leading-[1.18] font-black text-zinc-900 break-keep">
+            내 투자 본능은 <span className="text-[#059669]">워런 버핏</span>일까,
             <br />
-            <span className="text-[#2563EB]">캐시 우드</span>일까?
+            <span className="text-[#0369A1]">캐시 우드</span>일까?
           </h1>
           <p className="text-[15.5px] md:text-[17px] font-semibold text-zinc-700 leading-relaxed">
             거시·종목, 추세·역발상, 성장·가치, 집중·분산 — 4축으로 내 성향을 찾고, SEC 13F를 공시한 {total}곳 중 나와 닮은 거장이 이번 분기에 산 종목까지 바로 보여드려요.
@@ -211,7 +211,7 @@ export function ResultScreen({ result, onContinue }) {
 // ─────────────────────────────────────────
 // 4. AUTH SCREEN
 // ─────────────────────────────────────────
-export function AuthScreen({ onLogin, onBack, theme, result }) {
+export function AuthScreen({ onLogin, onBack, result }) {
   const [isSignUp, setIsSignUp] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -299,128 +299,129 @@ export function AuthScreen({ onLogin, onBack, theme, result }) {
   }
 
   return (
-    <div className="w-full max-w-[480px] mx-auto px-4 py-8">
-      <div className="rounded-[32px] p-6 md:p-10 border border-slate-100 shadow-2xl space-y-6" style={{ background: theme.surface }}>
-        <button onClick={onBack} className="text-[13px] font-bold text-slate-400 hover:text-slate-600 flex items-center gap-1">
-          <Icon name="chevron-left" size={16} />
-          <span>결과로 돌아가기</span>
-        </button>
-
-        <div className="space-y-2">
-          <span className="text-[10px] font-extrabold tracking-widest uppercase" style={{ color: theme.accent }}>AUTHENTICATION</span>
-          <h2 className="text-[22px] md:text-[26px] font-extrabold leading-tight" style={{ color: theme.textStrong }}>
-            {isSignUp ? "분석 리포트를 무료로 해제하세요" : "계정에 로그인하세요"}
-          </h2>
-          <p className="text-[13px] leading-relaxed" style={{ color: theme.textMute }}>
-            {isSignUp 
-              ? "간단한 가입만으로 대가들의 분기별 최신 13F 리포트를 무제한 평생 열람할 수 있습니다." 
-              : "등록된 계정을 통해 리포트를 바로 조회합니다."
-            }
-          </p>
-        </div>
-
-        {/* Social Authentication Buttons */}
-        <div className="space-y-2.5">
-          {/* Kakao Login Button */}
-          <button
-            onClick={() => handleSocialLogin("kakao")}
-            disabled={loading}
-            className="w-full h-12 rounded-xl flex items-center justify-center gap-2.5 font-bold text-[14.5px] transition hover:opacity-90 active:scale-[0.99] border-none shadow-sm"
-            style={{ background: "#FEE500", color: "#191919" }}
-          >
-            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 3c-4.97 0-9 3.185-9 7.115 0 2.557 1.707 4.8 4.27 6.054-.297 1.01-1.074 3.654-1.229 4.213-.102.37.12.364.254.278.106-.068 1.685-1.12 4.981-3.323.324.041.654.062.99.062 4.97 0 9-3.185 9-7.115S16.97 3 12 3z" />
-            </svg>
-            <span>카카오톡으로 3초 로그인</span>
-          </button>
-
-          {/* Google Login Button */}
-          <button
-            onClick={() => handleSocialLogin("google")}
-            disabled={loading}
-            className="w-full h-12 rounded-xl flex items-center justify-center gap-2.5 font-bold text-[14.5px] transition hover:bg-slate-50 active:scale-[0.99] border border-slate-200 shadow-sm"
-            style={{ background: "#FFFFFF", color: theme.textStrong }}
-          >
-            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-            </svg>
-            <span>Google 계정으로 로그인</span>
+    <div className="w-full max-w-[480px] mx-auto px-4 py-8 md:py-10">
+      <div className="arcade-card overflow-hidden">
+        <div className="arcade-bar">
+          <span className="font-arcade text-[11px] text-[#FDE68A]">AUTHENTICATION</span>
+          <button type="button" onClick={onBack} className="text-[12px] font-bold text-zinc-300 hover:text-white flex items-center gap-1">
+            <Icon name="chevron-left" size={14} />
+            <span>결과로 돌아가기</span>
           </button>
         </div>
 
-        {/* Separator */}
-        <div className="flex items-center gap-3">
-          <div className="flex-1 h-[1px] bg-slate-200/60"></div>
-          <span className="text-[11px] font-bold text-slate-400">또는 이메일로 계속하기</span>
-          <div className="flex-1 h-[1px] bg-slate-200/60"></div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">이메일 주소</label>
-            <input 
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="investor@domain.com"
-              className="w-full h-11 px-4 rounded-xl border border-slate-200 outline-none text-[14px] transition focus:border-slate-400"
-              style={{ background: theme.surface, color: theme.textStrong }}
-            />
+        <div className="p-6 md:p-8 space-y-6">
+          <div className="space-y-2">
+            <h2 className="text-[22px] md:text-[26px] font-black leading-tight text-zinc-900 break-keep">
+              {isSignUp ? "분석 리포트를 무료로 해제하세요" : "계정에 로그인하세요"}
+            </h2>
+            <p className="text-[13px] font-medium leading-relaxed text-zinc-600 break-keep">
+              {isSignUp
+                ? "간단한 가입만으로 대가들의 분기별 최신 13F 리포트를 무제한 평생 열람할 수 있습니다."
+                : "등록된 계정을 통해 리포트를 바로 조회합니다."}
+            </p>
           </div>
 
-          <div>
-            <label className="block text-[11px] font-bold text-slate-400 mb-1.5 uppercase">비밀번호 (6자 이상)</label>
-            <input 
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••"
-              className="w-full h-11 px-4 rounded-xl border border-slate-200 outline-none text-[14px] transition focus:border-slate-400"
-              style={{ background: theme.surface, color: theme.textStrong }}
-            />
+          {/* Social Authentication Buttons */}
+          <div className="space-y-2.5">
+            {/* Kakao Login Button */}
+            <button
+              type="button"
+              onClick={() => handleSocialLogin("kakao")}
+              disabled={loading}
+              className="arcade-btn w-full h-12 text-[14.5px]"
+              style={{ background: "#FEE500", color: "#18181B" }}
+            >
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3c-4.97 0-9 3.185-9 7.115 0 2.557 1.707 4.8 4.27 6.054-.297 1.01-1.074 3.654-1.229 4.213-.102.37.12.364.254.278.106-.068 1.685-1.12 4.981-3.323.324.041.654.062.99.062 4.97 0 9-3.185 9-7.115S16.97 3 12 3z" />
+              </svg>
+              <span>카카오톡으로 3초 로그인</span>
+            </button>
+
+            {/* Google Login Button */}
+            <button
+              type="button"
+              onClick={() => handleSocialLogin("google")}
+              disabled={loading}
+              className="arcade-btn w-full h-12 bg-white text-zinc-900 text-[14.5px]"
+            >
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+              </svg>
+              <span>Google 계정으로 로그인</span>
+            </button>
           </div>
 
-          {errorMsg && (
-            <div className="text-[12px] font-bold text-red-600 bg-red-50 p-3.5 rounded-xl flex items-center gap-2">
-              <Icon name="alert-triangle" size={14} />
-              <span>{errorMsg}</span>
-            </div>
-          )}
+          {/* Separator */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1 h-[2px] bg-[#18181B]/15" />
+            <span className="text-[11px] font-extrabold text-zinc-500">또는 이메일로 계속하기</span>
+            <div className="flex-1 h-[2px] bg-[#18181B]/15" />
+          </div>
 
-          {infoMsg && (
-            <div role="status" className="text-[12.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl flex items-center gap-2">
-              <Icon name="mail" size={14} />
-              <span>{infoMsg}</span>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-[11px] font-extrabold text-zinc-600 mb-1.5 uppercase">이메일 주소</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="investor@domain.com"
+                className="w-full h-11 px-4 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-900 outline-none text-[14px] font-medium transition focus:bg-white"
+              />
             </div>
-          )}
 
-          <button 
-            type="submit" 
-            disabled={loading}
-            className="w-full h-[50px] rounded-xl text-white font-extrabold text-[15px] transition-all active:scale-[0.99] flex items-center justify-center gap-2"
-            style={{ background: theme.accent }}
-          >
-            {loading ? (
-              <div className="w-5 h-5 rounded-full border-2 border-white/20 border-t-white animate-spin"></div>
-            ) : (
-              <span>{isSignUp ? "무료 회원가입하고 리포트 보기" : "로그인하고 리포트 보기"}</span>
+            <div>
+              <label className="block text-[11px] font-extrabold text-zinc-600 mb-1.5 uppercase">비밀번호 (6자 이상)</label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••"
+                className="w-full h-11 px-4 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-900 outline-none text-[14px] font-medium transition focus:bg-white"
+              />
+            </div>
+
+            {errorMsg && (
+              <div className="text-[12px] font-bold text-[#E11D48] bg-[#FFF1F2] border-2 border-[#E11D48] p-3.5 rounded-lg flex items-center gap-2">
+                <Icon name="alert-triangle" size={14} />
+                <span>{errorMsg}</span>
+              </div>
             )}
-          </button>
-        </form>
 
-        <div className="text-center pt-2">
-          <button 
-            onClick={() => { setIsSignUp(!isSignUp); setErrorMsg(""); setInfoMsg(""); }}
-            className="text-[13px] font-bold underline"
-            style={{ color: theme.accent }}
-          >
-            {isSignUp ? "이미 계정이 있으신가요? 로그인하기" : "처음이신가요? 무료 회원가입하기"}
-          </button>
+            {infoMsg && (
+              <div role="status" className="text-[12.5px] font-bold text-[#059669] bg-[#ECFDF5] border-2 border-[#059669] p-3.5 rounded-lg flex items-center gap-2">
+                <Icon name="mail" size={14} />
+                <span>{infoMsg}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="arcade-btn w-full h-[50px] bg-[#E11D48] text-white text-[15px]"
+            >
+              {loading ? (
+                <div className="w-5 h-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
+              ) : (
+                <span>{isSignUp ? "무료 회원가입하고 리포트 보기" : "로그인하고 리포트 보기"}</span>
+              )}
+            </button>
+          </form>
+
+          <div className="text-center pt-1">
+            <button
+              type="button"
+              onClick={() => { setIsSignUp(!isSignUp); setErrorMsg(""); setInfoMsg(""); }}
+              className="text-[13px] font-extrabold text-zinc-900 underline"
+            >
+              {isSignUp ? "이미 계정이 있으신가요? 로그인하기" : "처음이신가요? 무료 회원가입하기"}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -485,62 +486,67 @@ export function ReportScreen({ result, onRestart }) {
 // ─────────────────────────────────────────
 // 7. ABOUT SCREEN (서비스 소개)
 // ─────────────────────────────────────────
-export function AboutScreen({ theme, onStart }) {
+export function AboutScreen({ onStart }) {
+  const pillars = [
+    { code: "PILLAR 01", icon: "target", title: "1. 투자 DNA 진단", body: "학술적 팩터 모형과 행동경제학 기반의 12개 질문을 통하여 매크로/기업 펀더멘털, 역발상/추세 선호 등 나의 투자 DNA 유형을 정밀 진단합니다." },
+    { code: "PILLAR 02", icon: "bar-chart", title: "2. 집단 매집 감지", body: "나와 동일한 성향을 가진 수십 명의 글로벌 거장들의 포트폴리오를 실시간 결합(Consensus Overlap)하여, 대가들이 침묵 속에 모으고 있는 종목을 감지합니다." },
+    { code: "PILLAR 03", icon: "dna", title: "3. 13F 정밀 분석", body: "워렌 버핏, 캐시 우드 등 대가들의 SEC 13F 공시 데이터를 실시간 쿼리하여 그들이 늘리고 있는 추가매수 비중과 전량 청산 내역을 투명하게 공개합니다." },
+  ];
+
   return (
-    <div className="w-full max-w-[900px] mx-auto px-4 py-12 space-y-12 animate-slide-in-right">
+    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6 animate-slide-in-right">
       {/* Hero section */}
-      <div className="text-center space-y-4">
-        <span className="px-3.5 py-1.5 rounded-full text-[12px] font-extrabold bg-slate-100 text-slate-900 tracking-wider uppercase">
-          OUR MISSION & PHILOSOPHY
+      <div className="text-center space-y-3 max-w-[720px] mx-auto">
+        <span className="inline-block px-3 py-1 rounded-md font-arcade text-[11px] bg-[#18181B] text-[#FDE68A] uppercase">
+          OUR MISSION &amp; PHILOSOPHY
         </span>
-        <h1 className="text-[28px] md:text-[40px] font-black tracking-tight text-slate-900 leading-tight">
-          이성적 투자자들을 위한<br className="sm:hidden" /> <span style={{ color: theme.accent }}>데이터 베이스캠프</span>
+        <h1 className="text-[28px] md:text-[40px] font-black tracking-tight text-zinc-900 leading-tight break-keep">
+          이성적 투자자들을 위한<br className="sm:hidden" /> <span className="text-[#E11D48]">데이터 베이스캠프</span>
         </h1>
-        <p className="text-[15px] md:text-[16px] text-slate-500 max-w-[620px] mx-auto leading-relaxed">
-          GURU DNA는 급등주 리딩방과 같이 시장의 일시적 광기에 휩쓸리는 투자가 아닌, 대가들의 공시 데이터를 분석하고 대중의 흐름을 역추적하는 투자 지성들의 정거장입니다.
+        <p className="text-[15px] md:text-[16px] font-medium text-zinc-600 max-w-[620px] mx-auto leading-relaxed break-keep">
+          13F ARCADE (GURU DNA)는 급등주 리딩방과 같이 시장의 일시적 광기에 휩쓸리는 투자가 아닌, 대가들의 공시 데이터를 분석하고 대중의 흐름을 역추적하는 투자 지성들의 정거장입니다.
         </p>
       </div>
 
       {/* 3 Core pillars */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
-        <div className="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center text-lg font-bold">🎯</div>
-          <h3 className="text-[15px] font-bold text-slate-800">1. 투자 DNA 진단</h3>
-          <p className="text-[12.5px] text-slate-500 leading-relaxed">
-            학술적 팩터 모형과 행동경제학 기반의 12개 질문을 통하여 매크로/기업 펀더멘털, 역발상/추세 선호 등 나의 투자 DNA 유형을 정밀 진단합니다.
-          </p>
-        </div>
-        <div className="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">📊</div>
-          <h3 className="text-[15px] font-bold text-slate-800">2. 집단 매집 감지</h3>
-          <p className="text-[12.5px] text-slate-500 leading-relaxed">
-            나와 동일한 성향을 가진 수십 명의 글로벌 거장들의 포트폴리오를 실시간 결합(Consensus Overlap)하여, 대가들이 침묵 속에 모으고 있는 종목을 감지합니다.
-          </p>
-        </div>
-        <div className="bg-white p-6 rounded-[24px] border border-slate-100 shadow-sm space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center text-lg font-bold">🧬</div>
-          <h3 className="text-[15px] font-bold text-slate-800">3. 13F 정밀 분석</h3>
-          <p className="text-[12.5px] text-slate-500 leading-relaxed">
-            워렌 버핏, 캐시 우드 등 대가들의 SEC 13F 공시 데이터를 실시간 쿼리하여 그들이 늘리고 있는 추가매수 비중과 전량 청산 내역을 투명하게 공개합니다.
-          </p>
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+        {pillars.map((p) => (
+          <div key={p.code} className="arcade-card overflow-hidden">
+            <div className="arcade-subbar">
+              <span className="font-arcade text-[11px] text-zinc-600">{p.code}</span>
+              <span className="w-7 h-7 rounded-md bg-[#18181B] text-[#FDE68A] flex items-center justify-center">
+                <Icon name={p.icon} size={14} />
+              </span>
+            </div>
+            <div className="p-5 space-y-2">
+              <h3 className="text-[15.5px] font-black text-zinc-900 break-keep">{p.title}</h3>
+              <p className="text-[13px] font-medium text-zinc-600 leading-relaxed break-keep">{p.body}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Quote Banner */}
-      <div className="rounded-[28px] p-8 text-center space-y-4 border border-slate-200 bg-slate-100/20">
-        <p className="text-[15.5px] font-serif italic text-slate-700 leading-relaxed max-w-[680px] mx-auto">
-          "투자는 똑똑한 사람보다는 감정을 잘 통제하는 사람이 이기는 게임이다. 시장의 변동성에 흔들리지 않는 대가들의 발자취가 가장 확실한 나침반입니다."
-        </p>
-        <div className="text-[12px] font-bold text-slate-900">— GURU DNA 리서치 센터</div>
+      <div className="arcade-card overflow-hidden">
+        <div className="arcade-bar">
+          <span className="font-arcade text-[11px] text-[#FDE68A]">RESEARCH NOTE</span>
+          <span className="font-arcade text-[10px] text-zinc-400">SEC 13F DATA</span>
+        </div>
+        <div className="p-6 md:p-8 bg-[#FBF8F1] text-center space-y-3">
+          <p className="text-[15.5px] font-bold text-zinc-800 leading-relaxed max-w-[680px] mx-auto break-keep">
+            "투자는 똑똑한 사람보다는 감정을 잘 통제하는 사람이 이기는 게임이다. 시장의 변동성에 흔들리지 않는 대가들의 발자취가 가장 확실한 나침반입니다."
+          </p>
+          <div className="font-arcade text-[11px] text-zinc-600">— 13F ARCADE 리서치 센터</div>
+        </div>
       </div>
 
-      <div className="text-center pt-4">
-        <button 
+      <div className="text-center pt-2">
+        <button
+          type="button"
           onClick={onStart}
-          className="h-[50px] px-8 rounded-xl text-white font-extrabold text-[15px] transition-all hover:scale-[1.01] hover:shadow-lg active:scale-[0.99]"
-          style={{ background: theme.accent }}
+          className="arcade-btn h-[50px] px-8 bg-[#E11D48] text-white text-[15px]"
         >
-          지금 무료로 투자 DNA 진단하기
+          지금 무료로 투자 DNA 진단하기 <Icon name="arrow-right" size={16} />
         </button>
       </div>
     </div>
@@ -550,49 +556,51 @@ export function AboutScreen({ theme, onStart }) {
 // ─────────────────────────────────────────
 // 8. 16 INVESTMENT STYLES SCREEN (16가지 투자성향)
 // ─────────────────────────────────────────
-export function StylesScreen({ theme }) {
+export function StylesScreen() {
   const data = useGuruDataset();
   const sourceList = data.status === "ready" ? data.gurus : [];
 
   return (
-    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 space-y-8 animate-slide-in-right">
+    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6 animate-slide-in-right">
       <div className="space-y-2 text-center max-w-[700px] mx-auto">
-        <span className="text-[10px] font-extrabold tracking-wider text-slate-900 uppercase">INVESTMENT TYPES DIRECTORY</span>
-        <h1 className="text-[28px] md:text-[36px] font-black text-slate-900 leading-tight">
-          16가지 <span style={{ color: theme.accent }}>글로벌 투자 DNA</span>
+        <span className="inline-block font-arcade text-[11px] bg-[#18181B] text-[#FDE68A] px-3 py-1 rounded-md uppercase">INVESTMENT TYPES DIRECTORY</span>
+        <h1 className="text-[28px] md:text-[36px] font-black text-zinc-900 leading-tight break-keep">
+          16가지 <span className="text-[#E11D48]">글로벌 투자 DNA</span>
         </h1>
-        <p className="text-[13.5px] text-slate-500 leading-relaxed">
-          매크로/기업가치, 추세추종/역발상, 성장/가치, 집중/분산의 4대 핵심 축을 바탕으로 도출된 16가지 프리미엄 투자 스타일을 소개합니다.
+        <p className="text-[13.5px] font-medium text-zinc-600 leading-relaxed break-keep">
+          매크로/기업가치, 추세추종/역발상, 성장/가치, 집중/분산의 4대 핵심 축을 바탕으로 도출된 16가지 투자 스타일을 소개합니다.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {Object.entries(TYPES).map(([code, style]) => {
-          const gurus = sourceList.filter(g => g.mbtiType === code);
+          const gurus = sourceList.filter((g) => g.mbtiType === code);
+          const fam = typeFamily(code);
           return (
-            <div key={code} className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between space-y-4 hover:border-slate-300 transition">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-2xl">{style.emoji}</span>
-                  <span className="text-[11px] font-black font-mono bg-slate-100 text-slate-900 px-2 py-0.5 rounded-md">
-                    {code}
-                  </span>
+            <div key={code} className="arcade-card overflow-hidden flex flex-col justify-between">
+              <div>
+                <div className="h-2 border-b-2 border-[#18181B]" style={{ background: fam.color }} />
+                <div className="arcade-bar px-4 py-2">
+                  <span className="text-lg leading-none">{style.emoji}</span>
+                  <span className="font-arcade text-[11px] text-[#FDE68A]">{code}</span>
                 </div>
-                <h3 className="text-[15.5px] font-bold text-slate-800">{style.name}</h3>
-                <p className="text-[11px] font-medium text-slate-900 line-clamp-1">"{style.tagline}"</p>
-                <p className="text-[12px] text-slate-500 leading-relaxed line-clamp-3">
-                  {style.desc}
-                </p>
+                <div className="p-4 space-y-1.5">
+                  <h3 className="text-[15.5px] font-black text-zinc-900 break-keep">{style.name}</h3>
+                  <p className="text-[11.5px] font-bold text-zinc-700 line-clamp-1 break-keep">"{style.tagline}"</p>
+                  <p className="text-[12px] font-medium text-zinc-600 leading-relaxed line-clamp-3 break-keep">
+                    {style.desc}
+                  </p>
+                </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 space-y-1">
-                <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wide block">소속 대표 거장</span>
+              <div className="px-4 py-3 border-t-2 border-[#18181B] bg-[#FBF8F1] space-y-1">
+                <span className="font-arcade text-[9.5px] text-zinc-500 uppercase tracking-wide block">소속 대표 거장</span>
                 {gurus.length > 0 ? (
-                  <button onClick={() => navigate("gurus", [], { mbti: code })} className="text-left text-[12px] font-bold text-slate-700 hover:text-slate-900">
-                    {gurus.slice(0, 6).map(g => g.nameKr).join(", ")}{gurus.length > 6 ? ` 외 ${gurus.length - 6}명` : ""} →
+                  <button type="button" onClick={() => navigate("gurus", [], { mbti: code })} className="text-left text-[12px] font-extrabold text-zinc-800 hover:text-zinc-900 hover:underline">
+                    {gurus.slice(0, 6).map((g) => g.nameKr).join(", ")}{gurus.length > 6 ? ` 외 ${gurus.length - 6}명` : ""} →
                   </button>
                 ) : (
-                  <span className="text-[12px] font-bold text-slate-400">{data.status === "ready" ? "해당 유형 구루 없음" : "불러오는 중…"}</span>
+                  <span className="text-[12px] font-bold text-zinc-500">{data.status === "ready" ? "해당 유형 구루 없음" : "불러오는 중…"}</span>
                 )}
               </div>
             </div>
@@ -606,7 +614,7 @@ export function StylesScreen({ theme }) {
 // ─────────────────────────────────────────
 // 9. 13F 활동 피드 (구루별 이번 분기 매수·매도 전체 목록)
 // ─────────────────────────────────────────
-export function Live13fScreen({ theme }) {
+export function Live13fScreen() {
   const data = useGuruDataset();
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
@@ -636,53 +644,56 @@ export function Live13fScreen({ theme }) {
   if (data.status !== "ready") return <LoadingBlock />;
 
   return (
-    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 space-y-6">
-      <div className="space-y-2 pb-4 border-b border-slate-200">
-        <span className="text-[11px] font-extrabold tracking-widest uppercase" style={{ color: theme.accent }}>13F ACTIVITY FEED</span>
-        <h1 className="text-[26px] md:text-[32px] font-black text-slate-900 leading-tight">
-          구루들의 <span style={{ color: theme.accent }}>{quarterLabelKr(data.quarter)} 매매 내역</span>
+    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6">
+      <div className="space-y-2 pb-4 border-b-2 border-[#18181B]">
+        <span className="inline-block font-arcade text-[11px] bg-[#18181B] text-[#FDE68A] px-2.5 py-0.5 rounded uppercase">13F ACTIVITY FEED</span>
+        <h1 className="text-[26px] md:text-[32px] font-black text-zinc-900 leading-tight break-keep">
+          구루들의 <span className="text-[#E11D48]">{quarterLabelKr(data.quarter)} 매매 내역</span>
         </h1>
-        <p className="text-[13.5px] text-slate-500">모든 구루의 신규 매수·비중 확대·축소·전량 매도를 한 화면에서 필터링합니다.</p>
+        <p className="text-[13.5px] font-semibold text-zinc-600 break-keep">모든 구루의 신규 매수·비중 확대·축소·전량 매도를 한 화면에서 필터링합니다.</p>
       </div>
       <DataStatusBanner data={data} />
 
-      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-white p-4 rounded-[20px] border border-slate-100 shadow-sm">
+      <div className="arcade-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="relative w-full md:w-[340px]">
-          <Icon name="search" size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="구루, 티커, 종목명 (한글 가능)" className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-200 outline-none text-[13.5px] focus:border-slate-500" />
+          <Icon name="search" size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="구루, 티커, 종목명 (한글 가능)" className="w-full h-10 pl-9 pr-4 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-900 outline-none text-[13.5px] font-medium focus:bg-white" />
         </div>
         <div className="flex gap-2">
-          {[["buy", "🔺 매수/추가"], ["sell", "🔻 축소/매도"], ["all", "전체 변동"]].map(([k, label]) => (
-            <button key={k} onClick={() => setFilterAction(k)} className={`flex-1 md:flex-none h-10 px-4 rounded-xl text-[12.5px] font-bold border transition ${filterAction === k ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-600 border-slate-200/60 hover:bg-slate-100"}`}>
+          {[["buy", "매수/추가"], ["sell", "축소/매도"], ["all", "전체 변동"]].map(([k, label]) => (
+            <button key={k} type="button" onClick={() => setFilterAction(k)} aria-pressed={filterAction === k} className={`arcade-btn flex-1 md:flex-none h-10 px-4 text-[12.5px] ${filterAction === k ? "bg-[#18181B] text-[#FDE68A]" : "bg-white text-zinc-800"}`}>
               {label}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="bg-white rounded-[24px] border border-slate-100 shadow-sm overflow-hidden">
-        <div className="px-5 py-3 text-[12px] font-bold text-slate-400 border-b border-slate-100">{rows.length.toLocaleString()}건</div>
+      <div className="arcade-card overflow-hidden">
+        <div className="arcade-subbar">
+          <span className="font-arcade text-[11px] text-zinc-700">QUARTERLY MOVES</span>
+          <span className="font-stat text-[12px] font-black text-zinc-900">{rows.length.toLocaleString()}건</span>
+        </div>
         {rows.slice(0, 300).map((h) => {
           const g = data.gurusById[h.guruId] || { nameKr: h.guruId };
           const meta = getStockMeta(h.ticker);
           return (
-            <div key={`${h.guruId}-${h.ticker}-${h.positionType}`} className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-slate-50 last:border-0">
-              <button onClick={() => navigate("guru", [h.guruId])} className="w-[30%] md:w-[26%] min-w-0 text-left">
-                <div className="text-[13px] font-extrabold text-slate-900 truncate hover:text-slate-900">{g.nameKr}</div>
-                <div className="text-[11px] text-slate-400 truncate">{g.firmName}</div>
+            <div key={`${h.guruId}-${h.ticker}-${h.positionType}`} className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-zinc-200 last:border-0 hover:bg-[#FBF8F1] transition-colors">
+              <button type="button" onClick={() => navigate("guru", [h.guruId])} className="w-[30%] md:w-[26%] min-w-0 text-left">
+                <div className="text-[13px] font-extrabold text-zinc-900 truncate hover:underline">{g.nameKr}</div>
+                <div className="text-[11px] font-medium text-zinc-500 truncate">{g.firmName}</div>
               </button>
-              <button onClick={() => navigate("stock", [h.ticker])} className="flex items-center gap-2 flex-1 min-w-0 text-left">
-                <span className="font-black font-mono text-[12px] px-2 py-0.5 rounded bg-slate-100 text-slate-800 shrink-0">{h.ticker}</span>
-                <span className="text-[13px] font-bold text-slate-700 truncate">{meta?.nameKr || h.companyName}</span>
+              <button type="button" onClick={() => navigate("stock", [h.ticker])} className="flex items-center gap-2 flex-1 min-w-0 text-left">
+                <span className="font-stat font-black text-[12px] px-2 py-0.5 rounded bg-[#18181B] text-[#FDE68A] shrink-0">{h.ticker}</span>
+                <span className="text-[13px] font-bold text-zinc-800 truncate">{meta?.nameKr || h.companyName}</span>
               </button>
               {(h.positionType || "STOCK") !== "STOCK" && <PositionTypeBadge type={h.positionType} />}
               <ActivityBadge kind={h.kind} pct={h.pct} />
-              <span className="hidden sm:block w-[64px] text-right text-[13px] font-black tabular-nums text-slate-900">{h.weight.toFixed(2)}%</span>
+              <span className="hidden sm:block w-[64px] text-right font-stat text-[13px] font-black text-zinc-900">{h.weight.toFixed(2)}%</span>
             </div>
           );
         })}
-        {rows.length > 300 && <div className="px-5 py-3 text-center text-[12px] text-slate-400">상위 300건만 표시합니다. 검색으로 범위를 좁혀 주세요.</div>}
-        {rows.length === 0 && <div className="py-12 text-center text-slate-400 text-[13px]">일치하는 매매 내역이 없습니다.</div>}
+        {rows.length > 300 && <div className="px-5 py-3 text-center text-[12px] font-bold text-zinc-500 bg-[#FBF8F1] border-t border-zinc-200">상위 300건만 표시합니다. 검색으로 범위를 좁혀 주세요.</div>}
+        {rows.length === 0 && <div className="py-12 text-center text-zinc-500 text-[13px] font-bold">일치하는 매매 내역이 없습니다.</div>}
       </div>
     </div>
   );

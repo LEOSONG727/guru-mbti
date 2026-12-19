@@ -4,10 +4,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PortraitFrame } from './Portrait.jsx';
 import { AdSlot } from './AdSlot.jsx';
+import { WatchlistButton } from './WatchlistButton.jsx';
+import { AlertSignup } from './AlertSignup.jsx';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from './ui.jsx';
 import { LoadingBlock, DataStatusBanner, PageHeader } from './SharedViews.jsx';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
-import { searchStocks } from '../lib/consensus.js';
+import { isStock, searchStocks } from '../lib/consensus.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { navigate } from '../lib/router.js';
 
@@ -16,44 +18,124 @@ const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.compan
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 const SEARCH_EXAMPLES = ['NVDA', '엔비디아', '애플', '마이크로소프트', '구글', '버크셔'];
 
-function StockDetail({ stock: s, data }) {
+function resolvePriceSummary(ticker, data, prices) {
+  const norm = normalizeTicker(ticker);
+  const priceMap = prices?.prices && typeof prices.prices === 'object' ? prices.prices : prices;
+  const rawEntry = priceMap?.[norm] || priceMap?.[ticker] || prices?.benchmarks?.[norm];
+  const currentPrice =
+    typeof rawEntry === 'number'
+      ? Number.isFinite(rawEntry) && rawEntry > 0
+        ? rawEntry
+        : null
+      : rawEntry && Number.isFinite(Number(rawEntry.p)) && Number(rawEntry.p) > 0
+        ? Number(rawEntry.p)
+        : null;
+  if (!currentPrice) return null;
+
+  let repSum = 0;
+  let repCount = 0;
+  for (const h of data?.holdings || []) {
+    if (!isStock(h) || !(Number(h.weight) > 0)) continue;
+    if (normalizeTicker(h.ticker) !== norm) continue;
+    const rep =
+      Number(h.reportedPrice) > 0
+        ? Number(h.reportedPrice)
+        : Number(h.valueUsd) > 0 && Number(h.sharesHeld) > 0
+          ? Number(h.valueUsd) / Number(h.sharesHeld)
+          : null;
+    if (rep && Number.isFinite(rep) && rep > 0) {
+      repSum += rep;
+      repCount += 1;
+    }
+  }
+  const avgReported = repCount > 0 ? repSum / repCount : null;
+  const rawDiff = avgReported ? Math.round(((currentPrice - avgReported) / avgReported) * 1000) / 10 : null;
+  const diffPct = rawDiff !== null && rawDiff >= -75 && rawDiff <= 300 ? rawDiff : null;
+  const r1y = rawEntry && typeof rawEntry === 'object' && Number.isFinite(Number(rawEntry.r1y)) ? Number(rawEntry.r1y) : null;
+
+  return { currentPrice, avgReported: avgReported ? Math.round(avgReported * 100) / 100 : null, diffPct, r1y };
+}
+
+function StockDetail({ stock: s, data, prices = null }) {
   const meta = getStockMeta(s.ticker);
   const holders = [...s.holders].sort((a, b) => b.weight - a.weight || (a.kind === 'sell') - (b.kind === 'sell'));
+  const priceInfo = useMemo(() => resolvePriceSummary(s.ticker, data, prices), [s.ticker, data, prices]);
+
   return (
     <div className="space-y-5">
-      <section className="arcade-card p-5 md:p-7 space-y-5">
-        <div className="flex items-start gap-4">
-          <TickerBox ticker={tickerText(s.ticker)} size={56} />
-          <div className="flex-1 min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[22px] md:text-[26px] font-black text-zinc-900">{stockTitle(s)}</h2>
-              <SectorBadge sector={s.sector} />
-            </div>
-            <p className="text-[12.5px] text-zinc-500 font-semibold">
-              {s.ticker} · {s.companyName}
-            </p>
-            {meta?.desc && <p className="text-[13.5px] text-zinc-600 leading-relaxed pt-1">{meta.desc}</p>}
+      <section className="arcade-card overflow-hidden">
+        <div className="arcade-subbar">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-arcade text-[11px] text-zinc-700">STOCK · {tickerText(s.ticker)}</span>
+            <SectorBadge sector={s.sector} />
           </div>
+          <WatchlistButton kind="ticker" id={s.ticker} label={stockTitle(s)} />
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            ['보유 구루', `${s.holderCount}명`, 'text-zinc-900'],
-            ['이번 분기 매수', `${s.buyCount}명`, 'text-rose-600'],
-            ['이번 분기 매도', `${s.sellCount}명`, 'text-sky-700'],
-            ['평균 비중', s.holderCount ? pct(s.avgWeight, 2) : '-', 'text-zinc-900'],
-          ].map(([label, value, cls]) => (
-            <div key={label} className="arcade-inset px-4 py-3">
-              <div className="text-[11.5px] font-bold text-zinc-500">{label}</div>
-              <div className={`text-[20px] font-black font-stat ${cls}`}>{value}</div>
+        <div className="p-5 md:p-7 space-y-5">
+          <div className="flex items-start gap-4">
+            <TickerBox ticker={tickerText(s.ticker)} size={56} />
+            <div className="flex-1 min-w-0 space-y-1">
+              <h2 className="text-[22px] md:text-[26px] font-black text-zinc-900 break-keep">{stockTitle(s)}</h2>
+              <p className="text-[12.5px] text-zinc-500 font-semibold font-stat">
+                {s.ticker} · {s.companyName}
+              </p>
+              {meta?.desc && <p className="text-[13.5px] text-zinc-600 leading-relaxed pt-1 break-keep">{meta.desc}</p>}
             </div>
-          ))}
+          </div>
+
+          {priceInfo && (
+            <div className="arcade-inset px-4 py-3 flex flex-wrap items-center justify-between gap-2.5" data-testid="stock-price-badge">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-stat text-[13px] font-bold text-zinc-800">
+                <span>
+                  현재가 <b className="text-[15px] font-black text-zinc-900">${priceInfo.currentPrice.toFixed(2)}</b>
+                </span>
+                {priceInfo.avgReported && (
+                  <span className="text-zinc-600">
+                    거장 추정 보고가 <b className="text-zinc-900">${priceInfo.avgReported.toFixed(2)}</b>
+                  </span>
+                )}
+                {priceInfo.r1y !== null && (
+                  <span className={priceInfo.r1y >= 0 ? 'text-[#E11D48]' : 'text-[#0369A1]'}>
+                    1Y {priceInfo.r1y > 0 ? `+${priceInfo.r1y.toFixed(1)}%` : `${priceInfo.r1y.toFixed(1)}%`}
+                  </span>
+                )}
+              </div>
+              {priceInfo.diffPct !== null && (
+                <span
+                  className={`font-stat text-[12px] font-black px-2.5 py-1 rounded-md border-2 ${
+                    priceInfo.diffPct < 0
+                      ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]'
+                      : 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
+                  }`}
+                >
+                  {priceInfo.diffPct < 0
+                    ? `거장 보고가 대비 ${priceInfo.diffPct.toFixed(1)}% 할인`
+                    : `거장 보고가 대비 +${priceInfo.diffPct.toFixed(1)}%`}
+                </span>
+              )}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              ['보유 구루', `${s.holderCount}명`, 'text-zinc-900'],
+              ['이번 분기 매수', `${s.buyCount}명`, 'text-[#E11D48]'],
+              ['이번 분기 매도', `${s.sellCount}명`, 'text-[#0369A1]'],
+              ['평균 비중', s.holderCount ? pct(s.avgWeight, 2) : '-', 'text-zinc-900'],
+            ].map(([label, value, cls]) => (
+              <div key={label} className="arcade-inset px-4 py-3">
+                <div className="text-[11.5px] font-bold text-zinc-500">{label}</div>
+                <div className={`text-[20px] font-black font-stat ${cls}`}>{value}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="arcade-card overflow-hidden">
-        <header className="px-5 py-4 border-b border-zinc-100">
-          <h3 className="text-[15.5px] font-extrabold text-zinc-900">보유 구루 & 이번 분기 변동</h3>
-          <p className="text-[11.5px] text-zinc-500">포트폴리오 내 비중순 · 구루를 누르면 전체 포트폴리오로 이동</p>
+        <header className="arcade-subbar !block space-y-0.5">
+          <h3 className="text-[15.5px] font-black text-zinc-900">보유 구루 &amp; 이번 분기 변동</h3>
+          <p className="text-[11.5px] font-medium text-zinc-500">포트폴리오 내 비중순 · 구루를 누르면 전체 포트폴리오로 이동</p>
         </header>
         {holders.length === 0 && <p className="px-5 py-10 text-center text-[13px] text-zinc-500">이번 분기 이 종목을 보유한 구루가 없습니다.</p>}
         {holders.map((h) => {
@@ -62,7 +144,7 @@ function StockDetail({ stock: s, data }) {
             <button
               key={h.guruId}
               onClick={() => navigate('guru', [h.guruId])}
-              className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]"
+              className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]"
             >
               <PortraitFrame guru={g} size={38} showInitial={false} />
               <div className="flex-1 min-w-0">
@@ -78,8 +160,8 @@ function StockDetail({ stock: s, data }) {
                 <div className="flex items-center justify-end gap-2">
                   <span className="text-[14px] font-black font-stat text-zinc-900">{h.kind === 'sell' && h.weight === 0 ? '0%' : pct(h.weight, 2)}</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-zinc-100 overflow-hidden">
-                  <div className="h-full rounded-full bg-zinc-700" style={{ width: `${Math.min(100, (h.weight / Math.max(s.maxWeight, 1)) * 100)}%` }} />
+                <div className="h-1.5 rounded-full bg-zinc-200 overflow-hidden">
+                  <div className="h-full rounded-full bg-[#18181B]" style={{ width: `${Math.min(100, (h.weight / Math.max(s.maxWeight, 1)) * 100)}%` }} />
                 </div>
               </div>
               <div className="w-[84px] md:w-[110px] shrink-0 text-right">
@@ -95,14 +177,14 @@ function StockDetail({ stock: s, data }) {
         if (!opts.length) return null;
         return (
           <section className="arcade-card overflow-hidden">
-            <header className="px-5 py-4 border-b border-zinc-100">
-              <h3 className="text-[15.5px] font-extrabold text-zinc-900">옵션 포지션 (현물과 별도)</h3>
-              <p className="text-[11.5px] text-zinc-500">13F 옵션 금액은 기초자산 명목가치 기준이며, 위 현물 보유 집계에는 포함하지 않습니다.</p>
+            <header className="arcade-subbar !block space-y-0.5">
+              <h3 className="text-[15.5px] font-black text-zinc-900">옵션 포지션 (현물과 별도)</h3>
+              <p className="text-[11.5px] font-medium text-zinc-500">13F 옵션 금액은 기초자산 명목가치 기준이며, 위 현물 보유 집계에는 포함하지 않습니다.</p>
             </header>
             {opts.map((h) => {
               const g = data.gurusById[h.guruId] || { id: h.guruId, nameKr: h.guruId };
               return (
-                <button key={`${h.guruId}-${h.positionType}`} onClick={() => navigate('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]">
+                <button key={`${h.guruId}-${h.positionType}`} onClick={() => navigate('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]">
                   <PortraitFrame guru={g} size={34} showInitial={false} />
                   <span className="flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{g.nameKr}</span>
                   <PositionTypeBadge type={h.positionType} />
@@ -113,12 +195,14 @@ function StockDetail({ stock: s, data }) {
           </section>
         );
       })()}
+
+      <AlertSignup sourcePage="stock" ticker={s.ticker} stockName={stockTitle(s)} />
       <AdSlot placement="stock" pageKey={s.ticker} />
     </div>
   );
 }
 
-export function StockSearchView({ data, query = '', ticker = null }) {
+export function StockSearchView({ data, prices = null, query = '', ticker = null }) {
   const [input, setInput] = useState(query);
   useEffect(() => setInput(query), [query]);
 
@@ -139,7 +223,7 @@ export function StockSearchView({ data, query = '', ticker = null }) {
     : null;
 
   return (
-    <div className="w-full max-w-[1150px] mx-auto px-4 py-6 md:py-8 space-y-6">
+    <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6">
       <PageHeader
         eyebrow="REVERSE SEARCH"
         title={
@@ -150,7 +234,7 @@ export function StockSearchView({ data, query = '', ticker = null }) {
         desc="티커(NVDA) 또는 한글 종목명(엔비디아, 애플)으로 검색하면 보유 구루와 포트폴리오 비중, 이번 분기 변동을 보여줍니다."
       />
 
-      <div className="sticky top-[112px] md:top-[72px] z-20 -mx-1 px-1 py-1 bg-zinc-50/90 backdrop-blur">
+      <div className="sticky top-[112px] md:top-[72px] z-20 -mx-1 px-1 py-1 bg-[#F6F2E9]/95 backdrop-blur">
         <div className="relative">
           <Icon name="search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 pointer-events-none" />
           <input
@@ -163,7 +247,7 @@ export function StockSearchView({ data, query = '', ticker = null }) {
             }}
             placeholder="티커 또는 종목명 (예: NVDA, 엔비디아, 애플)"
             aria-label="종목 검색"
-            className="arcade-card w-full h-14 pl-12 pr-4 text-[16px] font-bold text-zinc-900 placeholder-zinc-400 outline-none focus:shadow-[4px_4px_0_#F43F5E]"
+            className="arcade-card w-full h-14 pl-12 pr-4 text-[16px] font-bold text-zinc-900 placeholder-zinc-400 outline-none focus:shadow-[4px_4px_0_#E11D48]"
           />
         </div>
         {!input && !ticker && (
@@ -178,7 +262,7 @@ export function StockSearchView({ data, query = '', ticker = null }) {
       </div>
 
       {selected ? (
-        <StockDetail stock={selected} data={data} />
+        <StockDetail stock={selected} data={data} prices={prices} />
       ) : ticker ? (
         <p className="text-center py-16 text-zinc-500 text-[14px]">“{ticker}” 종목을 찾을 수 없습니다.</p>
       ) : input ? (
@@ -188,7 +272,7 @@ export function StockSearchView({ data, query = '', ticker = null }) {
               <button
                 key={s.ticker}
                 onClick={() => navigate('stock', [s.ticker])}
-                className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]"
+                className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]"
               >
                 <TickerBox ticker={tickerText(s.ticker)} />
                 <div className="flex-1 min-w-0">
@@ -198,15 +282,15 @@ export function StockSearchView({ data, query = '', ticker = null }) {
                   </div>
                   <div className="text-[12px] text-zinc-500 truncate">{s.desc || s.companyName}</div>
                 </div>
-                <div className="text-right shrink-0">
+                <div className="text-right shrink-0 font-stat">
                   <div className={`text-[13px] font-black ${s.holderCount ? 'text-zinc-900' : 'text-zinc-500'}`}>
                     {s.holderCount ? `구루 ${s.holderCount}명 보유` : '보유 구루 없음'}
                   </div>
                   {(s.buyCount > 0 || s.sellCount > 0) && (
                     <div className="text-[11px] font-bold text-zinc-500">
-                      {s.buyCount > 0 && <span className="text-rose-600">매수 {s.buyCount}</span>}
+                      {s.buyCount > 0 && <span className="text-[#E11D48]">매수 {s.buyCount}</span>}
                       {s.buyCount > 0 && s.sellCount > 0 && ' · '}
-                      {s.sellCount > 0 && <span className="text-sky-700">매도 {s.sellCount}</span>}
+                      {s.sellCount > 0 && <span className="text-[#0369A1]">매도 {s.sellCount}</span>}
                     </div>
                   )}
                 </div>

@@ -49,20 +49,58 @@ export function validateEmail(raw) {
 }
 
 const SAFE_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;
+const ALLOWED_SOURCE_PAGES = new Set(['home', 'guru', 'stock', 'watchlist']);
+const ALERT_TICKER_RE = /^[A-Z][A-Z0-9.-]{0,11}$/;
+export const ALERT_TICKERS_MAX = 20;
 
-/** DB 에 들어갈 행. source_page 는 허용 값만, guru_id 는 id 형식일 때만, 유입 정보는 정리된 값만 */
-export function buildSubscriberRow({ email, sourcePage, guruId, attribution = null }) {
-  const source = sourcePage === 'guru' ? 'guru' : 'home';
-  const gid = source === 'guru' && typeof guruId === 'string' && SAFE_ID.test(guruId) ? guruId : null;
-  const attr = sanitizeAttribution(attribution) || {};
-  const extra = Object.fromEntries(ATTRIBUTION_FIELDS.filter((k) => attr[k]).map((k) => [k, attr[k]]));
-  return { email: normalizeEmail(email), source_page: source, guru_id: gid, ...extra };
+/** 관심 종목 알림 티커 배열 정리 (대문자화·형식 검증·중복 제거·최대 20개) */
+export function sanitizeAlertTickers(raw) {
+  if (!raw) return [];
+  const list = Array.isArray(raw) ? raw : [raw];
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    if (typeof item !== 'string') continue;
+    const t = item.trim().toUpperCase();
+    if (!t || !ALERT_TICKER_RE.test(t) || seen.has(t)) continue;
+    seen.add(t);
+    out.push(t);
+    if (out.length >= ALERT_TICKERS_MAX) break;
+  }
+  return out;
 }
 
-/** 유입 경로 열이 아직 DB 에 없을 때(마이그레이션 전) 나는 오류 — 이때는 유입 정보 없이 다시 넣는다 */
+/** DB 에 들어갈 행. source_page 는 허용 값만, guru_id 는 id 형식일 때만, tickers 는 유효 티커가 있을 때만, 유입 정보는 정리된 값만 */
+export function buildSubscriberRow({ email, sourcePage, guruId, tickers = null, attribution = null }) {
+  const source = ALLOWED_SOURCE_PAGES.has(sourcePage) ? sourcePage : 'home';
+  const gid = (source === 'guru' || source === 'watchlist') && typeof guruId === 'string' && SAFE_ID.test(guruId) ? guruId : null;
+  const cleanTickers = sanitizeAlertTickers(tickers);
+  const attr = sanitizeAttribution(attribution) || {};
+  const extra = Object.fromEntries(ATTRIBUTION_FIELDS.filter((k) => attr[k]).map((k) => [k, attr[k]]));
+  return {
+    email: normalizeEmail(email),
+    source_page: source,
+    guru_id: gid,
+    ...(cleanTickers.length > 0 ? { tickers: cleanTickers } : {}),
+    ...extra,
+  };
+}
+
+/** 유입 경로·관심 티커 열이 아직 DB 에 없을 때(마이그레이션 전) 나는 오류 */
 export function isMissingColumnError(error) {
   if (!error) return false;
   return error.code === 'PGRST204' || error.code === '42703' || /column .* (does not exist|of 'alert_subscribers')/i.test(error.message || '');
+}
+
+/** v16 마이그레이션 미적용 DB에서 tickers 권한(42501)·누락 컬럼·source_page 체크(23514) 오류 판별 */
+function isV16CompatError(error) {
+  if (!error) return false;
+  return (
+    isMissingColumnError(error) ||
+    error.code === '42501' ||
+    error.code === '23514' ||
+    /permission denied|violates check constraint|row-level security/i.test(error.message || '')
+  );
 }
 
 /** Postgres unique_violation(23505) 또는 PostgREST 409 → 중복 신청 */
@@ -75,17 +113,42 @@ export function isDuplicateError(error) {
  * 신청 처리. client 는 supabase-js 클라이언트(또는 같은 모양의 mock).
  * @returns {Promise<{ status: 'success'|'duplicate'|'invalid'|'consent'|'unavailable', message: string }>}
  */
-export async function subscribeAlert({ client, email, consent = true, sourcePage = 'home', guruId = null, attribution = null }) {
+export async function subscribeAlert({
+  client,
+  email,
+  consent = true,
+  sourcePage = 'home',
+  guruId = null,
+  ticker = null,
+  tickers = null,
+  attribution = null,
+}) {
   const v = validateEmail(email);
   if (!v.ok) return { status: 'invalid', reason: v.reason, message: v.message };
   if (!consent) return { status: 'consent', message: ALERT_MESSAGES.consent };
   if (!client) return { status: 'unavailable', message: ALERT_MESSAGES.unavailable };
   try {
-    const row = buildSubscriberRow({ email: v.email, sourcePage, guruId, attribution });
+    const mergedTickers = ticker ? [ticker, ...(Array.isArray(tickers) ? tickers : tickers ? [tickers] : [])] : tickers;
+    const row = buildSubscriberRow({ email: v.email, sourcePage, guruId, tickers: mergedTickers, attribution });
     let { error } = await client.from('alert_subscribers').insert(row);
     const hasExtra = ATTRIBUTION_FIELDS.some((k) => k in row);
-    if (error && hasExtra && isMissingColumnError(error)) {
-      ({ error } = await client.from('alert_subscribers').insert(buildSubscriberRow({ email: v.email, sourcePage, guruId })));
+    const hasTickers = 'tickers' in row;
+    const isV16Source = row.source_page === 'stock' || row.source_page === 'watchlist';
+
+    if (error && (hasTickers || isV16Source) && isV16CompatError(error)) {
+      const compatSource = isV16Source ? 'home' : sourcePage;
+      ({ error } = await client
+        .from('alert_subscribers')
+        .insert(buildSubscriberRow({ email: v.email, sourcePage: compatSource, guruId, attribution })));
+      if (error && hasExtra && isMissingColumnError(error)) {
+        ({ error } = await client
+          .from('alert_subscribers')
+          .insert(buildSubscriberRow({ email: v.email, sourcePage: compatSource, guruId })));
+      }
+    } else if (error && hasExtra && isMissingColumnError(error)) {
+      ({ error } = await client
+        .from('alert_subscribers')
+        .insert(buildSubscriberRow({ email: v.email, sourcePage, guruId, tickers: mergedTickers })));
     }
     if (!error) return { status: 'success', message: ALERT_MESSAGES.success };
     if (isDuplicateError(error)) return { status: 'duplicate', message: ALERT_MESSAGES.duplicate };

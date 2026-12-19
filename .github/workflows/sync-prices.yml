@@ -1,0 +1,43 @@
+name: Sync Market Prices
+
+on:
+  schedule:
+    # Mon-Fri 22:30 UTC (after US regular market close)
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-prices
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Sync Yahoo Finance v8 prices
+        run: node scripts/sync_prices.js
+
+      - name: Commit and push updated prices.json
+        run: |
+          if [ -z "$(git status --porcelain -- public/data/prices.json)" ]; then
+            echo "No changes to public/data/prices.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/prices.json
+          git commit -m "chore: sync market prices ($(date -u +%Y-%m-%d))"
+          git push
