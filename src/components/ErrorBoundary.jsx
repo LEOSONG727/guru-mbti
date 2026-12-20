@@ -45,7 +45,7 @@ export class ErrorBoundary extends React.Component {
       <div className="min-h-[50vh] flex items-center justify-center px-4 py-12" role="alert">
         <div className="arcade-card max-w-md w-full overflow-hidden">
           <div className="arcade-bar">
-            <span className="font-arcade text-[11px] text-[#FDE68A]">SYSTEM ERROR</span>
+            <span className="font-arcade text-[11px] text-arcade-gold">SYSTEM ERROR</span>
             <span className="font-arcade text-[10px] text-zinc-400">13F ARCADE</span>
           </div>
           <div className="p-6 text-center space-y-4">
@@ -57,7 +57,7 @@ export class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="arcade-btn h-10 px-4 bg-[#18181B] text-[#FDE68A] text-sm"
+                className="arcade-btn h-10 px-4 bg-arcade-ink text-arcade-gold text-sm"
               >
                 새로고침
               </button>

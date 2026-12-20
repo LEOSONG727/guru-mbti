@@ -16,6 +16,7 @@ import { SITE_URL } from '../src/lib/site.js';
 import { GURUS_LIST } from '../src/data/gurusList.js';
 import { buildSeoPages, buildSitemap, buildRobots, buildRss } from './lib/seo/render.js';
 import { normalizeSignalPayload } from '../src/lib/signalSource.js';
+import { readJsonIfExists } from './lib/jsonFile.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -94,20 +95,14 @@ async function main() {
   }
 
   const profiles = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
-  let prices = null;
-  try {
-    prices = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'prices.json'), 'utf8'));
-  } catch {
-    /* 주가 스냅샷 없음 — 레이더·1Y 요약은 안내 텍스트로 폴백 */
-  }
+  // 주가·시그널 스냅샷이 없으면 레이더·1Y 요약은 안내 텍스트로 폴백 (깨진 파일이면 경고를 남긴다)
+  const prices = await readJsonIfExists(path.join(ROOT, 'public', 'data', 'prices.json'), { label: 'prices.json' });
+  const rawSignals = await readJsonIfExists(path.join(ROOT, 'public', 'data', 'signals.json'), { label: 'signals.json' });
   let signals = null;
-  try {
-    const rawSignals = JSON.parse(await readFile(path.join(ROOT, 'public', 'data', 'signals.json'), 'utf8'));
+  if (rawSignals) {
     // v18.2: 화면과 같은 정리(근거 없는 종목 태그 제거 등)를 검색용 페이지에도 적용
     const norm = normalizeSignalPayload(rawSignals);
     signals = norm.status === 'ready' ? { ...rawSignals, signals: norm.signals } : null;
-  } catch {
-    /* 실시간 시그널 스냅샷 없음 — 생략 */
   }
   const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals });
 

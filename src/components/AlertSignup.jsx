@@ -10,11 +10,11 @@ import { navigate } from '../lib/router.js';
 import { readAttributionInBrowser } from '../lib/attribution.js';
 
 const TONE = {
-  success: 'bg-[#ECFDF5] text-[#059669]',
-  duplicate: 'bg-[#FDE68A] text-zinc-900',
-  invalid: 'bg-[#FFF1F2] text-[#E11D48]',
-  consent: 'bg-[#FFF1F2] text-[#E11D48]',
-  unavailable: 'bg-[#FFF1F2] text-[#E11D48]',
+  success: 'bg-arcade-green-soft text-arcade-green',
+  duplicate: 'bg-arcade-gold text-zinc-900',
+  invalid: 'bg-arcade-rose-soft text-arcade-rose',
+  consent: 'bg-arcade-rose-soft text-arcade-rose',
+  unavailable: 'bg-arcade-rose-soft text-arcade-rose',
 };
 
 export function AlertSignup({
@@ -116,10 +116,10 @@ export function AlertSignup({
   const errorId = `${uid}-msg`;
   return (
     <section ref={sectionRef} id={SUBSCRIBE_ANCHOR} className="arcade-card overflow-hidden scroll-mt-24" aria-labelledby={`${uid}-title`} data-testid="alert-signup">
-      <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
+      <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2">
         <span className="flex items-center gap-2 min-w-0">
-          <Icon name="bell" size={15} className="text-[#FDE68A] shrink-0" />
-          <span className="font-arcade text-[11px] text-[#FDE68A]">
+          <Icon name="bell" size={15} className="text-arcade-gold shrink-0" />
+          <span className="font-arcade text-[11px] text-arcade-gold">
             {sourcePage === 'stock' ? 'TICKER ALERT' : sourcePage === 'watchlist' ? 'WATCHLIST ALERT' : 'NEXT STAGE ALERT'}
           </span>
         </span>
@@ -134,7 +134,7 @@ export function AlertSignup({
             {cleanTickers.map((t) => (
               <span
                 key={t}
-                className="inline-flex items-center px-2 py-0.5 rounded border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900 font-stat text-[11.5px] font-black"
+                className="inline-flex items-center px-2 py-0.5 rounded border-2 border-arcade-ink bg-arcade-gold text-zinc-900 font-stat text-[11.5px] font-black"
               >
                 {t}
               </span>
@@ -162,9 +162,9 @@ export function AlertSignup({
               aria-invalid={result?.status === 'invalid' ? true : undefined}
               aria-describedby={result ? errorId : undefined}
               maxLength={254}
-              className="w-full min-w-0 flex-1 h-11 px-3 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-[14px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+              className="w-full min-w-0 flex-1 h-11 px-3 rounded-lg border-2 border-arcade-ink bg-arcade-cream text-[14px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
             />
-            <button type="submit" disabled={busy} className="arcade-btn h-11 px-4 bg-[#E11D48] text-white text-[13.5px] shrink-0 disabled:opacity-70">
+            <button type="submit" disabled={busy} className="arcade-btn h-11 px-4 bg-arcade-rose text-white text-[13.5px] shrink-0 disabled:opacity-70">
               <span className="font-arcade text-[11px]">{busy ? 'WAIT' : 'GO'}</span>
               {busy ? '신청 중…' : '알림 신청'}
             </button>
@@ -177,7 +177,7 @@ export function AlertSignup({
                 setConsent(e.target.checked);
                 if (result?.status === 'consent') setResult(null);
               }}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-[#E11D48]"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-arcade-rose"
             />
             <span className="break-keep">
               (필수) 이메일을 13F 공시 알림 발송 목적으로 수신 거부 시까지 보관하는 데 동의해요.{' '}
@@ -188,7 +188,7 @@ export function AlertSignup({
           </label>
           <div aria-live="polite" id={errorId}>
             {result && (
-              <p role={done ? 'status' : 'alert'} className={`rounded-lg border-2 border-[#18181B] px-3 py-2 text-[12.5px] font-bold break-keep ${TONE[result.status] || TONE.unavailable}`}>
+              <p role={done ? 'status' : 'alert'} className={`rounded-lg border-2 border-arcade-ink px-3 py-2 text-[12.5px] font-bold break-keep ${TONE[result.status] || TONE.unavailable}`}>
                 {result.message}
               </p>
             )}

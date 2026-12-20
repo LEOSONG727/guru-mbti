@@ -14,8 +14,8 @@ function PageShell({ badge, title, lead, children }) {
   return (
     <article className="w-full max-w-[860px] mx-auto px-4 py-8 md:py-12 space-y-6">
       <header className="arcade-card overflow-hidden">
-        <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-3">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">{badge}</span>
+        <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-3">
+          <span className="font-arcade text-[11px] text-arcade-gold">{badge}</span>
           <span className="font-arcade text-[10px] text-zinc-300">13F ARCADE</span>
         </div>
         <div className="p-5 md:p-7 space-y-2.5">
@@ -32,7 +32,7 @@ function Section({ id, stage, title, children }) {
   return (
     <section id={id} className="arcade-card p-5 md:p-7 space-y-3" aria-labelledby={`${id}-h`}>
       <div className="flex items-center gap-2 flex-wrap">
-        {stage && <span className="font-arcade text-[10.5px] px-2 py-0.5 rounded border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900">{stage}</span>}
+        {stage && <span className="font-arcade text-[10.5px] px-2 py-0.5 rounded border-2 border-arcade-ink bg-arcade-gold text-zinc-900">{stage}</span>}
         <h2 id={`${id}-h`} className="text-[18px] md:text-[20px] font-black text-zinc-900 break-keep">{title}</h2>
       </div>
       <div className="space-y-3 text-[14px] leading-[1.75] text-zinc-700 break-keep [&_b]:text-zinc-900">{children}</div>
@@ -45,7 +45,7 @@ function Bullets({ items }) {
     <ul className="space-y-1.5">
       {items.map((t, i) => (
         <li key={i} className="flex gap-2">
-          <span aria-hidden="true" className="mt-[9px] w-1.5 h-1.5 shrink-0 bg-[#E11D48]" />
+          <span aria-hidden="true" className="mt-[9px] w-1.5 h-1.5 shrink-0 bg-arcade-rose" />
           <span>{t}</span>
         </li>
       ))}
@@ -54,7 +54,7 @@ function Bullets({ items }) {
 }
 
 function Callout({ children, tone = 'amber' }) {
-  const cls = tone === 'rose' ? 'bg-[#FFF1F2]' : 'bg-[#FEF3C7]';
+  const cls = tone === 'rose' ? 'bg-arcade-rose-soft' : 'bg-[#FEF3C7]';
   return <div className={`arcade-inset ${cls} p-4 text-[13.5px] leading-relaxed text-zinc-800`}>{children}</div>;
 }
 
@@ -213,10 +213,10 @@ export function GuidePage() {
         <p>
           지수를 따라가는 <b>대표 ETF(S&amp;P 500·나스닥100 등)</b>와 <b>월가 거장의 13F 포트폴리오</b>는 성격이 전혀 다른 도구예요. 둘의 차이를 알고 나란히 보면 13F를 훨씬 안전하고 입체적으로 읽을 수 있습니다.
         </p>
-        <div className="overflow-hidden rounded-lg border-2 border-[#18181B]">
+        <div className="overflow-hidden rounded-lg border-2 border-arcade-ink">
           <table className="w-full text-left text-[13px]">
             <caption className="sr-only">지수 ETF와 거장 13F 포트폴리오 비교</caption>
-            <thead className="bg-[#18181B] text-white">
+            <thead className="bg-arcade-ink text-white">
               <tr>
                 <th scope="col" className="px-3 py-2 font-extrabold w-28">비교 항목</th>
                 <th scope="col" className="px-3 py-2 font-extrabold">지수 ETF</th>
@@ -261,7 +261,7 @@ export function GuidePage() {
           {FAQ.map(([q, a]) => (
             <div key={q} className="arcade-inset p-4">
               <dt className="flex gap-2 text-[14.5px] font-black text-zinc-900">
-                <span className="font-arcade text-[11px] text-[#E11D48] mt-0.5">Q</span>
+                <span className="font-arcade text-[11px] text-arcade-rose mt-0.5">Q</span>
                 {q}
               </dt>
               <dd className="mt-1.5 text-[13.5px] leading-relaxed text-zinc-700">{a}</dd>
@@ -446,10 +446,10 @@ export function ServiceAboutPage() {
             '수천 종목을 기계적으로 담는 초대형 퀀트·인덱스형(6곳)은 도감·순위·검색에는 보이지만 기본 컨센서스에서는 빠지고, 선택하면 포함할 수 있어요.',
           ]}
         />
-        <div className="overflow-hidden rounded-lg border-2 border-[#18181B]">
+        <div className="overflow-hidden rounded-lg border-2 border-arcade-ink">
           <table className="w-full text-left text-[13px]">
             <caption className="sr-only">분야별 수집 대상 기관 수</caption>
-            <thead className="bg-[#18181B] text-white">
+            <thead className="bg-arcade-ink text-white">
               <tr>
                 <th scope="col" className="px-3 py-2 font-extrabold">분야</th>
                 <th scope="col" className="px-3 py-2 font-extrabold text-right w-14">수</th>
@@ -482,7 +482,7 @@ export function ServiceAboutPage() {
             ['분기 히스토리', '최근 최대 6개 분기를 이어 붙여 신규·추가·축소·청산과 연속 매수·매도를 계산해요.'],
           ].map(([t, d], i) => (
             <li key={t} className="flex gap-3">
-              <span className="font-arcade text-[11px] w-7 h-7 shrink-0 rounded border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900 flex items-center justify-center">{i + 1}</span>
+              <span className="font-arcade text-[11px] w-7 h-7 shrink-0 rounded border-2 border-arcade-ink bg-arcade-gold text-zinc-900 flex items-center justify-center">{i + 1}</span>
               <span>
                 <b>{t}</b> — {d}
               </span>

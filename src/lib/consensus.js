@@ -4,6 +4,7 @@
 import { isBroadQuantOrIndex } from '../data/guruStyles.js';
 import { normalizeChange, KIND, isBuyKind, isSellKind } from './activity.js';
 import { KOREAN_STOCK_META, getStockMeta, normalizeTicker, sectorOf } from '../data/koreanStockMeta.js';
+import { round1, round2 } from './numberFormat.js';
 
 const num = (v) => {
   const n = Number(v);
@@ -458,9 +459,3 @@ export function quarterLabelKr(q) {
   return m ? `${m[1]}년 ${m[2]}분기` : q || '최근 분기';
 }
 
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
-function round2(n) {
-  return Math.round(n * 100) / 100;
-}

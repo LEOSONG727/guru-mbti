@@ -20,6 +20,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 afterEach(cleanup);
 
+/** 광고 자리(광고 코드가 없으면 X 팔로우 배너)가 렌더됐는지: 소스 글자 대신 실제 화면을 본다 */
+function adOrPromo(container, placement) {
+  return container.querySelector(`[data-testid="ad-slot-${placement}"], [data-testid="promo-slot-${placement}"]`);
+}
+
 function makeFixture() {
   const g = (id, nameKr, extra = {}) =>
     mapGuruRow({
@@ -128,17 +133,18 @@ describe('v17 글꼴·줄바꿈 CSS 불변식', () => {
 
 describe('v17 ConsensusView — GuruNames block truncate · 시맨틱 링크', () => {
   it('GuruNames 는 block + truncate 클래스로 우측 수량과 겹치지 않으며 종목 행은 <a href="/stock/..."> 이다', () => {
-    const src = fs.readFileSync(path.join(ROOT, 'src/components/ConsensusView.jsx'), 'utf8');
-    expect(src).toMatch(/function GuruNames[\s\S]*?block[\s\S]*?truncate/);
-    expect(src).toContain('<AdSlot placement="consensus" pageKey="consensus" />');
-
     const data = makeFixture();
     const { container } = render(<ConsensusView data={data} savedMbti="FCVS" />);
+    expect(adOrPromo(container, 'consensus')).toBeTruthy();
     const stockLinks = [...container.querySelectorAll('a[href="/stock/MSFT"]')];
     expect(stockLinks.length).toBeGreaterThan(0);
     // SectorBadge 는 종목명과 같은 1행이 아니라 보조 줄로 내려가 종목명 너비를 확보한다
     const msftRow = stockLinks[0];
     expect(msftRow.textContent).toContain('마이크로소프트');
+    // 구루 이름 줄은 한 줄로 자르고(truncate) 블록으로 내려 우측 수량과 겹치지 않는다
+    const names = [...msftRow.querySelectorAll('span.truncate')].find((el) => /버핏|애크먼|우드/.test(el.textContent));
+    expect(names).toBeTruthy();
+    expect(names.className).toContain('block');
   });
 });
 
@@ -156,8 +162,9 @@ describe('v17 GuruDetailV4 — 3줄 요약 break-keep · 크로스셀 · 광고 
     expect(container.querySelector('a[href="/guru/warren-buffett/stock/AAPL"]')).toBeTruthy();
 
     // 광고 슬롯은 my-6 여백 래퍼 안에 위치
-    const src = fs.readFileSync(path.join(ROOT, 'src/components/GuruDetailV4.jsx'), 'utf8');
-    expect(src).toMatch(/my-6[\s\S]*?<AdSlot placement="guru" pageKey=\{guru\.id\}/);
+    const slot = adOrPromo(container, 'guru');
+    expect(slot).toBeTruthy();
+    expect(slot.closest('.my-6')).toBeTruthy();
   });
 });
 
@@ -249,7 +256,7 @@ describe('v17 한국어 절(clause) 줄바꿈 및 text-wrap: pretty', () => {
 describe('v17 StockSearchView — firmName block truncate · YMYL 면책 · 크로스셀', () => {
   it('할인 배지 옆에 짧은 면책 문구, 테마·레이더·동일 섹터 크로스셀, 시맨틱 구루 링크를 표시한다', () => {
     const data = makeFixture();
-    render(<StockSearchView data={data} prices={PRICES_FIXTURE} ticker="AAPL" />);
+    const { container } = render(<StockSearchView data={data} prices={PRICES_FIXTURE} ticker="AAPL" />);
 
     const disclaimer = screen.getByTestId('stock-ymyl-disclaimer');
     expect(disclaimer.textContent).toContain('참고용');
@@ -263,32 +270,34 @@ describe('v17 StockSearchView — firmName block truncate · YMYL 면책 · 크�
     const guruLink = screen.getAllByRole('link').find((a) => a.getAttribute('href') === '/guru/warren-buffett');
     expect(guruLink).toBeTruthy();
 
-    const src = fs.readFileSync(path.join(ROOT, 'src/components/StockSearchView.jsx'), 'utf8');
-    expect(src).toMatch(/block flex-1 min-w-0 text-\[11\.5px\] text-zinc-500 truncate">\{g\.firmName\}/);
-    expect(src).toMatch(/mt-6[\s\S]*?<AdSlot placement="stock" pageKey=\{s\.ticker\}/);
+    // 긴 운용사 이름은 잘려서(truncate) 옆 숫자와 겹치지 않는다
+    const firm = [...container.querySelectorAll('span.truncate')].find((el) => el.textContent.includes('Asset Management Long Firm Name Corp'));
+    expect(firm).toBeTruthy();
+    expect(firm.className).toMatch(/\bblock\b.*\bmin-w-0\b/);
+    const slot = adOrPromo(container, 'stock');
+    expect(slot).toBeTruthy();
+    expect(slot.closest('.mt-6')).toBeTruthy();
   });
 });
 
 describe('v17 RadarView & RankingView — 시맨틱 <a> · AdSlot 배치', () => {
   it('RadarView 할인 종목 행은 <a href="/stock/..."> 이며 radar AdSlot 을 포함한다', () => {
     const data = makeFixture();
-    render(<RadarView data={data} prices={PRICES_FIXTURE} initialTab="discount" />);
+    const { container } = render(<RadarView data={data} prices={PRICES_FIXTURE} initialTab="discount" />);
     const row = screen.getAllByTestId('discount-pick-row')[0];
     expect(row.tagName).toBe('A');
     expect(row.getAttribute('href')).toBe('/stock/AAPL');
-    const src = fs.readFileSync(path.join(ROOT, 'src/components/RadarView.jsx'), 'utf8');
-    expect(src).toContain('<AdSlot placement="radar" pageKey={tab} />');
+    expect(adOrPromo(container, 'radar')).toBeTruthy();
   });
 
   it('RankingView 순위 행은 <a href="/guru/..."> 이며 SEC 원문 링크를 중첩 <a> 없이 형제로 배치한다', () => {
     const data = makeFixture();
-    render(<RankingView data={data} prices={PRICES_FIXTURE} initialTab="latest" />);
+    const { container } = render(<RankingView data={data} prices={PRICES_FIXTURE} initialTab="latest" />);
     const rows = screen.getAllByTestId('ranking-row');
     expect(rows[0].tagName).toBe('A');
     expect(rows[0].getAttribute('href')).toMatch(/^\/guru\//);
     // 중첩 <a> 없음
     expect(rows[0].querySelector('a')).toBeNull();
-    const src = fs.readFileSync(path.join(ROOT, 'src/components/RankingView.jsx'), 'utf8');
-    expect(src).toContain('<AdSlot placement="ranking" pageKey={tab} />');
+    expect(adOrPromo(container, 'ranking')).toBeTruthy();
   });
 });

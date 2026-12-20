@@ -21,16 +21,16 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
 
   return (
     <div className="min-h-screen w-full flex flex-col font-sans" style={{ color: theme?.textStrong || '#18181B' }}>
-      <header className="sticky top-0 z-40 bg-[#F6F2E9]/95 backdrop-blur-sm border-b-2 border-[#18181B]">
+      <header className="sticky top-0 z-40 bg-[#F6F2E9]/95 backdrop-blur-sm border-b-2 border-arcade-ink">
         <div className="max-w-[1150px] mx-auto px-4 md:px-6 h-[62px] md:h-[68px] flex items-center justify-between gap-2 md:gap-3">
           <a href="/" className="flex items-center gap-2.5 shrink-0" aria-label="13F ARCADE 홈">
-            <span className="w-9 h-9 rounded-md bg-[#18181B] flex items-center justify-center" style={{ boxShadow: '2px 2px 0 #E11D48' }}>
-              <span className="font-arcade text-[11px] text-[#FDE68A] leading-none">13F</span>
+            <span className="w-9 h-9 rounded-md bg-arcade-ink flex items-center justify-center" style={{ boxShadow: '2px 2px 0 #E11D48' }}>
+              <span className="font-arcade text-[11px] text-arcade-gold leading-none">13F</span>
             </span>
             <span className="flex flex-col items-start leading-none gap-1">
               <span className="font-arcade text-[15px] md:text-[17px] text-zinc-900">13F ARCADE</span>
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48] arcade-blink" aria-hidden="true" />
+                <span className="w-1.5 h-1.5 rounded-full bg-arcade-rose arcade-blink" aria-hidden="true" />
                 <span className="font-arcade text-[9px] text-zinc-600">SEC LIVE</span>
               </span>
             </span>
@@ -46,8 +46,8 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
                   aria-current={active ? 'page' : undefined}
                   className={`flex items-center gap-1.5 h-9 px-2.5 lg:px-3 rounded-lg border-2 whitespace-nowrap transition ${
                     active
-                      ? 'bg-[#18181B] border-[#18181B] text-[#FDE68A]'
-                      : 'border-transparent text-zinc-700 hover:text-zinc-900 hover:border-[#18181B] hover:bg-white'
+                      ? 'bg-arcade-ink border-arcade-ink text-arcade-gold'
+                      : 'border-transparent text-zinc-700 hover:text-zinc-900 hover:border-arcade-ink hover:bg-white'
                   }`}
                 >
                   <Icon name={n.icon} size={14} />
@@ -62,7 +62,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
               href={buildPath('quiz')}
               aria-current={isQuiz ? 'page' : undefined}
               className={`arcade-btn h-10 px-2.5 sm:px-3 text-[12px] whitespace-nowrap ${
-                isQuiz ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-[#FDE68A] text-zinc-900'
+                isQuiz ? 'bg-arcade-ink text-arcade-gold' : 'bg-arcade-gold text-zinc-900'
               }`}
               aria-label="30초 구루 퀴즈"
             >
@@ -74,7 +74,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
               type="button"
               onClick={goMbti}
               aria-pressed={isMbti}
-              className="arcade-btn h-10 px-3 bg-[#E11D48] text-white text-[12.5px] whitespace-nowrap"
+              className="arcade-btn h-10 px-3 bg-arcade-rose text-white text-[12.5px] whitespace-nowrap"
               aria-label={savedMbti ? `내 유형 ${savedMbti}` : '내 구루 찾기 (MBTI)'}
             >
               <span className="font-arcade text-[11px]">{savedMbti ? savedMbti : 'START'}</span>
@@ -92,7 +92,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
       </header>
 
       {/* 모바일 하위 네비 */}
-      <nav className="md:hidden sticky top-[62px] z-30 bg-[#F6F2E9]/95 backdrop-blur-sm border-b-2 border-[#18181B] px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar text-[12.5px] font-extrabold" aria-label="모바일 주요 메뉴">
+      <nav className="md:hidden sticky top-[62px] z-30 bg-[#F6F2E9]/95 backdrop-blur-sm border-b-2 border-arcade-ink px-3 py-2 flex gap-1.5 overflow-x-auto no-scrollbar text-[12.5px] font-extrabold" aria-label="모바일 주요 메뉴">
         {NAV.map((n) => {
           const active = n.match.includes(route.name);
           return (
@@ -101,7 +101,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
               href={buildPath(n.key)}
               aria-current={active ? 'page' : undefined}
               className={`shrink-0 flex items-center gap-1 px-3 h-8 rounded-lg border-2 ${
-                active ? 'bg-[#18181B] border-[#18181B] text-[#FDE68A]' : 'border-transparent text-zinc-700 bg-white/70'
+                active ? 'bg-arcade-ink border-arcade-ink text-arcade-gold' : 'border-transparent text-zinc-700 bg-white/70'
               }`}
             >
               <Icon name={n.icon} size={13} />
@@ -113,12 +113,12 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
 
       <main className="flex-1 w-full">{children}</main>
 
-      <footer className="py-10 border-t-2 border-[#18181B] bg-[#FBF8F1]">
+      <footer className="py-10 border-t-2 border-arcade-ink bg-arcade-cream">
         <div className="max-w-[1150px] mx-auto px-4 md:px-6 space-y-6 text-[12px] text-zinc-600">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
             <div className="md:col-span-5 space-y-2">
               <div className="inline-flex items-center gap-2">
-                <span className="font-arcade text-[11px] bg-[#18181B] text-[#FDE68A] px-2 py-0.5 rounded">13F ARCADE</span>
+                <span className="font-arcade text-[11px] bg-arcade-ink text-arcade-gold px-2 py-0.5 rounded">13F ARCADE</span>
                 <b className="text-[12.5px] font-black text-zinc-900">월가 거장 13F 데이터 · 투자 DNA</b>
               </div>
               <p className="leading-relaxed break-keep">

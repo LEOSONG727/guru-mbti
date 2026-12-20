@@ -5,9 +5,8 @@ import { consensusHoldings, isStock } from './consensus.js';
 import { isBuyKind, isSellKind } from './activity.js';
 import { getStockMeta, normalizeTicker, sectorColor } from '../data/koreanStockMeta.js';
 import { isUnmappedCusip } from './krFormat.js';
+import { round1, round2 } from './numberFormat.js';
 
-const round1 = (n) => Math.round(n * 10) / 10;
-const round2 = (n) => Math.round(n * 100) / 100;
 
 function resolvePriceSource(priceSource) {
   if (!priceSource || typeof priceSource !== 'object') return { map: {}, benchmarks: {} };

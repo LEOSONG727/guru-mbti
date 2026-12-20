@@ -30,14 +30,14 @@
     box-shadow: 4px 4px 0 #18181b;
   }
   .arcade-inset {
-    @apply rounded-lg bg-[#FBF8F1];
+    @apply rounded-lg bg-arcade-cream;
     border: 2px solid #18181b;
   }
   .arcade-bar {
-    @apply bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2;
+    @apply bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2;
   }
   .arcade-subbar {
-    @apply bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2;
+    @apply bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2;
   }
   /* 꾹 눌리는 3D 버튼 */
   .arcade-btn {

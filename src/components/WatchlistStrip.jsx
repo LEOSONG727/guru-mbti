@@ -68,7 +68,7 @@ export function WatchlistStrip({ data, prices = null }) {
     return (
       <section className="arcade-card px-4 py-3 flex flex-wrap items-center justify-between gap-2.5" data-testid="watchlist-strip-empty">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span className="font-arcade text-[10px] px-2 py-0.5 rounded bg-[#18181B] text-[#FDE68A] shrink-0">
+          <span className="font-arcade text-[10px] px-2 py-0.5 rounded bg-arcade-ink text-arcade-gold shrink-0">
             MY WATCHLIST
           </span>
           <span className="text-[12.5px] font-extrabold text-zinc-700 break-keep">
@@ -93,7 +93,7 @@ export function WatchlistStrip({ data, prices = null }) {
               key={g.id}
               type="button"
               onClick={() => toggleGuru(g.id)}
-              className="arcade-btn h-8 px-2.5 bg-[#FBF8F1] text-zinc-800 text-[12px]"
+              className="arcade-btn h-8 px-2.5 bg-arcade-cream text-zinc-800 text-[12px]"
               data-testid={`quick-pin-guru-${g.id}`}
             >
               <span>⭐</span>
@@ -107,9 +107,9 @@ export function WatchlistStrip({ data, prices = null }) {
 
   return (
     <section className="arcade-card overflow-hidden" data-testid="watchlist-strip">
-      <div className="bg-[#18181B] text-white px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-arcade-ink text-white px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">MY WATCHLIST</span>
+          <span className="font-arcade text-[11px] text-arcade-gold">MY WATCHLIST</span>
           <span className="font-stat text-[11.5px] font-bold text-zinc-300">
             종목 {tickers.length} · 구루 {gurus.length}
           </span>
@@ -118,7 +118,7 @@ export function WatchlistStrip({ data, prices = null }) {
           type="button"
           onClick={() => setShowAlert((v) => !v)}
           aria-expanded={showAlert}
-          className="arcade-btn h-8 px-3 bg-[#E11D48] text-white text-[12px]"
+          className="arcade-btn h-8 px-3 bg-arcade-rose text-white text-[12px]"
           data-testid="watchlist-alert-cta"
         >
           <Icon name="bell" size={13} />
@@ -161,10 +161,10 @@ export function WatchlistStrip({ data, prices = null }) {
                         <span className="px-1.5 py-0.5 rounded bg-white border border-zinc-300 text-zinc-700">
                           보유 {s?.holderCount ?? 0}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#FFF1F2] border border-[#E11D48] text-[#E11D48]">
+                        <span className="px-1.5 py-0.5 rounded bg-arcade-rose-soft border border-arcade-rose text-arcade-rose">
                           매수 {s?.buyCount ?? 0}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#F0F9FF] border border-[#0369A1] text-[#0369A1]">
+                        <span className="px-1.5 py-0.5 rounded bg-arcade-sky-soft border border-arcade-sky text-arcade-sky">
                           매도 {s?.sellCount ?? 0}
                         </span>
                       </div>
@@ -175,8 +175,8 @@ export function WatchlistStrip({ data, prices = null }) {
                             <span
                               className={`px-1.5 py-0.5 rounded border ${
                                 validDiff < 0
-                                  ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]'
-                                  : 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
+                                  ? 'bg-arcade-green-soft text-arcade-green border-arcade-green'
+                                  : 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
                               }`}
                             >
                               보고가 대비 {validDiff > 0 ? `+${validDiff.toFixed(1)}%` : `${validDiff.toFixed(1)}%`}
@@ -235,8 +235,8 @@ export function WatchlistStrip({ data, prices = null }) {
                           <span
                             className={`px-1.5 py-0.5 rounded border font-stat ${
                               topMove.kind === 'new' || topMove.kind === 'add'
-                                ? 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
-                                : 'bg-[#FDE68A] text-zinc-900 border-[#18181B]'
+                                ? 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
+                                : 'bg-arcade-gold text-zinc-900 border-arcade-ink'
                             }`}
                           >
                             {moveLabel}

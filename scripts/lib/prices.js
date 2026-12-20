@@ -1,10 +1,10 @@
 // ─────────────────────────────────────────────────────────────
 // Yahoo Finance v8 chart price pipeline (순수 로직 + 동시성 제어)
 // ─────────────────────────────────────────────────────────────
-import { readFile } from 'node:fs/promises';
 import { KOREAN_STOCK_META, normalizeTicker } from '../../src/data/koreanStockMeta.js';
 import { expandCompactSnapshot } from '../../src/lib/datasetCore.js';
 import { isUnmappedCusip } from '../../src/lib/krFormat.js';
+import { readJsonIfExists } from './jsonFile.js';
 
 export const BENCHMARKS = ['SPY', 'QQQ'];
 export const SNAPSHOT_URL = 'https://13farcade.com/data/snapshot.json';
@@ -104,11 +104,7 @@ export async function discoverTickers({
   }
 
   if (!snapPayload && localSnapshotPath) {
-    try {
-      snapPayload = JSON.parse(await readFile(localSnapshotPath, 'utf8'));
-    } catch {
-      /* 로컬 스냅샷 없음 */
-    }
+    snapPayload = await readJsonIfExists(localSnapshotPath, { label: 'snapshot.json' });
   }
 
   const rankedSnapshot = [];

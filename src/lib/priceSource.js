@@ -38,7 +38,8 @@ async function fetchPricesOnce(fetchImpl) {
     if (!res || !res.ok) return UNAVAILABLE;
     const json = await res.json();
     return normalizePricePayload(json);
-  } catch {
+  } catch (err) {
+    console.warn('[data] /data/prices.json 불러오기 실패:', err?.message || err);
     return UNAVAILABLE;
   }
 }

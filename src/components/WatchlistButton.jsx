@@ -35,7 +35,7 @@ export function WatchlistButton({ kind = 'ticker', id, label, compact = false })
       data-testid={`watchlist-btn-${kind}-${normId}`}
       className={`arcade-btn whitespace-nowrap ${
         compact ? 'h-8 px-2.5 text-[11.5px]' : 'h-9 px-3.5 text-[12.5px]'
-      } ${watched ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-800'}`}
+      } ${watched ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-800'}`}
     >
       <span aria-hidden="true">{watched ? '★' : '⭐'}</span>
       <span>{watched ? '관심 중' : '관심 등록'}</span>

@@ -13,6 +13,7 @@
 import { isStock, periodQuarter, quarterLabelKr } from './consensus.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { isUnmappedCusip } from './krFormat.js';
+import { round1 } from './numberFormat.js';
 
 export const MAX_PICKS = 10;
 
@@ -50,7 +51,6 @@ export function matchKey(ticker) {
   return SHARE_CLASS_ALIASES[t] || t;
 }
 
-const round1 = (n) => Math.round(n * 10) / 10;
 
 /** 방문자 선택 [{ticker, level}] → Map(key → 비중 %), 합계 100 */
 export function userWeights(picks) {

@@ -26,20 +26,20 @@ export function LandingScreen({ onStart }) {
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-8">
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
-            <span className="font-arcade text-[11px] text-[#FDE68A]">PLAYER 1</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
+            <span className="font-arcade text-[11px] text-arcade-gold">PLAYER 1</span>
             <span className="text-[12px] font-bold">투자 DNA 진단 · 12문항</span>
           </div>
           <h1 className="text-[32px] md:text-[48px] leading-[1.18] font-black text-zinc-900 break-keep">
-            내 투자 본능은 <span className="text-[#059669]">워런 버핏</span>일까,
+            내 투자 본능은 <span className="text-arcade-green">워런 버핏</span>일까,
             <br />
-            <span className="text-[#0369A1]">캐시 우드</span>일까?
+            <span className="text-arcade-sky">캐시 우드</span>일까?
           </h1>
           <p className="text-[15.5px] md:text-[17px] font-semibold text-zinc-700 leading-relaxed">
             거시·종목, 추세·역발상, 성장·가치, 집중·분산 — 4축으로 내 성향을 찾고, SEC 13F를 공시한 {total}곳 중 나와 닮은 거장이 이번 분기에 산 종목까지 바로 보여드려요.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <button onClick={onStart} className="arcade-btn h-14 px-7 bg-[#E11D48] text-white text-[16px]">
+            <button onClick={onStart} className="arcade-btn h-14 px-7 bg-arcade-rose text-white text-[16px]">
               <span className="font-arcade text-[13px]">START</span> 내 투자 DNA 진단 <Icon name="arrow-right" size={18} />
             </button>
             <span className="text-[12.5px] font-bold text-zinc-600">2분 · 무료 · 이메일 불필요</span>
@@ -47,7 +47,7 @@ export function LandingScreen({ onStart }) {
         </div>
         <div className="lg:col-span-5">
           <div className="arcade-card overflow-hidden">
-            <div className="flex items-center justify-between px-5 h-10 bg-[#15803D] text-white border-b-2 border-[#18181B]">
+            <div className="flex items-center justify-between px-5 h-10 bg-[#15803D] text-white border-b-2 border-arcade-ink">
               <span className="text-[13px] font-black">결과 미리보기</span>
               <span className="font-arcade text-[12px]">FCVS</span>
             </div>
@@ -79,7 +79,7 @@ export function LandingScreen({ onStart }) {
             const fam = typeFamily(code);
             return (
               <div key={code} className="arcade-card overflow-hidden !shadow-[3px_3px_0_#18181B]">
-                <div className="h-2 border-b-2 border-[#18181B]" style={{ background: fam.color }} />
+                <div className="h-2 border-b-2 border-arcade-ink" style={{ background: fam.color }} />
                 <div className="p-3 flex items-center gap-2.5">
                   <img src={localPortraitUrl(rm.id)} alt="" aria-hidden="true" width={44} height={44} loading="lazy" className="w-11 h-11 rounded-md object-cover object-top shrink-0" style={{ border: "2px solid #18181B" }} />
                   <div className="min-w-0">
@@ -134,7 +134,7 @@ export function TestScreen({ onComplete, onBack }) {
         <button onClick={goBack} className="arcade-btn h-10 w-10 bg-white text-zinc-900" aria-label="이전 문항">
           <Icon name="chevron-left" size={20} />
         </button>
-        <div className="flex-1 flex gap-[3px] p-[3px] rounded bg-[#18181B]" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={QUESTIONS.length}>
+        <div className="flex-1 flex gap-[3px] p-[3px] rounded bg-arcade-ink" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={QUESTIONS.length}>
           {QUESTIONS.map((_, i) => (
             <span key={i} className="flex-1 h-3 rounded-[1px]" style={{ background: i < done ? "#E11D48" : "#52525B" }} />
           ))}
@@ -145,7 +145,7 @@ export function TestScreen({ onComplete, onBack }) {
       </div>
 
       <div className="arcade-card overflow-hidden">
-        <div className="px-5 md:px-8 h-10 flex items-center justify-between bg-[#FDE68A] border-b-2 border-[#18181B]">
+        <div className="px-5 md:px-8 h-10 flex items-center justify-between bg-arcade-gold border-b-2 border-arcade-ink">
           <span className="font-arcade text-[11px] text-zinc-900">STAGE {step + 1}</span>
           <span className="text-[12.5px] font-extrabold text-zinc-900">{axisLabel(q.axis)}</span>
         </div>
@@ -166,7 +166,7 @@ export function TestScreen({ onComplete, onBack }) {
                   className={`arcade-btn !flex-col !items-start !justify-start gap-3 p-5 text-left !font-normal ${picked ? "bg-[#FFE4E6]" : "bg-white"} ${selecting && !picked ? "opacity-50" : ""}`}
                 >
                   <span className="flex items-center gap-2">
-                    <span className="w-9 h-9 rounded-md border-2 border-[#18181B] bg-[#FBF8F1] flex items-center justify-center text-zinc-900">
+                    <span className="w-9 h-9 rounded-md border-2 border-arcade-ink bg-arcade-cream flex items-center justify-center text-zinc-900">
                       <Icon name={opt.icon} size={18} />
                     </span>
                     <span className="font-arcade text-[12px] text-zinc-700">{ch.toUpperCase()}</span>
@@ -191,15 +191,15 @@ export function ResultScreen({ result, onContinue }) {
   return (
     <ArcadeReport result={result} data={data}>
       <section className="arcade-card overflow-hidden">
-        <div className="px-5 h-10 flex items-center gap-2 bg-[#18181B] text-white">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">BONUS STAGE</span>
+        <div className="px-5 h-10 flex items-center gap-2 bg-arcade-ink text-white">
+          <span className="font-arcade text-[11px] text-arcade-gold">BONUS STAGE</span>
           <span className="text-[13.5px] font-black">전체 리포트 열기</span>
         </div>
         <div className="p-5 flex flex-col md:flex-row md:items-center gap-4">
           <p className="flex-1 text-[14px] font-semibold text-zinc-700 leading-relaxed">
             같은 성향 거장들의 공동 매집 종목 전체, 업종 분포, 거장별 13F 포트폴리오를 한 번에 정리한 리포트를 무료로 열 수 있어요.
           </p>
-          <button onClick={onContinue} className="arcade-btn h-12 px-6 bg-[#E11D48] text-white text-[14.5px] shrink-0">
+          <button onClick={onContinue} className="arcade-btn h-12 px-6 bg-arcade-rose text-white text-[14.5px] shrink-0">
             <Icon name="lock" size={15} /> 전체 리포트 무료로 보기 <Icon name="arrow-right" size={15} />
           </button>
         </div>
@@ -302,7 +302,7 @@ export function AuthScreen({ onLogin, onBack, result }) {
     <div className="w-full max-w-[480px] mx-auto px-4 py-8 md:py-10">
       <div className="arcade-card overflow-hidden">
         <div className="arcade-bar">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">AUTHENTICATION</span>
+          <span className="font-arcade text-[11px] text-arcade-gold">AUTHENTICATION</span>
           <button type="button" onClick={onBack} className="text-[12px] font-bold text-zinc-300 hover:text-white flex items-center gap-1">
             <Icon name="chevron-left" size={14} />
             <span>결과로 돌아가기</span>
@@ -356,9 +356,9 @@ export function AuthScreen({ onLogin, onBack, result }) {
 
           {/* Separator */}
           <div className="flex items-center gap-3">
-            <div className="flex-1 h-[2px] bg-[#18181B]/15" />
+            <div className="flex-1 h-[2px] bg-arcade-ink/15" />
             <span className="text-[11px] font-extrabold text-zinc-500">또는 이메일로 계속하기</span>
-            <div className="flex-1 h-[2px] bg-[#18181B]/15" />
+            <div className="flex-1 h-[2px] bg-arcade-ink/15" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -370,7 +370,7 @@ export function AuthScreen({ onLogin, onBack, result }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="investor@domain.com"
-                className="w-full h-11 px-4 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-900 outline-none text-[14px] font-medium transition focus:bg-white"
+                className="w-full h-11 px-4 rounded-lg border-2 border-arcade-ink bg-arcade-cream text-zinc-900 outline-none text-[14px] font-medium transition focus:bg-white"
               />
             </div>
 
@@ -382,19 +382,19 @@ export function AuthScreen({ onLogin, onBack, result }) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••"
-                className="w-full h-11 px-4 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-900 outline-none text-[14px] font-medium transition focus:bg-white"
+                className="w-full h-11 px-4 rounded-lg border-2 border-arcade-ink bg-arcade-cream text-zinc-900 outline-none text-[14px] font-medium transition focus:bg-white"
               />
             </div>
 
             {errorMsg && (
-              <div className="text-[12px] font-bold text-[#E11D48] bg-[#FFF1F2] border-2 border-[#E11D48] p-3.5 rounded-lg flex items-center gap-2">
+              <div className="text-[12px] font-bold text-arcade-rose bg-arcade-rose-soft border-2 border-arcade-rose p-3.5 rounded-lg flex items-center gap-2">
                 <Icon name="alert-triangle" size={14} />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {infoMsg && (
-              <div role="status" className="text-[12.5px] font-bold text-[#059669] bg-[#ECFDF5] border-2 border-[#059669] p-3.5 rounded-lg flex items-center gap-2">
+              <div role="status" className="text-[12.5px] font-bold text-arcade-green bg-arcade-green-soft border-2 border-arcade-green p-3.5 rounded-lg flex items-center gap-2">
                 <Icon name="mail" size={14} />
                 <span>{infoMsg}</span>
               </div>
@@ -403,7 +403,7 @@ export function AuthScreen({ onLogin, onBack, result }) {
             <button
               type="submit"
               disabled={loading}
-              className="arcade-btn w-full h-[50px] bg-[#E11D48] text-white text-[15px]"
+              className="arcade-btn w-full h-[50px] bg-arcade-rose text-white text-[15px]"
             >
               {loading ? (
                 <div className="w-5 h-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
@@ -454,7 +454,7 @@ export function ReportScreen({ result, onRestart }) {
       {groupStats && groupStats.sectorMix.length > 0 && (
         <section className="arcade-card p-5 space-y-3">
           <h3 className="text-[16px] font-black text-zinc-900">닮은 거장들의 업종 분포</h3>
-          <div className="h-4 rounded overflow-hidden flex border-2 border-[#18181B]">
+          <div className="h-4 rounded overflow-hidden flex border-2 border-arcade-ink">
             {groupStats.sectorMix.map((sec) => (
               <div key={sec.name} style={{ width: `${sec.value}%`, background: sectorColor(sec.name) }} title={`${sec.name}: ${sec.value}%`} />
             ))}
@@ -462,7 +462,7 @@ export function ReportScreen({ result, onRestart }) {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {groupStats.sectorMix.map((sec) => (
               <div key={sec.name} className="flex items-center gap-2 text-[12.5px] min-w-0">
-                <span className="w-2.5 h-2.5 shrink-0 border border-[#18181B]" style={{ background: sectorColor(sec.name) }} />
+                <span className="w-2.5 h-2.5 shrink-0 border border-arcade-ink" style={{ background: sectorColor(sec.name) }} />
                 <span className="block min-w-0 text-zinc-700 truncate">{sec.name}</span>
                 <span className="ml-auto font-stat font-bold text-zinc-900 shrink-0">{sec.value}%</span>
               </div>
@@ -497,11 +497,11 @@ export function AboutScreen({ onStart }) {
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6 animate-slide-in-right">
       {/* Hero section */}
       <div className="text-center space-y-3 max-w-[720px] mx-auto">
-        <span className="inline-block px-3 py-1 rounded-md font-arcade text-[11px] bg-[#18181B] text-[#FDE68A] uppercase">
+        <span className="inline-block px-3 py-1 rounded-md font-arcade text-[11px] bg-arcade-ink text-arcade-gold uppercase">
           OUR MISSION &amp; PHILOSOPHY
         </span>
         <h1 className="text-[28px] md:text-[40px] font-black tracking-tight text-zinc-900 leading-tight break-keep">
-          이성적 투자자들을 위한<br className="sm:hidden" /> <span className="text-[#E11D48]">데이터 베이스캠프</span>
+          이성적 투자자들을 위한<br className="sm:hidden" /> <span className="text-arcade-rose">데이터 베이스캠프</span>
         </h1>
         <p className="text-[15px] md:text-[16px] font-medium text-zinc-600 max-w-[620px] mx-auto leading-relaxed break-keep">
           13F ARCADE (GURU DNA)는 급등주 리딩방과 같이 시장의 일시적 광기에 휩쓸리는 투자가 아닌, 대가들의 공시 데이터를 분석하고 대중의 흐름을 역추적하는 투자 지성들의 정거장입니다.
@@ -514,7 +514,7 @@ export function AboutScreen({ onStart }) {
           <div key={p.code} className="arcade-card overflow-hidden">
             <div className="arcade-subbar">
               <span className="font-arcade text-[11px] text-zinc-600">{p.code}</span>
-              <span className="w-7 h-7 rounded-md bg-[#18181B] text-[#FDE68A] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-md bg-arcade-ink text-arcade-gold flex items-center justify-center">
                 <Icon name={p.icon} size={14} />
               </span>
             </div>
@@ -529,10 +529,10 @@ export function AboutScreen({ onStart }) {
       {/* Quote Banner */}
       <div className="arcade-card overflow-hidden">
         <div className="arcade-bar">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">RESEARCH NOTE</span>
+          <span className="font-arcade text-[11px] text-arcade-gold">RESEARCH NOTE</span>
           <span className="font-arcade text-[10px] text-zinc-400">SEC 13F DATA</span>
         </div>
-        <div className="p-6 md:p-8 bg-[#FBF8F1] text-center space-y-3">
+        <div className="p-6 md:p-8 bg-arcade-cream text-center space-y-3">
           <p className="text-[15.5px] font-bold text-zinc-800 leading-relaxed max-w-[680px] mx-auto break-keep">
             "투자는 똑똑한 사람보다는 감정을 잘 통제하는 사람이 이기는 게임이다. 시장의 변동성에 흔들리지 않는 대가들의 발자취가 가장 확실한 나침반입니다."
           </p>
@@ -544,7 +544,7 @@ export function AboutScreen({ onStart }) {
         <button
           type="button"
           onClick={onStart}
-          className="arcade-btn h-[50px] px-8 bg-[#E11D48] text-white text-[15px]"
+          className="arcade-btn h-[50px] px-8 bg-arcade-rose text-white text-[15px]"
         >
           지금 무료로 투자 DNA 진단하기 <Icon name="arrow-right" size={16} />
         </button>
@@ -563,9 +563,9 @@ export function StylesScreen() {
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6 animate-slide-in-right">
       <div className="space-y-2 text-center max-w-[700px] mx-auto">
-        <span className="inline-block font-arcade text-[11px] bg-[#18181B] text-[#FDE68A] px-3 py-1 rounded-md uppercase">INVESTMENT TYPES DIRECTORY</span>
+        <span className="inline-block font-arcade text-[11px] bg-arcade-ink text-arcade-gold px-3 py-1 rounded-md uppercase">INVESTMENT TYPES DIRECTORY</span>
         <h1 className="text-[28px] md:text-[36px] font-black text-zinc-900 leading-tight break-keep">
-          16가지 <span className="text-[#E11D48]">글로벌 투자 DNA</span>
+          16가지 <span className="text-arcade-rose">글로벌 투자 DNA</span>
         </h1>
         <p className="text-[13.5px] font-medium text-zinc-600 leading-relaxed break-keep">
           매크로/기업가치, 추세추종/역발상, 성장/가치, 집중/분산의 4대 핵심 축을 바탕으로 도출된 16가지 투자 스타일을 소개합니다.
@@ -579,10 +579,10 @@ export function StylesScreen() {
           return (
             <div key={code} className="arcade-card overflow-hidden flex flex-col justify-between">
               <div>
-                <div className="h-2 border-b-2 border-[#18181B]" style={{ background: fam.color }} />
+                <div className="h-2 border-b-2 border-arcade-ink" style={{ background: fam.color }} />
                 <div className="arcade-bar px-4 py-2">
                   <span className="text-lg leading-none">{style.emoji}</span>
-                  <span className="font-arcade text-[11px] text-[#FDE68A]">{code}</span>
+                  <span className="font-arcade text-[11px] text-arcade-gold">{code}</span>
                 </div>
                 <div className="p-4 space-y-1.5">
                   <h3 className="text-[15.5px] font-black text-zinc-900 break-keep">{style.name}</h3>
@@ -593,7 +593,7 @@ export function StylesScreen() {
                 </div>
               </div>
 
-              <div className="px-4 py-3 border-t-2 border-[#18181B] bg-[#FBF8F1] space-y-1">
+              <div className="px-4 py-3 border-t-2 border-arcade-ink bg-arcade-cream space-y-1">
                 <span className="text-[10.5px] font-extrabold text-zinc-500 tracking-wide block">소속 대표 거장</span>
                 {gurus.length > 0 ? (
                   <button type="button" onClick={() => navigate("gurus", [], { mbti: code })} className="text-left text-[12px] font-extrabold text-zinc-800 hover:text-zinc-900 hover:underline">
@@ -645,10 +645,10 @@ export function Live13fScreen() {
 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6">
-      <div className="space-y-2 pb-4 border-b-2 border-[#18181B]">
-        <span className="inline-block font-arcade text-[11px] bg-[#18181B] text-[#FDE68A] px-2.5 py-0.5 rounded uppercase">13F ACTIVITY FEED</span>
+      <div className="space-y-2 pb-4 border-b-2 border-arcade-ink">
+        <span className="inline-block font-arcade text-[11px] bg-arcade-ink text-arcade-gold px-2.5 py-0.5 rounded uppercase">13F ACTIVITY FEED</span>
         <h1 className="text-[26px] md:text-[32px] font-black text-zinc-900 leading-tight break-keep">
-          구루들의 <span className="text-[#E11D48]">{quarterLabelKr(data.quarter)} 매매 내역</span>
+          구루들의 <span className="text-arcade-rose">{quarterLabelKr(data.quarter)} 매매 내역</span>
         </h1>
         <p className="text-[13.5px] font-semibold text-zinc-600 break-keep">모든 구루의 신규 매수·비중 확대·축소·전량 매도를 한 화면에서 필터링합니다.</p>
       </div>
@@ -657,11 +657,11 @@ export function Live13fScreen() {
       <div className="arcade-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="relative w-full md:w-[340px]">
           <Icon name="search" size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="구루, 티커, 종목명 (한글 가능)" className="w-full h-10 pl-9 pr-4 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] text-zinc-900 outline-none text-[13.5px] font-medium focus:bg-white" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="구루, 티커, 종목명 (한글 가능)" className="w-full h-10 pl-9 pr-4 rounded-lg border-2 border-arcade-ink bg-arcade-cream text-zinc-900 outline-none text-[13.5px] font-medium focus:bg-white" />
         </div>
         <div className="flex gap-2">
           {[["buy", "매수/추가"], ["sell", "축소/매도"], ["all", "전체 변동"]].map(([k, label]) => (
-            <button key={k} type="button" onClick={() => setFilterAction(k)} aria-pressed={filterAction === k} className={`arcade-btn flex-1 md:flex-none h-10 px-4 text-[12.5px] ${filterAction === k ? "bg-[#18181B] text-[#FDE68A]" : "bg-white text-zinc-800"}`}>
+            <button key={k} type="button" onClick={() => setFilterAction(k)} aria-pressed={filterAction === k} className={`arcade-btn flex-1 md:flex-none h-10 px-4 text-[12.5px] ${filterAction === k ? "bg-arcade-ink text-arcade-gold" : "bg-white text-zinc-800"}`}>
               {label}
             </button>
           ))}
@@ -677,13 +677,13 @@ export function Live13fScreen() {
           const g = data.gurusById[h.guruId] || { nameKr: h.guruId };
           const meta = getStockMeta(h.ticker);
           return (
-            <div key={`${h.guruId}-${h.ticker}-${h.positionType}`} className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-zinc-200 last:border-0 hover:bg-[#FBF8F1] transition-colors">
+            <div key={`${h.guruId}-${h.ticker}-${h.positionType}`} className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-zinc-200 last:border-0 hover:bg-arcade-cream transition-colors">
               <button type="button" onClick={() => navigate("guru", [h.guruId])} className="w-[30%] md:w-[26%] min-w-0 text-left">
                 <div className="text-[13px] font-extrabold text-zinc-900 truncate hover:underline">{g.nameKr}</div>
                 <div className="text-[11px] font-medium text-zinc-500 truncate">{g.firmName}</div>
               </button>
               <button type="button" onClick={() => navigate("stock", [h.ticker])} className="flex items-center gap-2 flex-1 min-w-0 text-left">
-                <span className="font-stat font-black text-[12px] px-2 py-0.5 rounded bg-[#18181B] text-[#FDE68A] shrink-0">{h.ticker}</span>
+                <span className="font-stat font-black text-[12px] px-2 py-0.5 rounded bg-arcade-ink text-arcade-gold shrink-0">{h.ticker}</span>
                 <span className="text-[13px] font-bold text-zinc-800 truncate">{meta?.nameKr || h.companyName}</span>
               </button>
               {(h.positionType || "STOCK") !== "STOCK" && <PositionTypeBadge type={h.positionType} />}
@@ -692,7 +692,7 @@ export function Live13fScreen() {
             </div>
           );
         })}
-        {rows.length > 300 && <div className="px-5 py-3 text-center text-[12px] font-bold text-zinc-500 bg-[#FBF8F1] border-t border-zinc-200">상위 300건만 표시합니다. 검색으로 범위를 좁혀 주세요.</div>}
+        {rows.length > 300 && <div className="px-5 py-3 text-center text-[12px] font-bold text-zinc-500 bg-arcade-cream border-t border-zinc-200">상위 300건만 표시합니다. 검색으로 범위를 좁혀 주세요.</div>}
         {rows.length === 0 && <div className="py-12 text-center text-zinc-500 text-[13px] font-bold">일치하는 매매 내역이 없습니다.</div>}
       </div>
     </div>

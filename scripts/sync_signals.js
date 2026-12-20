@@ -7,6 +7,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { syncSignals } from './lib/signals.js';
+import { readJsonIfExists } from './lib/jsonFile.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_FILE = path.join(ROOT, 'public', 'data', 'signals.json');
@@ -28,11 +29,7 @@ async function loadEnvLocal() {
 }
 
 async function readExisting(filePath) {
-  try {
-    return JSON.parse(await readFile(filePath, 'utf8'));
-  } catch {
-    return null;
-  }
+  return readJsonIfExists(filePath, { label: path.basename(filePath) });
 }
 
 export async function main() {

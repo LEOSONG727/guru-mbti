@@ -46,7 +46,7 @@ export function HelpTip({ text, label = '설명 보기' }) {
         i
       </button>
       {open && (
-        <span role="tooltip" className="absolute left-1/2 -translate-x-1/2 top-6 z-30 w-[200px] rounded-md border-2 border-[#18181B] bg-[#18181B] text-white text-[11.5px] font-semibold leading-snug px-2.5 py-1.5" data-testid="help-tip">
+        <span role="tooltip" className="absolute left-1/2 -translate-x-1/2 top-6 z-30 w-[200px] rounded-md border-2 border-arcade-ink bg-arcade-ink text-white text-[11.5px] font-semibold leading-snug px-2.5 py-1.5" data-testid="help-tip">
           {text}
         </span>
       )}
@@ -59,7 +59,7 @@ export function SegmentGauge({ value, color, showLabel = true }) {
   const filled = concentrationSegments(value);
   const shown = value === null || value === undefined ? '-' : `${Number(value).toFixed(1)}%`;
   const bar = (
-    <span className="flex-1 flex gap-[3px] p-[3px] rounded bg-[#18181B]" aria-hidden="true">
+    <span className="flex-1 flex gap-[3px] p-[3px] rounded bg-arcade-ink" aria-hidden="true">
       {Array.from({ length: 10 }, (_, i) => (
         <span key={i} className="flex-1 h-2.5 rounded-[1px]" style={{ background: i < filled ? color : '#3F3F46' }} />
       ))}
@@ -102,7 +102,7 @@ function HeroSearch({ data }) {
   return (
     <section className="text-center space-y-5 pt-1">
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
           <span className="w-2 h-2 rounded-full bg-[#F43F5E] arcade-blink" aria-hidden="true" />
           <span className="font-arcade text-[11px]">{liveLabel(data.latestPeriod)}</span>
         </div>
@@ -126,7 +126,7 @@ function HeroSearch({ data }) {
           <div className="arcade-card absolute left-0 right-0 top-[70px] z-30 overflow-hidden">
             {gurus.length > 0 && <div className="px-4 pt-3 pb-1 font-arcade text-[10.5px] tracking-wider text-zinc-500">GURU</div>}
             {gurus.map((g) => (
-              <a key={g.id} href={buildPath('guru', [g.id])} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#FBF8F1] text-left">
+              <a key={g.id} href={buildPath('guru', [g.id])} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-arcade-cream text-left">
                 <PortraitFrame guru={g} size={32} showInitial={false} />
                 <span className="font-extrabold text-[14px] text-zinc-900 shrink-0">{g.nameKr}</span>
                 <span className="block flex-1 min-w-0 text-[12px] text-zinc-500 truncate">{g.firmName}</span>
@@ -137,7 +137,7 @@ function HeroSearch({ data }) {
             ))}
             {stocks.length > 0 && <div className="px-4 pt-3 pb-1 font-arcade text-[10.5px] tracking-wider text-zinc-500">STOCK</div>}
             {stocks.map((s) => (
-              <a key={s.ticker} href={buildPath('stock', [s.ticker])} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-[#FBF8F1] text-left">
+              <a key={s.ticker} href={buildPath('stock', [s.ticker])} className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-arcade-cream text-left">
                 <span className="font-stat font-black text-[12px] w-14 shrink-0 text-zinc-900">{tickerText(s.ticker)}</span>
                 <span className="block flex-1 min-w-0 font-bold text-[14px] text-zinc-800 truncate">{s.nameKr || s.companyName}</span>
                 <span className="ml-auto text-[12px] font-bold text-zinc-500 shrink-0">{s.holderCount ? `구루 ${s.holderCount}명 보유` : '보유 구루 없음'}</span>
@@ -186,10 +186,10 @@ function PopularStocks({ data }) {
         </div>
         {data.npsId && (
           <div className="flex gap-2">
-            <button onClick={() => setNpsOnly(false)} aria-pressed={!npsOnly} className={`arcade-btn h-9 px-3 text-[12px] ${!npsOnly ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}>
+            <button onClick={() => setNpsOnly(false)} aria-pressed={!npsOnly} className={`arcade-btn h-9 px-3 text-[12px] ${!npsOnly ? 'bg-arcade-ink text-white' : 'bg-white text-zinc-800'}`}>
               전체
             </button>
-            <button onClick={() => setNpsOnly(true)} aria-pressed={npsOnly} className={`arcade-btn h-9 px-3 text-[12px] ${npsOnly ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}>
+            <button onClick={() => setNpsOnly(true)} aria-pressed={npsOnly} className={`arcade-btn h-9 px-3 text-[12px] ${npsOnly ? 'bg-arcade-ink text-white' : 'bg-white text-zinc-800'}`}>
               🇰🇷 국민연금 보유만
             </button>
           </div>
@@ -197,15 +197,15 @@ function PopularStocks({ data }) {
       </header>
       <div className="px-5 pb-3 flex gap-2 overflow-x-auto" role="tablist">
         {POP_TABS.map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`arcade-btn shrink-0 h-9 px-3 text-[12.5px] ${tab === k ? 'bg-[#FDE68A] text-zinc-900' : 'bg-white text-zinc-700'}`}>
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`arcade-btn shrink-0 h-9 px-3 text-[12.5px] ${tab === k ? 'bg-arcade-gold text-zinc-900' : 'bg-white text-zinc-700'}`}>
             {label}
           </button>
         ))}
       </div>
-      <ol className="border-t-2 border-[#18181B]">
+      <ol className="border-t-2 border-arcade-ink">
         {items.map((s, i) => (
           <li key={s.ticker}>
-            <a href={buildPath('stock', [s.ticker])} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-[#FBF8F1] text-left border-b border-dashed border-zinc-300 last:border-0">
+            <a href={buildPath('stock', [s.ticker])} className="w-full flex items-center gap-3 px-5 py-3 hover:bg-arcade-cream text-left border-b border-dashed border-zinc-300 last:border-0">
               <span className="font-arcade w-6 text-[14px] text-zinc-400 shrink-0">{i + 1}</span>
               <TickerBox ticker={tickerText(s.ticker)} size={38} />
               <span className="flex-1 min-w-0">
@@ -225,10 +225,10 @@ function PopularStocks({ data }) {
               <span className="text-right shrink-0 font-stat">
                 {tab === 'dispute' ? (
                   <span className="text-[12.5px] font-black">
-                    <span className="text-[#E11D48]">▲{s.buyCount}</span> <span className="text-zinc-500">vs</span> <span className="text-[#0369A1]">▼{s.sellCount}</span>
+                    <span className="text-arcade-rose">▲{s.buyCount}</span> <span className="text-zinc-500">vs</span> <span className="text-arcade-sky">▼{s.sellCount}</span>
                   </span>
                 ) : (
-                  <span className="text-[13px] font-black text-[#E11D48]">{tab === 'new' ? `신규 ${s.newCount}` : `추가 ${s.addCount}`}명</span>
+                  <span className="text-[13px] font-black text-arcade-rose">{tab === 'new' ? `신규 ${s.newCount}` : `추가 ${s.addCount}`}명</span>
                 )}
                 <span className="block text-[11px] font-bold text-zinc-500">보유 {s.holderCount}명</span>
               </span>
@@ -237,7 +237,7 @@ function PopularStocks({ data }) {
         ))}
         {items.length === 0 && <li className="px-5 py-8 text-center text-[13px] text-zinc-500">해당하는 종목이 없습니다.</li>}
       </ol>
-      <div className="flex items-center justify-between px-5 py-3 border-t-2 border-[#18181B] bg-[#FBF8F1]">
+      <div className="flex items-center justify-between px-5 py-3 border-t-2 border-arcade-ink bg-arcade-cream">
         {data.npsId ? (
           <span className="flex flex-wrap gap-x-3 gap-y-1">
             <button onClick={() => navigate('consensus', [], { nps: 'overlap' })} className="text-[12.5px] font-bold text-zinc-600 hover:text-zinc-900">
@@ -279,7 +279,7 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
   const list = filtered ? filtered.slice(0, 3) : moves[side];
   return (
     <article className="group arcade-card overflow-hidden flex flex-col" data-testid="dex-card">
-      <div className="flex items-center justify-between px-4 h-9 border-b-2 border-[#18181B]" style={{ background: fam.color }}>
+      <div className="flex items-center justify-between px-4 h-9 border-b-2 border-arcade-ink" style={{ background: fam.color }}>
         <span className="text-[12.5px] font-black tracking-tight" style={{ color: fam.onColor || '#fff' }}>{guruClassTitle(guru)}</span>
         {guru.category !== 'institution' && guru.mbtiType ? (
           <span className="font-arcade text-[11.5px] tracking-wider" style={{ color: fam.onColor || '#fff' }}>{guru.mbtiType}</span>
@@ -302,15 +302,15 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
         <SegmentGauge value={guru.top5Weight} color={fam.color} />
         <p className="text-[13px] font-semibold text-zinc-700 leading-snug break-keep">{dexOneLiner(guru, holdings)}</p>
         {filtered ? (
-          <div className="flex items-center justify-between h-9 px-3 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1]" data-testid="card-action-filter">
+          <div className="flex items-center justify-between h-9 px-3 rounded-lg border-2 border-arcade-ink bg-arcade-cream" data-testid="card-action-filter">
             <span className="text-[12.5px] font-extrabold text-zinc-800">{actionLabel(actionFilter)}</span>
             <span className="font-stat text-[12.5px] font-black text-zinc-900">{filtered.length}건</span>
           </div>
         ) : (
         <div className="grid grid-cols-2 gap-2" role="tablist">
           {[
-            ['buys', '매수', moves.buyCount, 'bg-[#FFF1F2] text-[#E11D48]'],
-            ['sells', '매도', moves.sellCount, 'bg-[#F0F9FF] text-[#0369A1]'],
+            ['buys', '매수', moves.buyCount, 'bg-arcade-rose-soft text-arcade-rose'],
+            ['sells', '매도', moves.sellCount, 'bg-arcade-sky-soft text-arcade-sky'],
           ].map(([k, kindLabel, cnt, on]) => (
             <button
               key={k}
@@ -338,7 +338,7 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
             </li>
           )}
         </ul>
-        <a href={buildPath('guru', [guru.id])} className="arcade-btn mt-auto h-10 bg-[#18181B] text-white text-[13px]">
+        <a href={buildPath('guru', [guru.id])} className="arcade-btn mt-auto h-10 bg-arcade-ink text-white text-[13px]">
           카드 열기 <Icon name="arrow-right" size={14} />
         </a>
       </div>
@@ -373,7 +373,7 @@ export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', initialSty
             ['cards', '도감 카드'],
             ['feed', '액션 모아보기'],
           ].map(([k, label]) => (
-            <button key={k} onClick={() => setView(k)} aria-pressed={view === k} className={`arcade-btn h-9 px-3.5 text-[12.5px] ${view === k ? 'bg-[#E11D48] text-white' : 'bg-white text-zinc-800'}`}>
+            <button key={k} onClick={() => setView(k)} aria-pressed={view === k} className={`arcade-btn h-9 px-3.5 text-[12.5px] ${view === k ? 'bg-arcade-rose text-white' : 'bg-white text-zinc-800'}`}>
               {label}
             </button>
           ))}
@@ -382,12 +382,12 @@ export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', initialSty
 
       <div className="arcade-card p-3.5 md:p-4 space-y-3">
         <div className="flex items-center gap-2">
-          <span className="font-arcade text-[10px] text-white bg-[#18181B] px-1.5 py-0.5 rounded shrink-0">1P</span>
+          <span className="font-arcade text-[10px] text-white bg-arcade-ink px-1.5 py-0.5 rounded shrink-0">1P</span>
           <span className="text-[12.5px] font-extrabold text-zinc-800">성향·유형</span>
         </div>
         <StyleChips value={style} onChange={setStyle} />
         <div className="flex items-center gap-2 pt-1">
-          <span className="font-arcade text-[10px] text-white bg-[#E11D48] px-1.5 py-0.5 rounded shrink-0">2P</span>
+          <span className="font-arcade text-[10px] text-white bg-arcade-rose px-1.5 py-0.5 rounded shrink-0">2P</span>
           <span className="text-[12.5px] font-extrabold text-zinc-800">이번 분기 액션</span>
         </div>
         <ActionChips value={action} onChange={setAction} />
@@ -401,7 +401,7 @@ export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', initialSty
               ['latest', '최신 제출 순'],
               ['value', '운용 규모 순'],
             ].map(([k, label]) => (
-              <button key={k} onClick={() => setSort(k)} aria-pressed={sort === k} className={`arcade-btn h-8 px-3 text-[12px] ${sort === k ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}>
+              <button key={k} onClick={() => setSort(k)} aria-pressed={sort === k} className={`arcade-btn h-8 px-3 text-[12px] ${sort === k ? 'bg-arcade-ink text-white' : 'bg-white text-zinc-800'}`}>
                 {label}
               </button>
             ))}
@@ -425,7 +425,7 @@ export function GuruDexGrid({ data, limit = 9, title = 'SELECT GURU', initialSty
           )}
           <div className="flex flex-col items-center gap-3">
             {!showAll && current.length > limit && (
-              <button onClick={() => setShowAll(true)} className="arcade-btn bg-[#FDE68A] h-11 px-6 text-[13.5px] text-zinc-900">
+              <button onClick={() => setShowAll(true)} className="arcade-btn bg-arcade-gold h-11 px-6 text-[13.5px] text-zinc-900">
                 <span className="font-arcade text-[11px]">MORE</span> {current.length - limit}곳 더 보기
               </button>
             )}
@@ -460,10 +460,10 @@ function TodayArcadeRadar({ data, prices }) {
     <section className="arcade-card overflow-hidden" data-testid="home-radar-spotlight">
       <div className="arcade-bar">
         <span className="flex items-center gap-2 min-w-0">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">TODAY&apos;S ARCADE RADAR</span>
+          <span className="font-arcade text-[11px] text-arcade-gold">TODAY&apos;S ARCADE RADAR</span>
           <span className="hidden sm:inline text-[12px] font-bold text-zinc-300">할인주 · 연속 매집 · 옵션 베팅 요약</span>
         </span>
-        <a href="/radar" className="arcade-btn h-8 px-3 bg-[#FDE68A] text-zinc-900 text-[11.5px] shrink-0">
+        <a href="/radar" className="arcade-btn h-8 px-3 bg-arcade-gold text-zinc-900 text-[11.5px] shrink-0">
           전체 레이더 <Icon name="arrow-right" size={13} />
         </a>
       </div>
@@ -473,7 +473,7 @@ function TodayArcadeRadar({ data, prices }) {
         <div className="arcade-inset overflow-hidden flex flex-col">
           <div className="arcade-subbar py-2.5 px-4">
             <span className="text-[13px] font-black text-zinc-900">거장보다 싼 주식</span>
-            <a href="/radar?tab=discount" className="font-arcade text-[10px] text-[#059669] hover:underline">DISCOUNT →</a>
+            <a href="/radar?tab=discount" className="font-arcade text-[10px] text-arcade-green hover:underline">DISCOUNT →</a>
           </div>
           <div className="p-3 space-y-2 flex-1">
             {discountPicks.length > 0 ? (
@@ -481,7 +481,7 @@ function TodayArcadeRadar({ data, prices }) {
                 <a
                   key={p.ticker}
                   href={buildPath('stock', [p.ticker])}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-zinc-300 hover:border-[#18181B] text-left transition"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-zinc-300 hover:border-arcade-ink text-left transition"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -492,7 +492,7 @@ function TodayArcadeRadar({ data, prices }) {
                       현재 ${p.currentPrice.toFixed(2)} · 보고 ${p.reportedPrice.toFixed(2)}
                     </div>
                   </div>
-                  <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded bg-[#ECFDF5] text-[#059669] border border-[#059669]/40 shrink-0">
+                  <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded bg-arcade-green-soft text-arcade-green border border-arcade-green/40 shrink-0">
                     {p.discountPct.toFixed(1)}%
                   </span>
                 </a>
@@ -514,7 +514,7 @@ function TodayArcadeRadar({ data, prices }) {
         <div className="arcade-inset overflow-hidden flex flex-col">
           <div className="arcade-subbar py-2.5 px-4">
             <span className="text-[13px] font-black text-zinc-900">연속 매집 콤보</span>
-            <a href="/radar?tab=streak" className="font-arcade text-[10px] text-[#E11D48] hover:underline">STREAK →</a>
+            <a href="/radar?tab=streak" className="font-arcade text-[10px] text-arcade-rose hover:underline">STREAK →</a>
           </div>
           <div className="p-3 space-y-2 flex-1">
             {streakPicks.length > 0 ? (
@@ -522,7 +522,7 @@ function TodayArcadeRadar({ data, prices }) {
                 <a
                   key={s.ticker}
                   href={buildPath('stock', [s.ticker])}
-                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-zinc-300 hover:border-[#18181B] text-left transition"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-zinc-300 hover:border-arcade-ink text-left transition"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -533,7 +533,7 @@ function TodayArcadeRadar({ data, prices }) {
                       구루 {s.guruCount}곳 연속 매집 · 평균 {s.avgWeight.toFixed(1)}%
                     </div>
                   </div>
-                  <span className="font-stat text-[11.5px] font-black px-2 py-0.5 rounded bg-[#FFF1F2] text-[#E11D48] border border-[#E11D48]/40 shrink-0">
+                  <span className="font-stat text-[11.5px] font-black px-2 py-0.5 rounded bg-arcade-rose-soft text-arcade-rose border border-arcade-rose/40 shrink-0">
                     {s.maxStreak}Q COMBO
                   </span>
                 </a>
@@ -548,7 +548,7 @@ function TodayArcadeRadar({ data, prices }) {
         <div className="arcade-inset overflow-hidden flex flex-col">
           <div className="arcade-subbar py-2.5 px-4">
             <span className="text-[13px] font-black text-zinc-900">PUT · CALL 옵션 베팅</span>
-            <a href="/radar?tab=options" className="font-arcade text-[10px] text-[#0369A1] hover:underline">OPTIONS →</a>
+            <a href="/radar?tab=options" className="font-arcade text-[10px] text-arcade-sky hover:underline">OPTIONS →</a>
           </div>
           <div className="p-3 space-y-2 flex-1">
             {optionPicks.length > 0 ? (
@@ -558,7 +558,7 @@ function TodayArcadeRadar({ data, prices }) {
                   <a
                     key={`${o.positionType}-${o.ticker}`}
                     href={buildPath('stock', [o.ticker])}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-zinc-300 hover:border-[#18181B] text-left transition"
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-zinc-300 hover:border-arcade-ink text-left transition"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -572,8 +572,8 @@ function TodayArcadeRadar({ data, prices }) {
                     <span
                       className={`font-arcade text-[10.5px] px-2 py-0.5 rounded border shrink-0 ${
                         isPut
-                          ? 'bg-[#F0F9FF] text-[#0369A1] border-[#0369A1]'
-                          : 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
+                          ? 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky'
+                          : 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
                       }`}
                     >
                       {o.positionType}
@@ -588,7 +588,7 @@ function TodayArcadeRadar({ data, prices }) {
         </div>
       </div>
 
-      <div className="bg-[#FBF8F1] border-t-2 border-[#18181B] px-4 md:px-5 py-3 flex flex-wrap items-center gap-2">
+      <div className="bg-arcade-cream border-t-2 border-arcade-ink px-4 md:px-5 py-3 flex flex-wrap items-center gap-2">
         <span className="font-arcade text-[10px] text-zinc-500 mr-1">ARCADE HUBS</span>
         {HUB_SHORTCUTS.map((s) => (
           <a key={s.href} href={s.href} className="arcade-btn h-8 px-3 bg-white text-zinc-800 text-[12px]">
@@ -606,17 +606,17 @@ function LiveSignalStrip({ data, signals }) {
   if (!list.length) return null;
   return (
     <section className="arcade-card overflow-hidden" data-testid="home-live-signals">
-      <div className="bg-[#18181B] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-arcade-ink text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0" aria-hidden="true" />
-          <span className="font-arcade text-[12px] text-[#FDE68A] shrink-0">LIVE SIGNAL</span>
+          <span className="font-arcade text-[12px] text-arcade-gold shrink-0">LIVE SIGNAL</span>
           <h2 className="text-[14.5px] md:text-[15.5px] font-black text-white break-keep">구루 실시간 발언 · SEC 속보</h2>
         </div>
-        <a href="/radar?tab=live" className="font-arcade text-[10.5px] text-[#FDE68A] hover:underline shrink-0 whitespace-nowrap">
+        <a href="/radar?tab=live" className="font-arcade text-[10.5px] text-arcade-gold hover:underline shrink-0 whitespace-nowrap">
           ALL LIVE →
         </a>
       </div>
-      <div className="p-4 md:p-5 bg-[#FBF8F1] space-y-3">
+      <div className="p-4 md:p-5 bg-arcade-cream space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {list.map((sig) => (
             <SignalCard key={sig.id} signal={sig} data={data} compact />
@@ -646,7 +646,7 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
             <SecTrustBadge periodOfReport={data.latestPeriod} compact />
           </span>
         ) : (
-          <span className="arcade-inset text-[12px] font-bold text-zinc-900 bg-[#FDE68A]/50 px-3 py-1.5">오프라인 샘플 데이터 표시 중 — {data.error}</span>
+          <span className="arcade-inset text-[12px] font-bold text-zinc-900 bg-arcade-gold/50 px-3 py-1.5">오프라인 샘플 데이터 표시 중 — {data.error}</span>
         )}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -654,9 +654,9 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
           <PopularStocks data={data} />
         </div>
         <aside className="lg:col-span-4 arcade-card overflow-hidden">
-          <div className="bg-[#18181B] text-white px-5 py-3 flex items-center justify-between">
+          <div className="bg-arcade-ink text-white px-5 py-3 flex items-center justify-between">
             <span className="font-arcade text-[13px]">PLAYER 1</span>
-            <span className="font-arcade text-[11px] text-[#FDE68A]">INSERT COIN</span>
+            <span className="font-arcade text-[11px] text-arcade-gold">INSERT COIN</span>
           </div>
           <div className="p-5 space-y-3">
             <div className="flex items-center gap-3">
@@ -667,7 +667,7 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
             </div>
             <h3 className="text-[19px] font-black text-zinc-900 leading-snug">{savedMbti ? `내 유형 ${savedMbti}와 닮은 구루는?` : '나는 어떤 구루와 닮았을까?'}</h3>
             <p className="text-[13.5px] text-zinc-600">12문항, 2분이면 끝나요. 같은 성향 구루들이 이번 분기에 담은 종목까지 바로 보여드려요.</p>
-            <button onClick={() => navigate('mbti', savedMbti ? ['result'] : [])} className="arcade-btn w-full h-12 bg-[#E11D48] text-white text-[14px]">
+            <button onClick={() => navigate('mbti', savedMbti ? ['result'] : [])} className="arcade-btn w-full h-12 bg-arcade-rose text-white text-[14px]">
               <span className="font-arcade text-[13px]">{savedMbti ? 'CONTINUE' : 'START MBTI'}</span>
               <span className="text-[13px]">{savedMbti ? '내 결과 보기' : '내 구루 찾기'}</span>
             </button>

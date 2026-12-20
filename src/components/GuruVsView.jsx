@@ -12,8 +12,8 @@ import { formatUsdKr } from '../lib/krFormat.js';
 import { quarterLabelKr, periodQuarter } from '../lib/consensus.js';
 import { navigate } from '../lib/router.js';
 import { buildShareUrl, copyShareText, openXShare, shareNative } from '../lib/share.js';
+import { pctText as pct } from '../lib/numberFormat.js';
 
-const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const guruLabel = (g) => g?.nameKr || g?.nameEn || g?.id || '';
 const stockLabel = (item) => item?.nameKr || item?.companyName || item?.ticker || '';
 
@@ -42,7 +42,7 @@ function FighterCard({ side, guru, otherId, gurus, onSelect, stats }) {
   return (
     <div className="arcade-inset p-4 space-y-3 bg-white">
       <div className="flex items-center justify-between gap-2">
-        <span className={`font-arcade text-[10px] px-2 py-0.5 rounded border border-[#18181B] ${isP1 ? 'bg-[#E11D48] text-white' : 'bg-[#0369A1] text-white'}`}>
+        <span className={`font-arcade text-[10px] px-2 py-0.5 rounded border border-arcade-ink ${isP1 ? 'bg-arcade-rose text-white' : 'bg-arcade-sky text-white'}`}>
           {isP1 ? 'PLAYER 1' : 'PLAYER 2'}
         </span>
         <span className="font-stat text-[11px] font-bold text-zinc-600">{qLabel} 13F</span>
@@ -57,7 +57,7 @@ function FighterCard({ side, guru, otherId, gurus, onSelect, stats }) {
           <p className="text-[12px] font-semibold text-zinc-600 truncate">{guru.firmName}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {guru.category !== 'institution' && guru.mbtiType && <MbtiBadge code={guru.mbtiType} />}
-            <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded border border-[#18181B]" style={{ background: fam.soft, color: fam.color }}>
+            <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded border border-arcade-ink" style={{ background: fam.soft, color: fam.color }}>
               {guruClassTitle(guru)}
             </span>
           </div>
@@ -65,11 +65,11 @@ function FighterCard({ side, guru, otherId, gurus, onSelect, stats }) {
       </div>
 
       <div className="grid grid-cols-2 gap-2 text-[12px]">
-        <div className="px-2.5 py-1.5 rounded bg-[#FBF8F1] border border-zinc-300">
+        <div className="px-2.5 py-1.5 rounded bg-arcade-cream border border-zinc-300">
           <div className="text-[10.5px] font-bold text-zinc-500">운용 규모</div>
           <div className="font-stat font-black text-zinc-900">{stats.aum > 0 ? formatUsdKr(stats.aum) : '-'}</div>
         </div>
-        <div className="px-2.5 py-1.5 rounded bg-[#FBF8F1] border border-zinc-300">
+        <div className="px-2.5 py-1.5 rounded bg-arcade-cream border border-zinc-300">
           <div className="text-[10.5px] font-bold text-zinc-500">주력 섹터</div>
           <div className="font-extrabold text-zinc-900 truncate">{stats.topSector}</div>
         </div>
@@ -84,7 +84,7 @@ function FighterCard({ side, guru, otherId, gurus, onSelect, stats }) {
           aria-label={isP1 ? '플레이어 1 구루 선택' : '플레이어 2 구루 선택'}
           value={guru.id}
           onChange={(e) => onSelect(e.target.value)}
-          className="w-full h-10 px-3 rounded-lg bg-[#FBF8F1] border-2 border-[#18181B] text-[13px] font-extrabold text-zinc-900 outline-none focus:bg-white"
+          className="w-full h-10 px-3 rounded-lg bg-arcade-cream border-2 border-arcade-ink text-[13px] font-extrabold text-zinc-900 outline-none focus:bg-white"
         >
           {gurus.map((g) => (
             <option key={g.id} value={g.id} disabled={g.id === otherId && gurus.length > 1}>
@@ -106,16 +106,16 @@ function StatCompareRow({ label, rawA, rawB, displayA, displayB }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2 text-[12.5px]">
-        <span className={`font-stat font-black ${winA ? 'text-[#E11D48]' : 'text-zinc-800'}`}>{displayA}</span>
+        <span className={`font-stat font-black ${winA ? 'text-arcade-rose' : 'text-zinc-800'}`}>{displayA}</span>
         <span className="font-extrabold text-zinc-700 text-center break-keep">{label}</span>
-        <span className={`font-stat font-black text-right ${winB ? 'text-[#0369A1]' : 'text-zinc-800'}`}>{displayB}</span>
+        <span className={`font-stat font-black text-right ${winB ? 'text-arcade-sky' : 'text-zinc-800'}`}>{displayB}</span>
       </div>
       <div className="grid grid-cols-2 gap-1.5">
-        <div className="h-3 rounded-sm bg-zinc-200 border border-[#18181B] overflow-hidden flex justify-end">
-          <div className="h-full bg-[#E11D48]" style={{ width: `${Math.max(wA, rawA > 0 ? 4 : 0)}%` }} />
+        <div className="h-3 rounded-sm bg-zinc-200 border border-arcade-ink overflow-hidden flex justify-end">
+          <div className="h-full bg-arcade-rose" style={{ width: `${Math.max(wA, rawA > 0 ? 4 : 0)}%` }} />
         </div>
-        <div className="h-3 rounded-sm bg-zinc-200 border border-[#18181B] overflow-hidden flex justify-start">
-          <div className="h-full bg-[#0369A1]" style={{ width: `${Math.max(wB, rawB > 0 ? 4 : 0)}%` }} />
+        <div className="h-3 rounded-sm bg-zinc-200 border border-arcade-ink overflow-hidden flex justify-start">
+          <div className="h-full bg-arcade-sky" style={{ width: `${Math.max(wB, rawB > 0 ? 4 : 0)}%` }} />
         </div>
       </div>
     </div>
@@ -218,8 +218,8 @@ export function GuruVsView({ data, pair = null }) {
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="guru-vs-view">
       {/* 1. 헤더 */}
       <header className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">VS BATTLE</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
+          <span className="font-arcade text-[11px] text-arcade-gold">VS BATTLE</span>
           <span className="text-[12px] font-bold">SEC 13F 포트폴리오 맞대결</span>
         </div>
         <h1 className="text-[26px] md:text-[36px] font-black text-zinc-900 leading-tight break-keep">
@@ -239,7 +239,7 @@ export function GuruVsView({ data, pair = null }) {
       {/* 2. 인기 매치업 칩 */}
       {availableMatchups.length > 0 && (
         <section className="arcade-card overflow-hidden" data-testid="popular-matchups">
-          <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+          <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="font-arcade text-[11px] text-zinc-900">ARCADE PRESETS</span>
               <span className="text-[13px] font-extrabold text-zinc-700 break-keep">화제의 라이벌 매치업</span>
@@ -263,7 +263,7 @@ export function GuruVsView({ data, pair = null }) {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => selectMatchup(m.a, m.b)}
-                  className={`arcade-btn h-9 px-3 text-[12.5px] ${isSelected ? 'bg-[#E11D48] text-white' : 'bg-white text-zinc-800'}`}
+                  className={`arcade-btn h-9 px-3 text-[12.5px] ${isSelected ? 'bg-arcade-rose text-white' : 'bg-white text-zinc-800'}`}
                 >
                   {m.title}
                 </button>
@@ -275,12 +275,12 @@ export function GuruVsView({ data, pair = null }) {
 
       {/* 3. 아케이드 VS 배너 */}
       <section className="arcade-card overflow-hidden" data-testid="vs-arena">
-        <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">PLAYER 1 vs PLAYER 2</span>
-          <span className="font-arcade text-[11px] text-white">OVERLAP <span className="font-stat text-[#FDE68A]">{pct(overlapPct)}</span></span>
+        <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2">
+          <span className="font-arcade text-[11px] text-arcade-gold">PLAYER 1 vs PLAYER 2</span>
+          <span className="font-arcade text-[11px] text-white">OVERLAP <span className="font-stat text-arcade-gold">{pct(overlapPct)}</span></span>
         </div>
 
-        <div className="p-4 md:p-6 space-y-5 bg-[#FBF8F1]">
+        <div className="p-4 md:p-6 space-y-5 bg-arcade-cream">
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
             <FighterCard
               side="P1"
@@ -293,7 +293,7 @@ export function GuruVsView({ data, pair = null }) {
 
             <div className="flex md:flex-col items-center justify-center gap-2.5 py-1">
               <div
-                className="w-16 h-16 rounded-xl bg-[#18181B] text-[#FDE68A] border-2 border-[#18181B] flex items-center justify-center font-arcade text-[22px]"
+                className="w-16 h-16 rounded-xl bg-arcade-ink text-arcade-gold border-2 border-arcade-ink flex items-center justify-center font-arcade text-[22px]"
                 style={{ boxShadow: '4px 4px 0 #E11D48' }}
                 aria-label="VS"
               >
@@ -323,21 +323,21 @@ export function GuruVsView({ data, pair = null }) {
             />
           </div>
 
-          <div className="arcade-inset bg-[#FDE68A]/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="arcade-inset bg-arcade-gold/45 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-[13.5px] font-extrabold text-zinc-900 break-keep" data-testid="vs-verdict">
               {verdict}
             </p>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" onClick={handleShareNative} className="arcade-btn h-9 px-3.5 bg-[#FDE68A] text-zinc-900 text-[12.5px]" data-testid="vs-share-native">
+              <button type="button" onClick={handleShareNative} className="arcade-btn h-9 px-3.5 bg-arcade-gold text-zinc-900 text-[12.5px]" data-testid="vs-share-native">
                 <Icon name="share-2" size={14} /> 공유하기
               </button>
-              <button type="button" onClick={handleShareX} className="arcade-btn h-9 px-3.5 bg-[#18181B] text-white text-[12.5px]" data-testid="vs-share-x">
+              <button type="button" onClick={handleShareX} className="arcade-btn h-9 px-3.5 bg-arcade-ink text-white text-[12.5px]" data-testid="vs-share-x">
                 <XGlyph /> X 공유
               </button>
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className={`arcade-btn h-9 px-3.5 text-[12.5px] ${copied ? 'bg-[#059669] text-white' : 'bg-white text-zinc-800'}`}
+                className={`arcade-btn h-9 px-3.5 text-[12.5px] ${copied ? 'bg-arcade-green text-white' : 'bg-white text-zinc-800'}`}
                 data-testid="vs-copy-link"
               >
                 <Icon name={copied ? 'check' : 'share-2'} size={14} /> {copied ? '링크 복사됨!' : '링크 복사'}
@@ -349,11 +349,11 @@ export function GuruVsView({ data, pair = null }) {
 
       {/* 4. 스탯 비교 바 */}
       <section className="arcade-card overflow-hidden">
-        <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+        <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
           <span className="font-arcade text-[11px] text-zinc-900">STAT COMPARISON</span>
           <span className="text-[12.5px] font-bold text-zinc-600 break-keep">
-            <span className="text-[#E11D48] font-extrabold">{guruLabel(guruA)}</span> vs{' '}
-            <span className="text-[#0369A1] font-extrabold">{guruLabel(guruB)}</span>
+            <span className="text-arcade-rose font-extrabold">{guruLabel(guruA)}</span> vs{' '}
+            <span className="text-arcade-sky font-extrabold">{guruLabel(guruB)}</span>
           </span>
         </div>
         <div className="p-5 space-y-4">
@@ -397,9 +397,9 @@ export function GuruVsView({ data, pair = null }) {
 
       {/* 5. 매매 충돌 종목 */}
       <section className="arcade-card overflow-hidden" data-testid="vs-conflicts">
-        <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+        <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-arcade text-[11px] text-[#E11D48]">CLASH</span>
+            <span className="font-arcade text-[11px] text-arcade-rose">CLASH</span>
             <h2 className="text-[15px] font-black text-zinc-900 break-keep">정면 의견 충돌 (한쪽 매수 vs 다른쪽 매도)</h2>
           </div>
           <span className="font-stat text-[12.5px] font-black text-zinc-700">{conflicts.length}종목</span>
@@ -418,7 +418,7 @@ export function GuruVsView({ data, pair = null }) {
                     e.preventDefault();
                     navigate('stock', [c.ticker]);
                   }}
-                  className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF8F1] flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
+                  className="w-full text-left px-4 md:px-5 py-3 hover:bg-arcade-cream flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <TickerBox ticker={c.ticker} size={38} />
@@ -431,13 +431,13 @@ export function GuruVsView({ data, pair = null }) {
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#18181B] bg-[#FFF1F2]">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-arcade-ink bg-arcade-rose-soft">
                       <span className="text-[11px] font-extrabold text-zinc-800">{guruLabel(guruA)}</span>
                       <span className="font-stat text-[11.5px] font-black text-zinc-900">{pct(c.weightA)}</span>
                       <ActivityBadge kind={c.kindA} pct={c.pctA} />
                     </span>
                     <span className="font-arcade text-[10px] text-zinc-500">VS</span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#18181B] bg-[#F0F9FF]">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-arcade-ink bg-arcade-sky-soft">
                       <span className="text-[11px] font-extrabold text-zinc-800">{guruLabel(guruB)}</span>
                       <span className="font-stat text-[11.5px] font-black text-zinc-900">{pct(c.weightB)}</span>
                       <ActivityBadge kind={c.kindB} pct={c.pctB} />
@@ -452,9 +452,9 @@ export function GuruVsView({ data, pair = null }) {
 
       {/* 6. 공통 보유 종목 */}
       <section className="arcade-card overflow-hidden" data-testid="vs-shared">
-        <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+        <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-arcade text-[11px] text-[#059669]">SHARED</span>
+            <span className="font-arcade text-[11px] text-arcade-green">SHARED</span>
             <h2 className="text-[15px] font-black text-zinc-900 break-keep">함께 보유 중인 종목</h2>
           </div>
           <span className="font-stat text-[12.5px] font-black text-zinc-700">{shared.length}종목</span>
@@ -473,7 +473,7 @@ export function GuruVsView({ data, pair = null }) {
                     e.preventDefault();
                     navigate('stock', [s.ticker]);
                   }}
-                  className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF8F1] flex items-center justify-between gap-3"
+                  className="w-full text-left px-4 md:px-5 py-3 hover:bg-arcade-cream flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <TickerBox ticker={s.ticker} size={36} />
@@ -489,12 +489,12 @@ export function GuruVsView({ data, pair = null }) {
                   </div>
                   <div className="flex items-center gap-3 shrink-0 text-right font-stat">
                     <div>
-                      <div className="text-[10.5px] font-bold text-[#E11D48]">{guruLabel(guruA)}</div>
+                      <div className="text-[10.5px] font-bold text-arcade-rose">{guruLabel(guruA)}</div>
                       <div className="text-[13px] font-black text-zinc-900">{pct(s.weightA)}</div>
                     </div>
                     <span className="text-zinc-400 font-bold">/</span>
                     <div>
-                      <div className="text-[10.5px] font-bold text-[#0369A1]">{guruLabel(guruB)}</div>
+                      <div className="text-[10.5px] font-bold text-arcade-sky">{guruLabel(guruB)}</div>
                       <div className="text-[13px] font-black text-zinc-900">{pct(s.weightB)}</div>
                     </div>
                   </div>
@@ -508,8 +508,8 @@ export function GuruVsView({ data, pair = null }) {
       {/* 7. 각 구루만의 독점 보유 카드 */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="arcade-card overflow-hidden" data-testid="vs-only-a">
-          <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
-            <span className="font-arcade text-[11px] text-[#FDE68A]">P1 ONLY · {guruLabel(guruA)}</span>
+          <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2">
+            <span className="font-arcade text-[11px] text-arcade-gold">P1 ONLY · {guruLabel(guruA)}</span>
             <span className="font-stat text-[11.5px] font-bold text-zinc-300">총 {onlyACount}종목</span>
           </div>
           {onlyA.length === 0 ? (
@@ -524,7 +524,7 @@ export function GuruVsView({ data, pair = null }) {
                       e.preventDefault();
                       navigate('stock', [item.ticker]);
                     }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-[#FFF1F2] flex items-center justify-between gap-2"
+                    className="w-full text-left px-4 py-2.5 hover:bg-arcade-rose-soft flex items-center justify-between gap-2"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <TickerBox ticker={item.ticker} size={32} />
@@ -545,8 +545,8 @@ export function GuruVsView({ data, pair = null }) {
         </div>
 
         <div className="arcade-card overflow-hidden" data-testid="vs-only-b">
-          <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
-            <span className="font-arcade text-[11px] text-[#FDE68A]">P2 ONLY · {guruLabel(guruB)}</span>
+          <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2">
+            <span className="font-arcade text-[11px] text-arcade-gold">P2 ONLY · {guruLabel(guruB)}</span>
             <span className="font-stat text-[11.5px] font-bold text-zinc-300">총 {onlyBCount}종목</span>
           </div>
           {onlyB.length === 0 ? (
@@ -561,7 +561,7 @@ export function GuruVsView({ data, pair = null }) {
                       e.preventDefault();
                       navigate('stock', [item.ticker]);
                     }}
-                    className="w-full text-left px-4 py-2.5 hover:bg-[#F0F9FF] flex items-center justify-between gap-2"
+                    className="w-full text-left px-4 py-2.5 hover:bg-arcade-sky-soft flex items-center justify-between gap-2"
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <TickerBox ticker={item.ticker} size={32} />

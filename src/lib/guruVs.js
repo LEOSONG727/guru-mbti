@@ -6,9 +6,9 @@ import { isBuyKind, isSellKind, KIND } from './activity.js';
 import { matchKey } from './guruMatch.js';
 import { getStockMeta, normalizeTicker, sectorOf } from '../data/koreanStockMeta.js';
 import { isUnmappedCusip, josa } from './krFormat.js';
+import { round1OrZero as round1 } from './numberFormat.js';
 
 const GURU_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const round1 = (n) => Math.round(Number(n || 0) * 10) / 10;
 
 export const POPULAR_MATCHUPS = [
   {

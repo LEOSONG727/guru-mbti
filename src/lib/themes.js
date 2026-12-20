@@ -4,9 +4,8 @@
 import { isStock } from './consensus.js';
 import { isBuyKind, isSellKind, KIND } from './activity.js';
 import { getStockMeta, normalizeTicker, sectorOf } from '../data/koreanStockMeta.js';
+import { round1OrZero as round1, round2OrZero as round2 } from './numberFormat.js';
 
-const round1 = (n) => Math.round(Number(n || 0) * 10) / 10;
-const round2 = (n) => Math.round(Number(n || 0) * 100) / 100;
 
 export const THEMES = [
   {

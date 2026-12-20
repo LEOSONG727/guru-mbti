@@ -50,7 +50,7 @@ function LiveSignalTab({ data, signals }) {
 
   return (
     <section className="arcade-card overflow-hidden" data-testid="radar-live-panel">
-      <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-[16px] font-black text-zinc-900 break-keep">13F 이후 구루 실시간 발언 · SEC 속보</h2>
           <p className="text-[12px] text-zinc-600 break-keep">
@@ -64,7 +64,7 @@ function LiveSignalTab({ data, signals }) {
               type="button"
               aria-pressed={filter === k}
               onClick={() => setFilter(k)}
-              className={`arcade-btn h-8 px-2.5 text-[12px] ${filter === k ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-700'}`}
+              className={`arcade-btn h-8 px-2.5 text-[12px] ${filter === k ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-700'}`}
             >
               {label}
             </button>
@@ -119,7 +119,7 @@ function BroadQuantBar({ broadCount, includeBroad, onToggle }) {
         type="button"
         onClick={onToggle}
         aria-pressed={includeBroad}
-        className={`arcade-btn shrink-0 h-9 px-3.5 text-[12.5px] ${includeBroad ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-800'}`}
+        className={`arcade-btn shrink-0 h-9 px-3.5 text-[12.5px] ${includeBroad ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-800'}`}
       >
         {includeBroad ? '✓ 초대형 퀀트 포함 중' : '초대형 퀀트 포함하기'}
       </button>
@@ -147,7 +147,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
 
   return (
     <section className="arcade-card overflow-hidden" data-testid="radar-discount-list">
-      <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-[16px] font-black text-zinc-900 break-keep">13F 공시 추정 보고가보다 지금 더 싼 종목</h2>
           <p className="text-[12px] text-zinc-600 break-keep">거장들의 분기 말 보고가 평균보다 현재 주가가 낮은 종목만 추렸습니다 (이상치 -75% 초과 제외).</p>
@@ -162,7 +162,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
               type="button"
               onClick={() => onSortChange(k)}
               aria-pressed={sort === k}
-              className={`arcade-btn h-8 px-3 text-[12px] ${sort === k ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-800'}`}
+              className={`arcade-btn h-8 px-3 text-[12px] ${sort === k ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-800'}`}
             >
               {label}
             </button>
@@ -178,7 +178,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
             <a
               key={item.ticker}
               href={buildPath('stock', [item.ticker])}
-              className="w-full text-left px-4 md:px-5 py-3.5 hover:bg-[#FBF3E4] flex flex-col md:flex-row md:items-center gap-3"
+              className="w-full text-left px-4 md:px-5 py-3.5 hover:bg-arcade-paper flex flex-col md:flex-row md:items-center gap-3"
               data-testid="discount-pick-row"
             >
               <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -195,7 +195,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
                       보유 <b className="font-stat text-zinc-900">{item.holderCount}</b>명
                     </span>
                     {item.buyCount > 0 && (
-                      <span className="text-[#E11D48] font-bold">
+                      <span className="text-arcade-rose font-bold">
                         {' '}· 이번 분기 매수 <span className="font-stat">{item.buyCount}</span>명
                       </span>
                     )}
@@ -211,12 +211,12 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
                 <div className="text-left md:text-right">
                   <div className="text-[11px] font-bold text-zinc-500">현재가 vs 거장 보고가</div>
                   <div className="font-stat text-[13px] font-black text-zinc-900">
-                    <span className="text-[#059669]">{formatUsdPrice(item.currentPrice)}</span>
+                    <span className="text-arcade-green">{formatUsdPrice(item.currentPrice)}</span>
                     <span className="text-zinc-400 mx-1">/</span>
                     <span className="text-zinc-600">{formatUsdPrice(item.reportedPrice)}</span>
                   </div>
                 </div>
-                <span className="font-stat px-2.5 py-1 rounded-lg border-2 border-[#059669] bg-[#ECFDF5] text-[#059669] text-[13px] font-black whitespace-nowrap">
+                <span className="font-stat px-2.5 py-1 rounded-lg border-2 border-arcade-green bg-arcade-green-soft text-arcade-green text-[13px] font-black whitespace-nowrap">
                   {signedPct(item.discountPct, 1)} 할인
                 </span>
               </div>
@@ -225,7 +225,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
         </div>
       )}
 
-      <div className="bg-[#FBF8F1] border-t-2 border-[#18181B] px-5 py-3 text-[11.5px] font-semibold text-zinc-600 break-keep">
+      <div className="bg-arcade-cream border-t-2 border-arcade-ink px-5 py-3 text-[11.5px] font-semibold text-zinc-600 break-keep">
         ※ 13F 보고가는 분기 말(period_of_report) 보유 평가액 ÷ 주식수로 산출한 추정 종가입니다. 공시까지 최대 45일 시차가 있으므로 거장의 실제 평균 매입 단가와는 다를 수 있습니다.
       </div>
     </section>
@@ -237,12 +237,12 @@ function StreakTab({ streakData }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start" data-testid="radar-streak-panel">
       <section className="arcade-card overflow-hidden">
-        <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+        <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
           <div>
             <h2 className="text-[15.5px] font-black text-zinc-900 break-keep">연속 매집 레이더 (2분기+ 연속 매수)</h2>
             <p className="text-[11.5px] text-zinc-600 break-keep">여러 분기에 걸쳐 거장들이 주식을 꾸준히 늘린 종목입니다.</p>
           </div>
-          <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-[#18181B] bg-[#FFF1F2] text-[#E11D48] shrink-0">
+          <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-arcade-ink bg-arcade-rose-soft text-arcade-rose shrink-0">
             {accumulating.length}종목
           </span>
         </div>
@@ -255,7 +255,7 @@ function StreakTab({ streakData }) {
               <a
                 key={item.ticker}
                 href={buildPath('stock', [item.ticker])}
-                className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF3E4] flex items-center gap-3"
+                className="w-full text-left px-4 md:px-5 py-3 hover:bg-arcade-paper flex items-center gap-3"
               >
                 <TickerBox ticker={item.ticker} size={38} />
                 <div className="flex-1 min-w-0 space-y-0.5">
@@ -272,7 +272,7 @@ function StreakTab({ streakData }) {
                   </div>
                 </div>
                 <div className="text-right shrink-0 space-y-0.5">
-                  <span className="inline-block font-stat text-[12px] font-black px-2 py-0.5 rounded border border-[#E11D48] bg-[#FFF1F2] text-[#E11D48]">
+                  <span className="inline-block font-stat text-[12px] font-black px-2 py-0.5 rounded border border-arcade-rose bg-arcade-rose-soft text-arcade-rose">
                     최대 {item.maxStreak}분기 연속
                   </span>
                   <div className="font-stat text-[11px] font-bold text-zinc-600">{item.guruCount}명 동시 매집</div>
@@ -284,12 +284,12 @@ function StreakTab({ streakData }) {
       </section>
 
       <section className="arcade-card overflow-hidden">
-        <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+        <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
           <div>
             <h2 className="text-[15.5px] font-black text-zinc-900 break-keep">장기 보유 후 변심 (4분기+ 보유 후 매도)</h2>
             <p className="text-[11.5px] text-zinc-600 break-keep">1년 이상 쥐고 있던 종목을 거장이 축소하거나 전량 매도한 포착입니다.</p>
           </div>
-          <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-[#18181B] bg-[#F0F9FF] text-[#0369A1] shrink-0">
+          <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-arcade-ink bg-arcade-sky-soft text-arcade-sky shrink-0">
             {turnaroundSells.length}건
           </span>
         </div>
@@ -302,7 +302,7 @@ function StreakTab({ streakData }) {
               <a
                 key={item.id}
                 href={buildPath('guru', [item.guruId, 'stock', item.ticker])}
-                className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF3E4] flex items-center gap-3"
+                className="w-full text-left px-4 md:px-5 py-3 hover:bg-arcade-paper flex items-center gap-3"
               >
                 <TickerBox ticker={item.ticker} size={38} />
                 <div className="flex-1 min-w-0 space-y-0.5">
@@ -330,7 +330,7 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
   const isPut = type === 'PUT';
   return (
     <section className="arcade-card overflow-hidden">
-      <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+      <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
         <div>
           <h2 className="text-[15.5px] font-black text-zinc-900 flex items-center gap-2">
             <PositionTypeBadge type={type} />
@@ -341,8 +341,8 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
           </p>
         </div>
         <span
-          className={`font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-[#18181B] ${
-            isPut ? 'bg-[#F0F9FF] text-[#0369A1]' : 'bg-[#FFF1F2] text-[#E11D48]'
+          className={`font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-arcade-ink ${
+            isPut ? 'bg-arcade-sky-soft text-arcade-sky' : 'bg-arcade-rose-soft text-arcade-rose'
           }`}
         >
           {items.length}종목
@@ -357,7 +357,7 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
             <a
               key={`${type}-${item.ticker}`}
               href={buildPath('stock', [item.ticker])}
-              className="w-full text-left px-4 md:px-5 py-3 hover:bg-[#FBF3E4] flex items-center gap-3"
+              className="w-full text-left px-4 md:px-5 py-3 hover:bg-arcade-paper flex items-center gap-3"
             >
               <TickerBox ticker={item.ticker} size={38} />
               <div className="flex-1 min-w-0 space-y-0.5">
@@ -374,7 +374,7 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <div className={`font-stat text-[13.5px] font-black ${isPut ? 'text-[#0369A1]' : 'text-[#E11D48]'}`}>{item.guruCount}곳</div>
+                <div className={`font-stat text-[13.5px] font-black ${isPut ? 'text-arcade-sky' : 'text-arcade-rose'}`}>{item.guruCount}곳</div>
                 <div className="font-stat text-[11px] font-bold text-zinc-600">{item.totalValueUsd > 0 ? formatUsdKr(item.totalValueUsd) : '-'}</div>
               </div>
             </a>
@@ -396,14 +396,14 @@ function OptionsTab({ optionData }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[13px] font-extrabold text-zinc-900">전체 SEC 구루 풋 vs 콜 옵션 비율</span>
           <span className="font-stat text-[12.5px] font-black">
-            <span className="text-[#0369A1]">PUT {optionData.totalPuts}건 ({putRatio}%)</span>
+            <span className="text-arcade-sky">PUT {optionData.totalPuts}건 ({putRatio}%)</span>
             <span className="text-zinc-400 mx-1.5">vs</span>
-            <span className="text-[#E11D48]">CALL {optionData.totalCalls}건 ({callRatio}%)</span>
+            <span className="text-arcade-rose">CALL {optionData.totalCalls}건 ({callRatio}%)</span>
           </span>
         </div>
-        <div className="h-3 rounded border-2 border-[#18181B] overflow-hidden flex bg-zinc-100">
-          <div className="bg-[#0369A1]" style={{ width: `${putRatio}%` }} />
-          <div className="bg-[#E11D48]" style={{ width: `${callRatio}%` }} />
+        <div className="h-3 rounded border-2 border-arcade-ink overflow-hidden flex bg-zinc-100">
+          <div className="bg-arcade-sky" style={{ width: `${putRatio}%` }} />
+          <div className="bg-arcade-rose" style={{ width: `${callRatio}%` }} />
         </div>
         <p className="arcade-inset px-3.5 py-2.5 text-[12px] font-semibold text-zinc-700 break-keep">
           ※ 13F의 옵션 금액은 실제 옵션 프리미엄이 아닌 <b>기초자산 명목가치(Notional Value)</b>입니다. 풋옵션은 단순 하락 베팅뿐 아니라 보유 현물 주식의 하락 방어(헤지) 목적으로도 많이 활용됩니다.
@@ -436,7 +436,7 @@ function SectorTab({ sectors }) {
 
   return (
     <section className="arcade-card overflow-hidden" data-testid="radar-sector-panel">
-      <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-[16px] font-black text-zinc-900 break-keep">섹터별 13F 자금 이동 (전분기 대비)</h2>
           <p className="text-[12px] text-zinc-600 break-keep">섹터별 평가액 증감률과 순매수/매도 주체, 대표 매매 종목을 비교합니다.</p>
@@ -445,7 +445,7 @@ function SectorTab({ sectors }) {
           type="button"
           onClick={() => setShowOther((v) => !v)}
           aria-pressed={!showOther}
-          className={`arcade-btn shrink-0 h-8 px-3 text-[12px] ${!showOther ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-800'}`}
+          className={`arcade-btn shrink-0 h-8 px-3 text-[12px] ${!showOther ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-800'}`}
         >
           {showOther ? '미분류(기타) 숨기기' : '미분류(기타) 포함 중'}
         </button>
@@ -464,7 +464,7 @@ function SectorTab({ sectors }) {
               <div key={s.sector} className="px-4 md:px-5 py-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-sm border border-[#18181B]" style={{ background: s.color }} />
+                    <span className="w-3 h-3 rounded-sm border border-arcade-ink" style={{ background: s.color }} />
                     <span className="text-[15px] font-black text-zinc-900">{s.sector}</span>
                     <span className="font-stat text-[11.5px] font-bold text-zinc-500">보유 {s.holdingCount}건</span>
                   </div>
@@ -476,9 +476,9 @@ function SectorTab({ sectors }) {
                     <span
                       className={`font-stat text-[12.5px] font-black px-2 py-0.5 rounded border ${
                         deltaPositive
-                          ? 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
+                          ? 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
                           : deltaNegative
-                            ? 'bg-[#F0F9FF] text-[#0369A1] border-[#0369A1]'
+                            ? 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky'
                             : 'bg-zinc-100 text-zinc-700 border-zinc-300'
                       }`}
                     >
@@ -488,14 +488,14 @@ function SectorTab({ sectors }) {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 h-2 rounded border border-[#18181B] overflow-hidden flex bg-zinc-100">
-                    <div className="bg-[#E11D48]" style={{ width: `${buyW}%` }} />
-                    <div className="bg-[#0369A1]" style={{ width: `${100 - buyW}%` }} />
+                  <div className="flex-1 h-2 rounded border border-arcade-ink overflow-hidden flex bg-zinc-100">
+                    <div className="bg-arcade-rose" style={{ width: `${buyW}%` }} />
+                    <div className="bg-arcade-sky" style={{ width: `${100 - buyW}%` }} />
                   </div>
                   <span className="font-stat text-[11.5px] font-bold shrink-0">
-                    <span className="text-[#E11D48]">매수 {s.buyCount}</span>
+                    <span className="text-arcade-rose">매수 {s.buyCount}</span>
                     <span className="text-zinc-400 mx-1">/</span>
-                    <span className="text-[#0369A1]">매도 {s.sellCount}</span>
+                    <span className="text-arcade-sky">매도 {s.sellCount}</span>
                   </span>
                 </div>
 
@@ -505,7 +505,7 @@ function SectorTab({ sectors }) {
                       <a
                         key={`b-${t.ticker}`}
                         href={buildPath('stock', [t.ticker])}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#E11D48] bg-[#FFF1F2] text-[#E11D48] text-[11px] font-bold hover:brightness-95"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-arcade-rose bg-arcade-rose-soft text-arcade-rose text-[11px] font-bold hover:brightness-95"
                       >
                         <span className="font-stat">▲ {t.ticker}</span>
                         <span className="font-stat">({t.buyCount})</span>
@@ -515,7 +515,7 @@ function SectorTab({ sectors }) {
                       <a
                         key={`s-${t.ticker}`}
                         href={buildPath('stock', [t.ticker])}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#0369A1] bg-[#F0F9FF] text-[#0369A1] text-[11px] font-bold hover:brightness-95"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-arcade-sky bg-arcade-sky-soft text-arcade-sky text-[11px] font-bold hover:brightness-95"
                       >
                         <span className="font-stat">▼ {t.ticker}</span>
                         <span className="font-stat">({t.sellCount})</span>
@@ -568,10 +568,10 @@ export function RadarView({ data, prices = null, signals = null, initialTab = 'd
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="radar-view">
       <section className="arcade-card overflow-hidden">
-        <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
+        <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#059669] arcade-blink" aria-hidden="true" />
-            <span className="font-arcade text-[11px] text-[#FDE68A]">ARCADE RADAR</span>
+            <span className="w-2 h-2 rounded-full bg-arcade-green arcade-blink" aria-hidden="true" />
+            <span className="font-arcade text-[11px] text-arcade-gold">ARCADE RADAR</span>
           </div>
           <span className="font-stat text-[11.5px] font-bold text-zinc-300">
             {updatedLabel ? `주가 기준 ${updatedLabel}` : '13F SIGNAL SCANNER'}
@@ -593,22 +593,22 @@ export function RadarView({ data, prices = null, signals = null, initialTab = 'd
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="arcade-inset px-4 py-3">
               <div className="text-[11.5px] font-bold text-zinc-600">거장보다 싼 주식</div>
-              <div className="font-stat text-[20px] font-black text-[#059669]">{discountPicks.length}종목</div>
+              <div className="font-stat text-[20px] font-black text-arcade-green">{discountPicks.length}종목</div>
             </div>
             <div className="arcade-inset px-4 py-3">
               <div className="text-[11.5px] font-bold text-zinc-600">연속 매집 / 변심</div>
               <div className="font-stat text-[20px] font-black text-zinc-900">
-                <span className="text-[#E11D48]">{streakData.accumulating.length}</span>
+                <span className="text-arcade-rose">{streakData.accumulating.length}</span>
                 <span className="text-zinc-400 mx-1">/</span>
-                <span className="text-[#0369A1]">{streakData.turnaroundSells.length}</span>
+                <span className="text-arcade-sky">{streakData.turnaroundSells.length}</span>
               </div>
             </div>
             <div className="arcade-inset px-4 py-3">
               <div className="text-[11.5px] font-bold text-zinc-600">풋 / 콜 옵션</div>
               <div className="font-stat text-[20px] font-black text-zinc-900">
-                <span className="text-[#0369A1]">{optionData.totalPuts}</span>
+                <span className="text-arcade-sky">{optionData.totalPuts}</span>
                 <span className="text-zinc-400 mx-1">/</span>
-                <span className="text-[#E11D48]">{optionData.totalCalls}</span>
+                <span className="text-arcade-rose">{optionData.totalCalls}</span>
               </div>
             </div>
             <div className="arcade-inset px-4 py-3">
@@ -629,7 +629,7 @@ export function RadarView({ data, prices = null, signals = null, initialTab = 'd
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`arcade-btn shrink-0 h-10 px-3.5 text-[13px] ${tab === t.key ? 'bg-[#E11D48] text-white' : 'bg-white text-zinc-800'}`}
+            className={`arcade-btn shrink-0 h-10 px-3.5 text-[13px] ${tab === t.key ? 'bg-arcade-rose text-white' : 'bg-white text-zinc-800'}`}
           >
             <span className="font-arcade text-[10px]">{t.en}</span> {t.label}
           </button>
@@ -662,7 +662,7 @@ export function RadarView({ data, prices = null, signals = null, initialTab = 'd
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <button type="button" onClick={() => navigate('ranking', [], { tab: 'return1y' })} className="arcade-btn h-9 px-3.5 bg-[#FDE68A] text-zinc-900 text-[12.5px]">
+        <button type="button" onClick={() => navigate('ranking', [], { tab: 'return1y' })} className="arcade-btn h-9 px-3.5 bg-arcade-gold text-zinc-900 text-[12.5px]">
           <Icon name="trophy" size={14} /> 따라 샀다면? 1년 수익률 랭킹 보기
         </button>
         <button type="button" onClick={() => navigate('consensus')} className="arcade-btn h-9 px-3.5 bg-white text-zinc-800 text-[12.5px]">

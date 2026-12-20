@@ -22,17 +22,17 @@ const pctText = (n) => `${Math.round(Number(n) * 10) / 10}%`;
 const guruName = (g) => g?.nameKr || g?.nameEn || g?.id || '';
 
 const THERMOMETER_BADGE = {
-  hot_buy: { label: '집중 매수', cls: 'bg-[#E11D48] text-white border-[#18181B]' },
-  buy: { label: '매수·보유', cls: 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]' },
-  mixed: { label: '의견 혼재', cls: 'bg-[#FDE68A] text-zinc-900 border-[#18181B]' },
-  sell_warning: { label: '매도 주의', cls: 'bg-[#F0F9FF] text-[#0369A1] border-[#0369A1]' },
+  hot_buy: { label: '집중 매수', cls: 'bg-arcade-rose text-white border-arcade-ink' },
+  buy: { label: '매수·보유', cls: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose' },
+  mixed: { label: '의견 혼재', cls: 'bg-arcade-gold text-zinc-900 border-arcade-ink' },
+  sell_warning: { label: '매도 주의', cls: 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky' },
   no_holders: { label: '거장 미보유', cls: 'bg-white text-zinc-600 border-zinc-300' },
 };
 
 /** 겹침 막대 (0~100%) — 숫자를 항상 함께 적는다 */
 function OverlapBar({ score, color = '#E11D48' }) {
   return (
-    <div className="h-3 rounded-sm bg-zinc-200 border border-[#18181B] overflow-hidden" role="meter" aria-label="포트폴리오 겹침" aria-valuenow={Math.round(score)} aria-valuemin={0} aria-valuemax={100}>
+    <div className="h-3 rounded-sm bg-zinc-200 border border-arcade-ink overflow-hidden" role="meter" aria-label="포트폴리오 겹침" aria-valuenow={Math.round(score)} aria-valuemin={0} aria-valuemax={100}>
       <div className="h-full" style={{ width: `${Math.max(2, Math.min(100, score))}%`, background: color }} />
     </div>
   );
@@ -88,7 +88,7 @@ function StockPicker({ data, picks, setPicks }) {
         <label htmlFor="match-search" className="block text-[13px] font-extrabold text-zinc-800 mb-1.5">
           보유한 미국 주식을 검색해서 넣어 주세요 <span className="font-stat text-zinc-500">({picks.length}/{MAX_PICKS})</span>
         </label>
-        <div className="flex items-center gap-2 h-12 px-3 rounded-lg bg-white border-2 border-[#18181B] shadow-[3px_3px_0_#18181B]">
+        <div className="flex items-center gap-2 h-12 px-3 rounded-lg bg-white border-2 border-arcade-ink shadow-[3px_3px_0_#18181B]">
           <Icon name="search" size={17} className="text-zinc-500 shrink-0" />
           <input
             id="match-search"
@@ -108,7 +108,7 @@ function StockPicker({ data, picks, setPicks }) {
           />
         </div>
         {open && suggestions.length > 0 && (
-          <ul className="absolute z-20 left-0 right-0 mt-2 rounded-lg bg-white border-2 border-[#18181B] shadow-[3px_3px_0_#18181B] overflow-hidden" role="listbox" data-testid="match-suggestions">
+          <ul className="absolute z-20 left-0 right-0 mt-2 rounded-lg bg-white border-2 border-arcade-ink shadow-[3px_3px_0_#18181B] overflow-hidden" role="listbox" data-testid="match-suggestions">
             {suggestions.map((s) => {
               const taken = pickedKeys.has(matchKey(s.ticker));
               return (
@@ -139,13 +139,13 @@ function StockPicker({ data, picks, setPicks }) {
       {picks.length > 0 ? (
         <ul className="space-y-2" data-testid="match-picks">
           {picks.map((p, i) => (
-            <li key={p.ticker} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white border-2 border-[#18181B]">
+            <li key={p.ticker} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white border-2 border-arcade-ink">
               <TickerBox ticker={p.ticker} size={36} />
               <span className="flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{pickLabel(p.ticker, data?.stocks)}</span>
               <button
                 type="button"
                 onClick={() => setPicks(picks.map((x, j) => (j === i ? { ...x, level: nextLevel(x.level) } : x)))}
-                className="arcade-btn h-8 px-2.5 bg-[#FDE68A] text-zinc-900 text-[12.5px]"
+                className="arcade-btn h-8 px-2.5 bg-arcade-gold text-zinc-900 text-[12.5px]"
                 aria-label={`${p.ticker} 비중 ${LEVEL_LABEL[p.level]} (누르면 바뀜)`}
                 data-testid="match-level"
               >
@@ -163,7 +163,7 @@ function StockPicker({ data, picks, setPicks }) {
             <Icon name="sparkles" size={14} /> 예시로 해 보기 (엔비디아·애플·MS·테슬라·구글)
           </button>
           {watchedTickers.length > 0 && (
-            <button type="button" onClick={loadFromWatchlist} className="arcade-btn h-10 px-4 bg-[#FDE68A] text-zinc-900 text-[13px]" data-testid="match-load-watchlist">
+            <button type="button" onClick={loadFromWatchlist} className="arcade-btn h-10 px-4 bg-arcade-gold text-zinc-900 text-[13px]" data-testid="match-load-watchlist">
               ⭐ 내 워치리스트 불러오기 (<span className="font-stat">{watchedTickers.length}</span>)
             </button>
           )}
@@ -172,7 +172,7 @@ function StockPicker({ data, picks, setPicks }) {
 
       {picks.length > 0 && watchedTickers.length > 0 && !full && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={loadFromWatchlist} className="arcade-btn h-9 px-3.5 bg-[#FDE68A] text-zinc-900 text-[12.5px]" data-testid="match-load-watchlist">
+          <button type="button" onClick={loadFromWatchlist} className="arcade-btn h-9 px-3.5 bg-arcade-gold text-zinc-900 text-[12.5px]" data-testid="match-load-watchlist">
             ⭐ 내 워치리스트 불러오기
           </button>
         </div>
@@ -191,9 +191,9 @@ function MatchCard({ top, pickCount, cardRef }) {
   const g = top.guru;
   return (
     <div ref={cardRef} className="arcade-card overflow-hidden bg-white" data-testid="match-card">
-      <div className="flex items-center justify-between px-5 h-11 border-b-2 border-[#18181B] bg-[#18181B] text-white">
+      <div className="flex items-center justify-between px-5 h-11 border-b-2 border-arcade-ink bg-arcade-ink text-white">
         <span className="font-arcade text-[12px]">13F ARCADE · GURU MATCH</span>
-        <span className="font-arcade text-[12px] text-[#FDE68A]">1P WIN</span>
+        <span className="font-arcade text-[12px] text-arcade-gold">1P WIN</span>
       </div>
       <div className="p-5 md:p-7 grid md:grid-cols-[1fr_auto] gap-6 items-start">
         <div className="space-y-4 min-w-0">
@@ -204,7 +204,7 @@ function MatchCard({ top, pickCount, cardRef }) {
           </div>
           <div className="space-y-1.5">
             <div className="flex items-end gap-3">
-              <span className="font-stat text-[44px] leading-none font-black text-[#E11D48]" data-testid="match-score">{Math.round(top.score)}%</span>
+              <span className="font-stat text-[44px] leading-none font-black text-arcade-rose" data-testid="match-score">{Math.round(top.score)}%</span>
               <span className="pb-1 text-[14px] font-extrabold text-zinc-800">포트폴리오 겹침 · {matchLevelLabel(top.score)}</span>
             </div>
             <OverlapBar score={top.score} />
@@ -214,7 +214,7 @@ function MatchCard({ top, pickCount, cardRef }) {
           </div>
           <ul className="flex flex-wrap gap-2">
             {top.overlap.slice(0, 6).map((o) => (
-              <li key={o.key} className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-white border-2 border-[#18181B] text-[12.5px] font-extrabold text-zinc-900">
+              <li key={o.key} className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-white border-2 border-arcade-ink text-[12.5px] font-extrabold text-zinc-900">
                 <span className="font-stat">{o.tickers[0]}</span>
                 <span className="text-zinc-500 font-stat">거장 비중 {pctText(o.guruWeight)}</span>
               </li>
@@ -277,13 +277,13 @@ function ShareButtons({ top, cardRef }) {
 
   return (
     <div className="flex flex-wrap justify-center gap-3">
-      <button onClick={() => window.open(matchXIntentUrl(g.id, name, top.score), '_blank', 'noopener,noreferrer')} className="arcade-btn h-11 px-5 bg-[#18181B] text-white text-[13.5px]" data-testid="match-share-x">
+      <button onClick={() => window.open(matchXIntentUrl(g.id, name, top.score), '_blank', 'noopener,noreferrer')} className="arcade-btn h-11 px-5 bg-arcade-ink text-white text-[13.5px]" data-testid="match-share-x">
         <XLogo /> X에 공유
       </button>
-      <button onClick={handleShare} className={`arcade-btn h-11 px-5 text-[13.5px] ${copied ? 'bg-[#059669] text-white' : 'bg-white text-zinc-900'}`}>
+      <button onClick={handleShare} className={`arcade-btn h-11 px-5 text-[13.5px] ${copied ? 'bg-arcade-green text-white' : 'bg-white text-zinc-900'}`}>
         <Icon name={copied ? 'check' : 'share-2'} size={15} /> {copied ? '클립보드에 복사됨!' : '결과 공유하기'}
       </button>
-      <button onClick={handleSaveImage} disabled={saving} className="arcade-btn h-11 px-5 bg-[#FDE68A] text-zinc-900 text-[13.5px] disabled:opacity-60">
+      <button onClick={handleSaveImage} disabled={saving} className="arcade-btn h-11 px-5 bg-arcade-gold text-zinc-900 text-[13.5px] disabled:opacity-60">
         <Icon name="download" size={15} /> {saving ? '저장 중…' : '이미지 저장'}
       </button>
     </div>
@@ -297,15 +297,15 @@ function PortfolioHealthPanel({ data, picks, prices }) {
 
   return (
     <section className="arcade-card overflow-hidden" data-testid="portfolio-health-panel">
-      <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
-        <span className="font-arcade text-[11px] text-[#FDE68A]">PORTFOLIO HEALTH CHECK</span>
+      <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2">
+        <span className="font-arcade text-[11px] text-arcade-gold">PORTFOLIO HEALTH CHECK</span>
         <span className="font-arcade text-[10px] text-zinc-300">13F DIAGNOSIS</span>
       </div>
-      <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-[16px] font-black text-zinc-900 break-keep">내 포트폴리오 건강검진</h3>
         {health.npsMatch.hasNpsData && (
           <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900 text-[12px] font-black font-stat"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border-2 border-arcade-ink bg-arcade-gold text-zinc-900 text-[12px] font-black font-stat"
             data-testid="health-nps"
           >
             국민연금(NPS) 겹침 {health.npsMatch.overlapPct}%
@@ -316,18 +316,18 @@ function PortfolioHealthPanel({ data, picks, prices }) {
 
       <div className="p-5 space-y-5">
         {health.warnings.length > 0 && (
-          <div className="rounded-lg border-2 border-[#E11D48] bg-[#FFF1F2] p-3.5 space-y-1.5" data-testid="health-warnings">
-            <div className="flex items-center gap-1.5 text-[13px] font-black text-[#E11D48]">
+          <div className="rounded-lg border-2 border-arcade-rose bg-arcade-rose-soft p-3.5 space-y-1.5" data-testid="health-warnings">
+            <div className="flex items-center gap-1.5 text-[13px] font-black text-arcade-rose">
               <Icon name="alert-triangle" size={15} />
               <span>거장 매도 주의 종목 ({health.warnings.length}개)</span>
             </div>
             <ul className="flex flex-wrap gap-2">
               {health.warnings.map((w) => (
-                <li key={w.key} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-[#E11D48] text-[12px] font-extrabold text-zinc-900 font-stat">
+                <li key={w.key} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white border border-arcade-rose text-[12px] font-extrabold text-zinc-900 font-stat">
                   <span>{w.label}</span>
-                  <span className="text-[#0369A1]">매도 {w.sellCount}</span>
+                  <span className="text-arcade-sky">매도 {w.sellCount}</span>
                   <span className="text-zinc-400">/</span>
-                  <span className="text-[#E11D48]">매수 {w.buyCount}</span>
+                  <span className="text-arcade-rose">매수 {w.buyCount}</span>
                 </li>
               ))}
             </ul>
@@ -362,11 +362,11 @@ function PortfolioHealthPanel({ data, picks, prices }) {
                     </span>
                   </div>
 
-                  <div className="h-2.5 rounded-sm bg-zinc-200 border border-[#18181B] overflow-hidden flex">
+                  <div className="h-2.5 rounded-sm bg-zinc-200 border border-arcade-ink overflow-hidden flex">
                     {totalFlow > 0 ? (
                       <>
-                        <div className="h-full bg-[#E11D48]" style={{ width: `${buyRatio}%` }} />
-                        <div className="h-full bg-[#0369A1]" style={{ width: `${100 - buyRatio}%` }} />
+                        <div className="h-full bg-arcade-rose" style={{ width: `${buyRatio}%` }} />
+                        <div className="h-full bg-arcade-sky" style={{ width: `${100 - buyRatio}%` }} />
                       </>
                     ) : (
                       <div className="h-full bg-zinc-400" style={{ width: item.holderCount > 0 ? '100%' : '0%' }} />
@@ -375,12 +375,12 @@ function PortfolioHealthPanel({ data, picks, prices }) {
 
                   <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11.5px] font-extrabold font-stat">
                     <div className="flex items-center gap-2">
-                      <span className="text-[#E11D48]">매수 {item.buyCount}</span>
-                      <span className="text-[#0369A1]">매도 {item.sellCount}</span>
+                      <span className="text-arcade-rose">매수 {item.buyCount}</span>
+                      <span className="text-arcade-sky">매도 {item.sellCount}</span>
                       <span className="text-zinc-600">보유 {item.holderCount}</span>
                     </div>
                     {item.discountPct !== null && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#ECFDF5] border border-[#059669] text-[#059669]">
+                      <span className="px-1.5 py-0.5 rounded bg-arcade-green-soft border border-arcade-green text-arcade-green">
                         보고가 대비 {item.discountPct.toFixed(1)}%
                       </span>
                     )}
@@ -397,10 +397,10 @@ function PortfolioHealthPanel({ data, picks, prices }) {
               <div className="text-[13px] font-black text-zinc-800">섹터 균형 비교 (내 포트폴리오 vs 거장 평균)</div>
               <div className="flex items-center gap-3 text-[11px] font-bold text-zinc-600">
                 <span className="inline-flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#18181B] inline-block" /> 내 비중
+                  <span className="w-2.5 h-2.5 rounded-sm bg-arcade-ink inline-block" /> 내 비중
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#E11D48] inline-block" /> 거장 평균
+                  <span className="w-2.5 h-2.5 rounded-sm bg-arcade-rose inline-block" /> 거장 평균
                 </span>
               </div>
             </div>
@@ -415,10 +415,10 @@ function PortfolioHealthPanel({ data, picks, prices }) {
                   </div>
                   <div className="space-y-0.5">
                     <div className="h-2 rounded-sm bg-zinc-200 overflow-hidden">
-                      <div className="h-full bg-[#18181B]" style={{ width: `${Math.min(100, row.userPct)}%` }} />
+                      <div className="h-full bg-arcade-ink" style={{ width: `${Math.min(100, row.userPct)}%` }} />
                     </div>
                     <div className="h-1.5 rounded-sm bg-zinc-100 overflow-hidden">
-                      <div className="h-full bg-[#E11D48]" style={{ width: `${Math.min(100, row.guruAvgPct)}%` }} />
+                      <div className="h-full bg-arcade-rose" style={{ width: `${Math.min(100, row.guruAvgPct)}%` }} />
                     </div>
                   </div>
                 </div>
@@ -431,7 +431,7 @@ function PortfolioHealthPanel({ data, picks, prices }) {
           <ul className="arcade-inset p-3.5 space-y-1.5 text-[12.5px] font-bold text-zinc-700 break-keep" data-testid="health-feedback">
             {health.feedback.map((line, i) => (
               <li key={i} className="flex items-start gap-2">
-                <span className="font-arcade text-[10px] px-1.5 py-0.5 rounded bg-[#18181B] text-[#FDE68A] shrink-0 mt-0.5">TIP</span>
+                <span className="font-arcade text-[10px] px-1.5 py-0.5 rounded bg-arcade-ink text-arcade-gold shrink-0 mt-0.5">TIP</span>
                 <span>{line}</span>
               </li>
             ))}
@@ -470,7 +470,7 @@ function Results({ data, picks, prices }) {
             <button
               type="button"
               onClick={savePicksToWatchlist}
-              className={`arcade-btn h-11 px-5 text-[13.5px] ${saved ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-900'}`}
+              className={`arcade-btn h-11 px-5 text-[13.5px] ${saved ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-900'}`}
               data-testid="match-save-watchlist"
             >
               <span>{saved ? '★ 워치리스트에 저장됨!' : '⭐ 이 종목들 워치리스트에 저장'}</span>
@@ -486,7 +486,7 @@ function Results({ data, picks, prices }) {
             <button
               type="button"
               onClick={savePicksToWatchlist}
-              className={`arcade-btn h-9 px-3.5 text-[12.5px] ${saved ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-900'}`}
+              className={`arcade-btn h-9 px-3.5 text-[12.5px] ${saved ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-900'}`}
               data-testid="match-save-watchlist"
             >
               {saved ? '★ 워치리스트에 저장됨!' : '⭐ 이 종목들 워치리스트에 저장'}
@@ -499,16 +499,16 @@ function Results({ data, picks, prices }) {
 
       {rest.length > 0 && (
         <div className="arcade-card overflow-hidden">
-          <div className="bg-[#FBF8F1] border-b-2 border-[#18181B] px-5 py-3 flex items-center justify-between gap-2">
+          <div className="bg-arcade-cream border-b-2 border-arcade-ink px-5 py-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-arcade text-[11px] px-2 py-0.5 rounded bg-[#FDE68A] border border-[#18181B] text-zinc-900">RUNNER UP</span>
+              <span className="font-arcade text-[11px] px-2 py-0.5 rounded bg-arcade-gold border border-arcade-ink text-zinc-900">RUNNER UP</span>
               <span className="text-[13.5px] font-black text-zinc-900">그다음으로 닮은 거장</span>
             </div>
           </div>
           <ol className="divide-y-2 divide-zinc-200">
             {rest.map((r, i) => (
               <li key={r.guru.id}>
-                <a href={`/guru/${r.guru.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-[#FBF8F1]">
+                <a href={`/guru/${r.guru.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-arcade-cream">
                   <span className="font-arcade text-[12px] w-6 text-zinc-500">{i + 2}</span>
                   <PortraitFrame guru={r.guru} size={44} bounce={false} />
                   <span className="flex-1 min-w-0 space-y-1">
@@ -566,8 +566,8 @@ function SharedBanner({ data, guruId }) {
     .slice(0, 5);
   return (
     <section className="arcade-card overflow-hidden" data-testid="match-shared">
-      <div className="px-5 h-10 flex items-center gap-2 bg-[#18181B] text-white">
-        <span className="font-arcade text-[11px] text-[#FDE68A]">SHARED</span>
+      <div className="px-5 h-10 flex items-center gap-2 bg-arcade-ink text-white">
+        <span className="font-arcade text-[11px] text-arcade-gold">SHARED</span>
         <span className="text-[13.5px] font-black">친구의 포트폴리오는 이 거장과 가장 닮았대요</span>
       </div>
       <div className="p-5 flex items-center gap-4">
@@ -590,8 +590,8 @@ export function GuruMatchView({ data, prices = null, sharedGuruId = null }) {
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="guru-match-view">
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">GURU MATCH</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
+          <span className="font-arcade text-[11px] text-arcade-gold">GURU MATCH</span>
           <span className="text-[12px] font-bold">SEC 13F 기준</span>
         </div>
         <h1 className="text-[26px] md:text-[34px] font-black text-zinc-900 leading-tight break-keep">내 종목으로 닮은 구루 찾기</h1>

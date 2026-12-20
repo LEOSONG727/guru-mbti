@@ -131,7 +131,7 @@ describe('v17 광고 설정 및 AdSlot 안전성', () => {
     const aside = screen.getByTestId('ad-slot-guide');
     expect(aside.className).not.toContain('arcade-card');
     expect(aside.className).toContain('border-zinc-300');
-    expect(aside.className).toContain('bg-[#FBF8F1]/80');
+    expect(aside.className).toContain('bg-arcade-cream/80');
 
     const label = screen.getByText('광고');
     expect(label.className).toContain('text-zinc-600');
