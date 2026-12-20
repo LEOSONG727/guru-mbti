@@ -5,6 +5,7 @@ import { matchesStyle, sortGurus } from './filters.js';
 import { portfolioChangePct } from './dex.js';
 import { normalizeTicker } from '../data/koreanStockMeta.js';
 import { isUnmappedCusip } from './krFormat.js';
+import { round1 } from './numberFormat.js';
 
 export const RANKING_TABS = [
   { key: 'aum', label: '운용 규모 TOP', en: 'AUM' }, // 기본 탭 (12-17: 운용규모가 먼저)
@@ -16,7 +17,6 @@ export const RANKING_TABS = [
 ];
 
 const isStock = (h) => (h.positionType || 'STOCK') === 'STOCK';
-const round1 = (n) => Math.round(n * 10) / 10;
 
 function resolvePriceLookup(priceSource) {
   if (!priceSource || typeof priceSource !== 'object') return { map: {}, benchmarks: {} };

@@ -96,7 +96,7 @@ export function AdSlot({ placement, pageKey = '', config = AD_CONFIG, promo = PR
   const slotMinHeightCls = ad.provider === 'adfit' ? 'min-h-[100px]' : 'min-h-[250px] md:min-h-[120px]';
   return (
     <aside
-      className="rounded-xl border border-zinc-300 bg-[#FBF8F1]/80 px-4 pt-2.5 pb-3.5 overflow-hidden"
+      className="rounded-xl border border-zinc-300 bg-arcade-cream/80 px-4 pt-2.5 pb-3.5 overflow-hidden"
       aria-label="광고"
       data-testid={`ad-slot-${placement}`}
       data-ad-provider={ad.provider}

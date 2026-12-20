@@ -20,7 +20,7 @@ export function AvatarStack({ size = 44, ring = '#18181B', className = '' }) {
           aria-hidden="true"
           width={size}
           height={size}
-          className="rounded-md object-cover object-top bg-[#FBF8F1]"
+          className="rounded-md object-cover object-top bg-arcade-cream"
           style={{ width: size, height: size, border: `2px solid ${ring}`, marginLeft: i ? -Math.round(size * 0.32) : 0, zIndex: MBTI_STACK.length - i, position: 'relative' }}
           onError={(e) => {
             e.currentTarget.style.display = 'none';

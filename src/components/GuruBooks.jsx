@@ -11,7 +11,7 @@ export function GuruBooks({ guruId, guruName, books = GURU_BOOKS }) {
   const disclosureText = hasCoupang ? COUPANG_DISCLOSURE : GENERIC_AFFILIATE_DISCLOSURE;
   return (
     <section className="arcade-card overflow-hidden" aria-labelledby="guru-books-title" data-testid="guru-books">
-      <div className="flex items-center gap-2 px-5 h-11 border-b-2 border-[#18181B] bg-[#FDE68A]">
+      <div className="flex items-center gap-2 px-5 h-11 border-b-2 border-arcade-ink bg-arcade-gold">
         <Icon name="book-open" size={15} />
         <span className="font-arcade text-[11px] text-zinc-800">BONUS ITEM</span>
         <h2 id="guru-books-title" className="text-[14px] font-black text-zinc-900">이 거장의 필독서</h2>
@@ -33,7 +33,7 @@ export function GuruBooks({ guruId, guruName, books = GURU_BOOKS }) {
                 href={b.affiliateUrl}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
-                className="arcade-btn self-start h-9 px-3 bg-[#E11D48] text-white text-[12.5px]"
+                className="arcade-btn self-start h-9 px-3 bg-arcade-rose text-white text-[12.5px]"
                 aria-label={`${b.title} ${provider.label} (새 창)`}
               >
                 {provider.label} <Icon name="external-link" size={13} />

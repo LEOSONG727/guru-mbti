@@ -15,8 +15,8 @@ import { isStock, searchStocks } from '../lib/consensus.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { THEMES } from '../lib/themes.js';
 import { buildPath, navigate } from '../lib/router.js';
+import { pctText as pct } from '../lib/numberFormat.js';
 
-const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.companyName;
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 const SEARCH_EXAMPLES = ['NVDA', '엔비디아', '애플', '마이크로소프트', '구글', '버크셔'];
@@ -110,7 +110,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
                   </span>
                 )}
                 {priceInfo.r1y !== null && (
-                  <span className={priceInfo.r1y >= 0 ? 'text-[#E11D48]' : 'text-[#0369A1]'}>
+                  <span className={priceInfo.r1y >= 0 ? 'text-arcade-rose' : 'text-arcade-sky'}>
                     1Y {priceInfo.r1y > 0 ? `+${priceInfo.r1y.toFixed(1)}%` : `${priceInfo.r1y.toFixed(1)}%`}
                   </span>
                 )}
@@ -120,8 +120,8 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
                   <span
                     className={`font-stat text-[12px] font-black px-2.5 py-1 rounded-md border-2 whitespace-nowrap ${
                       priceInfo.diffPct < 0
-                        ? 'bg-[#ECFDF5] text-[#059669] border-[#059669]'
-                        : 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]'
+                        ? 'bg-arcade-green-soft text-arcade-green border-arcade-green'
+                        : 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
                     }`}
                   >
                     {priceInfo.diffPct < 0
@@ -139,8 +139,8 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               ['보유 구루', `${s.holderCount}명`, 'text-zinc-900'],
-              ['이번 분기 매수', `${s.buyCount}명`, 'text-[#E11D48]'],
-              ['이번 분기 매도', `${s.sellCount}명`, 'text-[#0369A1]'],
+              ['이번 분기 매수', `${s.buyCount}명`, 'text-arcade-rose'],
+              ['이번 분기 매도', `${s.sellCount}명`, 'text-arcade-sky'],
               ['평균 비중', s.holderCount ? pct(s.avgWeight, 2) : '-', 'text-zinc-900'],
             ].map(([label, value, cls]) => (
               <div key={label} className="arcade-inset px-4 py-3">
@@ -164,7 +164,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
             <a
               key={h.guruId}
               href={buildPath('guru', [h.guruId])}
-              className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]"
+              className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-arcade-cream"
             >
               <PortraitFrame guru={g} size={38} showInitial={false} />
               <div className="flex-1 min-w-0">
@@ -181,7 +181,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
                   <span className="text-[14px] font-black font-stat text-zinc-900">{h.kind === 'sell' && h.weight === 0 ? '0%' : pct(h.weight, 2)}</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-zinc-200 overflow-hidden">
-                  <div className="h-full rounded-full bg-[#18181B]" style={{ width: `${Math.min(100, (h.weight / Math.max(s.maxWeight, 1)) * 100)}%` }} />
+                  <div className="h-full rounded-full bg-arcade-ink" style={{ width: `${Math.min(100, (h.weight / Math.max(s.maxWeight, 1)) * 100)}%` }} />
                 </div>
               </div>
               <div className="w-[84px] md:w-[110px] shrink-0 text-right">
@@ -204,7 +204,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
             {opts.map((h) => {
               const g = data.gurusById[h.guruId] || { id: h.guruId, nameKr: h.guruId };
               return (
-                <a key={`${h.guruId}-${h.positionType}`} href={buildPath('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]">
+                <a key={`${h.guruId}-${h.positionType}`} href={buildPath('guru', [h.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-arcade-cream">
                   <PortraitFrame guru={g} size={34} showInitial={false} />
                   <span className="block flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{g.nameKr}</span>
                   <PositionTypeBadge type={h.positionType} />
@@ -232,7 +232,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
             <span className="font-arcade text-[11px] tracking-wider text-zinc-500">EXPLORE</span>
             <span>함께 보면 좋은 테마 · 동일 섹터</span>
           </h3>
-          <a href="/radar" className="text-[12px] font-bold text-[#059669] hover:underline shrink-0 whitespace-nowrap">
+          <a href="/radar" className="text-[12px] font-bold text-arcade-green hover:underline shrink-0 whitespace-nowrap">
             할인주·옵션 레이더 →
           </a>
         </div>
@@ -242,7 +242,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
               <a
                 key={t.slug}
                 href={buildPath('themes', [t.slug])}
-                className="arcade-btn h-8 px-3 bg-[#FDE68A] text-zinc-900 text-[12px]"
+                className="arcade-btn h-8 px-3 bg-arcade-gold text-zinc-900 text-[12px]"
               >
                 <Icon name="layers" size={13} />
                 <span>{t.title}</span>
@@ -261,7 +261,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
                   <a
                     key={peer.ticker}
                     href={buildPath('stock', [peer.ticker])}
-                    className="p-2.5 rounded-lg border-2 border-[#18181B] bg-[#FBF8F1] hover:bg-[#FEF3C7] transition min-w-0"
+                    className="p-2.5 rounded-lg border-2 border-arcade-ink bg-arcade-cream hover:bg-[#FEF3C7] transition min-w-0"
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="font-stat text-[12px] font-black text-zinc-900 truncate">{tickerText(peer.ticker)}</span>
@@ -354,7 +354,7 @@ export function StockSearchView({ data, prices = null, signals = null, query = '
               <a
                 key={s.ticker}
                 href={buildPath('stock', [s.ticker])}
-                className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]"
+                className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-arcade-cream"
               >
                 <TickerBox ticker={tickerText(s.ticker)} />
                 <div className="flex-1 min-w-0">
@@ -370,9 +370,9 @@ export function StockSearchView({ data, prices = null, signals = null, query = '
                   </div>
                   {(s.buyCount > 0 || s.sellCount > 0) && (
                     <div className="text-[11px] font-bold text-zinc-500">
-                      {s.buyCount > 0 && <span className="text-[#E11D48]">매수 {s.buyCount}</span>}
+                      {s.buyCount > 0 && <span className="text-arcade-rose">매수 {s.buyCount}</span>}
                       {s.buyCount > 0 && s.sellCount > 0 && ' · '}
-                      {s.sellCount > 0 && <span className="text-[#0369A1]">매도 {s.sellCount}</span>}
+                      {s.sellCount > 0 && <span className="text-arcade-sky">매도 {s.sellCount}</span>}
                     </div>
                   )}
                 </div>

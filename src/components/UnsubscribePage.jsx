@@ -24,13 +24,13 @@ export function UnsubscribePage({ token, client = supabase }) {
           <p className="text-[14px] text-zinc-700 leading-relaxed break-keep">
             버튼을 누르면 더 이상 13F 공시 알림 메일을 보내지 않고, 신청할 때 남긴 이메일 주소도 바로 삭제해요.
           </p>
-          <button type="button" onClick={onClick} disabled={busy} className="arcade-btn h-11 px-5 bg-[#E11D48] text-white text-[14px] disabled:opacity-70">
+          <button type="button" onClick={onClick} disabled={busy} className="arcade-btn h-11 px-5 bg-arcade-rose text-white text-[14px] disabled:opacity-70">
             {busy ? '처리 중…' : '수신 거부하기'}
           </button>
         </>
       )}
       {result && (
-        <p role="status" className="rounded-lg border-2 border-[#18181B] px-3 py-2 text-[13px] font-bold break-keep bg-[#FBF8F1] text-zinc-900">
+        <p role="status" className="rounded-lg border-2 border-arcade-ink px-3 py-2 text-[13px] font-bold break-keep bg-arcade-cream text-zinc-900">
           {result.message}
         </p>
       )}

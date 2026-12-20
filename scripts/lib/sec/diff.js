@@ -1,3 +1,4 @@
+import { round2 } from '../../../src/lib/numberFormat.js';
 // ─────────────────────────────────────────────────────────────
 // 직전 분기 vs 최신 분기 보유 주식 수(sshPrnamt) 비교 — 순수 함수
 // ─────────────────────────────────────────────────────────────
@@ -6,7 +7,6 @@ export const CHANGE_CODES = ['NEW', 'ADD', 'REDUCE', 'SOLD', 'HOLD'];
 export const CHANGE_KR = { NEW: '신규', ADD: '추가', REDUCE: '축소', SOLD: '청산', HOLD: '유지' };
 const PCT_CAP = 99999.99; // guru_portfolios.change_percent NUMERIC(8,2)
 
-const round2 = (n) => Math.round(n * 100) / 100;
 
 export function classifyChange(prevShares, currShares) {
   const p = Number(prevShares) || 0;

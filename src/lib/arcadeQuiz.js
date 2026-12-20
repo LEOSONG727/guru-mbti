@@ -4,8 +4,8 @@
 import { buildStockIndex, isStock } from './consensus.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { isUnmappedCusip } from './krFormat.js';
+import { round1OrZero as round1 } from './numberFormat.js';
 
-const round1 = (n) => Math.round(Number(n || 0) * 10) / 10;
 const guruName = (g) => g?.nameKr || g?.nameEn || g?.id || '';
 const stockLabel = (s) => {
   const kr = s?.nameKr || getStockMeta(s?.ticker)?.nameKr;

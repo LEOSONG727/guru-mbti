@@ -31,6 +31,7 @@ import { RadarView } from '../src/components/RadarView.jsx';
 import { GuruDetailV4 } from '../src/components/GuruDetailV4.jsx';
 import { StockSearchView } from '../src/components/StockSearchView.jsx';
 import { HomeView } from '../src/components/GuruDex.jsx';
+import { SignalCard } from '../src/components/SignalCard.jsx';
 import { buildSeoPages } from '../scripts/lib/seo/render.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -464,12 +465,16 @@ describe('v18 LIVE SIGNAL UI 연동 및 SEO RSS', () => {
     expect(screen.getByTestId('stock-live-signals').textContent).toContain('AI 반도체 밸류에이션 경고');
   });
 
-  it('SignalCard.jsx 는 13F ARCADE 디자인 시스템을 준수한다', () => {
-    const code = fs.readFileSync(path.join(ROOT, 'src/components/SignalCard.jsx'), 'utf8');
-    expect(code).not.toMatch(/\bslate-|\brounded-\[(?:24|32)px\]|\bshadow-(?:sm|2xl)\b/);
-    expect(code).toContain('arcade-card');
-    expect(code).toContain('break-keep');
-    expect(code).toContain('rel="noopener noreferrer"');
+  it('SignalCard 는 아케이드 카드로 그려지고, 원문 링크는 새 창 + noopener 로 연다', () => {
+    const data = makeFixture();
+    const { container } = render(<SignalCard signal={SAMPLE_SIGNALS.signals[0]} data={data} />);
+    const card = container.querySelector('article');
+    expect(card.className).toContain('arcade-card');
+    expect(card.className).not.toMatch(/\bslate-|\bshadow-(?:sm|2xl)\b/);
+    expect(container.querySelector('.break-keep')).toBeTruthy();
+    const source = within(card).getByRole('link', { name: /원문 보기/ });
+    expect(source.getAttribute('target')).toBe('_blank');
+    expect(source.getAttribute('rel')).toContain('noopener');
   });
 
   it('buildSeoPages 는 /radar 정적 HTML 및 rssItems 에 LIVE SIGNAL 을 포함한다', () => {

@@ -20,7 +20,7 @@ function MoverRow({ s, rank, side, gurusById }) {
   return (
     <a
       href={buildPath('stock', [s.ticker])}
-      className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]"
+      className="flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-arcade-paper"
       data-testid={`season-${side}-row`}
     >
       <span className={`w-7 text-center font-arcade text-[13px] shrink-0 ${rank <= 3 ? 'text-zinc-900' : 'text-zinc-500'}`}>{rank}</span>
@@ -38,7 +38,7 @@ function MoverRow({ s, rank, side, gurusById }) {
         </p>
       </div>
       <div className="text-right shrink-0">
-        <div className={`text-[17px] font-black font-stat ${isBuy ? 'text-[#BE123C]' : 'text-[#0369A1]'}`}>{main}곳</div>
+        <div className={`text-[17px] font-black font-stat ${isBuy ? 'text-[#BE123C]' : 'text-arcade-sky'}`}>{main}곳</div>
         <div className="text-[10.5px] font-bold text-zinc-500">{detail.filter(Boolean).join(' · ')}</div>
       </div>
     </a>
@@ -49,7 +49,7 @@ function MoversCard({ title, subtitle, items, side, gurusById, emptyText }) {
   const isBuy = side === 'buy';
   return (
     <section className="arcade-card overflow-hidden" data-testid={`season-${side}`}>
-      <header className={`px-5 py-3.5 border-b-2 border-[#18181B] flex items-center gap-2.5 ${isBuy ? 'bg-[#FFE4E6]' : 'bg-[#E0F2FE]'}`}>
+      <header className={`px-5 py-3.5 border-b-2 border-arcade-ink flex items-center gap-2.5 ${isBuy ? 'bg-[#FFE4E6]' : 'bg-[#E0F2FE]'}`}>
         <Icon name={isBuy ? 'trending-up' : 'trending-down'} size={17} />
         <div>
           <h2 className="text-[15.5px] font-black text-zinc-900">{title}</h2>
@@ -74,7 +74,7 @@ function FilingTracker({ season }) {
   const afterDeadline = season.daysLeft != null && season.daysLeft < 0;
   return (
     <section className="arcade-card overflow-hidden" data-testid="season-tracker">
-      <header className="px-5 py-3.5 border-b-2 border-[#18181B] bg-[#FBF8F1]">
+      <header className="px-5 py-3.5 border-b-2 border-arcade-ink bg-arcade-cream">
         <h2 className="text-[15.5px] font-black text-zinc-900">기관별 {season.targetLabel} 공시 현황</h2>
         <p className="text-[11.5px] font-semibold text-zinc-600">최근에 낸 곳부터. 공시일은 SEC 접수일(미국 날짜)이에요.</p>
       </header>
@@ -101,7 +101,7 @@ function FilingTracker({ season }) {
         ))}
       </ul>
       {rows.length > 12 && (
-        <button onClick={() => setOpen((v) => !v)} className="w-full py-3 text-[12.5px] font-extrabold text-zinc-800 border-t-2 border-[#18181B] bg-white hover:bg-[#FBF3E4]">
+        <button onClick={() => setOpen((v) => !v)} className="w-full py-3 text-[12.5px] font-extrabold text-zinc-800 border-t-2 border-arcade-ink bg-white hover:bg-arcade-paper">
           {open ? '접기' : `${rows.length}곳 모두 보기`}
         </button>
       )}
@@ -129,7 +129,7 @@ function ShareButtons({ season }) {
   }
   return (
     <div className="flex flex-wrap gap-2.5">
-      <button onClick={openX} className="arcade-btn h-10 px-4 bg-[#18181B] text-white text-[13px]" data-testid="season-share-x">
+      <button onClick={openX} className="arcade-btn h-10 px-4 bg-arcade-ink text-white text-[13px]" data-testid="season-share-x">
         <XLogo /> X에 공유
       </button>
       <button onClick={share} className={`arcade-btn h-10 px-4 text-[13px] ${copied ? 'bg-[#15803D] text-white' : 'bg-white text-zinc-900'}`} data-testid="season-share">
@@ -182,17 +182,17 @@ export function SeasonView({ data, now }) {
 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-6 md:py-8 space-y-6" data-testid="season-view">
-      <div className="pb-5 border-b-2 border-[#18181B] space-y-3">
+      <div className="pb-5 border-b-2 border-arcade-ink space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-block font-arcade text-[11px] text-white bg-[#18181B] px-2 py-0.5 rounded">13F SEASON · {season.targetQuarter}</span>
+          <span className="inline-block font-arcade text-[11px] text-white bg-arcade-ink px-2 py-0.5 rounded">13F SEASON · {season.targetQuarter}</span>
           {LIVE && (
-            <span className="inline-flex items-center gap-1.5 font-arcade text-[11px] text-[#9F1239] bg-[#FFE4E6] border-2 border-[#18181B] px-2 py-0.5 rounded">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48] arcade-blink" aria-hidden="true" /> LIVE
+            <span className="inline-flex items-center gap-1.5 font-arcade text-[11px] text-[#9F1239] bg-[#FFE4E6] border-2 border-arcade-ink px-2 py-0.5 rounded">
+              <span className="w-1.5 h-1.5 rounded-full bg-arcade-rose arcade-blink" aria-hidden="true" /> LIVE
             </span>
           )}
         </div>
         <h1 className="text-[26px] md:text-[34px] font-black tracking-tight text-zinc-900 leading-tight">
-          {season.rankLabel} 월가 구루들이 <span className="bg-[#FDE68A] px-1">가장 많이 산 종목</span> TOP10
+          {season.rankLabel} 월가 구루들이 <span className="bg-arcade-gold px-1">가장 많이 산 종목</span> TOP10
         </h1>
         <p className="text-[14px] text-zinc-700 font-semibold leading-relaxed" data-testid="season-headline">
           <StatusHeadline season={season} />
@@ -211,7 +211,7 @@ export function SeasonView({ data, now }) {
           <div className="text-[22px] font-black text-zinc-900 font-stat mt-0.5">
             {season.filedCount} <span className="text-[14px] text-zinc-500">/ {season.trackedCount}곳</span>
           </div>
-          <div className="mt-2 h-3 rounded-full border-2 border-[#18181B] bg-white overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={season.trackedCount} aria-valuenow={season.filedCount} aria-label="공시 제출 기관 수">
+          <div className="mt-2 h-3 rounded-full border-2 border-arcade-ink bg-white overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={season.trackedCount} aria-valuenow={season.filedCount} aria-label="공시 제출 기관 수">
             <div className="h-full bg-[#15803D]" style={{ width: `${pctFiled}%` }} />
           </div>
         </div>

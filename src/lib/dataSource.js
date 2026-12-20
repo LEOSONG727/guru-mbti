@@ -53,7 +53,8 @@ export async function fetchStaticSnapshot(fetchImpl = globalThis.fetch) {
       holdings: latestSnapshotOnly(expanded.holdings.map(mapHoldingRow)),
       lastSyncedAt: expanded.lastSyncedAt,
     };
-  } catch {
+  } catch (err) {
+    console.warn('[data] /data/snapshot.json 불러오기 실패 — Supabase 로 대체:', err?.message || err);
     return null;
   }
 }

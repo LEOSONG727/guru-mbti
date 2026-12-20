@@ -38,7 +38,7 @@ export function AxisBar({ stat, color }) {
           <span className="font-stat">{100 - stat.leftPct}%</span> {stat.right.label}({stat.right.letter})
         </span>
       </div>
-      <div className="flex gap-[3px] p-[3px] rounded bg-[#18181B]" role="meter" aria-label={`${stat.left.label} 대 ${stat.right.label}`} aria-valuenow={stat.pct} aria-valuemin={0} aria-valuemax={100}>
+      <div className="flex gap-[3px] p-[3px] rounded bg-arcade-ink" role="meter" aria-label={`${stat.left.label} 대 ${stat.right.label}`} aria-valuenow={stat.pct} aria-valuemin={0} aria-valuemax={100}>
         {Array.from({ length: segs }, (_, i) => {
           const isLeft = i < leftFill;
           const on = (win === 'left' && isLeft) || (win === 'right' && !isLeft);
@@ -54,7 +54,7 @@ export function TraitChips({ stats, color, onColor }) {
   return (
     <div className="flex flex-wrap gap-2" data-testid="trait-chips">
       {stats.map((s) => (
-        <span key={s.key} className="inline-flex items-center gap-1.5 h-9 pl-1.5 pr-3 rounded-md bg-white border-2 border-[#18181B] shadow-[2px_2px_0_#18181B] text-[13.5px] font-extrabold text-zinc-900">
+        <span key={s.key} className="inline-flex items-center gap-1.5 h-9 pl-1.5 pr-3 rounded-md bg-white border-2 border-arcade-ink shadow-[2px_2px_0_#18181B] text-[13.5px] font-extrabold text-zinc-900">
           <span className="font-arcade w-6 h-6 rounded-[4px] grid place-items-center text-[11px]" style={{ background: color, color: onColor || '#fff' }}>
             {s.winnerLetter}
           </span>
@@ -69,7 +69,7 @@ export function TraitChips({ stats, color, onColor }) {
 export function ShareCard({ result, role, stats, fam, cardRef, shared = false }) {
   return (
     <div ref={cardRef} className="arcade-card overflow-hidden bg-white" data-testid="share-card">
-      <div className="flex items-center justify-between px-5 h-11 border-b-2 border-[#18181B]" style={{ background: fam.color, color: fam.onColor || '#fff' }}>
+      <div className="flex items-center justify-between px-5 h-11 border-b-2 border-arcade-ink" style={{ background: fam.color, color: fam.onColor || '#fff' }}>
         <span className="font-arcade text-[12px]">13F ARCADE · INVESTOR DNA</span>
         <span className="font-arcade text-[14px]">{result.code}</span>
       </div>
@@ -172,7 +172,7 @@ export function ArcadeReport({ result, data, children, onRestart }) {
   return (
     <div className="w-full max-w-[1100px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="mbti-report">
       <div className="text-center space-y-1">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
           <span className="font-arcade text-[11px]">RESULT</span>
           <span className="text-[12px] font-bold">{data?.quarter ? `${quarterLabelKr(data.quarter)} 13F 기준` : 'SEC 13F 기준'}</span>
         </div>
@@ -181,13 +181,13 @@ export function ArcadeReport({ result, data, children, onRestart }) {
       <ShareCard result={result} role={role} stats={stats} fam={fam} cardRef={cardRef} />
 
       <div className="flex flex-wrap justify-center gap-3">
-        <button onClick={handleShareX} className="arcade-btn h-11 px-5 bg-[#18181B] text-white text-[13.5px]" data-testid="share-x">
+        <button onClick={handleShareX} className="arcade-btn h-11 px-5 bg-arcade-ink text-white text-[13.5px]" data-testid="share-x">
           <XLogo /> X에 공유
         </button>
         <button onClick={handleShare} className={`arcade-btn h-11 px-5 text-[13.5px] ${copied ? 'bg-[#15803D] text-white' : 'bg-white text-zinc-900'}`}>
           <Icon name={copied ? 'check' : 'share-2'} size={15} /> {copied ? '클립보드에 복사됨!' : '결과 공유하기'}
         </button>
-        <button onClick={handleSaveImage} disabled={saving} className="arcade-btn h-11 px-5 bg-[#FDE68A] text-zinc-900 text-[13.5px] disabled:opacity-60">
+        <button onClick={handleSaveImage} disabled={saving} className="arcade-btn h-11 px-5 bg-arcade-gold text-zinc-900 text-[13.5px] disabled:opacity-60">
           <Icon name="download" size={15} /> {saving ? '저장 중…' : '이미지 저장'}
         </button>
         {onRestart && (
@@ -200,28 +200,28 @@ export function ArcadeReport({ result, data, children, onRestart }) {
       {/* 강점 · 함정 */}
       <section className="grid md:grid-cols-2 gap-5" data-testid="insights">
         <div className="arcade-card overflow-hidden">
-          <div className="px-5 h-10 flex items-center gap-2 border-b-2 border-[#18181B] bg-[#DCFCE7]">
+          <div className="px-5 h-10 flex items-center gap-2 border-b-2 border-arcade-ink bg-[#DCFCE7]">
             <span className="font-arcade text-[11px] text-zinc-900">POWER UP</span>
             <span className="text-[14px] font-black text-zinc-900">이 성향의 강점</span>
           </div>
           <ul className="p-5 space-y-3">
             {insight.strengths.map((s) => (
               <li key={s} className="flex gap-2.5 text-[14px] font-semibold text-zinc-800 leading-relaxed">
-                <span className="mt-1 w-4 h-4 shrink-0 rounded-[3px] border-2 border-[#18181B] bg-[#15803D]" aria-hidden="true" />
+                <span className="mt-1 w-4 h-4 shrink-0 rounded-[3px] border-2 border-arcade-ink bg-[#15803D]" aria-hidden="true" />
                 {s}
               </li>
             ))}
           </ul>
         </div>
         <div className="arcade-card overflow-hidden">
-          <div className="px-5 h-10 flex items-center gap-2 border-b-2 border-[#18181B] bg-[#FFE4E6]">
+          <div className="px-5 h-10 flex items-center gap-2 border-b-2 border-arcade-ink bg-[#FFE4E6]">
             <span className="font-arcade text-[11px] text-zinc-900">TRAP</span>
             <span className="text-[14px] font-black text-zinc-900">조심할 함정</span>
           </div>
           <ul className="p-5 space-y-3">
             {insight.pitfalls.map((s) => (
               <li key={s} className="flex gap-2.5 text-[14px] font-semibold text-zinc-800 leading-relaxed">
-                <span className="mt-1 w-4 h-4 shrink-0 rounded-[3px] border-2 border-[#18181B] bg-[#E11D48]" aria-hidden="true" />
+                <span className="mt-1 w-4 h-4 shrink-0 rounded-[3px] border-2 border-arcade-ink bg-arcade-rose" aria-hidden="true" />
                 {s}
               </li>
             ))}
@@ -247,7 +247,7 @@ export function ArcadeReport({ result, data, children, onRestart }) {
                 <button key={guru.id} onClick={() => navigate('guru', [guru.id])} className="group arcade-btn !flex-col !items-start !justify-start gap-2 p-3 bg-white text-left !font-normal">
                   <PortraitFrame guru={guru} size={56} />
                   <span className="text-[13.5px] font-extrabold text-zinc-900 leading-tight">{guru.nameKr}</span>
-                  <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${match === 'same' ? 'border-[#18181B] bg-[#FDE68A] text-zinc-900' : 'border-zinc-400 text-zinc-700'}`}>
+                  <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${match === 'same' ? 'border-arcade-ink bg-arcade-gold text-zinc-900' : 'border-zinc-400 text-zinc-700'}`}>
                     {match === 'same' ? `같은 유형 ${guru.mbtiType}` : `${diffAxis?.left.label}·${diffAxis?.right.label}만 달라요`}
                   </span>
                 </button>
@@ -262,12 +262,12 @@ export function ArcadeReport({ result, data, children, onRestart }) {
             <h2 className="text-[18px] font-black text-zinc-900">닮은 거장들의 이번 분기 픽</h2>
             <p className="text-[12.5px] font-semibold text-zinc-600">위 거장들이 새로 사거나(신규) 늘린(추가) 종목을, 함께 산 거장 수와 담은 비중이 큰 순서로 모았어요.</p>
           </div>
-          <ol className="border-t-2 border-[#18181B]">
+          <ol className="border-t-2 border-arcade-ink">
             {picks.map((s, i) => {
               const buyers = s.holders.filter((h) => simIds.has(h.guruId) && (h.kind === 'new' || h.kind === 'add'));
               return (
                 <li key={s.ticker} className="border-b border-dashed border-zinc-300 last:border-0">
-                  <button onClick={() => navigate('stock', [s.ticker])} className="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-[#FBF3E4]">
+                  <button onClick={() => navigate('stock', [s.ticker])} className="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-arcade-paper">
                     <span className="font-arcade w-5 text-[13px] text-zinc-500">{i + 1}</span>
                     <TickerBox ticker={tickerText(s.ticker)} size={36} />
                     <span className="flex-1 min-w-0">
@@ -295,7 +295,7 @@ export function ArcadeReport({ result, data, children, onRestart }) {
 
       {/* 정반대 성향 거장 */}
       <section className="arcade-card overflow-hidden" data-testid="opposite-guru">
-        <div className="px-5 h-10 flex items-center justify-between border-b-2 border-[#18181B] bg-[#E0F2FE]">
+        <div className="px-5 h-10 flex items-center justify-between border-b-2 border-arcade-ink bg-[#E0F2FE]">
           <span className="flex items-center gap-2">
             <span className="font-arcade text-[11px] text-zinc-900">RIVAL</span>
             <span className="text-[14px] font-black text-zinc-900">반대 성향 거장의 시각</span>
@@ -312,7 +312,7 @@ export function ArcadeReport({ result, data, children, onRestart }) {
               4축이 모두 나와 반대인 유형이에요. "{oppType?.tagline}" — 내가 놓치기 쉬운 기회와 위험을 이 거장의 포트폴리오에서 확인해 보세요.
             </p>
           </div>
-          <button onClick={() => navigate('guru', [opposite.guru.id])} className="arcade-btn h-10 px-4 bg-[#18181B] text-white text-[13px] shrink-0">
+          <button onClick={() => navigate('guru', [opposite.guru.id])} className="arcade-btn h-10 px-4 bg-arcade-ink text-white text-[13px] shrink-0">
             포트폴리오 보기 <Icon name="arrow-right" size={14} />
           </button>
         </div>

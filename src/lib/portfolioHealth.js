@@ -11,9 +11,8 @@ import { isBuyKind, isSellKind } from './activity.js';
 import { isStock } from './consensus.js';
 import { guruWeights, matchKey, pickLabel, portfolioOverlap, userWeights } from './guruMatch.js';
 import { isUnmappedCusip } from './krFormat.js';
+import { round1, round2 } from './numberFormat.js';
 
-const round1 = (n) => Math.round(n * 10) / 10;
-const round2 = (n) => Math.round(n * 100) / 100;
 
 function resolvePrice(priceMap, ticker) {
   if (!priceMap || !ticker) return null;

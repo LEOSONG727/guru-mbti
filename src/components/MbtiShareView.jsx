@@ -22,7 +22,7 @@ export function MbtiShareView({ code, savedCode = null }) {
   return (
     <div className="w-full max-w-[1100px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="mbti-share-view">
       <div className="text-center space-y-1">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
           <span className="font-arcade text-[11px]">SHARED</span>
           <span className="text-[12px] font-bold">친구가 공유한 투자 DNA 결과</span>
         </div>
@@ -32,8 +32,8 @@ export function MbtiShareView({ code, savedCode = null }) {
 
       {/* 테스트로 이어지기 */}
       <section className="arcade-card overflow-hidden" data-testid="share-cta">
-        <div className="px-5 h-10 flex items-center gap-2 bg-[#18181B] text-white">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">PLAYER 2</span>
+        <div className="px-5 h-10 flex items-center gap-2 bg-arcade-ink text-white">
+          <span className="font-arcade text-[11px] text-arcade-gold">PLAYER 2</span>
           <span className="text-[13.5px] font-black">나는 어떤 거장과 닮았을까?</span>
         </div>
         <div className="p-5 flex flex-col md:flex-row md:items-center gap-4">
@@ -41,7 +41,7 @@ export function MbtiShareView({ code, savedCode = null }) {
             12문항이면 내 투자 DNA와 롤모델 거장, 그 거장들이 이번 분기 SEC 13F에서 새로 산 종목까지 바로 볼 수 있어요. 2분 · 무료 · 이메일 불필요.
           </p>
           <div className="flex flex-wrap gap-3 shrink-0">
-            <button onClick={() => navigate('mbti', ['test'])} className="arcade-btn h-12 px-6 bg-[#E11D48] text-white text-[14.5px]">
+            <button onClick={() => navigate('mbti', ['test'])} className="arcade-btn h-12 px-6 bg-arcade-rose text-white text-[14.5px]">
               <span className="font-arcade text-[12px]">START</span> 나도 진단하기 <Icon name="arrow-right" size={15} />
             </button>
             {hasOwn && (
@@ -61,7 +61,7 @@ export function MbtiShareView({ code, savedCode = null }) {
           {info.strengths.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {info.strengths.map((s) => (
-                <span key={s} className="px-2 py-1 rounded border-2 border-[#18181B] bg-[#DCFCE7] text-[12.5px] font-extrabold text-zinc-900">
+                <span key={s} className="px-2 py-1 rounded border-2 border-arcade-ink bg-[#DCFCE7] text-[12.5px] font-extrabold text-zinc-900">
                   {s}
                 </span>
               ))}

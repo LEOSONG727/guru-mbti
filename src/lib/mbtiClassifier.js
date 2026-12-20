@@ -1,3 +1,4 @@
+import { round1, round3 } from './numberFormat.js';
 // ─────────────────────────────────────────────────────────────
 // 구루 투자성향(MBTI) 분류기 — 단일 진실 공급원
 // scripts/classify_gurus.js (Node) 와 프론트엔드(구루 상세 배지)가 같은 코드를 공유한다.
@@ -107,9 +108,3 @@ export function classifyGuru(guruId, holdings = []) {
   return { code: 'FCVS', source: 'default', metrics };
 }
 
-function round1(n) {
-  return Math.round(n * 10) / 10;
-}
-function round3(n) {
-  return Math.round(n * 1000) / 1000;
-}

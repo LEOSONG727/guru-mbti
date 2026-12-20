@@ -7,13 +7,13 @@ import { buildPath } from '../lib/router.js';
 import { SIGNAL_TYPE_META, STANCE_META, formatSignalDate, matchSignalTo13F } from '../lib/signalSource.js';
 
 const MATCH_BADGE_CLS = {
-  new: 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]/50',
-  held: 'bg-[#ECFDF5] text-[#059669] border-[#059669]/50',
-  put: 'bg-[#F0F9FF] text-[#0369A1] border-[#0369A1]/50',
-  call: 'bg-[#FFF1F2] text-[#E11D48] border-[#E11D48]/50',
+  new: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose/50',
+  held: 'bg-arcade-green-soft text-arcade-green border-arcade-green/50',
+  put: 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky/50',
+  call: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose/50',
   sold: 'bg-zinc-100 text-zinc-600 border-zinc-400',
-  none: 'bg-[#FBF8F1] text-zinc-600 border-zinc-300',
-  unknown: 'bg-[#FBF8F1] text-zinc-500 border-zinc-300',
+  none: 'bg-arcade-cream text-zinc-600 border-zinc-300',
+  unknown: 'bg-arcade-cream text-zinc-500 border-zinc-300',
 };
 
 export function SignalCard({ signal, data = null, compact = false, showGuruLink = true }) {
@@ -66,7 +66,7 @@ export function SignalCard({ signal, data = null, compact = false, showGuruLink 
             <a
               key={m.ticker}
               href={buildPath('stock', [m.ticker])}
-              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-zinc-300 bg-[#FBF8F1] hover:border-[#18181B] transition text-[11.5px]"
+              className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-zinc-300 bg-arcade-cream hover:border-arcade-ink transition text-[11.5px]"
             >
               <span className="font-stat font-black text-zinc-900">{m.ticker}</span>
               <span className={`font-stat font-bold px-1.5 py-0.5 rounded border text-[10.5px] whitespace-nowrap ${MATCH_BADGE_CLS[m.holdingStatus] || MATCH_BADGE_CLS.unknown}`}>
@@ -86,7 +86,7 @@ export function SignalCard({ signal, data = null, compact = false, showGuruLink 
           href={signal.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[11.5px] font-extrabold text-[#0369A1] hover:underline shrink-0 whitespace-nowrap"
+          className="inline-flex items-center gap-1 text-[11.5px] font-extrabold text-arcade-sky hover:underline shrink-0 whitespace-nowrap"
         >
           원문 보기 <Icon name="external-link" size={11} />
         </a>
@@ -107,19 +107,19 @@ export function SignalSection({
   if (!signals.length) return null;
   return (
     <section className="arcade-card overflow-hidden" data-testid={testId}>
-      <div className="bg-[#18181B] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-arcade-ink text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0" aria-hidden="true" />
-          <span className="font-arcade text-[12px] text-[#FDE68A] shrink-0">LIVE SIGNAL</span>
+          <span className="font-arcade text-[12px] text-arcade-gold shrink-0">LIVE SIGNAL</span>
           <h2 className="text-[14.5px] md:text-[15.5px] font-black text-white break-keep">{title}</h2>
         </div>
         {moreHref && (
-          <a href={moreHref} className="font-arcade text-[10.5px] text-[#FDE68A] hover:underline shrink-0 whitespace-nowrap">
+          <a href={moreHref} className="font-arcade text-[10.5px] text-arcade-gold hover:underline shrink-0 whitespace-nowrap">
             ALL LIVE →
           </a>
         )}
       </div>
-      <div className="p-4 md:p-5 space-y-3 bg-[#FBF8F1]">
+      <div className="p-4 md:p-5 space-y-3 bg-arcade-cream">
         {subtitle && (
           <p className="text-[12px] font-semibold text-zinc-600 break-keep">{subtitle}</p>
         )}

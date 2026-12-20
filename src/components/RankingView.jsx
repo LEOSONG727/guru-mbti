@@ -29,7 +29,7 @@ const INVEST_AMOUNTS = [
 function RankBadge({ rank }) {
   const m = MEDAL[rank];
   return m ? (
-    <span className="w-10 h-10 shrink-0 rounded-full border-2 border-[#18181B] flex flex-col items-center justify-center leading-none" style={{ background: m.bg, color: m.fg, boxShadow: '2px 2px 0 #18181B' }} aria-label={`${rank}위 ${m.label} 메달`}>
+    <span className="w-10 h-10 shrink-0 rounded-full border-2 border-arcade-ink flex flex-col items-center justify-center leading-none" style={{ background: m.bg, color: m.fg, boxShadow: '2px 2px 0 #18181B' }} aria-label={`${rank}위 ${m.label} 메달`}>
       <span className="font-stat text-[15px] font-black">{rank}</span>
       <span className="font-arcade text-[8px] tracking-wider">{m.label}</span>
     </span>
@@ -92,7 +92,7 @@ function Metric({ tab, row, amount }) {
           </span>
           <span className="flex items-center justify-end gap-1.5 text-[11px] font-bold font-stat">
             {spyDiff !== null && spyDiff !== undefined && (
-              <span className={spyDiff >= 0 ? 'text-[#059669]' : 'text-[#0369A1]'}>
+              <span className={spyDiff >= 0 ? 'text-arcade-green' : 'text-arcade-sky'}>
                 SPY 대비 {spyDiff > 0 ? '+' : ''}{spyDiff.toFixed(1)}%p
               </span>
             )}
@@ -140,13 +140,13 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
           aria-hidden="true"
           width={88}
           height={88}
-          className="mx-auto w-[72px] h-[72px] md:w-[88px] md:h-[88px] rounded-xl border-2 border-[#18181B] shadow-[3px_3px_0_#18181B] object-cover"
+          className="mx-auto w-[72px] h-[72px] md:w-[88px] md:h-[88px] rounded-xl border-2 border-arcade-ink shadow-[3px_3px_0_#18181B] object-cover"
           data-testid="ranking-trophy"
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}
         />
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#18181B] text-white">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
           <Icon name="trophy" size={13} />
           <span className="font-arcade text-[11px]">HIGH SCORE</span>
         </div>
@@ -160,7 +160,7 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
 
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-1 px-1 pb-1.5 pr-2" role="tablist" aria-label="랭킹 종류">
         {RANKING_TABS.map((t) => (
-          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`arcade-btn shrink-0 h-10 px-3.5 text-[13px] ${tab === t.key ? 'bg-[#E11D48] text-white' : 'bg-white text-zinc-800'}`}>
+          <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)} className={`arcade-btn shrink-0 h-10 px-3.5 text-[13px] ${tab === t.key ? 'bg-arcade-rose text-white' : 'bg-white text-zinc-800'}`}>
             <span className="font-arcade text-[10px]">{t.en}</span> {t.label}
           </button>
         ))}
@@ -172,8 +172,8 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
 
       {tab === 'return1y' && (
         <section className="arcade-card overflow-hidden" data-testid="return1y-simulator">
-          <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-2">
-            <span className="font-arcade text-[11px] text-[#FDE68A]">1Y RETURN SIMULATOR</span>
+          <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-2">
+            <span className="font-arcade text-[11px] text-arcade-gold">1Y RETURN SIMULATOR</span>
             <span className="text-[11.5px] font-bold text-zinc-300">투자금 기준 수익률 비교</span>
           </div>
           <div className="p-4 md:p-5 space-y-4 bg-white">
@@ -186,7 +186,7 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
                     type="button"
                     aria-pressed={amount === opt.value}
                     onClick={() => setAmount(opt.value)}
-                    className={`arcade-btn h-9 px-3 text-[12.5px] font-stat ${amount === opt.value ? 'bg-[#18181B] text-[#FDE68A]' : 'bg-white text-zinc-800'}`}
+                    className={`arcade-btn h-9 px-3 text-[12.5px] font-stat ${amount === opt.value ? 'bg-arcade-ink text-arcade-gold' : 'bg-white text-zinc-800'}`}
                   >
                     {opt.label}
                   </button>
@@ -224,7 +224,7 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
       )}
 
       <section className="arcade-card overflow-hidden" data-testid="ranking-list">
-        <div className="flex items-center justify-between px-4 md:px-5 py-3 border-b-2 border-[#18181B] bg-[#FBF8F1]">
+        <div className="flex items-center justify-between px-4 md:px-5 py-3 border-b-2 border-arcade-ink bg-arcade-cream">
           <h2 className="text-[16px] font-black text-zinc-900">
             {tabDef.label} <span className="text-zinc-500 text-[13px] font-bold">· {styleDef(style).label}</span>
           </h2>
@@ -239,7 +239,7 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
         )}
         <ol>
           {rows.map((r) => (
-            <li key={r.guru.id} className="border-b border-dashed border-zinc-300 last:border-0 flex items-center hover:bg-[#FBF3E4]">
+            <li key={r.guru.id} className="border-b border-dashed border-zinc-300 last:border-0 flex items-center hover:bg-arcade-paper">
               <a href={buildPath('guru', [r.guru.id])} className="group flex-1 min-w-0 flex items-center gap-3 px-3 md:px-5 py-3 text-left" data-testid="ranking-row">
                 <RankBadge rank={r.rank} />
                 <PortraitFrame guru={r.guru} size={44} />
@@ -257,7 +257,7 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
                   href={r.guru.filingUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="arcade-btn hidden sm:inline-flex shrink-0 mr-4 h-8 px-2.5 bg-[#FDE68A] text-zinc-900 text-[11.5px] whitespace-nowrap"
+                  className="arcade-btn hidden sm:inline-flex shrink-0 mr-4 h-8 px-2.5 bg-arcade-gold text-zinc-900 text-[11.5px] whitespace-nowrap"
                 >
                   SEC 원문 ↗
                 </a>

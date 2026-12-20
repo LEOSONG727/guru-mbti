@@ -7,8 +7,8 @@ import { quarterLabelKr } from '../lib/consensus.js';
 import { classifyGuru, THRESHOLDS } from '../lib/mbtiClassifier.js';
 import { TYPES } from '../data/mbtiData.js';
 import { navigate } from '../lib/router.js';
+import { pctText as pct } from '../lib/numberFormat.js';
 
-const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const formatDate = (iso) => {
   if (!iso) return null;
   const d = new Date(iso);
@@ -62,9 +62,9 @@ export function DataStatusBanner({ data }) {
 
 export function PageHeader({ eyebrow, title, desc, children }) {
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-[#18181B]">
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b-2 border-arcade-ink">
       <div className="space-y-2 min-w-0">
-        {eyebrow && <span className="inline-block font-arcade text-[11px] text-white bg-[#18181B] px-2 py-0.5 rounded">{eyebrow}</span>}
+        {eyebrow && <span className="inline-block font-arcade text-[11px] text-white bg-arcade-ink px-2 py-0.5 rounded">{eyebrow}</span>}
         <h1 className="text-[26px] md:text-[34px] font-black tracking-tight text-zinc-900 leading-tight">{title}</h1>
         {desc && <p className="text-[13.5px] text-zinc-600 font-semibold leading-relaxed">{desc}</p>}
       </div>

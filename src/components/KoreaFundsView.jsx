@@ -19,15 +19,16 @@ import {
   displayTicker,
   dotDate,
 } from '../lib/koreaFunds.js';
+import { pctText } from '../lib/numberFormat.js';
 
-const pct = (v, d = 2) => `${Number(v || 0).toFixed(d)}%`;
+const pct = (v, d = 2) => pctText(v, d);
 
 function Card({ id, stage, title, sub, children }) {
   return (
     <section id={id} className="arcade-card overflow-hidden" aria-labelledby={`${id}-h`}>
       <header className="px-5 py-4 border-b border-zinc-100 space-y-1">
         <div className="flex items-center gap-2 flex-wrap">
-          {stage && <span className="font-arcade text-[10.5px] px-2 py-0.5 rounded border-2 border-[#18181B] bg-[#FDE68A] text-zinc-900">{stage}</span>}
+          {stage && <span className="font-arcade text-[10.5px] px-2 py-0.5 rounded border-2 border-arcade-ink bg-arcade-gold text-zinc-900">{stage}</span>}
           <h2 id={`${id}-h`} className="text-[16px] md:text-[18px] font-black text-zinc-900 break-keep">{title}</h2>
         </div>
         {sub && <p className="text-[12px] text-zinc-500 break-keep">{sub}</p>}
@@ -99,7 +100,7 @@ function HoldingRow({ rank, h, stockByTicker, right }) {
       {right}
     </>
   );
-  const rowCls = 'w-full text-left flex items-center gap-2.5 px-4 md:px-5 py-2.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF3E4]';
+  const rowCls = 'w-full text-left flex items-center gap-2.5 px-4 md:px-5 py-2.5 border-b border-dashed border-zinc-300 last:border-0 hover:bg-arcade-paper';
   if (!t) {
     return <div className={rowCls}>{content}</div>;
   }
@@ -216,8 +217,8 @@ export function KoreaFundsView({ data }) {
   return (
     <article className="w-full max-w-[980px] mx-auto px-4 py-8 md:py-12 space-y-6" data-testid="korea-funds">
       <header className="arcade-card overflow-hidden">
-        <div className="bg-[#18181B] text-white px-5 py-2.5 flex items-center justify-between gap-3">
-          <span className="font-arcade text-[11px] text-[#FDE68A]">KOREA FUNDS</span>
+        <div className="bg-arcade-ink text-white px-5 py-2.5 flex items-center justify-between gap-3">
+          <span className="font-arcade text-[11px] text-arcade-gold">KOREA FUNDS</span>
           <span className="font-arcade text-[10px] text-zinc-300">13F ARCADE</span>
         </div>
         <div className="p-5 md:p-7 space-y-3">
@@ -225,20 +226,20 @@ export function KoreaFundsView({ data }) {
           <p className="text-[14px] md:text-[15px] text-zinc-700 leading-relaxed break-keep">
             국민연금과 한국투자공사가 미국 SEC에 직접 낸 13F 공시를 한국어로 정리했어요. 어떤 미국 주식을 얼마나 들고 있는지, 직전 분기보다 무엇을 새로 담고 덜어냈는지 볼 수 있어요.
           </p>
-          <p className="text-[12.5px] leading-relaxed rounded-lg border-2 border-[#18181B] bg-[#FFF7E0] px-3 py-2 text-zinc-800 break-keep" role="note">
+          <p className="text-[12.5px] leading-relaxed rounded-lg border-2 border-arcade-ink bg-[#FFF7E0] px-3 py-2 text-zinc-800 break-keep" role="note">
             <b>실시간 매매가 아니에요.</b> 13F는 분기 마지막 날 보유 내역을 분기가 끝나고 최대 45일 뒤에 공개하는 자료라, 아래 숫자는 모두 표시된 기준일 시점의 모습이에요. 투자 권유가 아닌 공시 정보입니다.
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-1" data-testid="korea-funds-share-bar">
-            <button type="button" onClick={handleShareNative} className="arcade-btn h-9 px-3 bg-[#FDE68A] text-zinc-900 text-[12.5px]">
+            <button type="button" onClick={handleShareNative} className="arcade-btn h-9 px-3 bg-arcade-gold text-zinc-900 text-[12.5px]">
               <Icon name="share-2" size={14} /> 공유하기
             </button>
-            <button type="button" onClick={handleShareX} className="arcade-btn h-9 px-3 bg-[#18181B] text-white text-[12.5px]">
+            <button type="button" onClick={handleShareX} className="arcade-btn h-9 px-3 bg-arcade-ink text-white text-[12.5px]">
               <XGlyph /> X 공유
             </button>
             <button
               type="button"
               onClick={handleCopyLink}
-              className={`arcade-btn h-9 px-3 text-[12.5px] ${copied ? 'bg-[#059669] text-white' : 'bg-white text-zinc-800'}`}
+              className={`arcade-btn h-9 px-3 text-[12.5px] ${copied ? 'bg-arcade-green text-white' : 'bg-white text-zinc-800'}`}
             >
               <Icon name={copied ? 'check' : 'share-2'} size={14} /> {copied ? '복사됨!' : '링크 복사'}
             </button>

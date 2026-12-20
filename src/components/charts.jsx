@@ -27,7 +27,7 @@ function Tooltip({ leftPct, topPct, children }) {
   const clamped = Math.min(Math.max(leftPct, 14), 86);
   return (
     <div
-      className="absolute pointer-events-none z-10 rounded-md border-2 border-[#18181B] bg-[#18181B] text-white text-[11.5px] font-semibold px-2.5 py-1.5 whitespace-nowrap font-stat"
+      className="absolute pointer-events-none z-10 rounded-md border-2 border-arcade-ink bg-arcade-ink text-white text-[11.5px] font-semibold px-2.5 py-1.5 whitespace-nowrap font-stat"
       style={{ left: `${clamped}%`, top: `${topPct}%`, transform: 'translate(-50%, -110%)' }}
     >
       {children}
@@ -173,10 +173,10 @@ export function ShareChangeBars({ data, height = 210 }) {
       )}
       <div className="flex gap-4 text-[11.5px] font-bold text-zinc-600 mt-1">
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 border border-[#18181B]" style={{ background: TRADE.up }} /> 늘림(매수)
+          <span className="w-2.5 h-2.5 border border-arcade-ink" style={{ background: TRADE.up }} /> 늘림(매수)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 border border-[#18181B]" style={{ background: TRADE.down }} /> 줄임(매도)
+          <span className="w-2.5 h-2.5 border border-arcade-ink" style={{ background: TRADE.down }} /> 줄임(매도)
         </span>
       </div>
       <DataTable
@@ -199,7 +199,7 @@ export function HoldingMixBars({ items, color = INK }) {
       {items.map((it) => (
         <li key={it.name} className="grid grid-cols-[88px_1fr_48px] items-center gap-3 text-[12.5px]" title={`${it.name} ${it.value}%`}>
           <span className="font-bold text-zinc-700 truncate">{it.name}</span>
-          <span className="h-3 rounded-[2px] border border-[#18181B] bg-[#F4EFE3] overflow-hidden">
+          <span className="h-3 rounded-[2px] border border-arcade-ink bg-[#F4EFE3] overflow-hidden">
             <span className="block h-full" style={{ width: `${(it.value / max) * 100}%`, background: color }} />
           </span>
           <span className="text-right font-black font-stat text-zinc-900">{it.value}%</span>

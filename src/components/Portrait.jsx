@@ -81,7 +81,7 @@ export function PortraitFrame({ guru, size = 64, className = '', showInitial = f
       />
       {showInitial && size >= 40 && (
         <span
-          className="absolute right-0 bottom-0 bg-[#18181B] text-white font-black leading-none flex items-center justify-center"
+          className="absolute right-0 bottom-0 bg-arcade-ink text-white font-black leading-none flex items-center justify-center"
           style={{ fontSize: Math.max(10, Math.round(size * 0.2)), width: '34%', height: '34%' }}
           aria-hidden="true"
           data-testid="portrait-initial"

@@ -17,8 +17,8 @@ import {
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { AdSlot } from './AdSlot.jsx';
+import { pctText as pct } from '../lib/numberFormat.js';
 
-const pct = (v, d = 1) => `${Number(v || 0).toFixed(d)}%`;
 const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.companyName;
 const stockPath = (t) => buildPath('stock', [t]);
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
@@ -41,7 +41,7 @@ function DisputeRow({ s, rank, gurusById }) {
   const sellers = s.holders.filter((h) => isSellK(h.kind)).map((h) => gurusById[h.guruId]?.nameKr || h.guruId);
   const total = s.buyCount + s.sellCount || 1;
   return (
-    <a href={stockPath(s.ticker)} className="block w-full text-left px-4 py-3 hover:bg-[#FBF8F1] transition border-b border-dashed border-zinc-300 last:border-0 space-y-2">
+    <a href={stockPath(s.ticker)} className="block w-full text-left px-4 py-3 hover:bg-arcade-cream transition border-b border-dashed border-zinc-300 last:border-0 space-y-2">
       <div className="flex items-start gap-2.5">
         <span className="w-5 pt-2 text-center text-[13px] font-black font-stat text-zinc-900 shrink-0">{rank}</span>
         <TickerBox ticker={tickerText(s.ticker)} size={36} />
@@ -49,7 +49,7 @@ function DisputeRow({ s, rank, gurusById }) {
           <div className="flex items-baseline justify-between gap-2 min-w-0">
             <span className="block flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(s)}</span>
             <span className="shrink-0 whitespace-nowrap text-[11.5px] font-black font-stat">
-              <span className="text-[#E11D48]">매수 {s.buyCount}</span> <span className="text-zinc-500">vs</span> <span className="text-[#0369A1]">매도 {s.sellCount}</span>
+              <span className="text-arcade-rose">매수 {s.buyCount}</span> <span className="text-zinc-500">vs</span> <span className="text-arcade-sky">매도 {s.sellCount}</span>
             </span>
           </div>
           <div className="flex items-center gap-1.5 min-w-0">
@@ -60,8 +60,8 @@ function DisputeRow({ s, rank, gurusById }) {
       </div>
       <div className="pl-7 space-y-1">
         <div className="h-1.5 rounded-full overflow-hidden flex bg-zinc-200">
-          <div className="bg-[#E11D48]" style={{ width: `${(s.buyCount / total) * 100}%` }} />
-          <div className="bg-[#0369A1]" style={{ width: `${(s.sellCount / total) * 100}%` }} />
+          <div className="bg-arcade-rose" style={{ width: `${(s.buyCount / total) * 100}%` }} />
+          <div className="bg-arcade-sky" style={{ width: `${(s.sellCount / total) * 100}%` }} />
         </div>
         <div className="grid grid-cols-2 gap-2 text-[11px] text-zinc-500">
           <span className="block min-w-0 truncate">▲ {buyers.slice(0, 3).join(', ')}{buyers.length > 3 ? ` 외 ${buyers.length - 3}` : ''}</span>
@@ -78,15 +78,15 @@ function ConsensusRow({ s, rank, mode, gurusById }) {
   return (
     <a
       href={stockPath(s.ticker)}
-      className="block w-full text-left px-4 py-3 hover:bg-[#FBF8F1] transition border-b border-dashed border-zinc-300 last:border-0"
+      className="block w-full text-left px-4 py-3 hover:bg-arcade-cream transition border-b border-dashed border-zinc-300 last:border-0"
     >
       <div className="flex items-start gap-2.5">
-        <span className={`w-5 pt-2 text-center text-[13px] font-black font-stat shrink-0 ${rank <= 3 ? (isBuy ? 'text-[#E11D48]' : 'text-[#0369A1]') : 'text-zinc-500'}`}>{rank}</span>
+        <span className={`w-5 pt-2 text-center text-[13px] font-black font-stat shrink-0 ${rank <= 3 ? (isBuy ? 'text-arcade-rose' : 'text-arcade-sky') : 'text-zinc-500'}`}>{rank}</span>
         <TickerBox ticker={tickerText(s.ticker)} size={38} />
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-baseline justify-between gap-2 min-w-0">
             <span className="block flex-1 min-w-0 text-[14px] font-extrabold text-zinc-900 truncate">{stockTitle(s)}</span>
-            <span className={`shrink-0 whitespace-nowrap text-[12.5px] font-black font-stat ${isBuy ? 'text-[#E11D48]' : 'text-[#0369A1]'}`}>
+            <span className={`shrink-0 whitespace-nowrap text-[12.5px] font-black font-stat ${isBuy ? 'text-arcade-rose' : 'text-arcade-sky'}`}>
               {isBuy ? `매수 ${s.buyCount}명` : `매도 ${s.sellCount}명`}
             </span>
           </div>
@@ -107,11 +107,11 @@ function ConsensusRow({ s, rank, mode, gurusById }) {
 
 function RankingCard({ title, subtitle, items, mode, gurusById, emptyText }) {
   const isBuy = mode === 'buy';
-  const tone = mode === 'dispute' ? 'bg-[#FDE68A] text-zinc-900' : isBuy ? 'bg-[#E11D48] text-white' : 'bg-[#0369A1] text-white';
+  const tone = mode === 'dispute' ? 'bg-arcade-gold text-zinc-900' : isBuy ? 'bg-arcade-rose text-white' : 'bg-arcade-sky text-white';
   return (
     <section className="arcade-card overflow-hidden">
       <header className="arcade-subbar !justify-start gap-2.5">
-        <div className={`w-8 h-8 rounded-lg border-2 border-[#18181B] flex items-center justify-center shrink-0 ${tone}`}>
+        <div className={`w-8 h-8 rounded-lg border-2 border-arcade-ink flex items-center justify-center shrink-0 ${tone}`}>
           <Icon name={mode === 'dispute' ? 'scale' : isBuy ? 'trending-up' : 'trending-down'} size={16} />
         </div>
         <div className="min-w-0">
@@ -142,9 +142,9 @@ const NPS_FILTERS = [
 
 function NpsComparisonCard({ rows, gurusCount }) {
   const ALIGN = {
-    same: ['같은 방향', 'text-[#E11D48] bg-[#FFF1F2] border border-[#E11D48]/40'],
-    opposite: ['반대 방향', 'text-[#0369A1] bg-[#F0F9FF] border border-[#0369A1]/40'],
-    neutral: ['-', 'text-zinc-600 bg-[#FBF8F1] border border-zinc-300'],
+    same: ['같은 방향', 'text-arcade-rose bg-arcade-rose-soft border border-arcade-rose/40'],
+    opposite: ['반대 방향', 'text-arcade-sky bg-arcade-sky-soft border border-arcade-sky/40'],
+    neutral: ['-', 'text-zinc-600 bg-arcade-cream border border-zinc-300'],
   };
   return (
     <section className="arcade-card overflow-hidden">
@@ -152,14 +152,14 @@ function NpsComparisonCard({ rows, gurusCount }) {
         <h2 className="text-[15.5px] font-black text-zinc-900 break-keep">🇰🇷 국민연금 vs 월가 구루 {gurusCount}명 — 겹치는 종목</h2>
         <p className="text-[11.5px] font-medium text-zinc-500 break-keep">국민연금의 이번 분기 변동과, 같은 종목을 보유한 구루들의 매수·매도를 나란히 비교합니다.</p>
       </header>
-      <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2.5 bg-[#FBF8F1] border-b border-zinc-300 text-[10.5px] font-extrabold uppercase tracking-wider text-zinc-500">
+      <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-2.5 bg-arcade-cream border-b border-zinc-300 text-[10.5px] font-extrabold uppercase tracking-wider text-zinc-500">
         <span className="col-span-4">종목</span>
         <span className="col-span-3">국민연금 (비중 · 변동)</span>
         <span className="col-span-3">월가 구루 (보유 · 매수/매도)</span>
         <span className="col-span-2 text-right">방향</span>
       </div>
       {rows.map((r) => (
-        <a key={r.ticker} href={stockPath(r.ticker)} className="w-full text-left grid grid-cols-12 gap-x-3 gap-y-1.5 items-center px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-[#FBF8F1]">
+        <a key={r.ticker} href={stockPath(r.ticker)} className="w-full text-left grid grid-cols-12 gap-x-3 gap-y-1.5 items-center px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-arcade-cream">
           <div className="col-span-12 md:col-span-4 flex items-center gap-2.5 min-w-0">
             <TickerBox ticker={tickerText(r.ticker)} size={34} />
             <span className="block min-w-0 text-[13.5px] font-extrabold text-zinc-900 truncate">{r.nameKr || r.companyName}</span>
@@ -169,7 +169,7 @@ function NpsComparisonCard({ rows, gurusCount }) {
             <ActivityBadge kind={r.nps.kind} pct={r.nps.pct} />
           </div>
           <div className="col-span-5 md:col-span-3 text-[12px] font-bold text-zinc-500 font-stat">
-            보유 {r.guruHolderCount} · <span className="text-[#E11D48]">매수 {r.guruBuyCount}</span> / <span className="text-[#0369A1]">매도 {r.guruSellCount}</span>
+            보유 {r.guruHolderCount} · <span className="text-arcade-rose">매수 {r.guruBuyCount}</span> / <span className="text-arcade-sky">매도 {r.guruSellCount}</span>
           </div>
           <div className="col-span-2 text-right">
             <span className={`inline-block whitespace-nowrap text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${ALIGN[r.alignment][1]}`}>{ALIGN[r.alignment][0]}</span>
@@ -225,7 +225,7 @@ export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
       >
         <button
           onClick={() => navigate('mbti', savedMbti ? ['result'] : [])}
-          className="arcade-btn shrink-0 !justify-start gap-3 px-4 py-3 text-left text-white bg-[#E11D48]"
+          className="arcade-btn shrink-0 !justify-start gap-3 px-4 py-3 text-left text-white bg-arcade-rose"
         >
           <AvatarStack size={34} ring="#FFFFFF" className="shrink-0" />
           <span>
@@ -240,7 +240,7 @@ export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
 
       <div className="arcade-card px-4 py-2.5 flex flex-wrap items-center gap-2" data-testid="consensus-quick-bar">
         <span className="font-arcade text-[10px] text-zinc-500 mr-1">EXPLORE HUBS</span>
-        <a href="/themes" className="arcade-btn h-8 px-3 bg-[#FDE68A] text-zinc-900 text-[12px]">
+        <a href="/themes" className="arcade-btn h-8 px-3 bg-arcade-gold text-zinc-900 text-[12px]">
           <Icon name="layers" size={13} /> 테마별 월가 픽
         </a>
         <a href="/radar" className="arcade-btn h-8 px-3 bg-white text-zinc-800 text-[12px]">
@@ -259,7 +259,7 @@ export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
           <p className="text-[13px] font-semibold text-zinc-700">
             <b className="text-zinc-900">거장 확신 매수 컨센서스</b> — 수천 종목을 기계적으로 담는 초대형 퀀트·인덱스형 {data.broadCount}곳(시타델·르네상스 등)은 기본 집계에서 뺐어요.
           </p>
-          <button onClick={() => setIncludeBroad((v) => !v)} aria-pressed={includeBroad} className={`arcade-btn shrink-0 h-9 px-3.5 text-[12.5px] ${includeBroad ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}>
+          <button onClick={() => setIncludeBroad((v) => !v)} aria-pressed={includeBroad} className={`arcade-btn shrink-0 h-9 px-3.5 text-[12.5px] ${includeBroad ? 'bg-arcade-ink text-white' : 'bg-white text-zinc-800'}`}>
             {includeBroad ? '✓ 초대형 퀀트 포함 중' : '초대형 퀀트 포함하기'}
           </button>
         </div>
@@ -289,7 +289,7 @@ export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
               key={k}
               onClick={() => setNpsFilter(k)}
               aria-pressed={npsFilter === k}
-              className={`arcade-btn h-9 px-3.5 text-[12.5px] ${npsFilter === k ? 'bg-[#18181B] text-white' : 'bg-white text-zinc-800'}`}
+              className={`arcade-btn h-9 px-3.5 text-[12.5px] ${npsFilter === k ? 'bg-arcade-ink text-white' : 'bg-white text-zinc-800'}`}
             >
               {k !== 'all' && '🇰🇷 '}
               {label}
@@ -308,7 +308,7 @@ export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
           {/* 모바일·태블릿 탭 */}
           <div className="xl:hidden flex gap-2">
             {TABS.map(([k, label]) => (
-              <button key={k} onClick={() => setTab(k)} className={`arcade-btn flex-1 h-10 text-[12.5px] ${tab === k ? 'bg-[#FDE68A] text-zinc-900' : 'bg-white text-zinc-700'}`}>
+              <button key={k} onClick={() => setTab(k)} className={`arcade-btn flex-1 h-10 text-[12.5px] ${tab === k ? 'bg-arcade-gold text-zinc-900' : 'bg-white text-zinc-700'}`}>
                 {label}
               </button>
             ))}
@@ -334,7 +334,7 @@ export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
             </div>
             <div className="p-4 md:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {held.map((s) => (
-                <a key={s.ticker} href={stockPath(s.ticker)} className="arcade-btn !justify-start !items-start flex-col p-3.5 bg-[#FBF8F1] text-left !font-normal">
+                <a key={s.ticker} href={stockPath(s.ticker)} className="arcade-btn !justify-start !items-start flex-col p-3.5 bg-arcade-cream text-left !font-normal">
                   <div className="flex items-center justify-between w-full">
                     <span className="font-stat font-black text-[13px] text-zinc-900">{tickerText(s.ticker)}</span>
                     <span className="font-stat text-[11px] font-black text-zinc-900">{s.holderCount}명</span>

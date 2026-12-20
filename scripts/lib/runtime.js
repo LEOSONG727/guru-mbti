@@ -198,7 +198,8 @@ export function createSupabaseDb(supabase) {
       // v16 이후: 종목 맞춤 알림(tickers). 컬럼이 없는 DB(마이그레이션 전)면 예전 컬럼만 읽는다
       try {
         return await selectAll(() => supabase.from('alert_subscribers').select('id, email, unsubscribe_token, created_at, tickers').order('id'));
-      } catch {
+      } catch (err) {
+        console.warn(`[ALERT] 관심 종목(tickers) 컬럼을 읽지 못해 예전 방식으로 진행: ${err?.message || err}`);
         return selectAll(() => supabase.from('alert_subscribers').select('id, email, unsubscribe_token, created_at').order('id'));
       }
     },
