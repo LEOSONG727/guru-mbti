@@ -2,12 +2,17 @@
 // v12: 주소 끝이 #subscribe 이면 이 칸으로 바로 스크롤하고 이메일 칸에 커서를 둔다 (X 글 링크용).
 //      신청할 때 첫 방문의 유입 경로(utm 등)를 함께 저장한다.
 // v16: 종목(/stock/:ticker) · 관심 리스트(watchlist) 맞춤 알림 지원 (tickers 배열 + 전용 안내 문구)
+// v19: 구루 맞춤 제목 · 무료/주 1회/수신 거부 안내 칩 · 미동의 시 동의 칸 강조 · 신청하면 상단 안내 줄·하단 바 숨김
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Icon } from './ui.jsx';
 import { subscribeAlert, validateEmail, sanitizeAlertTickers, SUBSCRIBE_ANCHOR, isSubscribeHash } from '../lib/alerts.js';
 import { supabase } from '../utils/supabase.js';
 import { navigate } from '../lib/router.js';
 import { readAttributionInBrowser } from '../lib/attribution.js';
+import { markSubscribed } from '../lib/alertCta.js';
+import { eulReul } from '../lib/krFormat.js';
+
+const VALUE_CHIPS = ['무료', '주 1회 · 월요일 아침', '언제든 수신 거부'];
 
 const TONE = {
   success: 'bg-arcade-green-soft text-arcade-green',
@@ -92,11 +97,17 @@ export function AlertSignup({
     setBusy(false);
     setResult(r);
     if (r.status === 'success') setEmail('');
+    if (r.status === 'success' || r.status === 'duplicate') markSubscribed();
   }
 
   const primaryTicker = cleanTickers[0] || '';
-  let heading = '새 13F 공시, 매주 월요일 아침 요약 받기';
-  let desc = `${guruName ? `${guruName}을(를) 포함한 ` : ''}46개 기관 중 새 공시가 올라온 주에는 매주 월요일 아침 누가 무엇을 사고팔았는지 핵심만 메일로 보내 드려요. 언제든 수신 거부할 수 있어요.`;
+  let heading = '구루들이 사고판 종목, 매주 월요일 아침 메일로 받기';
+  let desc = '46개 기관 중 새 13F 공시가 올라온 주에는 매주 월요일 아침, 누가 무엇을 사고팔았는지 핵심만 정리해 보내 드려요.';
+
+  if (sourcePage === 'guru' && guruName) {
+    heading = `${guruName}의 다음 매매, 메일로 받기`;
+    desc = `새 13F 공시가 올라온 주에는 매주 월요일 아침, ${eulReul(guruName)} 포함한 46개 기관이 무엇을 사고팔았는지 핵심만 정리해 보내 드려요.`;
+  }
 
   if (sourcePage === 'stock') {
     if (stockName && primaryTicker) {
@@ -106,10 +117,10 @@ export function AlertSignup({
     } else {
       heading = '관심 종목 거장 매매 변동 시 메일 받기';
     }
-    desc = `매주 월요일 아침 새 13F 공시에서 ${stockName || primaryTicker || '이 종목'}의 신규 매수·비중 변동 소식을 핵심 요약과 함께 보내 드려요. 언제든 수신 거부할 수 있어요.`;
+    desc = `매주 월요일 아침 새 13F 공시에서 ${stockName || primaryTicker || '이 종목'}의 신규 매수·비중 변동 소식을 핵심 요약과 함께 보내 드려요.`;
   } else if (sourcePage === 'watchlist') {
     heading = cleanTickers.length > 0 ? `내 관심 종목(${cleanTickers.length}개) 13F 변동 알림 받기` : '내 관심 리스트 13F 변동 알림 받기';
-    desc = `매주 월요일 아침 새 13F 공시가 올라오면 ${guruName ? `${guruName} 및 ` : ''}내가 담은 관심 종목의 매수·매도 변동을 우선 요약해 보내 드려요. 언제든 수신 거부할 수 있어요.`;
+    desc = `매주 월요일 아침 새 13F 공시가 올라오면 ${guruName ? `${guruName} 및 ` : ''}내가 담은 관심 종목의 매수·매도 변동을 우선 요약해 보내 드려요.`;
   }
 
   const done = result?.status === 'success';
@@ -144,6 +155,14 @@ export function AlertSignup({
         <p className="text-[13px] text-zinc-600 leading-relaxed break-keep">
           {desc}
         </p>
+        <ul className="flex flex-wrap gap-x-3 gap-y-1" data-testid="alert-value-chips">
+          {VALUE_CHIPS.map((v) => (
+            <li key={v} className="inline-flex items-center gap-1 text-[12px] font-extrabold text-zinc-800">
+              <Icon name="check" size={13} className="text-arcade-green" strokeWidth={3} />
+              {v}
+            </li>
+          ))}
+        </ul>
         <form onSubmit={onSubmit} noValidate className="space-y-2.5">
           <div className="flex flex-col sm:flex-row gap-2">
             <label htmlFor={`${uid}-email`} className="sr-only">이메일 주소</label>
@@ -166,10 +185,14 @@ export function AlertSignup({
             />
             <button type="submit" disabled={busy} className="arcade-btn h-11 px-4 bg-arcade-rose text-white text-[13.5px] shrink-0 disabled:opacity-70">
               <span className="font-arcade text-[11px]">{busy ? 'WAIT' : 'GO'}</span>
-              {busy ? '신청 중…' : '알림 신청'}
+              {busy ? '신청 중…' : '무료 알림 신청'}
             </button>
           </div>
-          <label className="flex items-start gap-2 text-[12px] text-zinc-700 leading-snug cursor-pointer">
+          <label
+            className={`flex items-start gap-2 text-[12px] text-zinc-700 leading-snug cursor-pointer rounded-md ${
+              result?.status === 'consent' ? 'ring-2 ring-arcade-rose ring-offset-2 ring-offset-white' : ''
+            }`}
+          >
             <input
               type="checkbox"
               checked={consent}

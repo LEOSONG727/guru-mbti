@@ -17,6 +17,7 @@ import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { AlertSignup } from './AlertSignup.jsx';
+import { AlertStickyBar } from './AlertCta.jsx';
 import { SignalCard } from './SignalCard.jsx';
 
 const nameOf = (h) => getStockMeta(h.ticker)?.nameKr || h.companyName || h.ticker;
@@ -678,11 +679,12 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
           </div>
         </aside>
       </div>
-      <GuruDexGrid data={data} />
-      {/* v8: 다음 분기 13F 알림 신청 (수요 검증) */}
-      <div className="max-w-[760px] mx-auto">
+      {/* v8: 13F 알림 신청 — v19: 긴 구루 도감 뒤(맨 아래)에서 도감 앞으로 올림 */}
+      <div className="max-w-[760px] mx-auto w-full">
         <AlertSignup sourcePage="home" />
       </div>
+      <GuruDexGrid data={data} />
+      <AlertStickyBar sourcePage="home" />
     </div>
   );
 }
