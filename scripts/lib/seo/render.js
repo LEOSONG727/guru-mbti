@@ -16,6 +16,7 @@ import { matchPath } from '../../../src/lib/matchShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
 import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, SEARCH_NAMES, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
 import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames } from '../../../src/lib/season.js';
+import { SEOHAK_PATH, SEOHAK_FAQ, SEOHAK_ORIGIN, buildSeohak, seohakMeta, dotDateKr, rankText, stockLabel } from '../../../src/lib/seohak.js';
 import { POPULAR_MATCHUPS, compareGurus } from '../../../src/lib/guruVs.js';
 import { THEMES, buildThemeReport } from '../../../src/lib/themes.js';
 import { getStockMeta } from '../../../src/data/koreanStockMeta.js';
@@ -584,6 +585,41 @@ export function koreaFundsBody(data, { stockPages = new Map() } = {}) {
   );
 }
 
+/** v19 서학개미 vs 월가 구루 (/seohak) — 검색 로봇용 본문 */
+export function seohakBody(data, { stockPages = new Map() } = {}) {
+  const s = buildSeohak(data);
+  const link = (ticker, label) => (stockPages.has(ticker) ? `<a href="${esc(stockPath(ticker))}">${esc(label)}</a>` : esc(label));
+  const listBlock = (l) => {
+    const rows = l.rows
+      .map(({ item, side, verdict }) => {
+        const who = side.holders.slice(0, 3).map((h) => h.guru.nameKr || h.guru.id).join(', ');
+        const guruCell = verdict ? `${esc(verdict.label)} · ${esc(verdict.text)}${who ? ` (${esc(who)})` : ''}` : '구루 보유 데이터는 다음 동기화 뒤에 표시됩니다.';
+        return `<tr><td ${TD}>${esc(rankText(item.rank))}</td><td ${TD}>${link(side.ticker, `${item.name} (${item.tickers.join('·')})`)}</td><td ${TD}>${guruCell}</td></tr>`;
+      })
+      .join('');
+    return [
+      `<h2 style="font-size:18px">${esc(l.title)}</h2>`,
+      `<p>${esc(l.measure)} · ${esc(l.asOfLabel)}</p>`,
+      `<table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>종목</th><th ${TD}>월가 구루 보유${s.quarterLabel ? ` (${esc(s.quarterLabel)} 13F)` : ''}</th></tr></thead><tbody>${rows}</tbody></table>`,
+      `<p style="font-size:12px">출처: ${esc(l.source.outlet)} ${esc(dotDateKr(l.source.publishedAt))} 보도 「${esc(l.source.title)}」(<a href="${esc(l.source.url)}" rel="nofollow noopener">원문</a>), ${esc(SEOHAK_ORIGIN)} 집계 인용. ${esc(l.note)} 금액은 싣지 않았습니다.</p>`,
+    ].join('');
+  };
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { label: '서학개미 vs 월가 구루' }]),
+      `<h1 style="font-size:26px">서학개미 vs 월가 구루 · 한국인이 많이 산 미국주식, 구루도 들고 있을까</h1>`,
+      `<p>한국 개인투자자(서학개미)가 많이 가진·많이 산 미국주식을 월가 구루들의 최신 SEC 13F 보유와 나란히 비교했습니다.</p>`,
+      `<p><strong>기준일이 서로 다릅니다.</strong> 서학개미 순위는 언론 보도 날짜 기준이고, 구루 보유는 ${esc(s.quarterLabel || '최근 분기')} 말 기준 13F(분기 종료 후 최대 45일 뒤 공개)입니다. 투자 권유가 아닌 정보입니다.</p>`,
+      s.lists.map(listBlock).join(''),
+      s.guruOnly.length
+        ? `<h2 style="font-size:18px">구루는 많이 담았는데 서학개미 순위엔 없는 종목</h2><ol>${s.guruOnly.map((st) => `<li>${link(st.ticker, `${stockLabel(st)} (${st.ticker})`)} · 구루 ${st.holderCount}곳 보유</li>`).join('')}</ol>`
+        : '',
+      `<p>함께 보기: <a href="/korea-funds">국민연금·한국투자공사 미국주식</a> · <a href="/consensus">구루 컨센서스</a> · <a href="/match">내 종목으로 닮은 구루 찾기</a></p>`,
+      `<h2 style="font-size:18px">자주 묻는 질문</h2>${SEOHAK_FAQ.map(([q, a]) => `<h3 style="font-size:15px">${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`,
+    ].join(''),
+  );
+}
+
 /** v14 공시 시즌 페이지 (/season) — 빌드 시점 순위·제출 현황을 정적으로. 화면은 앱이 최신 스냅샷으로 다시 그린다 */
 export function seasonBody(season, { gurusById = {} } = {}) {
   const head = crumbs([{ href: '/', label: '홈' }, { label: '13F 공시 시즌' }]);
@@ -740,6 +776,15 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     add('korea-funds.html', meta, koreaFundsBody(data, { stockPages: stockMap }), [
       breadcrumb([{ name: '홈', path: '/' }, { name: '국민연금·한국투자공사 미국주식', path: KOREA_FUNDS_PATH }]),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: KOREA_FUNDS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ]);
+  }
+
+  // v19: 서학개미 vs 월가 구루
+  {
+    const meta = seohakMeta(data.status === 'ready' ? data : null);
+    add('seohak.html', meta, seohakBody(data, { stockPages: stockMap }), [
+      breadcrumb([{ name: '홈', path: '/' }, { name: '서학개미 vs 월가 구루', path: SEOHAK_PATH }]),
+      { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SEOHAK_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ]);
   }
 

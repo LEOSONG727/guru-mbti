@@ -7,6 +7,7 @@ import { isUnmappedCusip, josa } from './krFormat.js';
 import { buildPath } from './router.js';
 import { normalizeTypeCode, typeShareMeta } from './mbtiShare.js';
 import { KOREA_FUNDS_ROUTE, koreaFundsMeta } from './koreaFunds.js';
+import { SEOHAK_ROUTE, seohakMeta } from './seohak.js';
 import { buildSeason, seasonMeta } from './season.js';
 import { MATCH_PAGE_META, matchGuruMeta } from './matchShare.js';
 import { POPULAR_MATCHUPS, parseVsPair, buildVsSlug } from './guruVs.js';
@@ -402,6 +403,9 @@ export function routeMeta(route, data) {
 
   // v14: 국민연금·한국투자공사 미국주식 (/korea-funds)
   if (name === KOREA_FUNDS_ROUTE) return params.length ? { ...koreaFundsMeta(null), path: null, index: false } : koreaFundsMeta(ready ? data : null);
+
+  // v19: 서학개미 vs 월가 구루 (/seohak)
+  if (name === SEOHAK_ROUTE) return params.length ? { ...seohakMeta(null), path: null, index: false } : seohakMeta(ready ? data : null);
 
   if (name === 'season') return seasonMeta(ready ? buildSeason(data) : null);
   if (name === 'match' && params[0]) {

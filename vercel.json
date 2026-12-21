@@ -7,6 +7,7 @@
     { "source": "/stock/:ticker", "destination": "/stock/:ticker.html" },
     { "source": "/:page(gurus|consensus|ranking|feed|guide|about|privacy|styles|mbti|match|radar|vs|themes|quiz|season)", "destination": "/:page.html" },
     { "source": "/korea-funds", "destination": "/korea-funds.html" },
+    { "source": "/seohak", "destination": "/seohak.html" },
     { "source": "/mbti/:code([MF][TC][GV][SA])", "destination": "/mbti/:code.html" },
     { "source": "/match/:id([a-z0-9][a-z0-9-]*)", "destination": "/match/:id.html" },
     { "source": "/vs/:pair", "destination": "/vs/:pair.html" },

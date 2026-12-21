@@ -445,6 +445,7 @@ const HUB_SHORTCUTS = [
   { href: '/quiz', label: '30초 퀴즈', icon: 'zap' },
   { href: '/season', label: '공시 시즌', icon: 'calendar' },
   { href: '/korea-funds', label: '국민연금·KIC', icon: 'flag' },
+  { href: '/seohak', label: '서학개미 vs 구루', icon: 'users' },
 ];
 
 function TodayArcadeRadar({ data, prices }) {
