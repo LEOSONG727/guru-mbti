@@ -43,16 +43,25 @@ export function mapGuruRow(g) {
 
 const CODE_TO_KIND = { NEW: KIND.NEW, ADD: KIND.ADD, REDUCE: KIND.REDUCE, SOLD: KIND.SELL, HOLD: KIND.HOLD };
 
+/**
+ * v18.6: 종목 수가 많은 기관의 아주 작은 포지션은 비중이 소수 둘째 자리에서 0.00 으로 반올림돼 저장된다
+ * (DB weight NUMERIC(5,2)). 사이트 곳곳이 weight > 0 을 '보유 중'으로 보므로, 실제로 보유한 행
+ * (청산이 아니고 주식 수나 평가액이 있음)은 이 아주 작은 양수로 둔다. 화면에는 0% 로 보인다.
+ */
+export const TINY_HELD_WEIGHT = 0.001;
+
 export function mapHoldingRow(p) {
   const code = String(p.change_code || '').toUpperCase();
   const { kind, pct } = CODE_TO_KIND[code]
     ? { kind: CODE_TO_KIND[code], pct: code === 'HOLD' || code === 'NEW' ? null : numOrNull(p.change_percent) }
     : normalizeChange(p.change_type, p.change_percent);
+  const rawWeight = num(p.weight);
+  const isHeld = kind !== KIND.SELL && ((numOrNull(p.shares_held) || 0) > 0 || (numOrNull(p.value_usd) || 0) > 0);
   return {
     guruId: p.guru_id,
     ticker: normalizeTicker(p.ticker),
     companyName: p.company_name || p.ticker,
-    weight: num(p.weight),
+    weight: rawWeight > 0 || !isHeld ? rawWeight : TINY_HELD_WEIGHT,
     sharesHeld: numOrNull(p.shares_held),
     valueUsd: numOrNull(p.value_usd),
     reportedPrice: numOrNull(p.reported_price),
