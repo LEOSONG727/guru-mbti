@@ -1,14 +1,148 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-19T02:02:34.327Z",
+  "updatedAt": "2026-12-21T10:39:49.550Z",
   "stats": {
-    "secFetched": 18,
-    "newsFetched": 27,
-    "processed": 33,
-    "total": 51,
-    "aiSummarized": 51
+    "secFetched": 16,
+    "newsFetched": 28,
+    "processed": 11,
+    "newsSources": {
+      "google": 24,
+      "bing": 4
+    },
+    "total": 59,
+    "aiSummarized": 41
   },
   "signals": [
+    {
+      "id": "news:michael-burry:32297cc31609",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "마이클 버리 AI 버블 전망",
+      "summaryKr": "마이클 버리는 2027년에 AI 버블이 이미 터졌음이 드러날 것이라고 언급했습니다.",
+      "tickers": [],
+      "sourceName": "TradingView",
+      "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPVXFEc1A0U0JSMGs3LXNlT3RwLXUxUWJlemE5Q0ZMY1ZtVnZyeUx1YmVuN1RmUXJHSkgxbS1zbzhDNTNJcGpiODIwdFJxeWhpbE9jSG5UU21jLW5TTWpwT3RkcjdtTWVvcmlXeFJEd0VpdGUzZzdBQVgyQjRhMlpmeDZNZm94emNrakdZWmlFRjhrbk5UUHZ5UWRtSmxqZThPbGlnSV9HLWtkMW9iYjR6d2VOYXdzV2ZnM1pJWjI3YVdSVmNZbWdvTDFoV0ROR1UxbklwMm9FSjU2MFpsVEZvWmF4eDNVMEF0REw1RUV3YXJHRy00NlAzMEczQWJodXlJT0xnQlRn?oc=5",
+      "publishedAt": "2026-12-21T08:29:09.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:744d9302363f",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "캐시 우드 암호화폐 투자 언급",
+      "summaryKr": "캐시 우드는 일부 크립토 관련 주식 베팅을 줄였어야 했다고 언급했습니다.",
+      "tickers": [],
+      "sourceName": "Benzinga",
+      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOY1BSTENXQnVodWpDRkV2OWoxZ3BrU2dVNHdxa1dHZTFfY2dKb195Z2ZON05aRWx6UjFJcjdHNWZHc3hSUjJiQ1N5MzI1ZTBITmwzSllhb05KYlAybVRubTZhdmwxN000RGN6d1dUWGVkWktiaE5FYVB6SG9MYXBTNUdQdnBLemhYVTJCU3NBdnkxQjFZWi1neHFrV3MyajNPaGZTVjgydi1mTUV1NWYwUjZBNG1kREF2Mzg3RVNJbW41eW1VQ0JXNDVoa0dkbF9HTnNmUlVLNnc3UFR4Y0NtM3lSRkhTSUVjYzdNQ3VUTURRSkl5VVE?oc=5",
+      "publishedAt": "2026-12-21T03:35:17.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:philippe-laffont:834ec449719f",
+      "guruId": "philippe-laffont",
+      "guruNameKr": "필리프 라퐁",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "코투 매니지먼트 포트폴리오 추적",
+      "summaryKr": "필리프 라퐁이 이끄는 코투 매니지먼트의 포트폴리오 변동 내역을 다룬 분석 기사입니다.",
+      "tickers": [],
+      "sourceName": "Seeking Alpha",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOdF9nU2dET0NjNDY0MlhtQklMenZmVWlnRE5TX2tBeEZ0cHVOeXZfQXMtSm1pQldXY25TdjVoQUt5SWVIR0VoRGhOQUVIVDlrWTdlQ25LMlNUV2ZTTG5lWXk0SFc2SkI4UTB0X2xQODZ3SXFtTXlfQld1VzE1Tkc1Q0lBWU1jQmNnN1dFMGxLd08xbXN2RzhqMnlEd0t0bE11bkE?oc=5",
+      "publishedAt": "2026-12-21T03:22:32.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:ray-dalio:3f16717eab7f",
+      "guruId": "ray-dalio",
+      "guruNameKr": "레이 달리오",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "레이 달리오의 금 투자 평가",
+      "summaryKr": "레이 달리오는 과거 금이 위험을 줄이고 수익을 높여주는 자산이라고 평가했습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxNbEhiR2JsZmJSX2tSbUJ6WmI5cnBqS3liRE14MWRpeDJSVFpNaHJMRW41M2FVVVk2Q18tUGdQc1ZpZDAwLU1oVWdOUlBiSG1sQmFNWi1VUTZvSXZuNXJfVGdVT1MtTUhlSURQT1AyM01mM01mZDlOa3ZEOV9OcHJhOUlmS21FSFhycEZYcURlbGl5X3B4SkhBTVFYR2xGMVAxNF83UUtCd2hRQlQ2a1Z3a3ZQYXZYYWFTV0VqY3lWRDZ5S082dEY4OUp1UVo1SjZDTFRYbXFjU012TEhlbG5POTI1V1FoN0lGRmpzTzM3dDB5SWM3YmM3SzRSU2ZjWEU5TXJlRDh1WWluSXBXdFlQWmhJMW5JQ3R3bmNXNURPTnNfRnJVWmxuR2F1S0t6SXZu?oc=5",
+      "publishedAt": "2026-12-20T23:44:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:chase-coleman:d270c428e6bb",
+      "guruId": "chase-coleman",
+      "guruNameKr": "체이스 콜먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "타이거 글로벌, AI 관련주 매수",
+      "summaryKr": "체이스 콜먼의 타이거 글로벌이 AI 투자 전략의 일환으로 주요 반도체 주식을 대거 매수했습니다.",
+      "tickers": [
+        "NVDA",
+        "AVGO",
+        "TSM"
+      ],
+      "sourceName": "finance.biggo.com",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9zRTUxTEtRcW9fOFJ4bkdzVmF4cmZLM2tiN0dDdy1Sdmg2YWQ2RlZnbWxPTWZ6TlVHUTNpbVk5NDVkOEpYSE5tQk1aTWtEWVc5Z0FtUVFDM3pMOHdHNFRIMA?oc=5",
+      "publishedAt": "2026-12-20T15:13:51.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:5a2c7ef6152a",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "워런 버핏의 하락장 투자 관점",
+      "summaryKr": "워런 버핏은 투자자들이 하락하는 가격을 선호해야 한다고 언급했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://news.google.com/rss/articles/CBMioAJBVV95cUxQdGlpbEVVU0tNN1FGb0FhVE5VOEZ4ZmhybnNVV0dmNHpGRFotd0ptdzFBMGlrU19GenBGQkxmV09JWGk0ajd0bnh2M0RqLUJsbFUxV0JzRW52ZElONzdjamFqZnowajUxTTlqU01xNi1xZmozc2Y5RFJHWWNlQ2pqamQ5emVQa2VPZU81ZnBkbHFTZFhlNTFvRlo4THM1SF90M1RYMjI5Yk5RUkRtN001VzdsWGQ5RVRCMkk1b1VIWm5MOEFWSnZMNzhCZTZUeXdURy1JVkFHYkxsZmJPT0FFSkI4TEtOMGYwM0tJdTM5T3NxaWMzblU5eHdxemphemRfdkJpOGRrQVZHcHhTVHp5eWJFcm9aWGVCNmZXUFItVDg?oc=5",
+      "publishedAt": "2026-12-20T13:02:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:stanley-druckenmiller:436c8342e00c",
+      "guruId": "stanley-druckenmiller",
+      "guruNameKr": "스탠리 드러켄밀러",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "드러켄밀러, AI 관련주 신규 포지션 구축",
+      "summaryKr": "스탠리 드러켄밀러가 엔비디아 대신 고성장 AI 지출 기업의 주식을 신규 매수했습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxOUzdiTHdVTmtWVkFiby1OOHpTR2hqMktSTFJVaDlyS2U1LWZuTDBweWh0ZlpLNk9BZ01uaDdZcEozQ3JucE5VLVRRdXQtM2pEd0JqelhfM19kOHFDV0hUT1ZYUUd4ZmVQTFZtclRoUHZldkFxV0xuZmk0MWxSLXVSbldJVmNrZmFzR3RXeWtDM0lpZTZmckpEaFQwa1pVMDBTcU9IWHM4QUhLdnVhWlp3WU9jVmFGUXBJaVAxbXd5T1F5ZWZaZ0dsTlN5Q3NuSG4xYTlBdFlrNkJMR1BTWWxGT09SbWlQNmhHdWdKRFlEU0g?oc=5",
+      "publishedAt": "2026-12-20T10:45:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:87f944027f41",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "아크인베스트 테슬라 주가 전망",
+      "summaryKr": "아크인베스트는 테슬라 주가가 향후 크게 상승할 것이라는 전망을 제시했습니다.",
+      "tickers": [
+        "TSLA"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxONXdFdmtuVUdhM0VBRkdPQzd5SmhaTHJBX0cyTl9Dbi1FV1FsNGZWTWdoLW14X3hLTjJSN1J5em8zOFFfRVhXdUFDTU1qbUN3XzRQSmJXQVRZX2lHSlFxdHdrbEhTM0dxTjkwYWM4RDYtVTE3Sm1vNEtVYjNESlAzQm5IN3UwN01ENnBKMVczRzJyT1IycS1kZ0c2Z1JOX2VHR2VoVDNwY0ZYSGRTRUt2Uk9GZldKUFZxQWxZX2FwSVZiZw?oc=5",
+      "publishedAt": "2026-12-19T20:30:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:cathie-wood:c264b3ee89d7",
       "guruId": "cathie-wood",
@@ -17,7 +151,9 @@
       "stance": "bearish",
       "titleKr": "캐시 우드의 ARK, 3분기 조비 지분 축소",
       "summaryKr": "캐시 우드의 ARK 인베스트먼트가 3분기 조비 아비에이션 지분을 일부 매도한 것으로 확인되었습니다.",
-      "tickers": [],
+      "tickers": [
+        "JOBY"
+      ],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxQQXBOZHhWQVRaRHJpSDNDa2ltWHVlczQ5Tkk3cXRtZC0xLXBwbDFVSjRneEFjeG92TmtCOVJFbzZIRzZuNHZfUXh3NjR5Q2ItZERyZmxiOHNGQVZmOFZTcjZOVWluT2NOUnBFeDFnUWFPeE4yUDNaVFhUbkh2aGR2QVRjcHRLd3F5UFoyamZaMmlqRjQ5QWY1c19odUVzbXJxQmo2ZGVmeWh0T0dxTzJZX0ZRZHpPNnd6d0pEN28ydFdJZDctU05xSVN0Y0lTNlE3SDNZbUN6Uk50OGlUV3RTMHJUWWVJcjV2SVNVOGZELUNhZkVzUTRCMEVFVnlMOUpWcmJkR2t3T0s1Z2Jq?oc=5",
       "publishedAt": "2026-12-18T19:54:00.000Z",
@@ -31,7 +167,9 @@
       "stance": "bullish",
       "titleKr": "아팔루사, 3분기 코어위브 지분 신규 매입",
       "summaryKr": "데이비드 테퍼의 아팔루사가 3분기 포트폴리오에 코어위브 주식을 새롭게 편입한 것으로 나타났습니다.",
-      "tickers": [],
+      "tickers": [
+        "CRWV"
+      ],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNc2RMRXU2VGpNZU1vb1dGMWdYd2plTVQxcXJlRnpiQVRWNjc4aTZpelQtRzd5emtnWnNVYWVLYWRhdXE1WVp1V0lPZkRuZlh3SzJMOEZkUXJ5R1JHUVo5TlBITDRlV2FHV3FYeldSMEZPQktkT3p3eUNuc0tOcFdkdlM2eGpfTUJKZG41MGJueDRtTFhNTjlDMHlMWmVIMzJGZDJvT0preWtqN1poLURmd1J1NElCbTJ3UUV6TWYybElwdk9rN2pWbWNoRksyUFRVUWstRGZCTmFYVmk1dWZGVEpteTI0am94UF9B?oc=5",
       "publishedAt": "2026-12-18T18:56:00.000Z",
@@ -46,7 +184,7 @@
       "titleKr": "스탠리 드러켄밀러, 3분기 웨스턴 디지털 신규 매수",
       "summaryKr": "스탠리 드러켄밀러의 패밀리 오피스가 3분기 웨스턴 디지털 지분을 신규 취득한 것으로 나타났습니다.",
       "tickers": [
-        "MU"
+        "WDC"
       ],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxPZTFpdHN4RDItQUhpWkhkQU9nYnhOaDNKWC04N1h2Wk9BdW5tWnBXcjlIVmZuWFVjbmxvNG5BaERsU0pUdUk1MGFyUm11bEFESkMyRjVXOUUyVzRiTE52UDMxLUFXRW14djRNZGxSUS1PR3M4OGJmWUl0aWRSdjU2V2s0OWtQWk1YMG5feTVMSFB4c285VkJUR2w2bWM2UE9qcW5UNEVtM19pM3RkUml6MmpwQVZWTWpuNFV1aE5Tc0VuRk9oa2s5ZFBoQ19hUHVBb1J6a1JEN1o1Q1BzSVl5cWo3M2FGS2t0ZDNSRHNDMG9rVjlMcU9VMlZnMA?oc=5",
@@ -112,26 +250,11 @@
       "summaryKr": "마이클 버리는 증가하는 감가상각 비용이 월스트리트에 새로운 위험 요소가 될 수 있다고 강조했습니다.",
       "tickers": [
         "NVDA",
-        "ORCL",
-        "ATI"
+        "ORCL"
       ],
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-sees-risk-nvidia-210700340.html",
       "publishedAt": "2026-12-18T13:07:00.000Z",
-      "aiSummarized": true
-    },
-    {
-      "id": "sec:0000949509:0001193125-26-503574",
-      "guruId": "howard-marks",
-      "guruNameKr": "하워드 막스",
-      "type": "sec_form4",
-      "stance": "neutral",
-      "titleKr": "하워드 막스 Form 4 내부자 거래 공시",
-      "summaryKr": "오크트리캐피털의 하워드 막스와 관련된 SEC Form 4 내부자 거래 서류가 공시되었습니다.",
-      "tickers": [],
-      "sourceName": "SEC EDGAR (4)",
-      "url": "https://www.sec.gov/Archives/edgar/data/949509/000119312526503574/ownership.xml",
-      "publishedAt": "2026-12-18T12:00:00.000Z",
       "aiSummarized": true
     },
     {
@@ -140,13 +263,37 @@
       "guruNameKr": "워런 버핏",
       "type": "sec_form4",
       "stance": "neutral",
-      "titleKr": "워런 버핏 Form 4 내부자 거래 공시",
-      "summaryKr": "버크셔 해서웨이의 워런 버핏과 관련된 SEC Form 4 내부자 거래 공시가 제출되었습니다.",
-      "tickers": [],
+      "titleKr": "워런 버핏 · 델타항공 Form 4 내부자 거래 공시",
+      "summaryKr": "워런 버핏(Berkshire Hathaway)이 2026-12-18 델타항공 주식 거래를 SEC에 신고(Form 4)했습니다.",
+      "tickers": [
+        "DAL"
+      ],
+      "issuerName": "델타항공",
+      "issuerTicker": "DAL",
       "sourceName": "SEC EDGAR (4)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526503585/ownership.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526503585/xslF345X06/ownership.xml",
       "publishedAt": "2026-12-18T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
+    },
+    {
+      "id": "sec:0000949509:0001193125-26-503574",
+      "guruId": "howard-marks",
+      "guruNameKr": "하워드 막스",
+      "type": "sec_form4",
+      "stance": "neutral",
+      "titleKr": "하워드 막스 · Qvc Group, Inc. Form 4 내부자 거래 공시",
+      "summaryKr": "하워드 막스(Oaktree Capital Management)가 2026-12-18 Qvc Group, Inc. 주식 거래를 SEC에 신고(Form 4)했습니다.",
+      "tickers": [
+        "QVCG"
+      ],
+      "issuerName": "Qvc Group, Inc.",
+      "issuerTicker": "QVCG",
+      "sourceName": "SEC EDGAR (4)",
+      "url": "https://www.sec.gov/Archives/edgar/data/949509/000119312526503574/xslF345X06/ownership.xml",
+      "publishedAt": "2026-12-18T12:00:00.000Z",
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "news:carl-icahn:fd2d9771beb5",
@@ -186,9 +333,7 @@
       "stance": "bearish",
       "titleKr": "마이클 버리, 사이버보안 대기업 공매도 진입",
       "summaryKr": "마이클 버리의 사이언 자산운용이 주요 소프트웨어 종목에 대해 공매도 포지션을 구축한 것으로 드러났습니다.",
-      "tickers": [
-        "PANW"
-      ],
+      "tickers": [],
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/18/michael-burry-is-shorting-2-cybersecurity-giants-and-1-of-them-just-jumped-45-in-a-month/",
       "publishedAt": "2026-12-18T06:49:00.000Z",
@@ -222,7 +367,7 @@
         "NVDA",
         "AMZN",
         "PLTR",
-        "MSFT"
+        "META"
       ],
       "sourceName": "Yahoo Finance",
       "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNOVNfVndnb3R0QUMwajlYTzhDUUJadlE0ZmV2SWVENXdQanJ2ZmU1SmljVE55TXBNczVJVVFYSFcyVGdaNGg2Z2g4Q2U1VHc0ZXlUQkRMQmZULUN6MTlHWmRMTGJuVzZ1VDIwb0dXTFFPcVdkMUhfTUZ0SnpzdVpJM1hvc2sxeFpzM1BHSWVOdl8?oc=5",
@@ -235,13 +380,15 @@
       "guruNameKr": "칼 아이칸",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "칼 아이칸 13D 지분 공시 정정",
-      "summaryKr": "아이칸 캐피털의 칼 아이칸이 SEC에 13D 지분 보유 정정 공시를 제출했습니다.",
+      "titleKr": "칼 아이칸 · Centuri Holdings, Inc. 13D 5% 이상 지분 정정…",
+      "summaryKr": "칼 아이칸(Icahn Capital)이 2026-12-17 Centuri Holdings, Inc. 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Centuri Holdings, Inc.",
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003365/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003365/xslSCHEDULE_13D_X02/primary_doc.xml",
       "publishedAt": "2026-12-17T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0000921669:0001539497-26-003364",
@@ -249,13 +396,15 @@
       "guruNameKr": "칼 아이칸",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "칼 아이칸 13D 지분 공시 정정",
-      "summaryKr": "아이칸 캐피털의 칼 아이칸과 관련된 SEC 13D 지분 변동 정정 공시가 등록되었습니다.",
+      "titleKr": "칼 아이칸 · Monro, Inc. 13D 5% 이상 지분 정정 공시",
+      "summaryKr": "칼 아이칸(Icahn Capital)이 2026-12-17 Monro, Inc. 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Monro, Inc.",
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003364/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003364/xslSCHEDULE_13D_X02/primary_doc.xml",
       "publishedAt": "2026-12-17T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "news:howard-marks:599dce7af2e4",
@@ -308,7 +457,8 @@
       "titleKr": "알티미터 브래드 거스트너, 메타 대 퀄컴 지분 조정",
       "summaryKr": "브래드 거스트너의 퀄컴 전량 매각 등 포트폴리오 조정을 통해 AI 마진의 향방을 분석했습니다.",
       "tickers": [
-        "QCOM"
+        "QCOM",
+        "META"
       ],
       "sourceName": "Yahoo Finance",
       "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOazE4Q0lVR0FLaFV5dU1kRV8yX0hJcXBVaGF3YjhSemdWa1VUM21mekF2Vno4UVV2SGdkNDV4NmxibmwwcXhkWnJ3aUc0Uk9Ua0xpMGEtM0R5ZlhrRndoajdiOTMzd3BGa1lJZ0d4UW1xT3NqUjY2VVRpcUFtZC03ejBLNEtkajdFNG1fb3VyOGJKaDVuWUoxeVV3aw?oc=5",
@@ -323,13 +473,26 @@
       "stance": "bearish",
       "titleKr": "레이 달리오, 부채 국가의 통화 가치 절하 전망",
       "summaryKr": "미국 등 고부채 국가들이 디폴트 대신 인플레이션을 통한 통화 가치 절하를 택할 것이라고 밝혔습니다.",
-      "tickers": [
-        "ATI"
-      ],
+      "tickers": [],
       "sourceName": "Fortune",
       "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQQWh5NU82R1J4OTEwOFpnbXZGTURXN1VuQk5GSmRrSmg3Z25iNE9Pa25OYTEtWnp3ZEtRY0lMYndScW5CR2xPM0dzQklDOEVCMVRCSGpUSndtYVRaQUZUYlJyS1FMcGNKbmxROGZuaFZFLWpuV1JkZXhRWnExNEdCSlk5U2VaUlNzYVJuYWQyVGJGYmVaZC1MUmdOYm1uQ3otOWxmd3FwMEFxdTRjcWVQcWMwaGZ1ZU9jYnlVNFpmWm9BeVgtTUZ5NF9pSGtzRVFIS2J5WXp6cTZyM2ZxV2oxQ2NBYWFYVHM2RkxRbnl0RUZtNWlYMFE?oc=5",
       "publishedAt": "2026-12-16T11:47:00.000Z",
       "aiSummarized": true
+    },
+    {
+      "id": "news:citadel:437689193a65",
+      "guruId": "citadel",
+      "guruNameKr": "시타델",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "시타델 시장 소식 · House of Ken Griffin – the story…",
+      "summaryKr": "YouTube on MSN 보도: House of Ken Griffin – the story of Citadel | A documentary. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "tickers": [],
+      "sourceName": "YouTube on MSN",
+      "url": "https://www.msn.com/en-us/news/other/house-of-ken-griffin-the-story-of-citadel-a-documentary/vi-AA2jEJop",
+      "publishedAt": "2026-12-16T00:00:00.000Z",
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "news:chase-coleman:dbbb38b3f8dd",
@@ -354,7 +517,7 @@
       "titleKr": "디어(Deere) 지분 보유한 유명 투자자들의 동향",
       "summaryKr": "캐시 우드, 켄 피셔 등 유명 투자자들의 디어(Deere) 주식 보유 및 최근 매도 동향을 다루었습니다.",
       "tickers": [
-        "FIS"
+        "DE"
       ],
       "sourceName": "TIKR.com",
       "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWWloVGtianpmU0gwS1Z0S2FkVkx4N3F4SldtS1VWXzJTTkRHSDdCOE5MVVJGcFlWX2ttRWhKWHNQOE90ZURreEV0Q2VPNHIxcHNTR3o5MEQzVHEwM3hKUm9SS0E1ZU5aZl84OFJDa0g0ZC1YTVM3VWpUX3QyeV9mQkJGVkhxeWRGN2RFTWxINXVqb193ZVMwekVKVzBNUld6cW5vbVVEYmw3OTBDM1JB?oc=5",
@@ -391,6 +554,23 @@
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPS3RBUE9ld0d3SGx5cEgwTVNaYkFPREVHT05rR0FnNTdOTzNEeWNXaUV2YUdMUGViajkySVR3cy1WUWU0Y2o0MFZhSGhieWQtcDRqdTNfVWN0VjV3R0dsSmZnVHIxcUx4cEVydndfQTNzM0R5RG1xTWpjSUFLN2tUSndkUXpSc3BhZWdZenFzejB6RDFUNzV0VWtR?oc=5",
       "publishedAt": "2026-12-14T17:27:13.000Z",
       "aiSummarized": true
+    },
+    {
+      "id": "news:chase-coleman:e2d3aa72c487",
+      "guruId": "chase-coleman",
+      "guruNameKr": "체이스 콜먼",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "체이스 콜먼 시장 소식 · EXCLUSIVE: India warns Walmar…",
+      "summaryKr": "Reuters 보도: EXCLUSIVE: India warns Walmart unit Myntra, Tiger Global of penalties in e-commerce probe. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "tickers": [
+        "WMT"
+      ],
+      "sourceName": "Reuters",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQLUVfbHlzanRMUDY3ajBvYkEycmdGRmJzMURFcmdXOUJMcExHSS1SR0F4Sk1rOXpJdUJrYW9OYS1UNjIxaXBWYXF0ZG16ZjBSbm85dk1Hck5WTUFXME1ESkVfRUNiTmRwbVBaTjUyRVBXcTV5UTUwT0pkNlRzbjh4UjdzMHF2dnZrYlhZbWw4eFRIYkNrU3hPZTVKYWNHZUN4eFJ0SVZ0Y0NTSVBJaUU4U3Y3OA?oc=5",
+      "publishedAt": "2026-12-14T12:31:32.000Z",
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "news:philippe-laffont:05ab044bab17",
@@ -442,13 +622,18 @@
       "guruNameKr": "하워드 막스",
       "type": "sec_form4",
       "stance": "neutral",
-      "titleKr": "하워드 막스 Form 4 내부자 거래 공시",
-      "summaryKr": "오크트리캐피털 하워드 막스의 SEC Form 4 내부자 거래 내역이 공시되었습니다.",
-      "tickers": [],
+      "titleKr": "하워드 막스 · Qvc Group, Inc. Form 4 내부자 거래 공시",
+      "summaryKr": "하워드 막스(Oaktree Capital Management)가 2026-12-10 Qvc Group, Inc. 주식 거래를 SEC에 신고(Form 4)했습니다.",
+      "tickers": [
+        "QVCG"
+      ],
+      "issuerName": "Qvc Group, Inc.",
+      "issuerTicker": "QVCG",
       "sourceName": "SEC EDGAR (4)",
-      "url": "https://www.sec.gov/Archives/edgar/data/949509/000119312526493639/ownership.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/949509/000119312526493639/xslF345X06/ownership.xml",
       "publishedAt": "2026-12-10T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "news:seth-klarman:81a32028f0f6",
@@ -457,10 +642,8 @@
       "type": "news",
       "stance": "neutral",
       "titleKr": "세스 클라만의 바우포스트, 상위 3개 종목 집중",
-      "summaryKr": "세스 클라만의 바우포스트 그룹이 5달러 규모 포트폴리오의 약 38%를 단 3개 종목에 투자하고 있습니다.",
-      "tickers": [
-        "KLAC"
-      ],
+      "summaryKr": "세스 클라만의 바우포스트 그룹이 포트폴리오의 약 38%를 단 3개 종목에 투자하고 있습니다.",
+      "tickers": [],
       "sourceName": "24/7 Wall St.",
       "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNRWZVVFVUbU9nczVCZUpwRTBqQ2JKeXpobmJWdlNkLVN0d0VidHBndUtnd25lVVM5aGsxMzM3UUFUckpjZ3JDMmJ1YUUtSXAwbnNESWFZbFYxblBFZ19tMU1fRXkzUm9CTEkzNTRNMHlrc1liOTZEQjNrNUpfQ1dDU1E0UVVrb2IyTnZzR2N0N0YzYzBTbHlOUTA5S0lFd1lRc0U3RF9Ic2NPZ204LV90elJWRjVjUFFjbUNvYlRTQWZUY2VaY0ZlaUM1ZklOakQxMFJENENsTUF0UlNl?oc=5",
       "publishedAt": "2026-12-09T08:00:00.000Z",
@@ -474,9 +657,7 @@
       "stance": "bullish",
       "titleKr": "세스 클라만이 신뢰하는 13F 핵심 종목들",
       "summaryKr": "세스 클라만이 13F 포트폴리오에서 높은 확신을 가지고 보유 중인 주요 종목들이 조명되었습니다.",
-      "tickers": [
-        "KLAC"
-      ],
+      "tickers": [],
       "sourceName": "Yahoo Finance",
       "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQcExGeXRQSG82cTFKbVR4MDdFbUpla2dZM3JoeTEtRGFRUUNjakdjclpqY0RxRUxyXzR4QmRaajM1OHhEOTZBMmNoU0E3dHZ6OTAxcE04NExkdGlIQ21Ncm5aVEtnTUxtNUhPeTJ2bWN3VlFxZ1J2SlNyWFlfSmk0V0NQX0dsTVZJTEQ2aU53Y1RCZDEwZmpzQUhLT3ZuS3B5?oc=5",
       "publishedAt": "2026-12-09T08:00:00.000Z",
@@ -495,6 +676,21 @@
       "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE0xSERaTTBNVl9pOHNrNVdKbGkwRmRmclRRanRhVHZUUmE5VXRMMm83RWJfYmxTNDl4OXlFUjBaMEdsTHpIblAzdWQ2bVhCSE9QUlRya0l4MUcyNTAyd2RYbzFsTVJEVnFqbF8tUFhSTVBSWVNP?oc=5",
       "publishedAt": "2026-12-09T08:00:00.000Z",
       "aiSummarized": true
+    },
+    {
+      "id": "news:seth-klarman:ae112598bba4",
+      "guruId": "seth-klarman",
+      "guruNameKr": "세스 클라만",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "세스 클라만 포트폴리오 집중도 분석",
+      "summaryKr": "세스 클라만의 바우포스트 그룹이 50억 달러 포트폴리오의 상당 부분을 소수 종목에 집중하고 있습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONTg1R082dTRKcHV5QTRaeHRGckJidm5leEVGckl0bUJUa0lsQzRnSjQtNnFlYldZVVdnNnphdGtpOF82cWh5cmFDeEJ2UDF5dzI1cW1Fb0s2MFp2OHR6Ql9QOWNQZG11TnQ3Y2tiRnQwaXc2R2d2UHFfYjBqUjUwUEdwbTZwUmZyZkRaWXZ3c3ZTaWJ3aWdiUDFnaDU3N3M1XzVWUEFKcw?oc=5",
+      "publishedAt": "2026-12-09T08:00:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
     },
     {
       "id": "news:daniel-loeb:2050e96dc2f8",
@@ -519,8 +715,7 @@
       "titleKr": "로빈후드 주식 보유 및 매도 동향",
       "summaryKr": "켄 피셔와 캐시 우드 등이 보유한 로빈후드 마켓의 최근 지분 변동 및 매도 현황을 다뤘습니다.",
       "tickers": [
-        "HOOD",
-        "FIS"
+        "HOOD"
       ],
       "sourceName": "TIKR.com",
       "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQeFFjRFR5UG5GM3hzWDVUSnBVaUhkTDJVTnk4c1ZMUmp3b3NCai1Id3laWVJadGtKSVl3a0ttYzRxWXFUT3hiZ283S1hYSDVGMUI0SEMxeUhONGh3QlZDTHNmQzE0RDlFM2ZqMm5NQjFpN21kN1ZNWG5NMjFEZFJzeGhPSjMxQVhUbkl1a0o0VUxDMGRxeUR2M2ZlNU1HVmRkNmVtdWN5Yi1zdkc2YzFPN29kWGs3aWVsSlJhXzVNZw?oc=5",
@@ -535,9 +730,7 @@
       "stance": "neutral",
       "titleKr": "대니얼 로브의 써드포인트 Q3 포트폴리오 현황",
       "summaryKr": "대니얼 로브가 이끄는 써드포인트의 3분기 포트폴리오 변동 내역이 공개되었습니다.",
-      "tickers": [
-        "SPNT"
-      ],
+      "tickers": [],
       "sourceName": "Seeking Alpha",
       "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQS0NBREdac1lGZVhTV3BzSjhFWTdSVlBjOHZhdU5nTDMteFd5UWlnTTl6YlBOS0NGRFQ5a1RXMTQ3UHliZ2N4ZTk0TWs1NktKSmFfT3B4ZF9FSlVqcjhkY09fc3pSVVZjN0pmVFVqTExvRElqcVl0Zl9STTY4ZUpLeXQtY1ZiUF9hOWp1LXZoTQ?oc=5",
       "publishedAt": "2026-12-08T08:00:00.000Z",
@@ -549,13 +742,15 @@
       "guruNameKr": "캐시 우드",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "캐시 우드 13G 대량보유 공시 정정",
-      "summaryKr": "ARK 인베스트먼트의 캐시 우드가 SEC에 13G 대량 보유 내역 정정 공시를 제출했습니다.",
+      "titleKr": "캐시 우드 · Twist Bioscience Corp 13G 대량보유 정정 공시",
+      "summaryKr": "캐시 우드(ARK Investment Management)가 2026-12-07 Twist Bioscience Corp 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Twist Bioscience Corp",
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1697748/000110465926135264/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1697748/000110465926135264/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-12-07T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001697748:0001104659-26-135263",
@@ -563,13 +758,15 @@
       "guruNameKr": "캐시 우드",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "캐시 우드 13G 대량보유 공시 정정",
-      "summaryKr": "ARK 인베스트먼트의 캐시 우드가 제출한 SEC 13G 지분 보유 정정 공시입니다.",
+      "titleKr": "캐시 우드 · Personalis, Inc. 13G 대량보유 정정 공시",
+      "summaryKr": "캐시 우드(ARK Investment Management)가 2026-12-07 Personalis, Inc. 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Personalis, Inc.",
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1697748/000110465926135263/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1697748/000110465926135263/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-12-07T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "news:howard-marks:532aa5e882d9",
@@ -579,9 +776,7 @@
       "stance": "bullish",
       "titleKr": "하워드 막스: 버핏의 투자 교훈은 인내",
       "summaryKr": "하워드 막스는 투자에 있어 기다림의 규율이 워런 버핏의 가장 지속적인 교훈이라고 강조했습니다.",
-      "tickers": [
-        "BRK.B"
-      ],
+      "tickers": [],
       "sourceName": "Seeking Alpha",
       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQWWRreEpJcENsYXFLVzFhTWhCazRud1BjcGdNTlFhekZjaENMcGdSYkEzZUM1VkRCaFNRTlRxeG0zbVZlYWtWZnRjNkpDa1UtRmJzaURLcm94M3UteFdEckVfNEVKQklzeEZEdVlSOGlIWjFZSHRITndRR2JORHk4WU4xNkpTR0hMd3k4YllWLUdEcVZMeHdxLUhEYWRxbjNmbzdXemRlZUN0R2ZNMGlJUXVjTC1FUQ?oc=5",
       "publishedAt": "2026-12-06T08:00:00.000Z",
@@ -602,32 +797,21 @@
       "aiSummarized": true
     },
     {
-      "id": "sec:0001067983:0001193125-26-468887",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "sec_form4",
-      "stance": "neutral",
-      "titleKr": "워런 버핏 Form 4 내부자 거래 공시",
-      "summaryKr": "버크셔 해서웨이의 워런 버핏 관련 SEC Form 4 내부자 거래 서류가 공시되었습니다.",
-      "tickers": [],
-      "sourceName": "SEC EDGAR (4)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526468887/ownership.xml",
-      "publishedAt": "2026-11-19T12:00:00.000Z",
-      "aiSummarized": true
-    },
-    {
       "id": "sec:0001067983:0001193125-26-465884",
       "guruId": "warren-buffett",
       "guruNameKr": "워런 버핏",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "버크셔 해서웨이 5% 지분 공시",
-      "summaryKr": "워런 버핏의 버크셔 해서웨이가 SEC에 13D/A 대량 보유 지분 정정 공시를 제출했습니다.",
+      "titleKr": "워런 버핏 · 버크셔 해서웨이 B 13D 5% 이상 지분 정정 공시",
+      "summaryKr": "워런 버핏(Berkshire Hathaway)이 2026-11-17 버크셔 해서웨이 B 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "버크셔 해서웨이 B",
+      "issuerTicker": "BRK.B",
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526465884/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526465884/xslSCHEDULE_13D_X02/primary_doc.xml",
       "publishedAt": "2026-11-17T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001040273:0000899140-26-001375",
@@ -635,13 +819,15 @@
       "guruNameKr": "대니얼 로브",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "대니얼 로브 13G 대량보유 공시 정정",
-      "summaryKr": "서드포인트의 대니얼 로브가 SEC에 제출한 13G 지분 보유 정정 공시입니다.",
+      "titleKr": "대니얼 로브 · Telephone And Data Systems, Inc. 13G 대…",
+      "summaryKr": "대니얼 로브(Third Point)가 2026-11-16 Telephone And Data Systems, Inc. 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Telephone And Data Systems, Inc.",
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1040273/000089914026001375/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1040273/000089914026001375/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001541617:0001541617-26-000011",
@@ -649,13 +835,18 @@
       "guruNameKr": "브래드 거스트너",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "브래드 거스트너, 13G 대량보유 정정 공시 제출",
-      "summaryKr": "브래드 거스트너의 알티미터 캐피탈이 SEC에 13G 지분 변동 관련 정정 공시를 제출했습니다.",
-      "tickers": [],
+      "titleKr": "브래드 거스트너 · 세레브라스 시스템즈 13G 대량보유 정정 공시",
+      "summaryKr": "브래드 거스트너(Altimeter Capital)가 2026-11-16 세레브라스 시스템즈 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
+      "tickers": [
+        "CBRS"
+      ],
+      "issuerName": "세레브라스 시스템즈",
+      "issuerTicker": "CBRS",
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1541617/000154161726000011/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1541617/000154161726000011/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001135730:0000919574-26-008162",
@@ -663,13 +854,15 @@
       "guruNameKr": "필리프 라퐁",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "필리프 라퐁, 13G 대량보유 정정 공시 제출",
-      "summaryKr": "필리프 라퐁의 코투 마니지먼트가 SEC에 13G 지분 보유에 대한 정정 공시를 제출했습니다.",
+      "titleKr": "필리프 라퐁 · Forgent Power Solutions, Inc. 13G 대량보유…",
+      "summaryKr": "필리프 라퐁(Coatue Management)이 2026-11-16 Forgent Power Solutions, Inc. 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Forgent Power Solutions, Inc.",
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008162/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008162/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001135730:0000919574-26-008160",
@@ -677,13 +870,18 @@
       "guruNameKr": "필리프 라퐁",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "필리프 라퐁, 추가 13G 대량보유 정정 공시 제출",
-      "summaryKr": "코투 마니지먼트의 필리프 라퐁이 SEC를 통해 또 다른 13G 대량 보유 정정 공시를 제출했습니다.",
-      "tickers": [],
+      "titleKr": "필리프 라퐁 · 세레브라스 시스템즈 13G 대량보유 정정 공시",
+      "summaryKr": "필리프 라퐁(Coatue Management)이 2026-11-16 세레브라스 시스템즈 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
+      "tickers": [
+        "CBRS"
+      ],
+      "issuerName": "세레브라스 시스템즈",
+      "issuerTicker": "CBRS",
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008160/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008160/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001423053:0001104659-26-128278",
@@ -691,13 +889,15 @@
       "guruNameKr": "시타델",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "켄 그리핀 시타델, 13G 대량보유 공시 제출",
-      "summaryKr": "켄 그리핀의 시타델 어드바이저스가 SEC에 13G 대량 보유 신규 공시를 제출했습니다.",
+      "titleKr": "시타델 · Zone Frontier Inc. 13G 대량보유 공시",
+      "summaryKr": "시타델(Citadel Advisors)이 2026-11-16 Zone Frontier Inc. 지분 대량보유 공시(SCHEDULE 13G)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Zone Frontier Inc.",
       "sourceName": "SEC EDGAR (SCHEDULE 13G)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128278/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128278/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001423053:0001104659-26-128275",
@@ -705,13 +905,15 @@
       "guruNameKr": "시타델",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "켄 그리핀 시타델, 추가 13G 대량보유 공시 제출",
-      "summaryKr": "시타델 어드바이저스가 SEC에 또 다른 13G 대량 보유 보고서를 제출했습니다.",
+      "titleKr": "시타델 · Wrap Technologies, Inc. 13G 대량보유 공시",
+      "summaryKr": "시타델(Citadel Advisors)이 2026-11-16 Wrap Technologies, Inc. 지분 대량보유 공시(SCHEDULE 13G)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Wrap Technologies, Inc.",
       "sourceName": "SEC EDGAR (SCHEDULE 13G)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128275/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128275/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001061768:0001061768-26-000014",
@@ -719,13 +921,15 @@
       "guruNameKr": "세스 클라만",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "세스 클라만, 13G 대량보유 정정 공시 제출",
-      "summaryKr": "세스 클라만의 바우포스트 그룹이 SEC에 13G 대량 보유 내역에 대한 정정 공시를 제출했습니다.",
+      "titleKr": "세스 클라만 · Herbalife Ltd. 13G 대량보유 정정 공시",
+      "summaryKr": "세스 클라만(Baupost Group)이 2026-11-13 Herbalife Ltd. 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Herbalife Ltd.",
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1061768/000106176826000014/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1061768/000106176826000014/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-13T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     },
     {
       "id": "sec:0001791786:0000919574-26-007484",
@@ -733,41 +937,15 @@
       "guruNameKr": "폴 싱어",
       "type": "sec_13d",
       "stance": "neutral",
-      "titleKr": "폴 싱어 13D 지분 공시 정정",
-      "summaryKr": "엘리엇 인베스트먼트의 폴 싱어가 SEC에 13D 지분 보유 정정 공시를 제출했습니다.",
+      "titleKr": "폴 싱어 · Triple Flag Precious Metals Corp. 13D 5%…",
+      "summaryKr": "폴 싱어(Elliott Investment Management)가 2026-11-06 Triple Flag Precious Metals Corp. 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
       "tickers": [],
+      "issuerName": "Triple Flag Precious Metals Corp.",
       "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1791786/000091957426007484/primary_doc.xml",
+      "url": "https://www.sec.gov/Archives/edgar/data/1791786/000091957426007484/xslSCHEDULE_13D_X02/primary_doc.xml",
       "publishedAt": "2026-11-06T12:00:00.000Z",
-      "aiSummarized": true
-    },
-    {
-      "id": "sec:0001336528:0001140361-26-042135",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "sec_form4",
-      "stance": "neutral",
-      "titleKr": "빌 애크먼 Form 4 내부자 거래 공시",
-      "summaryKr": "퍼싱스퀘어의 빌 애크먼과 관련된 SEC Form 4 내부자 거래 공시가 이루어졌습니다.",
-      "tickers": [],
-      "sourceName": "SEC EDGAR (4)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1336528/000114036126042135/form4.xml",
-      "publishedAt": "2026-11-05T12:00:00.000Z",
-      "aiSummarized": true
-    },
-    {
-      "id": "sec:0001040273:0000899140-26-001217",
-      "guruId": "daniel-loeb",
-      "guruNameKr": "대니얼 로브",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "대니얼 로브 13D 5% 지분 공시",
-      "summaryKr": "서드포인트의 대니얼 로브가 SEC에 5% 이상 지분 보유를 뜻하는 13D 공시를 제출했습니다.",
-      "tickers": [],
-      "sourceName": "SEC EDGAR (SCHEDULE 13D)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1040273/000089914026001217/primary_doc.xml",
-      "publishedAt": "2026-11-05T12:00:00.000Z",
-      "aiSummarized": true
+      "aiSummarized": false,
+      "tickersVerified": true
     }
   ]
 }
