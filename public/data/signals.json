@@ -1,18 +1,99 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T10:39:49.550Z",
+  "updatedAt": "2026-12-21T20:59:46.454Z",
   "stats": {
-    "secFetched": 16,
-    "newsFetched": 28,
-    "processed": 11,
+    "secFetched": 15,
+    "newsFetched": 26,
+    "processed": 8,
     "newsSources": {
-      "google": 24,
-      "bing": 4
+      "google": 20,
+      "bing": 6
     },
-    "total": 59,
-    "aiSummarized": 41
+    "total": 60,
+    "aiSummarized": 49
   },
   "signals": [
+    {
+      "id": "news:cathie-wood:25c2a9da1830",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드 아크인베스트, AMD 지분 14% 추가 확대",
+      "summaryKr": "캐시 우드의 ARK 펀드가 최근 2주간 AMD 주식을 14% 매수하며 지분을 늘렸습니다.",
+      "tickers": [
+        "AMD"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPb1BtdWtIUjVkV19ONVlIeGhDeWdNUzFPT2h4aTQ3bUgwU1dqX1k2cWxvRGg0cWZCNGJISGVuRmdrLS1GYUtjTkl5YXNsbGFFdkdfMXA4akpjeTNET3pqMmw3aUFDSEt5SjVCWWlOemRiSXVLWkN5OUQyY1VocUFhUkNKT2ZSWkNlZndCRFc0SEFuYkxnXy1kUlh4VjZEbnlueXFtSllIc3FMUTR2ODY2NW4yOUFKa3FvWENjMWtCUnIyVWFMeDF0cWd4eks0RHFSYmVmNXBqSWRkV05fMDNlaHpoQWdUaW9mTVlhZ1ZTTUc?oc=5",
+      "publishedAt": "2026-12-21T17:58:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:ray-dalio:50e5fa8d426d",
+      "guruId": "ray-dalio",
+      "guruNameKr": "레이 달리오",
+      "type": "sec_13d",
+      "stance": "neutral",
+      "titleKr": "브릿지워터 어소시에이츠 옐로우 케이크 지분 공시",
+      "summaryKr": "레이 달리오의 브릿지워터 어소시에이츠가 옐로우 케이크 PLC 관련 지분 변동 공시를 제출했습니다.",
+      "tickers": [],
+      "sourceName": "TradingView",
+      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQY0RlaEx2bGJLdS1KcndGU19TSzZLejdaYTA3VmhWR1BWcW1ROXEwY0kwVks5SEY4ZHpTX3hfSFV6YVNwckdCM19keTM3d3dHOThtdzFhWGM1YmI0MnpZbnVlczdjTWRaWFo5cGpCYkNhSXlpcDBXbVVxOWo1VTYwVTIydFpra1I2ZzVWZjUzZXlVcUs1eC1WMlpaWTR2eFhMRnk0TVJnVzFGaHJWdGFQM1hFQXRIeVNDUzNqQnh0TkRGVDhxTGgtb3Buc0d5cWZGNUZPb09n?oc=5",
+      "publishedAt": "2026-12-21T16:17:13.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:howard-marks:e0145405ddd0",
+      "guruId": "howard-marks",
+      "guruNameKr": "하워드 막스",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "오크트리 사모신용 펀드, 환매 제한 추세 역행",
+      "summaryKr": "하워드 막스의 오크트리 캐피털이 운용하는 사모신용 펀드가 환매 제한 흐름을 비껴가는 모습을 보였습니다.",
+      "tickers": [],
+      "sourceName": "Bloomberg.com",
+      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQZkdfRzA3MzUwTU1tM3dOOXg5eVBZWndYUjNWLXg3MkoxdWw0Y2l6OUl0Z3ppZWtRNWdDeFgyNGI0aTBBVHRrcGJYczhpcGlHaHVCTG1fVGlDa0ZBSWw5Tm1uRVo0VXpCUHFVc3lFSTRyUEM4Ym4tTkNGbV9RX1JxU2hyM1J1UU5lU3h4NjNNaEl0X0RCTDM5OVBLTVo5elZsT0ZzSHR2Sllzb2JCdmUxdGx0RQ?oc=5",
+      "publishedAt": "2026-12-21T14:15:23.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:08bc7bff0c14",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "캐시 우드 아크인베스트, 앱시 매수 및 엔비디아 축소",
+      "summaryKr": "아크 인베스트의 주간 포트폴리오 변동에서 앱시 주식을 매입하고 엔비디아 지분을 축소한 것으로 나타났습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "Seeking Alpha",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQZWdyMUhCcE9LMVFBZkhZdzhLZWo1bzl0OTZpN1A0dWRGVk1ReU5qMjNzR1Y2eWIwYXNVaEFFaEw2dmU5QzdZdDhSYS1QLUR5MXBVcDZ3ZTRrT0s0bTlabENqWHEyb3FKZGpsNUU5QjF3bWNrOGZWQkJoYjdnNVBJaGo0WGtlekVIQV9XR05ha0xsNHZhVjlQamVWd0R6YW1hSlBrMk9mT19BLUc3?oc=5",
+      "publishedAt": "2026-12-21T12:10:08.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:daniel-loeb:c4f452797f6a",
+      "guruId": "daniel-loeb",
+      "guruNameKr": "대니얼 로브",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "대니얼 로브 서드포인트, 캐피털 원 파이낸셜 신규 매수",
+      "summaryKr": "대니얼 로브의 서드포인트를 포함한 대형 펀드들이 3분기 동안 캐피털 원 파이낸셜 주식을 매입하거나 지분을 늘렸습니다.",
+      "tickers": [
+        "COF"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/dan-loeb-4-other-big-171623589.html",
+      "publishedAt": "2026-12-21T09:16:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:michael-burry:32297cc31609",
       "guruId": "michael-burry",
@@ -25,6 +106,21 @@
       "sourceName": "TradingView",
       "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPVXFEc1A0U0JSMGs3LXNlT3RwLXUxUWJlemE5Q0ZMY1ZtVnZyeUx1YmVuN1RmUXJHSkgxbS1zbzhDNTNJcGpiODIwdFJxeWhpbE9jSG5UU21jLW5TTWpwT3RkcjdtTWVvcmlXeFJEd0VpdGUzZzdBQVgyQjRhMlpmeDZNZm94emNrakdZWmlFRjhrbk5UUHZ5UWRtSmxqZThPbGlnSV9HLWtkMW9iYjR6d2VOYXdzV2ZnM1pJWjI3YVdSVmNZbWdvTDFoV0ROR1UxbklwMm9FSjU2MFpsVEZvWmF4eDNVMEF0REw1RUV3YXJHRy00NlAzMEczQWJodXlJT0xnQlRn?oc=5",
       "publishedAt": "2026-12-21T08:29:09.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:bill-ackman:8cc985d2f8f1",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼 퍼싱스퀘어, 최근 10년래 최악의 부진 직면",
+      "summaryKr": "빌 애크먼은 현재 주가가 저렴하다고 평가했으나, 모기지 관련 자산 등의 부진으로 펀드가 큰 손실을 겪고 있습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/21/bill-ackman-is-headed-for-his-worst-year-in-a-decade/",
+      "publishedAt": "2026-12-21T06:52:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -89,6 +185,21 @@
       "sourceName": "finance.biggo.com",
       "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9zRTUxTEtRcW9fOFJ4bkdzVmF4cmZLM2tiN0dDdy1Sdmg2YWQ2RlZnbWxPTWZ6TlVHUTNpbVk5NDVkOEpYSE5tQk1aTWtEWVc5Z0FtUVFDM3pMOHdHNFRIMA?oc=5",
       "publishedAt": "2026-12-20T15:13:51.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:philippe-laffont:2a70b139e610",
+      "guruId": "philippe-laffont",
+      "guruNameKr": "필리프 라퐁",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "필리프 라퐁 코투 매니지먼트, 3분기 포트폴리오 자산 증가",
+      "summaryKr": "코투 매니지먼트의 13F 포트폴리오 가치가 증가했으며, 상위 5개 종목이 전체의 약 33%를 차지했습니다.",
+      "tickers": [],
+      "sourceName": "Seeking Alpha",
+      "url": "https://seekingalpha.com/article/4979323-philippe-laffont-coatue-management-portfolio-q3-2026-update",
+      "publishedAt": "2026-12-20T14:22:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -449,6 +560,21 @@
       "aiSummarized": true
     },
     {
+      "id": "news:bill-ackman:9e459b9045c1",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼 펀드, 36% 수준의 놀라운 할인율 기록",
+      "summaryKr": "시장 내 투자 기회를 모색하는 가운데 빌 애크먼 운용 펀드의 자체 밸류에이션 할인율이 주목받고 있습니다.",
+      "tickers": [],
+      "sourceName": "TheStreet",
+      "url": "https://www.thestreet.com/markets/billionaire-bill-ackman-faces-a-surprising-36-discount",
+      "publishedAt": "2026-12-16T12:17:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:brad-gerstner:d6d5c02a5bfb",
       "guruId": "brad-gerstner",
       "guruNameKr": "브래드 거스트너",
@@ -478,21 +604,6 @@
       "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQQWh5NU82R1J4OTEwOFpnbXZGTURXN1VuQk5GSmRrSmg3Z25iNE9Pa25OYTEtWnp3ZEtRY0lMYndScW5CR2xPM0dzQklDOEVCMVRCSGpUSndtYVRaQUZUYlJyS1FMcGNKbmxROGZuaFZFLWpuV1JkZXhRWnExNEdCSlk5U2VaUlNzYVJuYWQyVGJGYmVaZC1MUmdOYm1uQ3otOWxmd3FwMEFxdTRjcWVQcWMwaGZ1ZU9jYnlVNFpmWm9BeVgtTUZ5NF9pSGtzRVFIS2J5WXp6cTZyM2ZxV2oxQ2NBYWFYVHM2RkxRbnl0RUZtNWlYMFE?oc=5",
       "publishedAt": "2026-12-16T11:47:00.000Z",
       "aiSummarized": true
-    },
-    {
-      "id": "news:citadel:437689193a65",
-      "guruId": "citadel",
-      "guruNameKr": "시타델",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "시타델 시장 소식 · House of Ken Griffin – the story…",
-      "summaryKr": "YouTube on MSN 보도: House of Ken Griffin – the story of Citadel | A documentary. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
-      "sourceName": "YouTube on MSN",
-      "url": "https://www.msn.com/en-us/news/other/house-of-ken-griffin-the-story-of-citadel-a-documentary/vi-AA2jEJop",
-      "publishedAt": "2026-12-16T00:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
     },
     {
       "id": "news:chase-coleman:dbbb38b3f8dd",
@@ -554,23 +665,6 @@
       "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPS3RBUE9ld0d3SGx5cEgwTVNaYkFPREVHT05rR0FnNTdOTzNEeWNXaUV2YUdMUGViajkySVR3cy1WUWU0Y2o0MFZhSGhieWQtcDRqdTNfVWN0VjV3R0dsSmZnVHIxcUx4cEVydndfQTNzM0R5RG1xTWpjSUFLN2tUSndkUXpSc3BhZWdZenFzejB6RDFUNzV0VWtR?oc=5",
       "publishedAt": "2026-12-14T17:27:13.000Z",
       "aiSummarized": true
-    },
-    {
-      "id": "news:chase-coleman:e2d3aa72c487",
-      "guruId": "chase-coleman",
-      "guruNameKr": "체이스 콜먼",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "체이스 콜먼 시장 소식 · EXCLUSIVE: India warns Walmar…",
-      "summaryKr": "Reuters 보도: EXCLUSIVE: India warns Walmart unit Myntra, Tiger Global of penalties in e-commerce probe. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [
-        "WMT"
-      ],
-      "sourceName": "Reuters",
-      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQLUVfbHlzanRMUDY3ajBvYkEycmdGRmJzMURFcmdXOUJMcExHSS1SR0F4Sk1rOXpJdUJrYW9OYS1UNjIxaXBWYXF0ZG16ZjBSbm85dk1Hck5WTUFXME1ESkVfRUNiTmRwbVBaTjUyRVBXcTV5UTUwT0pkNlRzbjh4UjdzMHF2dnZrYlhZbWw4eFRIYkNrU3hPZTVKYWNHZUN4eFJ0SVZ0Y0NTSVBJaUU4U3Y3OA?oc=5",
-      "publishedAt": "2026-12-14T12:31:32.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
     },
     {
       "id": "news:philippe-laffont:05ab044bab17",
@@ -861,89 +955,6 @@
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008162/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001135730:0000919574-26-008160",
-      "guruId": "philippe-laffont",
-      "guruNameKr": "필리프 라퐁",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "필리프 라퐁 · 세레브라스 시스템즈 13G 대량보유 정정 공시",
-      "summaryKr": "필리프 라퐁(Coatue Management)이 2026-11-16 세레브라스 시스템즈 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
-      "tickers": [
-        "CBRS"
-      ],
-      "issuerName": "세레브라스 시스템즈",
-      "issuerTicker": "CBRS",
-      "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008160/xslSCHEDULE_13G_X02/primary_doc.xml",
-      "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001423053:0001104659-26-128278",
-      "guruId": "citadel",
-      "guruNameKr": "시타델",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "시타델 · Zone Frontier Inc. 13G 대량보유 공시",
-      "summaryKr": "시타델(Citadel Advisors)이 2026-11-16 Zone Frontier Inc. 지분 대량보유 공시(SCHEDULE 13G)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "Zone Frontier Inc.",
-      "sourceName": "SEC EDGAR (SCHEDULE 13G)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128278/xslSCHEDULE_13G_X02/primary_doc.xml",
-      "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001423053:0001104659-26-128275",
-      "guruId": "citadel",
-      "guruNameKr": "시타델",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "시타델 · Wrap Technologies, Inc. 13G 대량보유 공시",
-      "summaryKr": "시타델(Citadel Advisors)이 2026-11-16 Wrap Technologies, Inc. 지분 대량보유 공시(SCHEDULE 13G)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "Wrap Technologies, Inc.",
-      "sourceName": "SEC EDGAR (SCHEDULE 13G)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1423053/000110465926128275/xslSCHEDULE_13G_X02/primary_doc.xml",
-      "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001061768:0001061768-26-000014",
-      "guruId": "seth-klarman",
-      "guruNameKr": "세스 클라만",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "세스 클라만 · Herbalife Ltd. 13G 대량보유 정정 공시",
-      "summaryKr": "세스 클라만(Baupost Group)이 2026-11-13 Herbalife Ltd. 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "Herbalife Ltd.",
-      "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1061768/000106176826000014/xslSCHEDULE_13G_X02/primary_doc.xml",
-      "publishedAt": "2026-11-13T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001791786:0000919574-26-007484",
-      "guruId": "paul-singer",
-      "guruNameKr": "폴 싱어",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "폴 싱어 · Triple Flag Precious Metals Corp. 13D 5%…",
-      "summaryKr": "폴 싱어(Elliott Investment Management)가 2026-11-06 Triple Flag Precious Metals Corp. 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "Triple Flag Precious Metals Corp.",
-      "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1791786/000091957426007484/xslSCHEDULE_13D_X02/primary_doc.xml",
-      "publishedAt": "2026-11-06T12:00:00.000Z",
       "aiSummarized": false,
       "tickersVerified": true
     }
