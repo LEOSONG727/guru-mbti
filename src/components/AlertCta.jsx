@@ -52,10 +52,11 @@ export function AlertCtaStrip({ sourcePage = 'home', guruName = '', stockName = 
   );
 }
 
-function formOnScreen() {
+// 신청 칸이나 첫 화면 안내 줄이 화면에 보이면 하단 바는 겹쳐 띄우지 않는다
+function signupOnScreen() {
   if (typeof document === 'undefined') return false;
   const vh = window.innerHeight || 0;
-  return [...document.querySelectorAll('[data-testid="alert-signup"]')].some((el) => {
+  return [...document.querySelectorAll('[data-testid="alert-signup"], [data-testid="alert-cta-strip"]')].some((el) => {
     const r = el.getBoundingClientRect();
     return r.top < vh && r.bottom > 0;
   });
@@ -71,7 +72,7 @@ export function AlertStickyBar({ sourcePage = 'home', guruName = '', stockName =
     let raf = 0;
     const update = () => {
       raf = 0;
-      setShow(shouldShowStickyBar({ scrollY: window.scrollY || 0, formVisible: formOnScreen(), dismissed, subscribed }));
+      setShow(shouldShowStickyBar({ scrollY: window.scrollY || 0, formVisible: signupOnScreen(), dismissed, subscribed }));
     };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(update);

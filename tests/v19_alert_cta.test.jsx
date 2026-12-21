@@ -180,6 +180,22 @@ describe('AlertStickyBar (모바일 하단 바)', () => {
     expect(screen.getByTestId('alert-sticky-bar')).toBeTruthy();
   });
 
+  it('첫 화면 안내 줄이 보이는 동안에도 겹쳐 띄우지 않는다', () => {
+    render(
+      <>
+        <AlertStickyBar sourcePage="guru" guruName="워런 버핏" />
+        <AlertCtaStrip sourcePage="guru" guruName="워런 버핏" />
+      </>,
+    );
+    const strip = screen.getByTestId('alert-cta-strip');
+    strip.getBoundingClientRect = () => ({ top: 200, bottom: 300 });
+    act(() => scrollTo(400));
+    expect(screen.queryByTestId('alert-sticky-bar')).toBeNull();
+    strip.getBoundingClientRect = () => ({ top: -300, bottom: -200 });
+    act(() => scrollTo(900));
+    expect(screen.getByTestId('alert-sticky-bar').textContent).toContain('워런 버핏 새 매매 알림');
+  });
+
   it('이미 신청한 브라우저에선 띄우지 않는다', () => {
     window.localStorage.setItem(SUBSCRIBED_KEY, '1');
     render(<AlertStickyBar sourcePage="home" />);
