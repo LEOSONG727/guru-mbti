@@ -99,7 +99,7 @@ export const TYPES = {
     strengths: ["기업 분석 깊이", "역발상 매수", "장기 보유 인내심"],
     weakness: "가치 함정(Value Trap)에 빠지거나, 너무 일찍 사서 오래 묻혀있을 위험",
     guru: "Warren Buffett",
-    guruKr: "워렌 버핏",
+    guruKr: "워런 버핏",
     guruFirm: "Berkshire Hathaway",
     guruCount: 8
   },

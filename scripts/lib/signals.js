@@ -13,6 +13,7 @@ import { SIGNAL_GURUS, SEC_BY_ID } from './signals/common.js';
 import { fetchSecRealTimeSignals, buildSecSignal } from './signals/sec.js';
 import { fetchGuruNewsSignals } from './signals/news.js';
 import { summarizeSignalsWithGemini } from './signals/ai.js';
+import { resolveGoogleNewsLinks } from './signals/googleNews.js';
 
 export {
   SIGNAL_TYPES,
@@ -27,6 +28,15 @@ export {
 export { unwrapBingNewsUrl, parseBingNewsRss, parseGoogleNewsRss, fetchGuruNewsSignals } from './signals/news.js';
 export { parseSecFilingParties, isGurusOwnFiling, secIssuerLabel, fetchSecRealTimeSignals, buildSecSignal } from './signals/sec.js';
 export { buildFallbackSignal, summarizeSignalsWithGemini } from './signals/ai.js';
+export {
+  isGoogleNewsUrl,
+  googleNewsArticleId,
+  decodeLegacyGoogleNewsId,
+  parseDecodingParams,
+  parseBatchExecuteResponse,
+  resolveGoogleNewsUrl,
+  resolveGoogleNewsLinks,
+} from './signals/googleNews.js';
 
 /** 기존 시그널과 신규 시그널 병합 (중복 제거 · 기간 만료 정리 · 최신순 정렬) */
 export function mergeSignals(existingSignals = [], incomingSignals = [], { maxAgeDays = 60, maxItems = 60, now = new Date() } = {}) {
@@ -121,7 +131,13 @@ export async function syncSignals({
   if (secSignals.length) baseExisting = baseExisting.filter((s) => !isSecType(s));
   // 예전에 저장된 뉴스 항목도 근거 없는 종목 태그·단위 빠진 금액을 정리한다
   baseExisting = baseExisting.map((s) => (isSecType(s) ? s : sanitizeSignal(s)));
-  const merged = mergeSignals(baseExisting, [...secSignals, ...processed], { maxAgeDays: 60, maxItems: 60, now });
+  const mergedRaw = mergeSignals(baseExisting, [...secSignals, ...processed], { maxAgeDays: 60, maxItems: 60, now });
+  // v18.5: Google News 중계 주소는 원문 주소로 바꿔 저장한다 (예전 항목도 조금씩 채움, 못 풀면 그대로)
+  const { signals: merged, stats: linkStats } = await resolveGoogleNewsLinks(mergedRaw, {
+    fetchImpl,
+    delayMs: delayMs > 0 ? Math.max(delayMs, 300) : 0,
+    logger,
+  });
   const aiCount = merged.filter((s) => s.aiSummarized).length;
 
   return {
@@ -132,6 +148,7 @@ export async function syncSignals({
       newsFetched: newsRaw.length,
       processed: processed.length,
       newsSources: countBy(newsRaw, (r) => r.feed || 'unknown'),
+      googleLinks: { resolved: linkStats.resolved, left: linkStats.left },
       total: merged.length,
       aiSummarized: aiCount,
     },
