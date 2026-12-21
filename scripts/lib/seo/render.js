@@ -14,7 +14,7 @@ import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { matchPath } from '../../../src/lib/matchShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
-import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
+import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, SEARCH_NAMES, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
 import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames } from '../../../src/lib/season.js';
 import { POPULAR_MATCHUPS, compareGurus } from '../../../src/lib/guruVs.js';
 import { THEMES, buildThemeReport } from '../../../src/lib/themes.js';
@@ -132,7 +132,9 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
     .join('');
   const others = (allGurus || []).filter((g) => g.id !== guru.id);
   const sname = searchName(guru);
-  const alts = [guru.nameKr, guru.nameEn].filter((x, i, a) => x && x !== sname && a.indexOf(x) === i);
+  // 검색 이름이 DB 표기와 다른 구루(워런/워렌 등)는 DB 를 고친 뒤에도 다른 표기를 제목 옆에 남긴다
+  const spellingAlt = SEARCH_NAMES[guru.id]?.name ? SEARCH_NAMES[guru.id].aliases?.[0] : null;
+  const alts = [guru.nameKr, spellingAlt, guru.nameEn].filter((x, i, a) => x && x !== sname && a.indexOf(x) === i);
   return page(
     [
       crumbs([{ href: '/', label: '홈' }, { href: '/gurus', label: '구루 도감' }, { label: sname }]),

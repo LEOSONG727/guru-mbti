@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { searchName, searchAliases, nameWithAliases } from '../src/lib/seo.js';
+import { guruBody } from '../scripts/lib/seo/render.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -26,6 +27,14 @@ describe('워런 버핏 표기 통일', () => {
     expect(searchName(g)).toBe('워런 버핏');
     expect(searchAliases(g)).toEqual(['워렌 버핏', '버크셔 해서웨이', 'Warren Buffett']);
     expect(nameWithAliases(g)).toBe('워런 버핏(워렌 버핏·버크셔 해서웨이·Warren Buffett)');
+  });
+
+  it("구루 페이지 제목 옆에도 '워렌 버핏'이 남는다 (DB 를 고친 뒤)", () => {
+    const g = { id: 'warren-buffett', nameKr: '워런 버핏', nameEn: 'Warren Buffett', firmName: 'Berkshire Hathaway' };
+    const html = guruBody(g, [], { stockPages: new Map(), profile: null, allGurus: [] });
+    expect(html).toContain('워런 버핏 포트폴리오 <small>(워렌 버핏 · Warren Buffett)</small>');
+    const other = guruBody({ id: 'cathie-wood', nameKr: '캐시 우드', nameEn: 'Cathie Wood' }, [], { stockPages: new Map(), profile: null, allGurus: [] });
+    expect(other).toContain('<small>(Cathie Wood)</small>');
   });
 
   it('DB 표기 정리 마이그레이션은 워렌만 바꾸고 다시 돌려도 같다', async () => {
