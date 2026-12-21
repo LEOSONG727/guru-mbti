@@ -491,3 +491,13 @@ describe('v18 LIVE SIGNAL UI 연동 및 SEO RSS', () => {
     expect(out.rssItems.some((it) => String(it.guid || '').startsWith('signal:'))).toBe(true);
   });
 });
+
+describe('v18.3 속보 동기화 일정 (KST 평일 아침·저녁)', () => {
+  it('KST 월~금 08:05 = UTC 일~목 23:05, KST 월~금 21:05 = UTC 월~금 12:05', () => {
+    const wf = fs.readFileSync(path.join(ROOT, '.github/workflows/sync-signals.yml'), 'utf8');
+    expect(wf).toContain("cron: '5 23 * * 0-4'");
+    expect(wf).toContain("cron: '5 12 * * 1-5'");
+    // 예전 일정은 UTC 요일 1-5 로 23시를 잡아 KST 월요일 아침이 빠졌다
+    expect(wf).not.toContain("'0 12,23 * * 1-5'");
+  });
+});
