@@ -10,6 +10,7 @@ import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
 import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, SITE_HOST } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
+import { buildGuruCommentary } from '../../../src/lib/guruCommentary.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { matchPath } from '../../../src/lib/matchShare.js';
@@ -122,6 +123,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
   const q = guruQuarterLabel(guru);
   const total = live.reduce((s, h) => s + (h.valueUsd || 0), 0);
   const summary = live.length ? buildGuruSummary({ ...guru, quarterLabel: q }, holdings) : [];
+  const commentary = buildGuruCommentary(guru, holdings, { profile });
   const stockCell = (h) => {
     const nameKr = stockPages.get(h.ticker)?.nameKr || getStockMeta(h.ticker)?.nameKr;
     const label = nameKr ? `${nameKr} (${h.ticker})` : `${h.companyName || h.ticker} (${h.ticker})`;
@@ -142,10 +144,11 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
       `<h1 style="font-size:26px">${esc(sname)} ${esc(searchTopic(guru))}${alts.length ? ` <small>(${esc(alts.join(' · '))})</small>` : ''}</h1>`,
       `<p>${esc(guru.firmName || '')} · ${esc(q)} SEC 13F 공시 기준 · 보유 ${live.length}종목${total > 0 ? ` · 현물 ${esc(formatUsdKr(total))}` : ''}</p>`,
       summary.length ? `<h2 style="font-size:18px">${esc(q)} 3줄 요약</h2><ul>${summary.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '',
-      profile?.description ? `<h2 style="font-size:18px">투자 스타일</h2><p>${esc(profile.description)}</p>` : '',
-      profile?.background ? `<p>${esc(profile.background)}</p>` : '',
+      commentary.intro.length ? `<h2 style="font-size:18px">${esc(commentary.introTitle)}</h2>${commentary.intro.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
+      commentary.analysis.length ? `<h2 style="font-size:18px">${esc(commentary.analysisTitle)}</h2>${commentary.analysis.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
       rows ? `<h2 style="font-size:18px">보유 종목 상위 ${Math.min(30, live.length)}개</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>비중</th><th ${TD}>평가액</th><th ${TD}>이번 분기</th></tr></thead><tbody>${rows}</tbody></table>` : '',
       sold.length ? `<h2 style="font-size:18px">전량 매도한 종목</h2><p>${sold.map((h) => stockCell(h)).join(', ')}</p>` : '',
+      `<h2 style="font-size:18px">${esc(commentary.readingTitle)}</h2><ul>${commentary.reading.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><p style="font-size:13px;color:#52525b">${esc(commentary.note)} 13F를 처음 보신다면 <a href="/guide">13F 공시 가이드</a>를 먼저 읽어 보세요.</p>`,
       guru.filingUrl ? `<p><a href="${esc(guru.filingUrl)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
       others.length ? `<h2 style="font-size:18px">다른 거장 포트폴리오</h2>${guruLinks(others)}` : '',
     ].join(''),

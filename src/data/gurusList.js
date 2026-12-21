@@ -137,7 +137,7 @@ export const GURUS_LIST = [
     "aum": "약 170억 달러",
     "foundingYear": 2004,
     "investmentStyle": "행동주의 집중 가치",
-    "background": "하버드 MBA 출신. 2004년 Pershing Square 설립 후 행동주의와 가치투자를 결합. J.C.Penney 공매도, 허벌라이프 공매도 등 고위험 포지션으로 유명한 월스트리트의 아이콘.",
+    "background": "하버드 MBA 출신. 2004년 Pershing Square 설립 후 행동주의와 가치투자를 결합. J.C.페니 투자 손실, 허벌라이프 공매도 등 대형 베팅으로 유명한 월스트리트의 아이콘.",
     "famousTrades": [
       "캐나다 퍼시픽 철도 2011년 행동주의 개입 후 500%+ 수익",
       "2020년 코로나 헤지 포지션 2,700만 달러 → 26억 달러 (97배) 수익"
@@ -191,7 +191,7 @@ export const GURUS_LIST = [
     "aum": "약 95억 달러",
     "foundingYear": 1988,
     "investmentStyle": "적대적 행동주의",
-    "background": "도매 식품업 출신. 1988년 Trian 전신 설립. 디즈니, P&G, 하인즈 등 초대형 기업 이사회 진입을 통한 극적 경영 개혁으로 유명한 월스트리트 '기업 사냥꾼'.",
+    "background": "가업인 식품 유통업에서 출발. 2005년 Trian Fund Management 공동 설립. P&G, 하인즈 등 초대형 기업 이사회에 들어가 경영 개혁을 요구한 것으로 유명한 월스트리트 '기업 사냥꾼'.",
     "famousTrades": [
       "P&G 2017년 이사회 진입 후 주가 60%+ 상승 주도",
       "하인즈와 크래프트 합병 유도로 수십억 달러 수익"
@@ -281,7 +281,7 @@ export const GURUS_LIST = [
     "aum": "약 70억 달러",
     "foundingYear": 2014,
     "investmentStyle": "파괴적 혁신 ETF",
-    "background": "Capital Group, Jennison Associates 거쳐 2014년 ARK Invest 설립. 혁신 테마 ETF 구조 대중화. 테슬라 목표가 $4,000 예측으로 주목. 2020년 ARK Innovation ETF 236% 수익.",
+    "background": "Capital Group, Jennison Associates 거쳐 2014년 ARK Invest 설립. 혁신 테마 ETF 구조 대중화. 테슬라 목표가 $4,000 예측으로 주목. 2020년 ARK Innovation ETF가 크게 오르며 이름을 알렸다.",
     "famousTrades": [
       "테슬라 2018~2019년 분기별 저점 집중 매입 후 2020년 700% 수익 달성",
       "코인베이스 IPO 초기 대량 매입"
@@ -299,7 +299,7 @@ export const GURUS_LIST = [
     "aum": "약 500억 달러",
     "foundingYear": 2001,
     "investmentStyle": "테크 성장 롱/숏",
-    "background": "William & Mary 출신. 줄리언 로버트슨의 타이거 키드 1호. 2001년 Tiger Global 설립. 글로벌 테크 기업 및 VC 투자로 헤지펀드 업계 최고 수익률 달성 이력.",
+    "background": "William & Mary 출신. 줄리언 로버트슨의 타이거 매니지먼트 출신(타이거 컵스). 2001년 Tiger Global 설립. 글로벌 테크 기업 및 VC 투자로 헤지펀드 업계 최고 수익률 달성 이력.",
     "famousTrades": [
       "메타(페이스북) 상장 직전 프리IPO 투자",
       "JD.com 중국 이커머스 초기 대규모 투자"
@@ -353,7 +353,7 @@ export const GURUS_LIST = [
     "aum": "약 1,850억 달러",
     "foundingYear": 1995,
     "investmentStyle": "사이클 역발상 집중",
-    "background": "와튼 MBA 출신. 씨티은행·TCW에서 고수익채권 파트 개척 후 1995년 Oaktree 설립. '투자에 대한 생각' 저자. 매 분기 메모(Memos)로 월스트리트에 영향력 행사.",
+    "background": "와튼스쿨 학부, 시카고대 MBA 출신. 씨티은행·TCW에서 고수익채권 파트 개척 후 1995년 Oaktree 설립. '투자에 대한 생각' 저자. 매 분기 메모(Memos)로 월스트리트에 영향력 행사.",
     "famousTrades": [
       "2001 IT버블 붕괴 후 부실채권 대규모 매입",
       "2008 금융위기 직후 하이일드 채권 대규모 인수"
@@ -551,7 +551,7 @@ export const GURUS_LIST = [
     "aum": "약 30억 달러",
     "foundingYear": 1984,
     "investmentStyle": "초극집중 가치",
-    "background": "야구 레전드 행크 그린버그의 아들. 컬럼비아대 출신. 1984년 Chieftain Capital 설립(후 Brave Warrior로 개명). 포트폴리오의 절반 이상을 단 3~5개 종목에 집중하는 극단적 투자자.",
+    "background": "야구 레전드 행크 그린버그의 아들. 컬럼비아대 출신. 1984년 Chieftain Capital을 공동 설립했고, 2009년 독립해 Brave Warrior Advisors를 세웠다. 포트폴리오의 절반 이상을 단 3~5개 종목에 집중하는 극단적 투자자.",
     "famousTrades": [
       "MO(필립모리스) 장기 집중 보유로 복리 수익",
       "금융 및 헬스케어 서비스 압축 집중 투자로 시장 초과 수익"
@@ -605,7 +605,7 @@ export const GURUS_LIST = [
     "aum": "약 450억 달러",
     "foundingYear": 1997,
     "investmentStyle": "성장 테크 롱/숏",
-    "background": "다트머스대 MBA 출신. 줄리언 로버트슨의 타이거 키드. 1997년 Lone Pine Capital 설립. 심층 리서치 기반의 글로벌 테크·헬스케어 성장주에 집중 투자.",
+    "background": "다트머스대·하버드 MBA 출신. 줄리언 로버트슨의 타이거 매니지먼트 출신(타이거 컵스). 1997년 Lone Pine Capital 설립. 심층 리서치 기반의 글로벌 테크·헬스케어 성장주에 집중 투자.",
     "famousTrades": [
       "아마존 초기 투자 후 복리 수익 달성",
       "중국 IT(알리바바, JD닷컴) 성장 사이클 초기 포착"
@@ -713,7 +713,7 @@ export const GURUS_LIST = [
     "aum": "약 250억 달러",
     "foundingYear": 1986,
     "investmentStyle": "보험 자금 복리",
-    "background": "버지니아 공대 회계학 출신. 1986년 Markel Corporation CIO 취임. 보험 부문 플로트 자금을 주식 투자에 활용하는 버크셔 모델 채택. '4기준 투자 철학'으로 꾸준한 복리 성과.",
+    "background": "1990년 마켈(Markel)에 합류해 투자 부문을 이끌었고 지금은 마켈 그룹 CEO. 보험 부문 플로트 자금을 주식 투자에 활용하는 버크셔 모델 채택. '4기준 투자 철학'으로 꾸준한 복리 성과.",
     "famousTrades": [
       "Markel 보험+투자 복합 모델로 수십 년 복리 수익 달성",
       "Amazon, Alphabet 등 대형 테크 핵심 보유"

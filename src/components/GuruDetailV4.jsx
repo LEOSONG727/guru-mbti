@@ -24,6 +24,59 @@ import { WatchlistButton } from './WatchlistButton.jsx';
 import { SignalSection } from './SignalCard.jsx';
 import { signalsForGuru } from '../lib/signalSource.js';
 import { pctText as pct } from '../lib/numberFormat.js';
+import { buildGuruCommentary } from '../lib/guruCommentary.js';
+import { GURUS_LIST } from '../data/gurusList.js';
+
+const PROFILES = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
+
+/** v19.1 구루 해설 카드: 소개 + 최신 13F 해설 + 읽을 때 알아둘 점 (검색용 HTML과 같은 문장) */
+export function GuruCommentary({ guru, holdings }) {
+  const c = buildGuruCommentary(guru, holdings, { profile: PROFILES[guru.id] || null });
+  // 오른쪽 '투자 스타일' 카드와 같은 문장은 한 번만 보여 준다
+  const intro = c.intro.filter((p) => p !== guru.description);
+  return (
+    <section className="arcade-card overflow-hidden" data-testid="guru-commentary">
+      <div className="arcade-subbar">
+        <h2 className="inline-flex items-baseline gap-2 text-[15.5px] font-black text-zinc-900">
+          <span className="font-arcade text-[11px] tracking-wider text-zinc-500">GUIDE</span>
+          <span>구루 해설</span>
+        </h2>
+        <a href="/guide" className="text-[12px] font-bold text-zinc-600 hover:text-zinc-900 shrink-0 whitespace-nowrap">
+          13F 가이드 →
+        </a>
+      </div>
+      <div className="p-5 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 space-y-5">
+          {intro.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-[14.5px] font-black text-zinc-900 break-keep">{c.introTitle}</h3>
+              {intro.map((p, i) => (
+                <p key={i} className="text-[14px] leading-relaxed text-zinc-700 break-keep">{p}</p>
+              ))}
+            </div>
+          )}
+          {c.analysis.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-[14.5px] font-black text-zinc-900 break-keep">{c.analysisTitle}</h3>
+              {c.analysis.map((p, i) => (
+                <p key={i} className="text-[14px] leading-relaxed text-zinc-700 break-keep">{p}</p>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="lg:col-span-5 space-y-2">
+          <h3 className="text-[14.5px] font-black text-zinc-900 break-keep">{c.readingTitle}</h3>
+          <ul className="space-y-2">
+            {c.reading.map((p, i) => (
+              <li key={i} className="text-[13px] leading-relaxed text-zinc-700 break-keep rounded-lg border-2 border-arcade-ink bg-arcade-cream px-3 py-2">{p}</li>
+            ))}
+          </ul>
+          <p className="text-[12px] text-zinc-500 break-keep">{c.note}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const CARD = 'arcade-card';
 const TAB_ON = 'bg-arcade-ink text-white';
@@ -442,6 +495,9 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
 
       {/* v19: 알림 신청 칸을 페이지 맨 아래(광고·필독서 뒤)에서 보유 종목 표 바로 아래로 올림 */}
       <AlertSignup sourcePage="guru" guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
+
+      {/* v19.1: 표만 있는 페이지가 되지 않도록 사람이 읽을 해설을 붙인다 */}
+      <GuruCommentary guru={guru} holdings={holdings} />
 
       {/* 맥락형 크로스셀: 유사 MBTI/투자스타일 구루 + 대표 VS 맞대결 */}
       {(similarGurus.length > 0 || featuredVs) && (
