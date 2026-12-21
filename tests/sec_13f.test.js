@@ -14,6 +14,7 @@ import { classifyChange, diffQuarters, top5Weight } from '../scripts/lib/sec/dif
 import { createCusipResolver, pickFigiRecord, normalizeFigiTicker, openFigiLimits } from '../scripts/lib/sec/openfigi.js';
 import { createSecClient } from '../scripts/lib/sec/client.js';
 import { runSecSync, submissionsUrl } from '../scripts/lib/sec/sync_sec_core.js';
+import { findCusipRenames } from '../scripts/lib/sec/cusipRename.js';
 import { SEC_GURUS, verifySecName } from '../scripts/sec_gurus_cik.js';
 import { SyncGuardError } from '../scripts/lib/dataroma_parser.js';
 
@@ -303,7 +304,7 @@ const GURUS = [
   { id: 'beta', cik: '0000000002', secNameIncludes: ['BETA PARTNERS'], nameEn: 'Beta', nameKr: '베타', firm: 'Beta Partners', category: 'guru', description: 'd' },
   { id: 'stale', cik: '0000000003', secNameIncludes: ['STALE FUND'], nameEn: 'Stale', nameKr: '스테일', firm: 'Stale Fund', category: 'guru', description: 'd' },
 ];
-const CUSIPS = { '037833100': 'AAPL', '67066G104': 'NVDA', '025816109': 'AXP', '191216100': 'KO', '88160R101': 'TSLA' };
+const CUSIPS = { '03783NEW1': 'AAPL', '037833100': 'AAPL', '67066G104': 'NVDA', '025816109': 'AXP', '191216100': 'KO', '88160R101': 'TSLA' };
 
 function fakeSec(overrides = {}) {
   const filers = {
@@ -435,6 +436,32 @@ describe('runSecSync', () => {
     expect(db.upsertCusipMap).toHaveBeenCalledTimes(1);
     expect(db.insertGurus.mock.calls[0][0].map((g) => g.cik)).toEqual(['0000000001', '0000000002', '0000000003']);
     expect(db.logRun).toHaveBeenCalledWith(expect.objectContaining({ status: 'success' }));
+  });
+
+  it('CUSIP 만 바뀐 종목(같은 티커)은 신규·전량 매도 두 줄이 아니라 한 종목의 증감으로 본다 (2026-Q3 엑슨모빌 실사례)', async () => {
+    const q3 = [['67066G104', 80, 1600], ['03783NEW1', 20, 400]];
+    const base = 'https://www.sec.gov/Archives/edgar/data/2/bq3';
+    const sec = fakeSec({ [`${base}/b-q3.xml`]: xmlOf(q3), [`${base}/primary_doc.xml`]: primaryOf(q3) });
+    const db = fakeDb();
+    await runSecSync(deps(sec, db), opts);
+    const beta = db.insertHoldings.mock.calls.find((c) => c[0][0].guru_id === 'beta')[0];
+    const aapl = beta.filter((r) => r.ticker === 'AAPL');
+    expect(aapl).toHaveLength(1);
+    expect(aapl[0]).toMatchObject({ cusip: '03783NEW1', change_code: 'REDUCE', change_percent: 50, prev_shares: 40, shares_held: 20 });
+    const quarterly = db.insertQuarterlyHoldings.mock.calls.flatMap((c) => c[0]).filter((r) => r.guru_id === 'beta' && r.ticker === 'AAPL');
+    expect(quarterly.map((r) => [r.quarter, r.cusip, r.change_code]).sort()).toEqual([
+      ['2026-Q2', '03783NEW1', null],
+      ['2026-Q3', '03783NEW1', 'REDUCE'],
+    ]);
+  });
+
+  it('같은 분기에 같은 티커 CUSIP 이 둘 다 있으면 별개 증권일 수 있어 묶지 않는다', () => {
+    const tickerOf = (c) => ({ A1: 'XOM', B2: 'XOM', C3: 'KO' })[c] || null;
+    const pos = (cusip, positionType = 'STOCK') => ({ cusip, positionType, key: `${cusip}|${positionType}` });
+    expect(findCusipRenames([{ positions: [pos('B2')] }, { positions: [pos('A1')] }], tickerOf)).toEqual(new Map([['A1', 'B2']]));
+    expect(findCusipRenames([{ positions: [pos('A1'), pos('B2')] }, { positions: [pos('A1')] }], tickerOf).size).toBe(0);
+    expect(findCusipRenames([{ positions: [pos('B2', 'PUT')] }, { positions: [pos('A1')] }], tickerOf).size).toBe(0); // 옵션과 현물은 별개
+    expect(findCusipRenames([{ positions: [pos('B2')] }, { positions: [pos('Z9')] }], tickerOf).size).toBe(0); // 티커 미확인은 그대로
   });
 
   it('기관명 불일치: 모든 불일치를 한 번에 보고하고 쓰기 0회 (dry-run 포함)', async () => {
