@@ -2,8 +2,12 @@ name: Sync Live Signals
 
 on:
   schedule:
-    # Mon-Fri 12:00 UTC (21:00 KST) and 23:00 UTC (08:00 KST)
-    - cron: '0 12,23 * * 1-5'
+    # 평일(월~금) KST 08:05 · 21:05 에 돈다.
+    #   KST 08:05 = 전날 23:05 UTC 이므로 UTC 요일로는 일~목(0-4). (예전 '1-5' 는 월요일 아침을 빼먹고 토요일 아침에 돌았음)
+    #   KST 21:05 = 같은 날 12:05 UTC, 월~금(1-5).
+    #   정각(:00)은 GitHub 스케줄이 몰려 늦어지거나 빠지기 쉬워 5분 비켜 둔다.
+    - cron: '5 23 * * 0-4'
+    - cron: '5 12 * * 1-5'
   workflow_dispatch:
 
 permissions:
