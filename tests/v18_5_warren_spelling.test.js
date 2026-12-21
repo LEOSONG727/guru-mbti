@@ -44,7 +44,7 @@ describe('워런 버핏 표기 통일', () => {
         ('warren-buffett', '워렌 버핏', '가치투자의 살아있는 전설.'),
         ('terry-smith', '테리 스미스', '영국의 워렌 버핏.'),
         ('cathie-wood', '캐시 우드', NULL);`);
-    const sql = read('supabase/migrations/20261222000000_warren_spelling_v18_5.sql');
+    const sql = read('supabase/migrations/20261221230649_warren_spelling_v18_5.sql');
     await db.exec(sql);
     await db.exec(sql);
     const { rows } = await db.query('SELECT id, name_kr, description FROM public.gurus ORDER BY id');
