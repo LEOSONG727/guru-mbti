@@ -20,6 +20,7 @@ import {
 import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
 import { createCusipResolver } from './openfigi.js';
 import { computePositionHistory } from './history.js';
+import { findCusipRenames, applyCusipRenames } from './cusipRename.js';
 import { verifySecName } from '../../sec_gurus_cik.js';
 
 export const submissionsUrl = (cik) => `https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`;
@@ -183,6 +184,28 @@ export async function runSecSync(deps, opts) {
     if (unresolved / total > limits.maxUnresolvedValueRatio) {
       throw new SyncGuardError(`티커 미확인 비율이 ${((unresolved / total) * 100).toFixed(1)}% 입니다 (상한 ${limits.maxUnresolvedValueRatio * 100}%). OpenFIGI 장애 의심.`);
     }
+  }
+
+  // CUSIP 만 바뀐 종목(같은 티커, 예: 엑슨모빌 재편)은 한 포지션으로 묶어
+  // '전량 매도 + 신규 매수' 로 두 번 잡히지 않게 한다. 티커가 확인된 CUSIP 만 대상.
+  for (let k = 0; k < snapshots.length; k += 1) {
+    const s = snapshots[k];
+    const renames = findCusipRenames(s.loaded, (c) => figi.map.get(c)?.ticker || null);
+    if (!renames.size) continue;
+    const loaded = applyCusipRenames(s.loaded, renames);
+    const [curr, prev = null] = loaded;
+    const rebuilt = {
+      ...s,
+      loaded,
+      curr,
+      prev,
+      history: computePositionHistory(loaded.map((l) => ({ period: l.period, positions: l.positions }))),
+      rows: diffQuarters(curr.positions, prev?.positions || null),
+    };
+    delete rebuilt.capped;
+    snapshots[k] = s.guru.holdingsCap ? capSnapshot(rebuilt, s.guru.holdingsCap) : rebuilt;
+    const pairs = [...renames].map(([from, to]) => `${from}→${to}(${figi.map.get(to)?.ticker})`);
+    logger.log(`[CUSIP] ${s.guru.id}: CUSIP 변경 ${renames.size}건을 같은 종목으로 묶음 ${pairs.join(', ')}`);
   }
 
   let existing = { guruIds: [], cikToId: {}, secGurusWithHoldings: 0 };
