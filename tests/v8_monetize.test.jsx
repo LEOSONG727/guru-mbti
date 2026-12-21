@@ -231,7 +231,7 @@ describe('알림 신청 폼 (AlertSignup)', () => {
   it('형식 오류 → 안내, 미동의 → 안내, 정상 → 완료 후 입력 비움', async () => {
     const { client, insert } = mockClient({ error: null });
     render(<AlertSignup client={client} sourcePage="guru" guruId="howard-marks" guruName="하워드 막스" />);
-    expect(screen.getByText('새 13F 공시, 매주 월요일 아침 요약 받기')).toBeTruthy();
+    expect(screen.getByText('하워드 막스의 다음 매매, 메일로 받기')).toBeTruthy();
     fill('abc');
     submit();
     expect(await screen.findByText(ALERT_MESSAGES.invalid)).toBeTruthy();

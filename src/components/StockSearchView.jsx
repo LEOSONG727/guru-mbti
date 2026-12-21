@@ -6,6 +6,7 @@ import { PortraitFrame } from './Portrait.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { WatchlistButton } from './WatchlistButton.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
+import { AlertCtaStrip, AlertStickyBar } from './AlertCta.jsx';
 import { SignalSection } from './SignalCard.jsx';
 import { signalsForTicker } from '../lib/signalSource.js';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from './ui.jsx';
@@ -149,6 +150,8 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
               </div>
             ))}
           </div>
+          {/* v19: 첫 화면 안에서 알림 신청 칸으로 바로 가기 */}
+          <AlertCtaStrip sourcePage="stock" stockName={stockTitle(s)} ticker={s.ticker} />
         </div>
       </section>
 
@@ -216,6 +219,9 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
         );
       })()}
 
+      {/* v19: 알림 신청 칸을 크로스셀 아래에서 보유 구루 목록 바로 아래로 올림 */}
+      <AlertSignup sourcePage="stock" ticker={s.ticker} stockName={stockTitle(s)} />
+
       {/* 구루들의 최근 발언 · 속보 */}
       <SignalSection
         title={`${stockTitle(s)} · 구루들의 최근 발언 · 속보`}
@@ -276,7 +282,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
         </div>
       </section>
 
-      <AlertSignup sourcePage="stock" ticker={s.ticker} stockName={stockTitle(s)} />
+      <AlertStickyBar sourcePage="stock" stockName={stockTitle(s)} ticker={s.ticker} />
       <div className="mt-6">
         <AdSlot placement="stock" pageKey={s.ticker} />
       </div>

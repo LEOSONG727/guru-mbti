@@ -19,6 +19,7 @@ import { POPULAR_MATCHUPS, buildVsSlug } from '../lib/guruVs.js';
 import { GuruBooks } from './GuruBooks.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
+import { AlertCtaStrip, AlertStickyBar } from './AlertCta.jsx';
 import { WatchlistButton } from './WatchlistButton.jsx';
 import { SignalSection } from './SignalCard.jsx';
 import { signalsForGuru } from '../lib/signalSource.js';
@@ -249,6 +250,8 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
               </div>
             ))}
           </div>
+          {/* v19: 첫 화면 안에서 알림 신청 칸으로 바로 가기 */}
+          <AlertCtaStrip sourcePage="guru" guruName={guru.nameKr || guru.nameEn} />
         </div>
       </section>
 
@@ -437,6 +440,9 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
         </div>
       </div>
 
+      {/* v19: 알림 신청 칸을 페이지 맨 아래(광고·필독서 뒤)에서 보유 종목 표 바로 아래로 올림 */}
+      <AlertSignup sourcePage="guru" guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
+
       {/* 맥락형 크로스셀: 유사 MBTI/투자스타일 구루 + 대표 VS 맞대결 */}
       {(similarGurus.length > 0 || featuredVs) && (
         <section className={`${CARD} overflow-hidden`} data-testid="guru-cross-sell">
@@ -486,12 +492,12 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
         </section>
       )}
 
-      {/* v11: 광고 자리(설정값이 있을 때만) · v8: 필독서 제휴 슬롯(링크가 채워진 책만) · 다음 분기 알림 신청 */}
+      {/* v11: 광고 자리(설정값이 있을 때만) · v8: 필독서 제휴 슬롯(링크가 채워진 책만) */}
       <div className="my-6">
         <AdSlot placement="guru" pageKey={guru.id} />
       </div>
       <GuruBooks guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
-      <AlertSignup sourcePage="guru" guruId={guru.id} guruName={guru.nameKr || guru.nameEn} />
+      <AlertStickyBar sourcePage="guru" guruName={guru.nameKr || guru.nameEn} />
     </div>
   );
 }
