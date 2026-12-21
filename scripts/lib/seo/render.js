@@ -153,7 +153,8 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
 
 export function stockBody(stock, { gurusById, quarter, related }) {
   const holders = (stock.holders || []).filter((x) => x.weight > 0);
-  const exits = (stock.holders || []).filter((x) => x.weight <= 0 || x.kind === 'sell');
+  // 전량 매도는 청산 표시(kind=sell)로만 센다. 요약줄의 청산 수(stock.exitCount)와 같은 기준.
+  const exits = (stock.holders || []).filter((x) => x.kind === 'sell');
   const label = stock.nameKr ? `${stock.nameKr} (${stock.ticker})` : `${stock.companyName || stock.ticker} (${stock.ticker})`;
   const q = quarter ? quarterLabelKr(quarter) : '최근 분기';
   const rows = holders
