@@ -39,8 +39,8 @@ export const SEOHAK_LISTS = [
       { rank: 1, name: '테슬라', tickers: ['TSLA'], kind: 'stock' },
       { rank: 2, name: '엔비디아', tickers: ['NVDA'], kind: 'stock' },
       { rank: 3, name: '알파벳', tickers: ['GOOGL', 'GOOG'], kind: 'stock' },
-      { rank: null, name: '반도체 3배 레버리지 ETF (SOXL)', tickers: ['SOXL'], kind: 'etf' },
-      { rank: null, name: '나스닥100 ETF (QQQ)', tickers: ['QQQ'], kind: 'etf' },
+      { rank: null, name: '반도체 3배 레버리지 ETF', tickers: ['SOXL'], kind: 'etf' },
+      { rank: null, name: '나스닥100 ETF', tickers: ['QQQ'], kind: 'etf' },
     ],
   },
   {
@@ -53,9 +53,9 @@ export const SEOHAK_LISTS = [
     source: { outlet: '디지털타임스', publishedAt: '2026-12-02', title: "미 증시 조정에도 '서학개미' 11월 7.3조 매수…올해 최대 규모", url: 'https://www.dt.co.kr/article/12098528' },
     note: '기사에 나온 1~4위만 옮겼어요.',
     items: [
-      { rank: 1, name: '반도체 3배 레버리지 ETF (SOXL)', tickers: ['SOXL'], kind: 'etf' },
+      { rank: 1, name: '반도체 3배 레버리지 ETF', tickers: ['SOXL'], kind: 'etf' },
       { rank: 2, name: '엔비디아', tickers: ['NVDA'], kind: 'stock' },
-      { rank: 3, name: '나스닥100 2배 레버리지 ETF (QLD)', tickers: ['QLD'], kind: 'etf' },
+      { rank: 3, name: '나스닥100 2배 레버리지 ETF', tickers: ['QLD'], kind: 'etf' },
       { rank: 4, name: '알파벳', tickers: ['GOOGL', 'GOOG'], kind: 'stock' },
     ],
   },
