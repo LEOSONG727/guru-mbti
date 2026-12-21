@@ -195,7 +195,10 @@ export function buildGuruCommentary(guru, holdings = [], { profile = null } = {}
     const steady = hq >= 3 ? live.slice(0, 10).filter((h) => h.firstHeldBeforeWindow && (h.holdingQuarters || 0) >= hq) : [];
     const streak = stock.filter((h) => (h.buyingStreak || 0) >= 3 && h.weight > 0).sort((a, b) => (b.buyingStreak || 0) - (a.buyingStreak || 0) || b.weight - a.weight);
     const longParts = [];
-    if (steady.length) {
+    const topN = Math.min(10, live.length);
+    if (steady.length && steady.length === topN && topN >= 3) {
+      longParts.push(`비중 상위 ${topN}종목은 모두 이 사이트가 추적하는 최근 ${hq}개 분기 내내 들고 있던 종목입니다.`);
+    } else if (steady.length) {
       const names = steady.slice(0, 4).map(stockLabel).join(', ');
       longParts.push(`비중 상위 10종목 가운데 ${names}${steady.length > 4 ? ` 등 ${steady.length}개` : ` ${steady.length}개`}는 이 사이트가 추적하는 최근 ${hq}개 분기 내내 들고 있던 종목입니다.`);
     }

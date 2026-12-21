@@ -69,6 +69,12 @@ describe('v19.1 구루 해설', () => {
     expect(ack.analysis[0]).toContain('초집중형');
   });
 
+  it('상위 종목을 모두 오래 들고 있으면 한 문장으로 말한다', () => {
+    const h = ['A', 'B', 'C'].map((t, i) => row(['z', t, t, 30 - i, 1, 1e9, 'HOLD', 0, 'STOCK', 1e9, 0, 6, true, 6]));
+    const c = buildGuruCommentary(mapGuruRow({ id: 'z', name_kr: '테스트' }), h);
+    expect(c.analysis.join(' ')).toContain('비중 상위 3종목은 모두 이 사이트가 추적하는 최근 6개 분기 내내');
+  });
+
   it('옵션이 있으면 명목 금액 주의를 붙인다', () => {
     const h = [row(['x', 'SPY', 'SPY', 3, 1, 1e9, 'ADD', 5, 'PUT', 1e9, 1, 6, true, 6]), row(['x', 'AAPL', 'Apple', 2, 1, 1e9, 'HOLD', 0, 'STOCK', 1e9, 0, 6, true, 6])];
     const c = buildGuruCommentary(mapGuruRow({ id: 'x', name_kr: '테스트' }), h);
