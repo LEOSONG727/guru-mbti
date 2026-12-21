@@ -154,6 +154,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
                   <li><a href="/match" className="hover:text-zinc-900 hover:underline">내 종목 검진·닮은 구루</a></li>
                   <li><a href="/search" className="hover:text-zinc-900 hover:underline">종목 역검색</a></li>
                   <li><a href="/korea-funds" className="hover:text-zinc-900 hover:underline">국민연금·KIC 미국주식</a></li>
+                  <li><a href="/seohak" className="hover:text-zinc-900 hover:underline">서학개미 vs 구루</a></li>
                   <li><a href="/quiz" className="hover:text-zinc-900 hover:underline">30초 구루 퀴즈</a></li>
                   <li><a href="/styles" className="hover:text-zinc-900 hover:underline">16가지 투자성향</a></li>
                 </ul>

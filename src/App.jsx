@@ -39,6 +39,7 @@ const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ def
 const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
 const UnsubscribePage = lazy(() => import("./components/UnsubscribePage").then((m) => ({ default: m.UnsubscribePage })));
 const KoreaFundsView = lazy(() => import("./components/KoreaFundsView").then((m) => ({ default: m.KoreaFundsView })));
+const SeohakView = lazy(() => import("./components/SeohakView").then((m) => ({ default: m.SeohakView })));
 const ServiceAboutPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.ServiceAboutPage })));
 
 const safeStorage = {
@@ -289,6 +290,9 @@ function App() {
       break;
     case "korea-funds": // v14: 국민연금·한국투자공사 미국주식
       page = <KoreaFundsView data={data} />;
+      break;
+    case "seohak": // v19: 서학개미 vs 월가 구루
+      page = <SeohakView data={data} />;
       break;
     case "about":
       page = <ServiceAboutPage />;
