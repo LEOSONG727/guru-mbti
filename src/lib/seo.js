@@ -224,7 +224,7 @@ export function isIndexableTicker(t) {
 export const guruPath = (id) => buildPath('guru', [id]);
 export const stockPath = (ticker) => buildPath('stock', [ticker]);
 
-/** '워렌 버핏 (Warren Buffett)' — 한글명과 영문명이 같으면 하나만 */
+/** '워런 버핏 (Warren Buffett)' — 한글명과 영문명이 같으면 하나만 */
 export function guruLabel(g) {
   if (!g) return '';
   const kr = g.nameKr || g.nameEn || g.id;

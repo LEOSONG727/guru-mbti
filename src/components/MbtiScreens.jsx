@@ -490,7 +490,7 @@ export function AboutScreen({ onStart }) {
   const pillars = [
     { code: "PILLAR 01", icon: "target", title: "1. 투자 DNA 진단", body: "학술적 팩터 모형과 행동경제학 기반의 12개 질문을 통하여 매크로/기업 펀더멘털, 역발상/추세 선호 등 나의 투자 DNA 유형을 정밀 진단합니다." },
     { code: "PILLAR 02", icon: "bar-chart", title: "2. 집단 매집 감지", body: "나와 동일한 성향을 가진 수십 명의 글로벌 거장들의 포트폴리오를 실시간 결합(Consensus Overlap)하여, 대가들이 침묵 속에 모으고 있는 종목을 감지합니다." },
-    { code: "PILLAR 03", icon: "dna", title: "3. 13F 정밀 분석", body: "워렌 버핏, 캐시 우드 등 대가들의 SEC 13F 공시 데이터를 실시간 쿼리하여 그들이 늘리고 있는 추가매수 비중과 전량 청산 내역을 투명하게 공개합니다." },
+    { code: "PILLAR 03", icon: "dna", title: "3. 13F 정밀 분석", body: "워런 버핏, 캐시 우드 등 대가들의 SEC 13F 공시 데이터를 실시간 쿼리하여 그들이 늘리고 있는 추가매수 비중과 전량 청산 내역을 투명하게 공개합니다." },
   ];
 
   return (

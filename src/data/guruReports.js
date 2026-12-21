@@ -2979,7 +2979,7 @@ export function getGuruReport(guruId, dbGuru = null) {
       name: "Berkshire Hathaway B (버크셔)",
       weight: 15.2,
       change: "유지",
-      reason: "워렌 버핏의 안전한 현금 배분 능력 및 포트폴리오의 든든한 중심 역할"
+      reason: "워런 버핏의 안전한 현금 배분 능력 및 포트폴리오의 든든한 중심 역할"
     };
     premiumHoldings = [
       { ticker: "JPM", name: "JPMorgan Chase & Co. (제이피모건)", weight: 10.4, change: "추가 (+3%)", reason: "미국 최고 은행의 여수신 독점 마진 및 고금리 장기화 수혜" },
