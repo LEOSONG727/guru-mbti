@@ -2,6 +2,7 @@
 // 한국어 금액 표기 · 조사 · 분기 3줄 요약 (결정론적 템플릿, LLM 미사용)
 // ─────────────────────────────────────────────────────────────
 import { getStockMeta } from '../data/koreanStockMeta.js';
+import { isBroadQuantOrIndex } from '../data/guruStyles.js';
 
 const nf = (n, d = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const trimZero = (s) => s.replace(/\.0$/, '');
@@ -85,6 +86,17 @@ const names = (rows, max = 3) => {
 };
 
 /**
+ * v21.3: 수천 종목을 신고하는 초대형 퀀트·인덱스형 6곳(guruStyles 의 broad)은 평가액 상위 포지션만 저장한다 (scripts/sec_gurus_cik.js holdingsCap).
+ * 저장한 종목 수를 '보고한 종목 수'로 적으면 틀리므로, 신고 전체 수(holdings_count)와 저장분을 구분한다.
+ * @returns {{ total: number, shown: number, partial: boolean }}
+ */
+export function reportedCount(guru, shown) {
+  const total = Number(guru?.holdingsCount) || 0;
+  const partial = isBroadQuantOrIndex(guru) && shown > 0 && total > shown;
+  return { total: partial ? total : shown, shown, partial };
+}
+
+/**
  * 구루의 이번 분기 움직임을 한국어 3문장으로 요약한다.
  * @param guru     { nameKr, isStale, quarter, top5Weight?, prevTop5Weight? }
  * @param holdings 앱 모델 holding[] (positionType, kind, pct, weight, valueUsd, ticker)
@@ -93,19 +105,20 @@ const names = (rows, max = 3) => {
 export function buildGuruSummary(guru, holdings, { periodLabel = null } = {}) {
   const stock = holdings.filter((h) => (h.positionType || 'STOCK') === 'STOCK');
   const live = stock.filter((h) => h.weight > 0).sort((a, b) => b.weight - a.weight);
-  const total = live.reduce((s, h) => s + (h.valueUsd || 0), 0);
+  const count = reportedCount(guru, live.length);
+  const total = count.partial ? guru.portfolioValueUsd || 0 : live.reduce((s, h) => s + (h.valueUsd || 0), 0);
   const top5 = guru.top5Weight ?? Math.round(live.slice(0, 5).reduce((s, h) => s + h.weight, 0) * 10) / 10;
   const prev = guru.prevTop5Weight;
   const when = periodLabel || (guru.isStale ? `${guru.quarterLabel || '마지막 공시'} 기준` : '이번 분기');
   const subject = eunNeun(guru.nameKr || guru.nameEn || '이 구루');
 
   // 1) 규모 + 집중도
-  const held = `${live.length}개 종목${total > 0 ? `(현물 ${formatUsdKr(total)})` : ''}`;
+  const held = `${count.total.toLocaleString('en-US')}개 종목${total > 0 ? `(현물 ${formatUsdKr(total)})` : ''}`;
   let conc;
   if (prev === null || prev === undefined) conc = `상위 5종목 집중도는 ${pct1(top5)}입니다.`;
   else if (Math.abs(top5 - prev) < 1) conc = `상위 5종목 집중도 ${eulReul(pct1(top5))} 유지했습니다.`;
   else conc = `상위 5종목 집중도를 ${pct1(prev)}에서 ${euroRo(pct1(top5))} ${top5 > prev ? '높였습니다' : '낮췄습니다'}.`;
-  const line1 = `${subject} ${when} ${eulReul(held)} 보고했으며, ${conc}`;
+  const line1 = `${subject} ${when} ${eulReul(held)} 보고했으며, ${conc}${count.partial ? ' 아래 매매는 평가액 상위 포지션만 본 것입니다.' : ''}`;
 
   // 2) 가장 크게 늘린/줄인 종목 (신규·전량매도 제외, 증감률 기준 → 동률이면 비중)
   const byPct = (a, b) => (b.pct || 0) - (a.pct || 0) || b.weight - a.weight;

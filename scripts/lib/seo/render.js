@@ -9,7 +9,7 @@
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
 import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_NOTICE, SITE_HOST } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
-import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
+import { buildGuruSummary, formatUsdKr, reportedCount } from '../../../src/lib/krFormat.js';
 import { buildGuruCommentary } from '../../../src/lib/guruCommentary.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
@@ -121,7 +121,8 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
   const live = (holdings || []).filter((h) => isStock(h) && h.weight > 0).sort((a, b) => b.weight - a.weight);
   const sold = (holdings || []).filter((h) => isStock(h) && h.kind === 'sell');
   const q = guruQuarterLabel(guru);
-  const total = live.reduce((s, h) => s + (h.valueUsd || 0), 0);
+  const count = reportedCount(guru, live.length);
+  const total = count.partial ? guru.portfolioValueUsd || 0 : live.reduce((s, h) => s + (h.valueUsd || 0), 0);
   const summary = live.length ? buildGuruSummary({ ...guru, quarterLabel: q }, holdings) : [];
   const commentary = buildGuruCommentary(guru, holdings, { profile });
   const stockCell = (h) => {
@@ -142,7 +143,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
     [
       crumbs([{ href: '/', label: '홈' }, { href: '/gurus', label: '구루 도감' }, { label: sname }]),
       `<h1 style="font-size:26px">${esc(sname)} ${esc(searchTopic(guru))}${alts.length ? ` <small>(${esc(alts.join(' · '))})</small>` : ''}</h1>`,
-      `<p>${esc(guru.firmName || '')} · ${esc(q)} SEC 13F 공시 기준 · 보유 ${live.length}종목${total > 0 ? ` · 현물 ${esc(formatUsdKr(total))}` : ''}</p>`,
+      `<p>${esc(guru.firmName || '')} · ${esc(q)} SEC 13F 공시 기준 · 보유 ${count.total.toLocaleString('en-US')}종목${count.partial ? ` (여기에는 평가액 상위 ${live.length}종목)` : ''}${total > 0 ? ` · 현물 ${esc(formatUsdKr(total))}` : ''}</p>`,
       summary.length ? `<h2 style="font-size:18px">${esc(q)} 3줄 요약</h2><ul>${summary.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '',
       commentary.intro.length ? `<h2 style="font-size:18px">${esc(commentary.introTitle)}</h2>${commentary.intro.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
       commentary.analysis.length ? `<h2 style="font-size:18px">${esc(commentary.analysisTitle)}</h2>${commentary.analysis.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',

@@ -3,7 +3,7 @@
 // 순수 함수 — 브라우저(useDocumentMeta)와 빌드 스크립트(scripts/prerender_seo.js)가 같은 문구를 쓴다.
 // ─────────────────────────────────────────────────────────────
 import { quarterLabelKr, periodQuarter, isStock } from './consensus.js';
-import { isUnmappedCusip, josa } from './krFormat.js';
+import { isUnmappedCusip, josa, reportedCount } from './krFormat.js';
 import { buildPath } from './router.js';
 import { normalizeTypeCode, typeShareMeta } from './mbtiShare.js';
 import { KOREA_FUNDS_ROUTE, koreaFundsMeta } from './koreaFunds.js';
@@ -270,7 +270,8 @@ export function guruMeta(guru, holdings = [], { stockNames = null } = {}) {
       .join(', ');
     const buys = (holdings || []).filter((h) => isStock(h) && h.kind === 'new').length;
     const sells = (holdings || []).filter((h) => isStock(h) && h.kind === 'sell').length;
-    description = `${who}의 ${q} SEC 13F 공시 미국주식 보유 종목 ${live.length}개: ${tops}. 신규 매수 ${buys}·전량 매도 ${sells}종목.`;
+    const count = reportedCount(guru, live.length);
+    description = `${who}의 ${q} SEC 13F 공시 미국주식 보유 종목 ${count.total.toLocaleString('en-US')}개: ${tops}. ${count.partial ? '상위 포지션 중 ' : ''}신규 매수 ${buys}·전량 매도 ${sells}종목.`;
   } else {
     title = seoTitle(`${name} ${searchTopic(guru)} · 13F 보유 종목`);
     description = `${who}의 투자 스타일과 SEC 13F 포트폴리오. ${guru.description || ''}`;
