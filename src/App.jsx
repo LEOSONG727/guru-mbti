@@ -211,7 +211,7 @@ function App() {
       case "test":
         return <TestScreen onComplete={completeTest} onBack={() => goMbti()} theme={BRAND_THEME} />;
       case "result":
-        return <ResultScreen result={activeResult} onContinue={() => goMbti("auth")} theme={BRAND_THEME} />;
+        return <ResultScreen result={activeResult} onContinue={() => goMbti("report")} theme={BRAND_THEME} />;
       case "auth":
         return <AuthScreen onLogin={authLogin} onBack={() => goMbti("result")} theme={BRAND_THEME} result={activeResult} />;
       case "report":
