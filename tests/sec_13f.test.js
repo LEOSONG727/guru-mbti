@@ -438,6 +438,46 @@ describe('runSecSync', () => {
     expect(db.logRun).toHaveBeenCalledWith(expect.objectContaining({ status: 'success' }));
   });
 
+  it('법인이 바뀐 구루(extraFilers)는 두 CIK 의 신고를 분기별로 합친다: 새 법인만 낸 분기도 최신으로 읽고, 겹치는 분기는 합산 (2026 애크먼 실사례)', async () => {
+    // 새 법인(9): 3분기 전체 신고 + 2분기에는 KO 9주만 / 예전 법인(8): 2분기 대부분, 3분기는 보유 내역 없는 13F-NT
+    const q3 = [['037833100', 120, 2400], ['191216100', 14, 140]];
+    const q2New = [['191216100', 9, 81]];
+    const q2Old = [['037833100', 100, 2000], ['191216100', 5, 45]];
+    const file = (cik, acc, positions) => {
+      const base = `https://www.sec.gov/Archives/edgar/data/${cik}/${acc.replace(/-/g, '')}`;
+      return {
+        [`${base}/primary_doc.xml`]: primaryOf(positions),
+        [`${base}/index.json`]: { directory: { item: [{ name: 'primary_doc.xml' }, { name: 'infotable.xml', size: '10' }] } },
+        [`${base}/infotable.xml`]: xmlOf(positions),
+      };
+    };
+    const sec = fakeSec({
+      [submissionsUrl(9)]: submissions([['n-q3', '13F-HR', '2026-11-16', '2026-09-30'], ['n-q2', '13F-HR', '2026-08-14', '2026-06-30']], 'NEW HOLDCO INC.'),
+      [submissionsUrl(8)]: submissions([['o-q3', '13F-NT', '2026-11-16', '2026-09-30'], ['o-q2', '13F-HR', '2026-08-13', '2026-06-30']], 'OLD MANAGER, L.P.'),
+      ...file(9, 'n-q3', q3),
+      ...file(9, 'n-q2', q2New),
+      ...file(8, 'o-q2', q2Old),
+    });
+    const moved = { id: 'moved', cik: '0000000009', secNameIncludes: ['NEW HOLDCO'], extraFilers: [{ cik: '0000000008', secNameIncludes: ['OLD MANAGER'] }], nameEn: 'Moved', nameKr: '무브', firm: 'New', category: 'guru', description: 'd' };
+    const db = fakeDb();
+    const { summary } = await runSecSync(deps(sec, db), { ...opts, gurus: [...GURUS, moved] });
+    expect(summary.stale).toEqual(['stale(2026-03-31)']);
+    const rows = db.insertHoldings.mock.calls.find((c) => c[0][0].guru_id === 'moved')[0];
+    expect(rows.find((r) => r.ticker === 'AAPL')).toMatchObject({ change_code: 'ADD', change_percent: 20, prev_shares: 100, period_of_report: '2026-09-30' });
+    expect(rows.find((r) => r.ticker === 'KO')).toMatchObject({ change_code: 'HOLD', prev_shares: 14 }); // 9주 + 5주
+    expect(rows.every((r) => r.filing_url.includes('/data/9/nq3/'))).toBe(true);
+    expect(db.updateGuru).toHaveBeenCalledWith('moved', expect.objectContaining({ cik: '0000000009', is_stale: false, prev_portfolio_value_usd: 2126 }));
+    const filings = db.upsertSecFilings.mock.calls.find((c) => c[0][0].guru_id === 'moved')[0];
+    expect(filings.map((f) => [f.accession_number, f.cik])).toEqual([['n-q3', '0000000009'], ['n-q2', '0000000009'], ['o-q2', '0000000008']]);
+  });
+
+  it('extraFilers 의 기관명이 다르면 DB 쓰기 전에 멈춘다', async () => {
+    const db = fakeDb();
+    const bad = { ...GURUS[0], extraFilers: [{ cik: '0000000002', secNameIncludes: ['NOT BETA'] }] };
+    await expect(runSecSync(deps(fakeSec(), db), { ...opts, gurus: [bad] })).rejects.toThrow(/기관명 불일치/);
+    expectNoWrites(db);
+  });
+
   it('CUSIP 만 바뀐 종목(같은 티커)은 신규·전량 매도 두 줄이 아니라 한 종목의 증감으로 본다 (2026-Q3 엑슨모빌 실사례)', async () => {
     const q3 = [['67066G104', 80, 1600], ['03783NEW1', 20, 400]];
     const base = 'https://www.sec.gov/Archives/edgar/data/2/bq3';

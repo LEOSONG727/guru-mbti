@@ -9,6 +9,7 @@
 // category: 'guru'(개인 운용역 중심) | 'institution'(연기금 등, 구루 컨센서스 집계에서 제외)
 // isBroadQuantOrIndex: 수천 종목을 기계적으로 담는 초대형 퀀트·인덱스형. 도감·랭킹·검색에는 보이지만
 //   기본 "거장 확신 매수 컨센서스" 에서는 제외(토글로 포함 가능).
+// extraFilers: 같은 투자자가 다른 CIK 로도 13F 를 냈을 때(법인 교체 등) 함께 읽을 신고 주체. 같은 분기의 보유분은 합산한다.
 // holdingsCap: 저장 행 수 제한 (평가액 상위 N + 그 범위의 전량 매도). 보유 종목 수·총액·Top5는 전체 기준.
 // ─────────────────────────────────────────────────────────────
 
@@ -24,7 +25,9 @@ export const SEC_GURUS = [
     description: '영화 〈빅쇼트〉의 실존 인물. 역발상 가치투자와 풋옵션을 활용한 하락 베팅으로 유명합니다.' },
   { id: 'stanley-druckenmiller', cik: '0001536411', secNameIncludes: ['DUQUESNE FAMILY OFFICE'], nameEn: 'Stanley Druckenmiller', nameKr: '스탠리 드러켄밀러', firm: 'Duquesne Family Office', category: 'guru',
     description: '조지 소로스와 함께 일한 매크로 트레이더. 거시 흐름을 읽고 확신이 서면 크게 베팅합니다.' },
-  { id: 'bill-ackman', cik: '0001336528', secNameIncludes: ['PERSHING SQUARE'], nameEn: 'Bill Ackman', nameKr: '빌 애크먼', firm: 'Pershing Square Capital Management', category: 'guru',
+  // 애크먼은 2026년 2분기부터 상장 법인 Pershing Square Inc.(CIK 2026053) 이름으로 전체 보유를 신고한다 (예전 운용사 CIK 1336528 은 보유 내역 없는 13F-NT 만 냄).
+  // 2026년 1분기까지는 예전 운용사가 대부분을, 새 법인(당시 Pershing Square Holdco)이 하워드휴즈 900만 주만 따로 냈으므로 두 신고를 합쳐야 한다. 2026-12-22 SEC 원문 확인.
+  { id: 'bill-ackman', cik: '0002026053', secNameIncludes: ['PERSHING SQUARE'], extraFilers: [{ cik: '0001336528', secNameIncludes: ['PERSHING SQUARE CAPITAL'] }], nameEn: 'Bill Ackman', nameKr: '빌 애크먼', firm: 'Pershing Square Capital Management', category: 'guru',
     description: '소수 우량 기업에 집중 투자하고 경영 개선을 요구하는 행동주의 투자자입니다.' },
   { id: 'ray-dalio', cik: '0001350694', secNameIncludes: ['BRIDGEWATER'], nameEn: 'Ray Dalio', nameKr: '레이 달리오', firm: 'Bridgewater Associates', category: 'guru',
     description: '세계 최대 헤지펀드 브리지워터 창업자. 올웨더·리스크 패리티 등 거시 자산배분 전략으로 유명합니다.' },

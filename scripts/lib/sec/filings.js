@@ -52,6 +52,25 @@ export function pickRecentPeriods(submissions, count = 2) {
 }
 
 /**
+ * 신고 주체가 여러 곳인 구루: 주체별 최근 분기를 분기 기준으로 묶는다 (한 곳뿐이면 pickRecentPeriods 와 같은 순서).
+ * @param filers [{ cik, submissions }]
+ * @returns {Array<{ period, filers: Array<{ cik, period, filings }> }>} 최신 분기부터
+ */
+export function groupFilersByPeriod(filers, count = 2) {
+  const byPeriod = new Map();
+  for (const { cik, submissions } of filers) {
+    for (const g of pickRecentPeriods(submissions, count)) {
+      if (!byPeriod.has(g.period)) byPeriod.set(g.period, []);
+      byPeriod.get(g.period).push({ cik, ...g });
+    }
+  }
+  return [...byPeriod.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .slice(0, count)
+    .map(([period, list]) => ({ period, filers: list }));
+}
+
+/**
  * 한 분기의 원본·정정 공시를 적용 순서대로 계획한다.
  *  - 가장 최근 RESTATEMENT(정정 전체 재보고) 또는 원본 13F-HR 을 기준(base)으로 삼고
  *  - 그 이후 제출된 NEW HOLDINGS(추가 보고) 정정분을 합친다.
