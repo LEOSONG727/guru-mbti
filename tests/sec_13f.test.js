@@ -509,7 +509,7 @@ describe('runSecSync', () => {
   it('같은 분기에 같은 티커 CUSIP 이 둘 다 있으면 별개 증권일 수 있어 묶지 않는다', () => {
     const tickerOf = (c) => ({ A1: 'XOM', B2: 'XOM', C3: 'KO' })[c] || null;
     const pos = (cusip, positionType = 'STOCK') => ({ cusip, positionType, key: `${cusip}|${positionType}` });
-    expect(findCusipRenames([{ positions: [pos('B2')] }, { positions: [pos('A1')] }], tickerOf)).toEqual(new Map([['A1', 'B2']]));
+    expect(findCusipRenames([{ positions: [pos('B2')] }, { positions: [pos('A1')] }], tickerOf)).toEqual(new Map([['A1|STOCK', 'B2|STOCK']]));
     expect(findCusipRenames([{ positions: [pos('A1'), pos('B2')] }, { positions: [pos('A1')] }], tickerOf).size).toBe(0);
     expect(findCusipRenames([{ positions: [pos('B2', 'PUT')] }, { positions: [pos('A1')] }], tickerOf).size).toBe(0); // 옵션과 현물은 별개
     expect(findCusipRenames([{ positions: [pos('B2')] }, { positions: [pos('Z9')] }], tickerOf).size).toBe(0); // 티커 미확인은 그대로

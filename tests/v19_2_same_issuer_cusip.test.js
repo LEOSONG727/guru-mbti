@@ -8,8 +8,6 @@ import {
   isPreferredTitle,
   isEquityCusip,
   applyCusipRenames,
-  adjustSplitShares,
-  splitFactor,
 } from '../scripts/lib/sec/cusipRename.js';
 
 const pos = (cusip, name, title, positionType = 'STOCK') => ({ cusip, positionType, key: `${cusip}|${positionType}`, nameOfIssuer: name, titleOfClass: title });
@@ -20,12 +18,12 @@ const tickerOf = (c) => TICKERS[c] || null;
 describe('발행사명으로 CUSIP 변경 찾기', () => {
   it('테바: ADR(티커 미확인) → 보통주 직상장은 한 종목으로 묶는다', () => {
     const loaded = quarters([pos('M8769Q102', 'TEVA PHARMACEUTICAL INDS LTD', 'SHS')], [pos('881624209', 'Teva Pharmaceutical Industries', 'SPONSORED ADS')]);
-    expect(findCusipRenames(loaded, tickerOf)).toEqual(new Map([['881624209', 'M8769Q102']]));
+    expect(findCusipRenames(loaded, tickerOf)).toEqual(new Map([['881624209|STOCK', 'M8769Q102|STOCK']]));
   });
 
   it('다모라(옛 갈렉토): 재설립으로 바뀐 CUSIP 도 묶는다', () => {
     const loaded = quarters([pos('G2646Y104', 'DAMORA THERAPEUTICS INC', 'ORD SHS')], [pos('36322Q206', 'DAMORA THERAPEUTICS INC', 'COM NEW')]);
-    expect(findCusipRenames(loaded, tickerOf)).toEqual(new Map([['36322Q206', 'G2646Y104']]));
+    expect(findCusipRenames(loaded, tickerOf)).toEqual(new Map([['36322Q206|STOCK', 'G2646Y104|STOCK']]));
   });
 
   it('브루커: 보통주를 팔고 우선주를 산 것은 실제 매매라 묶지 않는다', () => {
@@ -55,13 +53,24 @@ describe('발행사명으로 CUSIP 변경 찾기', () => {
     expect(findCusipRenames(loaded, tickerOf).size).toBe(0);
   });
 
+  it('콜옵션만 새 CUSIP 으로 넘어간 경우, 겹쳐서 묶지 않은 현물까지 바꾸지 않는다', () => {
+    const t = (c) => ({ A1: 'XOM', B2: 'XOM' })[c] || null;
+    const X = (c, type) => pos(c, 'EXXON MOBIL CORP', 'COM', type);
+    const loaded = quarters([X('B2', 'CALL'), X('A1'), X('B2')], [X('A1', 'CALL'), X('A1')]);
+    const renames = findCusipRenames(loaded, t);
+    expect(renames).toEqual(new Map([['A1|CALL', 'B2|CALL']]));
+    const [curr, prev] = applyCusipRenames(loaded, renames);
+    expect(curr.positions.map((p) => p.key)).toEqual(['B2|CALL', 'A1|STOCK', 'B2|STOCK']);
+    expect(prev.positions.map((p) => p.key)).toEqual(['B2|CALL', 'A1|STOCK']);
+  });
+
   it('티커 단계(엑슨모빌)와 발행사명 단계는 함께 동작한다', () => {
     const t = (c) => ({ A1: 'XOM', B2: 'XOM', M8769Q102: 'TEVA' })[c] || null;
     const loaded = quarters(
       [pos('B2', 'EXXONMOBIL HOLDINGS CORP', 'COM'), pos('M8769Q102', 'TEVA PHARMACEUTICAL INDS LTD', 'SHS')],
       [pos('A1', 'EXXON MOBIL CORP', 'COM'), pos('881624209', 'TEVA PHARMACEUTICAL INDS LTD', 'SPONSORED ADS')],
     );
-    expect(findCusipRenames(loaded, t)).toEqual(new Map([['A1', 'B2'], ['881624209', 'M8769Q102']]));
+    expect(findCusipRenames(loaded, t)).toEqual(new Map([['A1|STOCK', 'B2|STOCK'], ['881624209|STOCK', 'M8769Q102|STOCK']]));
   });
 });
 
@@ -91,26 +100,5 @@ describe('채권 CUSIP 과 주식 병합·분할', () => {
     expect(isEquityCusip('M8769Q102')).toBe(true);
     const loaded = quarters([pos('093712107', 'BLOOM ENERGY CORP', 'COM CL A')], [pos('093712AH0', 'BLOOM ENERGY CORP', 'COM CL A')]);
     expect(findCusipRenames(loaded, (c) => (c === '093712107' ? 'BE' : null)).size).toBe(0);
-  });
-
-  it('CUSIP 이 바뀐 분기에 1:10 병합이 있었으면 이전 주식 수를 새 단위로 환산해 "90% 축소"로 보이지 않게 한다', () => {
-    const P = (cusip, shares, value) => ({ ...pos(cusip, 'ACME CORP', 'COM'), shares, value });
-    const loaded = [
-      { period: '2026-09-30', positions: [P('000000207', 100, 1000)] },
-      { period: '2026-06-30', positions: [P('000000108', 1000, 1050)] },
-      { period: '2026-03-31', positions: [P('000000108', 800, 800)] },
-    ];
-    const renames = findCusipRenames(loaded, () => null);
-    expect(renames).toEqual(new Map([['000000108', '000000207']]));
-    const { loaded: adj, splits } = adjustSplitShares(applyCusipRenames(loaded, renames));
-    expect(splits).toEqual([{ key: '000000207|STOCK', period: '2026-09-30', factor: 0.1 }]);
-    expect(adj.map((l) => l.positions[0].shares)).toEqual([100, 100, 80]);
-  });
-
-  it('평가액이 크게 바뀌거나 주가 배수가 정수배가 아니면 실제 매매로 보고 환산하지 않는다', () => {
-    expect(splitFactor({ shares: 40, value: 400 }, { shares: 100, value: 1000 })).toBe(1); // 60% 매도
-    expect(splitFactor({ shares: 52, value: 430 }, { shares: 100, value: 1000 })).toBe(1); // 다모라처럼 절반 매도
-    expect(splitFactor({ shares: 100, value: 1000 }, { shares: 1000, value: 1000 })).toBe(0.1);
-    expect(splitFactor({ shares: 2000, value: 1000 }, { shares: 1000, value: 1000 })).toBe(2); // 2:1 분할
   });
 });

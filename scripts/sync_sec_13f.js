@@ -30,7 +30,7 @@ async function main() {
   if (userAgent === DEFAULT_SEC_UA) console.warn('[SEC] SEC_USER_AGENT 미설정 — 기본값 사용. 실제 연락 가능한 이메일로 설정하세요.');
 
   const { summary, snapshots, portfolioRows, quarterlyRows } = await runSecSync(
-    { sec: createSecClient({ userAgent }), db },
+    { sec: createSecClient({ userAgent }), splitFetch: globalThis.fetch, db },
     {
       gurus: SEC_GURUS,
       dryRun,
