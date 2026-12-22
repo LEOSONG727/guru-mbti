@@ -10,7 +10,7 @@
 import { getStockMeta, sectorOf } from '../data/koreanStockMeta.js';
 import { isBroadQuantOrIndex } from '../data/guruStyles.js';
 import { ACTIVISTS } from './guruFamily.js';
-import { eunNeun as eunNeunKr, iGa, euroRo as euroRoKr, formatUsdKr, isUnmappedCusip } from './krFormat.js';
+import { eunNeun as eunNeunKr, iGa, euroRo as euroRoKr, formatUsdKr, isUnmappedCusip, reportedCount } from './krFormat.js';
 
 // 티커처럼 영문 대문자로 끝나는 말은 알파벳 이름으로 읽어 조사를 고른다 (엘·엠·엔·알 만 받침, 엘·알은 ㄹ 받침)
 const LETTER_BATCHIM = { L: 'rieul', M: 'yes', N: 'yes', R: 'rieul' };
@@ -139,11 +139,16 @@ export function buildGuruCommentary(guru, holdings = [], { profile = null } = {}
   if (live.length) {
     const top5 = guru?.top5Weight ?? Math.round(live.slice(0, 5).reduce((s, h) => s + h.weight, 0) * 10) / 10;
     const conc = concentrationText(top5, { broad, institution });
+    const count = reportedCount(guru, live.length);
     const top3 = live.slice(0, 3);
     const top3Text = top3.map((h) => `${stockLabel(h)} ${pct1(h.weight)}`).join(', ');
     analysis.push(
-      [`${eunNeun(name)} ${quarterLabel} 말 기준 미국 주식 ${live.length}종목을 보고했고, 상위 5종목 비중은 ${pct1(top5)}입니다.`, conc, `비중이 가장 큰 종목은 ${top3Text} 순입니다.`].filter(Boolean).join(' '),
+      [`${eunNeun(name)} ${quarterLabel} 말 기준 미국 주식 ${count.total.toLocaleString('en-US')}종목을 보고했고, 상위 5종목 비중은 ${pct1(top5)}입니다.`, conc, `비중이 가장 큰 종목은 ${top3Text} 순입니다.`].filter(Boolean).join(' '),
     );
+
+    if (count.partial) {
+      analysis.push(`신고한 종목이 너무 많아 이 사이트는 평가액 상위 포지션만 보여 드립니다. 주식은 ${live.length}종목이고, 아래의 매매 해설과 보유 종목 표도 이 범위를 기준으로 합니다.`);
+    }
 
     // 섹터 (사전에 섹터가 있는 종목만으로 계산, '기타'가 대부분이면 생략)
     const sectors = {};
@@ -154,7 +159,7 @@ export function buildGuruCommentary(guru, holdings = [], { profile = null } = {}
       sectors[sec] = (sectors[sec] || 0) + h.weight;
       known += h.weight;
     }
-    const totalW = live.reduce((s, h) => s + h.weight, 0) || 1;
+    const totalW = count.partial ? 100 : live.reduce((s, h) => s + h.weight, 0) || 1; // 일부만 저장한 기관은 저장분이 절반이 안 되면 섹터를 말하지 않는다
     const topSectors = Object.entries(sectors).sort((a, b) => b[1] - a[1]);
     if (known / totalW >= 0.5 && topSectors.length) {
       const [s1, w1] = topSectors[0];

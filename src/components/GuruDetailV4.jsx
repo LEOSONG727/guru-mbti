@@ -11,7 +11,7 @@ import { guruPortfolioStats, optionPositions, periodQuarter, quarterLabelKr, pos
 import { holdingCounts, portfolioChangePct } from '../lib/dex.js';
 import { guruFamily, guruClassTitle } from '../lib/guruFamily.js';
 import { SegmentGauge } from './GuruDex.jsx';
-import { formatUsdKr, buildGuruSummary, isUnmappedCusip, splitKoreanClauses } from '../lib/krFormat.js';
+import { formatUsdKr, buildGuruSummary, isUnmappedCusip, reportedCount, splitKoreanClauses } from '../lib/krFormat.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { useGuruTickerHistory } from '../lib/dataSource.js';
 import { buildPath, navigate } from '../lib/router.js';
@@ -209,6 +209,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
   const fam = guruFamily(guru);
   const stats = guruPortfolioStats(holdings);
   const counts = holdingCounts(holdings);
+  const filed = reportedCount(guru, counts.held);
   const change = portfolioChangePct(guru);
   const options = optionPositions(holdings);
   const streaks = positionStreaks(holdings, 8);
@@ -288,7 +289,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
-              ['보유 종목', 'HOLD', `${counts.held}`, '종목', 'text-zinc-900', '#FBF8F1'],
+              ['보유 종목', 'HOLD', filed.total.toLocaleString('en-US'), filed.partial ? `아래는 상위 ${filed.shown}종목` : '종목', 'text-zinc-900', '#FBF8F1'],
               ['매수', 'BUY', `${counts.buy}`, `신규 ${counts.newCount} · 추가 ${counts.addCount}`, 'text-rose-600', '#FFF1F2'],
               ['매도', 'SELL', `${counts.sell}`, `전량 ${counts.exitCount} · 축소 ${counts.reduceCount}`, 'text-sky-700', '#F0F9FF'],
               ['유지', 'KEEP', `${counts.hold}`, '종목', 'text-zinc-700', '#FBF8F1'],
