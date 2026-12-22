@@ -76,6 +76,13 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v20: 알림 신청 웰컴 메일
+
+- 신청(INSERT) → 트리거 `alert_subscribers_welcome` → pg_net → Edge Function `alert-welcome` → Resend. 신청 1건에 1통, 결과는 `alert_subscribers.welcome_status`(sending·sent·failed·skipped).
+- 코드: `supabase/functions/alert-welcome/`(`email.js` 내용, `handler.js` 발송), DB: `supabase/migrations/20261222010000_alert_welcome_v20.sql`.
+- **배포 순서**: ① Supabase Edge Functions Secrets 에 `RESEND_API_KEY`(선택: `ALERT_FROM_EMAIL`, `ALERT_REPLY_TO`) ② Edge Function 배포(`verify_jwt=false`, 대신 Vault 의 비밀값을 맞춰 봄) ③ 마이그레이션 적용 ④ 사이트 머지.
+- 한도: 최근 1시간 30건·24시간 60건을 넘은 신청은 웰컴 메일만 건너뛴다(신청은 저장). 실패·건너뛴 1건을 다시 보내려면 SQL 편집기에서 `SELECT public.alert_welcome_request(<신청 id>);`
+
 ## v7: 최종 폴리싱
 
 - **SEC 13F 전용**: 프런트는 `guru_portfolios` 를 `source=eq.sec` 로만 받고, SEC 행이 없는 옛 Dataroma 구루는 데이터셋에서 통째로 뺀다(도감 "구 데이터" 토글·배지·검색 노출 모두 제거). DB 의 옛 행은 지우지 않았다.
