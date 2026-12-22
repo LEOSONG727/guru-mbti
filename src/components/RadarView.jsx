@@ -7,6 +7,7 @@ import { Icon, ActivityBadge, PositionTypeBadge, SectorBadge, TickerBox } from '
 import { LoadingBlock, DataStatusBanner } from './SharedViews.jsx';
 import { buildDiscountPicks, buildOptionRadar, buildSectorMoneyMove, buildStreakRadar } from '../lib/radar.js';
 import { formatUsdKr, shortDateKr } from '../lib/krFormat.js';
+import { priceAsOf } from '../lib/priceDate.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { AdSlot } from './AdSlot.jsx';
@@ -99,13 +100,6 @@ const signedPct = (v, d = 1) => {
   const n = Number(v);
   return `${n > 0 ? '+' : ''}${n.toFixed(d)}%`;
 };
-
-function formatPriceDate(iso) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
-}
 
 function BroadQuantBar({ broadCount, includeBroad, onToggle }) {
   if (!broadCount) return null;
@@ -209,7 +203,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
 
               <div className="flex items-center justify-between md:justify-end gap-4 pl-9 md:pl-0 shrink-0">
                 <div className="text-left md:text-right">
-                  <div className="text-[11px] font-bold text-zinc-500">현재가 vs 거장 보고가</div>
+                  <div className="text-[11px] font-bold text-zinc-500">주가 vs 거장 보고가</div>
                   <div className="font-stat text-[13px] font-black text-zinc-900">
                     <span className="text-arcade-green">{formatUsdPrice(item.currentPrice)}</span>
                     <span className="text-zinc-400 mx-1">/</span>
@@ -368,7 +362,7 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
                 <div className="text-[11.5px] text-zinc-600 truncate">
                   {item.gurus
                     .slice(0, 3)
-                    .map((g) => `${g.nameKr}${g.isStale ? '(이전)' : ''}`)
+                    .map((g) => g.nameKr)
                     .join(', ')}
                   {item.gurus.length > 3 ? ` 외 ${item.gurus.length - 3}곳` : ''}
                 </div>
@@ -563,7 +557,7 @@ export function RadarView({ data, prices = null, signals = null, initialTab = 'd
   if (!ready) return <LoadingBlock />;
 
   const topSector = sectorData.find((s) => s.sector !== '기타' && s.netDeltaPct !== null) || sectorData[0] || null;
-  const updatedLabel = formatPriceDate(prices?.updatedAt) || (data.latestPeriod ? shortDateKr(data.latestPeriod) : null);
+  const updatedLabel = priceAsOf(prices)?.label || (data.latestPeriod ? shortDateKr(data.latestPeriod) : null);
 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-6" data-testid="radar-view">

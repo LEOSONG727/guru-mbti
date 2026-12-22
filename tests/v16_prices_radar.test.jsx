@@ -295,13 +295,12 @@ describe('ARCADE RADAR 엔진 (src/lib/radar.js)', () => {
     expect(broadStreak.accumulating[0].ticker).toBe('INTC');
   });
 
-  it('buildOptionRadar: 전 SEC 구루 PUT/CALL 집계', () => {
+  it('buildOptionRadar: PUT/CALL 집계 (v22: 지난 분기 자료에 멈춘 버리의 풋은 제외)', () => {
     const opt = buildOptionRadar(data);
-    expect(opt.totalPuts).toBe(2);
+    expect(opt.totalPuts).toBe(1);
     expect(opt.totalCalls).toBe(1);
-    expect(opt.puts.map((p) => p.ticker)).toEqual(['SPY', 'NVDA']);
+    expect(opt.puts.map((p) => p.ticker)).toEqual(['SPY']);
     expect(opt.calls.map((c) => c.ticker)).toEqual(['NVDA']);
-    expect(opt.puts.find((p) => p.ticker === 'NVDA').gurus[0].isStale).toBe(true);
   });
 
   it('buildSectorMoneyMove: 섹터별 평가액 변화율 및 매수/매도 종목', () => {
@@ -367,7 +366,7 @@ describe('따라 샀다면? 1년 수익률 & RadarView / RankingView UI', () => 
     fireEvent.click(screen.getByRole('tab', { name: /풋\/콜 옵션/ }));
     const optPanel = screen.getByTestId('radar-options-panel');
     expect(optPanel).toBeTruthy();
-    expect(optPanel.textContent).toContain('PUT 2건');
+    expect(optPanel.textContent).toContain('PUT 1건');
 
     fireEvent.click(screen.getByRole('tab', { name: /섹터 머니 무브/ }));
     const secPanel = screen.getByTestId('radar-sector-panel');

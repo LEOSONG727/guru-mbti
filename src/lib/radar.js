@@ -223,7 +223,7 @@ export function buildStreakRadar(data, { includeBroad = false, limit = 25 } = {}
 }
 
 /**
- * 3) 풋/콜 옵션 레이더: 전 SEC 구루 대상 PUT/CALL 포지션 집계
+ * 3) 풋/콜 옵션 레이더: 이번 분기를 신고한 SEC 구루 대상 PUT/CALL 포지션 집계
  */
 export function buildOptionRadar(data, { limit = 20 } = {}) {
   const gurusById = getGurusById(data);
@@ -245,7 +245,7 @@ export function buildOptionRadar(data, { limit = 20 } = {}) {
     if (!(Number(h.weight) > 0 || Number(h.valueUsd) > 0)) continue;
     if (secOnly && h.source !== 'sec') continue;
     const g = gurusById[h.guruId];
-    if (g?.isLegacy) continue;
+    if (g?.isLegacy || g?.isStale) continue; // 지난 분기 자료에 멈춘 구루의 옵션은 지금 포지션이 아니다
 
     const t = normalizeTicker(h.ticker);
     if (!t || isUnmappedCusip(t)) continue;
@@ -293,7 +293,6 @@ export function buildOptionRadar(data, { limit = 20 } = {}) {
         weight: w,
         valueUsd: val,
         pct: h.pct ?? null,
-        isStale: Boolean(g?.isStale),
         isBroad: Boolean(g?.isBroad),
       });
     }

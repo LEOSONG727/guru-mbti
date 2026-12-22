@@ -73,7 +73,7 @@ function makeChoices(correctLabel, distractorLabels, rng) {
 
 /** STAGE 1: TOP 3 보유 종목으로 구루 맞히기 */
 function buildTop3Question(data, rng) {
-  const allGurus = (data.gurus || []).filter((g) => !g.isLegacy);
+  const allGurus = (data.gurus || []).filter((g) => !g.isLegacy && !g.isStale);
   if (allGurus.length < 4) return null;
 
   const preferred = allGurus.filter((g) => !g.isBroad && liveGuruStocks(data, g.id).length >= 3);
@@ -147,7 +147,7 @@ function buildMostBoughtQuestion(data, rng) {
 
 /** STAGE 3: 상위 5종목 집중도(몰빵) 1위 맞히기 */
 function buildConcentrationQuestion(data, rng) {
-  const allGurus = (data.gurus || []).filter((g) => !g.isLegacy && liveGuruStocks(data, g.id).length > 0);
+  const allGurus = (data.gurus || []).filter((g) => !g.isLegacy && !g.isStale && liveGuruStocks(data, g.id).length > 0);
   if (allGurus.length < 4) return null;
 
   const scored = shuffle(allGurus, rng).map((g) => ({ guru: g, top5: guruTop5Weight(data, g) }));
@@ -186,7 +186,7 @@ function buildConcentrationQuestion(data, rng) {
 
 /** STAGE 4: 특정 종목에 가장 큰 비중을 실은 거장 */
 function buildBiggestBelieverQuestion(data, rng) {
-  const allGurus = (data.gurus || []).filter((g) => !g.isLegacy);
+  const allGurus = (data.gurus || []).filter((g) => !g.isLegacy && !g.isStale);
   if (allGurus.length < 4) return null;
 
   const stocks = shuffle(

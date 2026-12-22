@@ -2,8 +2,10 @@ name: Sync Market Prices
 
 on:
   schedule:
-    # Mon-Fri 22:30 UTC (after US regular market close)
-    - cron: '30 22 * * 1-5'
+    # 미국 장 마감 뒤 하루 두 번. GitHub 예약 실행은 몇 시간씩 늦거나 한 번씩 건너뛰어서
+    #   (2026-12: 다른 동기화가 3~12시간 지연) 같은 날 종가를 받을 기회를 한 번 더 둔다.
+    - cron: '17 22 * * 1-5'
+    - cron: '43 3 * * 2-6'
   workflow_dispatch:
 
 permissions:

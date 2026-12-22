@@ -3,7 +3,7 @@
 // 브라우저(dataSource.js)와 빌드 때 검색용 페이지를 만드는 스크립트(scripts/prerender_seo.js)가 함께 쓴다.
 // ─────────────────────────────────────────────────────────────
 import { isBroadQuantOrIndex, styleTags } from '../data/guruStyles.js';
-import { buildStockIndex, datasetQuarter, consensusHoldings, datasetLatestPeriod } from './consensus.js';
+import { buildStockIndex, datasetQuarter, consensusHoldings, datasetLatestPeriod, datasetMainPeriod } from './consensus.js';
 
 const GURU_SHARED_FIELDS = ['filing_url', 'quarter', 'period_of_report', 'synced_at', 'source'];
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
@@ -139,9 +139,13 @@ export function finalizeDataset({ gurus: rawGurus, holdings: rawHoldings, lastSy
   const holdings = isSec ? rawHoldings.filter((h) => h.source === 'sec') : rawHoldings;
   const holdingsByGuru = {};
   for (const h of holdings) (holdingsByGuru[h.guruId] ||= []).push(h);
+  // v22: 대부분이 신고한 분기보다 이전 자료에 멈춘 구루는 모두 isStale 로 본다 (DB 의 is_stale 은 2분기 이상 지난 경우만).
+  //   한 분기만 늦어도 그 매매를 "이번 분기" 집계에 섞지 않기 위해서다.
+  const mainPeriod = datasetMainPeriod(rawGurus.filter((g) => holdingsByGuru[g.id]?.length));
+  const isBehind = (g) => Boolean(g.isStale || (mainPeriod && g.periodOfReport && g.periodOfReport < mainPeriod));
   const gurus = rawGurus
     .filter((g) => !isSec || holdingsByGuru[g.id]?.length)
-    .map((g) => ({ ...g, isLegacy: false, isBroad: isBroadQuantOrIndex(g), styleTags: styleTags(g) }));
+    .map((g) => ({ ...g, isStale: isBehind(g), isLegacy: false, isBroad: isBroadQuantOrIndex(g), styleTags: styleTags(g) }));
   const gurusById = Object.fromEntries(gurus.map((g) => [g.id, g]));
   const dataset = {
     status: 'ready',
@@ -152,7 +156,7 @@ export function finalizeDataset({ gurus: rawGurus, holdings: rawHoldings, lastSy
     gurusById,
     holdings,
     holdingsByGuru,
-    stocks: buildStockIndex(holdings), // 검색·종목 상세용 (기관 포함 전체 현물)
+    stocks: buildStockIndex(holdings, { gurusById }), // 검색·종목 상세용 (기관 포함 전체 현물)
     consensusStocks: buildStockIndex(consensusHoldings(holdings, gurusById)), // 구루 컨센서스용 (초대형 퀀트 제외)
     broadCount: gurus.filter((g) => g.isBroad && holdingsByGuru[g.id]?.length).length,
     isSec,

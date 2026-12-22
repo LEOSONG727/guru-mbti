@@ -8,7 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
 import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_NOTICE, SITE_HOST } from '../../../src/lib/site.js';
-import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
+import { isStock, rankMostHeld, quarterLabelKr, periodQuarter } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr, reportedCount } from '../../../src/lib/krFormat.js';
 import { buildGuruCommentary } from '../../../src/lib/guruCommentary.js';
 import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
@@ -23,6 +23,7 @@ import { THEMES, buildThemeReport } from '../../../src/lib/themes.js';
 import { getStockMeta } from '../../../src/data/koreanStockMeta.js';
 import { buildDiscountPicks, buildStreakRadar, buildOptionRadar, buildSectorMoneyMove } from '../../../src/lib/radar.js';
 import { buildRanking } from '../../../src/lib/rankings.js';
+import { priceAsOf } from '../../../src/lib/priceDate.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz'];
 // 종목 페이지: 5곳 이상 보유한 종목만 색인해 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
@@ -134,6 +135,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
     .slice(0, 30)
     .map((h) => `<tr><td ${TD}>${stockCell(h)}</td><td ${TD}>${pct(h.weight)}</td><td ${TD}>${esc(formatUsdKr(h.valueUsd))}</td><td ${TD}>${esc(KIND_LABEL_KR[h.kind] || '')}${h.pct != null && (h.kind === 'add' || h.kind === 'reduce') ? ` ${pct(h.pct)}` : ''}</td></tr>`)
     .join('');
+  const moveHead = guru.isStale ? `${q} 변동` : '이번 분기';
   const others = (allGurus || []).filter((g) => g.id !== guru.id);
   const sname = searchName(guru);
   // 검색 이름이 DB 표기와 다른 구루(워런/워렌 등)는 DB 를 고친 뒤에도 다른 표기를 제목 옆에 남긴다
@@ -147,7 +149,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
       summary.length ? `<h2 style="font-size:18px">${esc(q)} 3줄 요약</h2><ul>${summary.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '',
       commentary.intro.length ? `<h2 style="font-size:18px">${esc(commentary.introTitle)}</h2>${commentary.intro.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
       commentary.analysis.length ? `<h2 style="font-size:18px">${esc(commentary.analysisTitle)}</h2>${commentary.analysis.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
-      rows ? `<h2 style="font-size:18px">보유 종목 상위 ${Math.min(30, live.length)}개</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>비중</th><th ${TD}>평가액</th><th ${TD}>이번 분기</th></tr></thead><tbody>${rows}</tbody></table>` : '',
+      rows ? `<h2 style="font-size:18px">보유 종목 상위 ${Math.min(30, live.length)}개</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>비중</th><th ${TD}>평가액</th><th ${TD}>${esc(moveHead)}</th></tr></thead><tbody>${rows}</tbody></table>` : '',
       sold.length ? `<h2 style="font-size:18px">전량 매도한 종목</h2><p>${sold.map((h) => stockCell(h)).join(', ')}</p>` : '',
       `<h2 style="font-size:18px">${esc(commentary.readingTitle)}</h2><ul>${commentary.reading.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><p style="font-size:13px;color:#52525b">${esc(commentary.note)} 13F를 처음 보신다면 <a href="/guide">13F 공시 가이드</a>를 먼저 읽어 보세요.</p>`,
       guru.filingUrl ? `<p><a href="${esc(guru.filingUrl)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
@@ -160,6 +162,7 @@ export function stockBody(stock, { gurusById, quarter, related }) {
   const holders = (stock.holders || []).filter((x) => x.weight > 0);
   // 전량 매도는 청산 표시(kind=sell)로만 센다. 요약줄의 청산 수(stock.exitCount)와 같은 기준.
   const exits = (stock.holders || []).filter((x) => x.kind === 'sell');
+  const past = (stock.pastHolders || []).map((x) => ({ ...x, guru: gurusById[x.guruId] })).filter((x) => x.guru);
   const label = stock.nameKr ? `${stock.nameKr} (${stock.ticker})` : `${stock.companyName || stock.ticker} (${stock.ticker})`;
   const q = quarter ? quarterLabelKr(quarter) : '최근 분기';
   const rows = holders
@@ -182,6 +185,11 @@ export function stockBody(stock, { gurusById, quarter, related }) {
             .filter(Boolean)
             .map((g) => `<a href="${esc(guruPath(g.id))}">${esc(g.nameKr || g.nameEn)}</a>`)
             .join(', ')}</p>`
+        : '',
+      past.length
+        ? `<h2 style="font-size:18px">지난 분기 자료 기준 보유</h2><p>이번 분기 13F가 확인되지 않아 위 집계에서 뺀 곳입니다.</p><ul>${past
+            .map((x) => `<li><a href="${esc(guruPath(x.guru.id))}">${esc(guruLabel(x.guru))}</a> · ${esc(quarterLabelKr(periodQuarter(x.period)))} 기준 ${pct(x.weight)}</li>`)
+            .join('')}</ul>`
         : '',
       related?.length ? `<h2 style="font-size:18px">함께 보유하거나 같은 섹터의 다른 종목</h2><ul>${related.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
     ].join(''),
@@ -291,11 +299,11 @@ function radarStaticHtml(data, { prices = null, signals = null, stockPages = new
     const label = nameKr ? `${nameKr} (${t})` : `${companyName || t} (${t})`;
     return stockPages.has(t) ? `<a href="${esc(stockPath(t))}">${esc(label)}</a>` : esc(label);
   };
-  const updated = prices?.updatedAt ? String(prices.updatedAt).slice(0, 10) : null;
+  const priced = priceAsOf(prices);
   return [
-    `<p>13F 레이더는 분기별 SEC 13F 공시 데이터에 평일 종가 스냅샷${updated ? `(${esc(updated)} 기준)` : ''}을 결합해 거장들의 평균 보고가보다 할인 거래되는 미국주식, 여러 분기 연속 매집 종목, 섹터별 자금 이동, 풋·콜 옵션 포지션을 한눈에 보여 주는 분석 허브입니다.</p>`,
+    `<p>13F 레이더는 분기별 SEC 13F 공시 데이터에 평일 주가 스냅샷${priced ? `(${esc(priced.label)} 기준)` : ''}을 결합해 거장들의 평균 보고가보다 할인 거래되는 미국주식, 여러 분기 연속 매집 종목, 섹터별 자금 이동, 풋·콜 옵션 포지션을 한눈에 보여 주는 분석 허브입니다.</p>`,
     discounts.length
-      ? `<h2 style="font-size:18px">거장 보고가 대비 할인 미국주식 TOP ${discounts.length}</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>현재가</th><th ${TD}>보고가 평균</th><th ${TD}>할인율</th><th ${TD}>보유/매수 거장</th></tr></thead><tbody>${discounts
+      ? `<h2 style="font-size:18px">거장 보고가 대비 할인 미국주식 TOP ${discounts.length}</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>주가</th><th ${TD}>보고가 평균</th><th ${TD}>할인율</th><th ${TD}>보유/매수 거장</th></tr></thead><tbody>${discounts
           .map((d) => `<tr><td ${TD}>${cell(d.ticker, d.nameKr, d.companyName)}</td><td ${TD}>$${d.currentPrice}</td><td ${TD}>$${d.reportedPrice}</td><td ${TD}>${d.discountPct}%</td><td ${TD}>${d.holderCount}곳 / ${d.buyCount}곳</td></tr>`)
           .join('')}</tbody></table>`
       : `<h2 style="font-size:18px">거장보다 싼 미국주식 분석 기준</h2><p>분기 말 SEC 13F 공시의 평가액÷보유주식 수로 산출한 거장별 보고가 평균과 최신 일일 종가를 비교합니다. 액면분할 등 극단적 괴리(-75% 미만 또는 +300% 초과)는 자동 제외하며, 현재가가 보고가보다 낮은 종목을 할인율 순으로 정렬합니다.</p>`,

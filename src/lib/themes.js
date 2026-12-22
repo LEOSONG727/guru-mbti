@@ -194,7 +194,7 @@ export function buildThemeReport(data, slug) {
 
   if (ready && Object.keys(holdingsByGuru).length > 0) {
     for (const g of gurus) {
-      if (g.isLegacy) continue;
+      if (g.isLegacy || g.isStale) continue; // 지난 분기 자료에 멈춘 구루는 테마 집계에서 뺀다
       const list = holdingsByGuru[g.id] || [];
       const guruThemeHoldings = new Map();
       for (const h of list) {

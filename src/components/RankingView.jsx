@@ -246,7 +246,7 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <span className="block min-w-0 text-[14.5px] font-extrabold text-zinc-900 truncate">{r.guru.nameKr}</span>
-                    {tab === 'return1y' && r.guru.isStale && <StaleBadge period={r.guru.periodOfReport} />}
+                    {r.guru.isStale && <StaleBadge period={r.guru.periodOfReport} />}
                   </span>
                   <span className="block text-[11.5px] text-zinc-600 truncate">{r.guru.firmName}</span>
                 </span>
