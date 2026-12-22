@@ -197,10 +197,10 @@ export function ResultScreen({ result, onContinue }) {
         </div>
         <div className="p-5 flex flex-col md:flex-row md:items-center gap-4">
           <p className="flex-1 text-[14px] font-semibold text-zinc-700 leading-relaxed">
-            같은 성향 거장들의 공동 매집 종목 전체, 업종 분포, 거장별 13F 포트폴리오를 한 번에 정리한 리포트를 무료로 열 수 있어요.
+            같은 성향 거장들의 공동 매집 종목 전체, 업종 분포, 거장별 13F 포트폴리오를 한 번에 정리한 리포트를 가입 없이 바로 볼 수 있어요.
           </p>
           <button onClick={onContinue} className="arcade-btn h-12 px-6 bg-arcade-rose text-white text-[14.5px] shrink-0">
-            <Icon name="lock" size={15} /> 전체 리포트 무료로 보기 <Icon name="arrow-right" size={15} />
+            전체 리포트 무료로 보기 <Icon name="arrow-right" size={15} />
           </button>
         </div>
       </section>
