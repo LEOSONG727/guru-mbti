@@ -262,6 +262,7 @@ export function WatchlistStrip({ data, prices = null }) {
         {showAlert && (
           <div data-testid="watchlist-inline-alert">
             <AlertSignup
+              anchor={false}
               sourcePage="watchlist"
               tickers={tickers.length > 0 ? tickers : null}
               guruId={tickers.length === 0 && gurus.length > 0 ? gurus[0] : null}

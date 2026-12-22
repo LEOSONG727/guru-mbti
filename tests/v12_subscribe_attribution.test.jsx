@@ -130,7 +130,7 @@ describe('발송 시점 문구는 실제 발송(새 공시가 있던 주의 월�
     }
     const workflow = read('.github/workflows/sync-sec-13f.yml');
     expect(workflow).toMatch(/cron: '0 0 \* \* 1'/); // 월요일 00:00 UTC = 09:00 KST
-    expect(read('src/components/AlertSignup.jsx')).toMatch(/매주 월요일 아침/);
+    expect(read('src/components/AlertSignup.jsx')).toMatch(/새 13F 공시가 올라온 주에만 월요일 아침/);
     expect(read('src/components/InfoPages.jsx')).toMatch(/새 공시가 올라온 주의 월요일 아침/);
   });
 });

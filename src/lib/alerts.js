@@ -22,6 +22,9 @@ export const ALERT_MESSAGES = {
   invalid: '이메일 형식을 확인해 주세요. (예: name@example.com)',
   consent: '개인정보 수집·이용에 동의해 주셔야 신청할 수 있어요.',
   duplicate: '이미 신청된 이메일이에요. 새 13F 공시가 올라온 주에는 월요일 아침에 이 주소로 요약을 보내 드릴게요.',
+  // v21.1: 이미 신청된 주소로 구루·종목을 골라 다시 신청하면 그 선택은 저장되지 않는다 (한 주소에 신청 1건). 조용히 버리지 않고 알려 준다
+  duplicateKept:
+    '이미 신청된 이메일이에요. 처음 신청한 내용대로 보내 드리고, 지금 고른 구루·종목은 추가되지 않았어요. 바꾸려면 받은 메일 맨 아래에서 수신 거부한 뒤 이 화면에서 다시 신청해 주세요.',
   success: '신청 완료! 곧 환영 메일을 보내 드려요. 안 보이면 스팸함을 확인해 주세요. 새 13F 공시가 올라온 주에는 월요일 아침에 핵심 요약을 메일로 보내 드릴게요.',
   unavailable: '지금은 신청을 받을 수 없어요. 잠시 후 다시 시도해 주세요.',
 };
@@ -151,7 +154,9 @@ export async function subscribeAlert({
         .insert(buildSubscriberRow({ email: v.email, sourcePage, guruId, tickers: mergedTickers })));
     }
     if (!error) return { status: 'success', message: ALERT_MESSAGES.success };
-    if (isDuplicateError(error)) return { status: 'duplicate', message: ALERT_MESSAGES.duplicate };
+    if (isDuplicateError(error)) {
+      return { status: 'duplicate', message: row.guru_id || hasTickers ? ALERT_MESSAGES.duplicateKept : ALERT_MESSAGES.duplicate };
+    }
     return { status: 'unavailable', message: ALERT_MESSAGES.unavailable };
   } catch {
     return { status: 'unavailable', message: ALERT_MESSAGES.unavailable };
