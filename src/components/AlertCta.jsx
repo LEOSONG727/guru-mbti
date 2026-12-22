@@ -38,7 +38,7 @@ export function AlertCtaStrip({ sourcePage = 'home', guruName = '', stockName = 
         <Icon name="bell" size={16} className="text-zinc-900 shrink-0 mt-0.5" />
         <p className="text-[13px] font-extrabold text-zinc-900 leading-snug break-keep">
           {copy.line}
-          <span className="block text-[11.5px] font-semibold text-zinc-700">무료 · 주 1회 · 언제든 수신 거부</span>
+          <span className="block text-[11.5px] font-semibold text-zinc-700">무료 · 새 공시가 나온 주에만 · 언제든 수신 거부</span>
         </p>
       </div>
       <button
@@ -100,7 +100,7 @@ export function AlertStickyBar({ sourcePage = 'home', guruName = '', stockName =
       <Icon name="bell" size={16} className="text-arcade-gold shrink-0" />
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-black leading-tight truncate">{copy.bar}</div>
-        <div className="text-[11px] font-semibold text-zinc-300 leading-tight">무료 · 매주 월요일 아침 메일</div>
+        <div className="text-[11px] font-semibold text-zinc-300 leading-tight">무료 · 새 공시가 나온 주 월요일 메일</div>
       </div>
       <button
         type="button"

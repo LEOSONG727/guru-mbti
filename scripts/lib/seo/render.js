@@ -7,7 +7,7 @@
 //   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
-import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, SITE_HOST } from '../../../src/lib/site.js';
+import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_NOTICE, SITE_HOST } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr } from '../../../src/lib/krFormat.js';
 import { buildGuruCommentary } from '../../../src/lib/guruCommentary.js';
@@ -238,13 +238,15 @@ function guideStaticHtml() {
   ].join('');
 }
 
-function privacyStaticHtml() {
+export function privacyStaticHtml() {
   return [
     `<p>${esc(SITE_NAME)}(${esc(SITE_HOST)}, 이하 "서비스")는 이용자의 개인정보를 꼭 필요한 만큼만 수집하고, 목적이 달성되면 지체 없이 파기합니다. 시행일: ${esc(PRIVACY_EFFECTIVE_DATE)}.</p>`,
+    `<h2 style="font-size:18px">변경 예고: ${esc(PRIVACY_NOTICE.effectiveOn)}부터</h2>`,
+    `<p>아래 내용을 더 분명히 적어 적용합니다.</p><ul>${PRIVACY_NOTICE.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,
     `<h2 style="font-size:18px">1. 수집하는 개인정보 항목 및 수집 방법</h2>`,
     `<ul><li>13F 공시 알림 신청(선택): 이메일 주소, 신청 화면(홈·구루 상세), 신청 구루 식별값, 신청 일시, 유입 경로(utm 값·이전 도메인·최초 경로). 이용자가 직접 입력하고 동의했을 때만 수집하며, 유입 경로는 신청 전 기기 로컬 저장소에 최대 30일 보관되고 신청하지 않으면 서버로 전송되지 않습니다.</li><li>로그인(선택): 투자성향 결과 저장을 위해 카카오·구글 로그인을 이용할 때 제공자가 전달하는 계정 식별값, 이메일, 저장한 투자성향 유형을 보관합니다.</li><li>방문 통계(자동): Vercel Web Analytics로 페이지 경로, 유입 경로, 국가, 브라우저·기기 종류를 집계합니다. 쿠키를 사용하지 않으며 개인을 식별하지 않는 통계 형태만 확인합니다.</li><li>브라우저 저장소(localStorage): 투자성향 테스트 결과는 이용자 기기에 저장되며 서버로 자동 전송되지 않습니다.</li></ul>`,
     `<h2 style="font-size:18px">2. 개인정보의 이용 목적</h2>`,
-    `<ul><li>알림 이메일: 새 13F 공시 주간 요약 발송 및 알림 수요 통계 파악</li><li>로그인 정보: 투자성향 결과 저장 및 불러오기</li><li>방문 통계: 인기 페이지와 유입 경로 파악을 통한 서비스 품질 개선</li></ul>`,
+    `<ul><li>알림 이메일: 신청 확인(환영) 메일 1회, 새 13F 공시 주간 요약 발송(새 공시가 올라온 주의 월요일 아침), 알림 수요 통계 파악</li><li>로그인 정보: 투자성향 결과 저장 및 불러오기</li><li>방문 통계: 인기 페이지와 유입 경로 파악을 통한 서비스 품질 개선</li></ul>`,
     `<p>수집한 이메일은 별도 사전 고지 및 명시적 동의 없이 광고성 정보 발송이나 제3자 제공에 사용하지 않습니다.</p>`,
     `<h2 style="font-size:18px">3. 보관 기간, 수신 거부 및 철회</h2>`,
     `<ul><li>알림 이메일은 수신 거부(구독 철회) 시까지 보관하며, 철회 요청 즉시 또는 서비스 종료 시 지체 없이 파기합니다.</li><li>모든 알림 메일 하단의 수신 거부 링크를 누르거나 회신해 철회할 수 있으며, 언제든 개인정보 열람·정정·삭제·처리 정지를 요청할 수 있습니다.</li><li>로그인 정보는 회원 탈퇴 요청 시 지체 없이 삭제합니다.</li></ul>`,

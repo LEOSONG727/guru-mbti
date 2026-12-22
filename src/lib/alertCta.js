@@ -39,6 +39,15 @@ export function markSubscribed(storage = browserStorage('local'), target = typeo
   }
 }
 
+/** v21.1: 수신 거부하면 신청 표시를 지워, 다시 신청할 수 있게 안내 줄·하단 바가 돌아오게 한다 */
+export function clearSubscribed(storage = browserStorage('local')) {
+  try {
+    storage?.removeItem(SUBSCRIBED_KEY);
+  } catch {
+    /* noop */
+  }
+}
+
 /** 하단 바를 닫았는지 (이번 방문 동안만 기억) */
 export function isBarDismissed(storage = browserStorage('session')) {
   try {
@@ -93,7 +102,7 @@ export function alertCtaCopy({ sourcePage = 'home', guruName = '', stockName = '
     };
   }
   return {
-    line: '46개 기관이 사고판 종목, 월요일 아침 메일 한 통으로 받아 보세요',
+    line: '주요 기관 40여 곳이 사고판 종목, 월요일 아침 메일 한 통으로 받아 보세요',
     bar: '13F 새 공시 알림',
   };
 }

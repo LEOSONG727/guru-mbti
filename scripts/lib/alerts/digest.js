@@ -12,6 +12,7 @@ import { GURUS_LIST } from '../../../src/data/gurusList.js';
 
 // 메일에 싣는 순서: 사이트 구루 도감 순서(버핏 → 리 루 → …)가 곧 '독자에게 익숙한 순서'
 const FAMILIAR = new Map(GURUS_LIST.map((g, i) => [g.id, i]));
+const KR_NAME = new Map(GURUS_LIST.map((g) => [g.id, g.nameKr]));
 const familiarRank = (id) => (FAMILIAR.has(id) ? FAMILIAR.get(id) : Number.MAX_SAFE_INTEGER);
 
 const CUSIP_RE = /^[0-9A-Z]{9}$/;
@@ -281,6 +282,35 @@ export function withWatchSection(digest, watch) {
   return { ...digest, preheader, watch };
 }
 
+// ── v21.1 구루 화면에서 신청한 사람: 그 구루의 이번 공시를 맨 위에 ─────────────
+/** @returns null(고른 구루 없음) | { id, name, url, filed, move } — filed=false 면 이번 요약에 그 구루의 새 공시가 없다 */
+export function buildGuruSection({ guruId, gurus, holdings, siteUrl }) {
+  if (!guruId) return null;
+  const row = (gurus || []).find((g) => g.id === guruId);
+  const name = row?.name_kr || KR_NAME.get(guruId);
+  if (!name) return null;
+  const url = `${siteUrl}/guru/${encodeURIComponent(guruId)}`;
+  if (!row) return { id: guruId, name, url, filed: false, move: null };
+  const rows = mergeCusipChanges((holdings || []).filter((h) => h.guru_id === guruId));
+  return { id: guruId, name, url, filed: true, move: guruMoves(row, rows, siteUrl) };
+}
+
+/** 요약 메일에 고른 구루 섹션을 붙이고, 아래 기관 목록에서는 같은 구루를 뺀다 */
+export function withGuruSection(digest, mine) {
+  if (!mine) return digest;
+  const listed = digest.gurus.some((g) => g.id === mine.id);
+  const hidden = !listed && mine.filed && mine.move.score > 0; // 8곳 한도에 밀려 '나머지 N곳'에 세어진 경우
+  return {
+    ...digest,
+    preheader: mine.filed ? `${mine.name}의 새 공시가 있어요. ${digest.preheader}` : digest.preheader,
+    gurus: digest.gurus.filter((g) => g.id !== mine.id),
+    moreGurus: Math.max(0, digest.moreGurus - (hidden ? 1 : 0)),
+    mine,
+  };
+}
+const mineNote = (m) =>
+  m.filed ? '이번 공시에서 비중이 큰 매매는 없었어요.' : '이번 메일에는 새 공시가 없어요. 새 공시가 올라온 주에 맨 위에 실어 드릴게요.';
+
 const watchMove = (m) => `${m.guru} ${m.action}${m.code === 'SOLD' ? '' : ` (비중 ${pct(m.weight)})`}`;
 
 // ── 표시 ─────────────────────────────────────────────────
@@ -298,8 +328,21 @@ const soldNote = (x) => `직전 비중 ${pct(x.prevWeight)}`;
 const addNote = (x) => `주식 수 +${Math.round(x.sharesPct)}%, 비중 ${pct(x.weight)}`;
 const moreNote = (n, unit = '개') => (n ? ` 외 ${n}${unit}` : '');
 
+const moveTextLines = (g) =>
+  [
+    g.newBuys.length && `- 신규 매수: ${g.newBuys.map((x) => `${x.label} ${newNote(x)}`).join(', ')}${moreNote(g.newBuysMore)}`,
+    g.soldOut.length && `- 전량 매도: ${g.soldOut.map((x) => `${x.label} ${soldNote(x)}`).join(', ')}${moreNote(g.soldOutMore)}`,
+    g.added.length && `- 비중 확대: ${g.added.map((x) => `${x.label} ${addNote(x)}`).join(', ')}${moreNote(g.addedMore)}`,
+  ].filter(Boolean);
+
 export function renderText(d, { unsubscribeUrl }) {
   const out = [`${d.quarterKr} 13F 공시가 새로 올라온 ${d.guruCount}곳의 핵심 움직임이에요.`, ''];
+  if (d.mine) {
+    out.push(`■ 내가 고른 구루: ${d.mine.name}`);
+    if (d.mine.move?.score > 0) out.push(...moveTextLines(d.mine.move));
+    else out.push(`- ${mineNote(d.mine)}`);
+    out.push(`- 자세히 보기: ${d.mine.url}`, '');
+  }
   if (d.watch) {
     out.push('■ 내 관심 종목');
     for (const w of d.watch.items) out.push(`- ${w.label}: ${w.moves.map(watchMove).join(', ')}${moreNote(w.more, '곳')} ${w.url}`);
@@ -320,9 +363,7 @@ export function renderText(d, { unsubscribeUrl }) {
   if (d.gurus.length) out.push('■ 기관별 핵심 움직임 (포트폴리오 비중 기준)', '');
   for (const g of d.gurus) {
     out.push(`[${g.name}]`);
-    if (g.newBuys.length) out.push(`- 신규 매수: ${g.newBuys.map((x) => `${x.label} ${newNote(x)}`).join(', ')}${moreNote(g.newBuysMore)}`);
-    if (g.soldOut.length) out.push(`- 전량 매도: ${g.soldOut.map((x) => `${x.label} ${soldNote(x)}`).join(', ')}${moreNote(g.soldOutMore)}`);
-    if (g.added.length) out.push(`- 비중 확대: ${g.added.map((x) => `${x.label} ${addNote(x)}`).join(', ')}${moreNote(g.addedMore)}`);
+    out.push(...moveTextLines(g));
     out.push(`- 자세히 보기: ${g.url}`, '');
   }
   if (d.moreGurus) out.push(`움직임이 있던 나머지 ${d.moreGurus}곳은 사이트에서 볼 수 있어요: ${d.siteUrl}/feed`, '');
@@ -390,6 +431,17 @@ function moveLines(g) {
   return line(BADGE.NEW, g.newBuys, newNote, g.newBuysMore) + line(BADGE.SOLD, g.soldOut, soldNote, g.soldOutMore) + line(BADGE.ADD, g.added, addNote, g.addedMore);
 }
 
+/** 기관 카드 1장: 이름 막대 + 매매 줄(없으면 note 한 줄) */
+const guruCard = (g, note = '') => `<tr><td style="padding:0 20px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${C.ink};background:${C.paper};box-shadow:4px 4px 0 ${C.ink}" bgcolor="${C.paper}">
+<tr><td style="padding:10px 12px;background:${C.ink}" bgcolor="${C.ink}"><a href="${esc(g.url)}" style="font-family:${SANS};font-size:15px;font-weight:800;color:${C.yellow};text-decoration:none">${esc(g.name)} ▶</a></td></tr>
+<tr><td style="padding:6px 12px 8px">${
+  note
+    ? `<div style="padding:6px 0;font-family:${SANS};font-size:14px;line-height:1.5;color:${C.ink}">${esc(note)}</div>`
+    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${moveLines(g)}</table>`
+}</td></tr>
+</table></td></tr>`;
+
 export function renderHtml(d, { unsubscribeUrl }) {
   const statCell = (label, value, sub) =>
     `<td width="33%" align="center" style="padding:10px 4px;border:2px solid ${C.ink};background:${C.paper}" bgcolor="${C.paper}">
@@ -399,6 +451,10 @@ export function renderHtml(d, { unsubscribeUrl }) {
 
   const parts = [];
   let stage = 0;
+  if (d.mine) {
+    parts.push(stageHead('MY GURU', '내가 고른 구루', d.mine.filed ? '신청할 때 고른 구루의 이번 공시예요.' : '신청할 때 고른 구루 소식이에요.'));
+    parts.push(d.mine.move?.score > 0 ? guruCard(d.mine.move) : guruCard(d.mine, mineNote(d.mine)));
+  }
   if (d.watch) {
     parts.push(stageHead('MY WATCHLIST', '내 관심 종목', '이번에 공시한 기관들이 관심 종목을 사고판 내역이에요.'));
     const rows = d.watch.items.map((w, i) =>
@@ -410,6 +466,9 @@ export function renderHtml(d, { unsubscribeUrl }) {
     );
     if (!d.watch.items.length) {
       rows.push(`<tr><td style="padding:12px;font-family:${SANS};font-size:14px;line-height:1.5;color:${C.ink}">이번에 공시한 기관들은 관심 종목(${esc(d.watch.tickers.join(', '))})을 사고팔지 않았어요.</td></tr>`);
+    }
+    if (d.watch.moreTickers) {
+      rows.push(`<tr><td colspan="2" style="padding:12px;border-top:2px dashed ${C.ink};font-family:${SANS};font-size:13px;color:${C.muted}">그 밖에 ${d.watch.moreTickers}개 종목도 움직임이 있어요. ${link(d.siteUrl, '사이트에서 보기')}</td></tr>`);
     }
     parts.push(rowsTable(rows));
   }
@@ -446,13 +505,7 @@ export function renderHtml(d, { unsubscribeUrl }) {
   if (d.gurus.length) {
     stage += 1;
     parts.push(stageHead(`STAGE ${stage} · PLAYERS`, '기관별 핵심 움직임', '포트폴리오 비중이 큰 매매만 골랐어요.'));
-    for (const g of d.gurus) {
-      parts.push(`<tr><td style="padding:0 20px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${C.ink};background:${C.paper};box-shadow:4px 4px 0 ${C.ink}" bgcolor="${C.paper}">
-<tr><td style="padding:10px 12px;background:${C.ink}" bgcolor="${C.ink}"><a href="${esc(g.url)}" style="font-family:${SANS};font-size:15px;font-weight:800;color:${C.yellow};text-decoration:none">${esc(g.name)} ▶</a></td></tr>
-<tr><td style="padding:6px 12px 8px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${moveLines(g)}</table></td></tr>
-</table></td></tr>`);
-    }
+    for (const g of d.gurus) parts.push(guruCard(g));
   }
   const tail = [];
   if (d.moreGurus) tail.push(`움직임이 있던 나머지 ${d.moreGurus}곳은 ${link(`${d.siteUrl}/feed`, '13F 피드')}에서 볼 수 있어요.`);
@@ -492,7 +545,7 @@ ${tail.length ? `<tr><td style="padding:4px 20px 0;font-family:${SANS};font-size
   <div style="border-top:2px dashed ${C.ink};padding-top:12px;font-family:${SANS};font-size:12px;line-height:1.65;color:${C.muted}">
     비중은 각 기관의 13F 포트폴리오에서 차지하는 비율이에요. 비중 ${MATERIAL.newWeight}% 미만의 작은 매매와 ETF는 뺐어요.<br>
     13F ARCADE에서 13F 공시 알림을 신청하셔서 보내 드리는 메일이에요. 투자 권유가 아니며, 13F는 분기 말 기준의 과거 자료예요.<br>
-    <span style="font-family:${PIXEL};letter-spacing:1px">CONTINUE?</span> 더 받지 않으려면 ${link(unsubscribeUrl, '수신 거부', `color:${C.muted}`)}를 눌러 주세요. 누르면 이메일 주소가 바로 삭제돼요.
+    <span style="font-family:${PIXEL};letter-spacing:1px">CONTINUE?</span> 더 받지 않으려면 ${link(unsubscribeUrl, '수신 거부', `color:${C.muted}`)}를 눌러 주세요. 열린 화면에서 '수신 거부하기' 버튼을 누르면 이메일 주소까지 바로 삭제돼요.
   </div>
 </td></tr>
 </table>

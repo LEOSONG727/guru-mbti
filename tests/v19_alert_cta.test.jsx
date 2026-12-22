@@ -98,10 +98,10 @@ describe('AlertCtaStrip · AlertSignup', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('이메일 주소'));
   });
 
-  it('신청 칸에 무료·주 1회·수신 거부 안내가 보이고, 미동의 제출 시 동의 칸을 강조한다', async () => {
+  it('신청 칸에 무료·발송 시점·수신 거부 안내가 보이고, 미동의 제출 시 동의 칸을 강조한다', async () => {
     render(<AlertSignup client={null} readAttribution={() => ({})} />);
     const chips = screen.getByTestId('alert-value-chips').textContent;
-    for (const t of ['무료', '주 1회', '언제든 수신 거부']) expect(chips).toContain(t);
+    for (const t of ['무료', '새 공시가 나온 주', '언제든 수신 거부']) expect(chips).toContain(t);
     fireEvent.change(screen.getByLabelText('이메일 주소'), { target: { value: 'me@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: /알림 신청/ }));
     expect(await screen.findByText(ALERT_MESSAGES.consent)).toBeTruthy();

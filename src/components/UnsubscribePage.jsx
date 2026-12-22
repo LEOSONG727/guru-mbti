@@ -1,6 +1,7 @@
 // v9: 알림 메일 수신 거부 (/unsubscribe?t=토큰). 메일 보안 검사기가 링크를 미리 열어도 해지되지 않게 버튼을 눌러야 처리한다.
 import React, { useState } from 'react';
 import { unsubscribeAlert, isUnsubscribeToken, UNSUBSCRIBE_MESSAGES } from '../lib/alerts.js';
+import { clearSubscribed } from '../lib/alertCta.js';
 import { supabase } from '../utils/supabase.js';
 import { navigate } from '../lib/router.js';
 
@@ -11,7 +12,9 @@ export function UnsubscribePage({ token, client = supabase }) {
   async function onClick() {
     if (busy) return;
     setBusy(true);
-    setResult(await unsubscribeAlert({ client, token }));
+    const r = await unsubscribeAlert({ client, token });
+    if (r.status === 'done' || r.status === 'notFound') clearSubscribed();
+    setResult(r);
     setBusy(false);
   }
 

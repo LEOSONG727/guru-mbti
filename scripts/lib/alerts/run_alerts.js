@@ -8,7 +8,7 @@
 //   테스트: testTo 를 주면 그 주소 한 곳에만 미리보기를 보내고 DB 에는 아무것도 쓰지 않는다.
 //   미리보기: preview 를 주면 메일을 만들기만 하고 보내지도, DB 에 쓰지도 않는다.
 // ─────────────────────────────────────────────────────────────
-import { buildDigest, buildWatchSection, renderHtml, renderText, unsubscribeUrlFor, withWatchSection } from './digest.js';
+import { buildDigest, buildGuruSection, buildWatchSection, renderHtml, renderText, unsubscribeUrlFor, withGuruSection, withWatchSection } from './digest.js';
 import { periodToQuarter } from '../sec/filings.js';
 
 export const ALERT_LIMITS = { resendWindowDays: 7, maxAttempts: 3 };
@@ -27,11 +27,15 @@ async function contentFor(db, gurus, guruIds, period, siteUrl) {
   return (await loadContent(db, gurus, guruIds, period, siteUrl)).digest;
 }
 
-/** 구독자가 관심 종목을 골랐으면(v16 tickers) 그 종목 매매를 메일 맨 위에 붙인다 */
+/**
+ * 구독자가 고른 것부터 메일 맨 위에 붙인다: 구루 화면에서 신청했으면 그 구루(v21.1 guru_id), 관심 종목이 있으면 그 종목(v16 tickers).
+ * 요약 본문은 최대 8곳만 싣기 때문에, 이게 없으면 신청한 구루가 메일에 빠질 수 있다.
+ */
 export function personalDigest(content, subscriber, siteUrl) {
   const tickers = Array.isArray(subscriber?.tickers) ? subscriber.tickers : [];
-  if (!tickers.length) return content.digest;
-  return withWatchSection(content.digest, buildWatchSection({ tickers, gurus: content.gurus, holdings: content.holdings, siteUrl }));
+  const digest = withGuruSection(content.digest, buildGuruSection({ guruId: subscriber?.guru_id, gurus: content.gurus, holdings: content.holdings, siteUrl }));
+  if (!tickers.length) return digest;
+  return withWatchSection(digest, buildWatchSection({ tickers, gurus: content.gurus, holdings: content.holdings, siteUrl }));
 }
 
 function message(digest, unsubscribeUrl) {
