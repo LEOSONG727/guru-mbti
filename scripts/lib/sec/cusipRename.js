@@ -11,6 +11,8 @@
 //   주식 종류(보통주/우선주, 클래스)가 같으면 묶는다. 둘 다 티커가 확인됐는데 서로 다르면
 //   (ETF 운용사의 다른 펀드, 클래스 A/C 등) 별개 증권이므로 묶지 않는다.
 //
+// CUSIP 이 바뀌면서 주식 병합이 있었던 경우의 주식 수 환산은 splits.js 가 한다.
+//
 // 같은 분기에 둘 다 있으면 서로 다른 증권일 수 있으므로 어느 단계에서도 건드리지 않는다.
 // 보통주와 우선주(예: 브루커 보통주 116794108 ↔ 6.375% 우선주 116794207)는 실제로 다른
 // 증권이라 묶지 않는다. 대신 화면에 '(우선주)' 로 구분해 보여 준다 (preferredLabel).
@@ -26,6 +28,11 @@ const NAME_SUFFIX_TOKENS = new Set([
   'THE', 'NEW', 'ADR', 'ADS', 'SPONSORED', 'SPON', 'ORD', 'SHS',
 ]);
 const NAME_ALIASES = { INDS: 'INDUSTRIES', INTL: 'INTERNATIONAL', PHARMACEUTICALS: 'PHARMACEUTICAL' };
+
+// OpenFIGI 가 옛 CUSIP 에 아직 예전 티커를 주는 경우. 루시드(549498103)는 상장 전 스팩 티커 CCIV 로 나와
+// 1:10 병합 뒤의 새 CUSIP(LCID)과 이어지지 않고 '전량 매도 + 신규 매수'로 보였다
+const OLD_TICKERS = { CCIV: 'LCID' };
+export const currentTicker = (ticker) => OLD_TICKERS[ticker] || ticker;
 
 /** 13F 발행사명 → 비교용 키. 'TEVA PHARMACEUTICAL INDS LTD' 와 'Teva Pharmaceutical Industries' 가 같아진다 */
 export function normalizeIssuerName(name) {
@@ -98,11 +105,12 @@ function renamesByTicker(loaded, tickerOf) {
     return ticker ? `${ticker}|${p.positionType}` : null;
   });
   const renames = new Map();
-  for (const byCusip of groups.values()) {
+  for (const [gk, byCusip] of groups) {
     if (byCusip.size < 2 || hasOverlap(byCusip)) continue;
+    const type = gk.slice(gk.lastIndexOf('|') + 1);
     // 가장 최근 분기(인덱스가 가장 작은)에 나온 CUSIP 을 대표로
     const canonical = [...byCusip.entries()].sort((a, b) => minPeriod(a[1]) - minPeriod(b[1]))[0][0];
-    for (const cusip of byCusip.keys()) if (cusip !== canonical) renames.set(cusip, canonical);
+    for (const cusip of byCusip.keys()) if (cusip !== canonical) renames.set(`${cusip}|${type}`, `${canonical}|${type}`);
   }
   return renames;
 }
@@ -123,7 +131,7 @@ function renamesByIssuer(loaded, tickerOf) {
   }
   const groups = groupBy(loaded, (p) => identity.get(`${p.cusip}|${p.positionType}`));
   const renames = new Map();
-  for (const byCusip of groups.values()) {
+  for (const [gk, byCusip] of groups) {
     if (byCusip.size < 2 || hasOverlap(byCusip)) continue;
     const cusips = [...byCusip.keys()];
     const tickers = new Set(cusips.map((c) => tickerOf(c)).filter(Boolean));
@@ -132,7 +140,8 @@ function renamesByIssuer(loaded, tickerOf) {
     // 대표: 티커가 확인된 CUSIP 중 가장 최근 것, 없으면 가장 최근 것
     const ordered = [...byCusip.entries()].sort((a, b) => minPeriod(a[1]) - minPeriod(b[1])).map(([c]) => c);
     const canonical = ordered.find((c) => tickerOf(c)) || ordered[0];
-    for (const cusip of cusips) if (cusip !== canonical) renames.set(cusip, canonical);
+    const type = gk.slice(gk.lastIndexOf('|') + 1);
+    for (const cusip of cusips) if (cusip !== canonical) renames.set(`${cusip}|${type}`, `${canonical}|${type}`);
   }
   return renames;
 }
@@ -140,7 +149,8 @@ function renamesByIssuer(loaded, tickerOf) {
 /**
  * @param loaded    최신→과거 순 [{ period, positions:[{ key, cusip, positionType, nameOfIssuer?, titleOfClass?, ... }] }]
  * @param tickerOf  (cusip) => ticker | null
- * @returns Map<oldCusip, canonicalCusip>  (바꿀 것이 없으면 빈 Map)
+ * @returns Map<oldKey, canonicalKey>  key = `${cusip}|${positionType}` (바꿀 것이 없으면 빈 Map).
+ *   현물과 옵션은 따로 판단한다. 콜옵션만 새 CUSIP 으로 넘어갔는데 현물까지 바꾸면 안 되기 때문
  */
 export function findCusipRenames(loaded, tickerOf) {
   const byTicker = renamesByTicker(loaded, tickerOf);
@@ -157,65 +167,8 @@ export function applyCusipRenames(loaded, renames) {
   return loaded.map((l) => ({
     ...l,
     positions: (l.positions || []).map((p) => {
-      const to = renames.get(p.cusip);
-      return to ? { ...p, cusip: to, key: `${to}|${p.positionType}`, renamedFrom: p.cusip } : p;
+      const to = renames.get(p.key);
+      return to ? { ...p, cusip: to.slice(0, to.lastIndexOf('|')), key: to, renamedFrom: p.cusip } : p;
     }),
   }));
-}
-
-/**
- * 묶은 종목 중 CUSIP 이 바뀐 분기에 주식 병합·분할(리버스 스플릿 등)이 있었으면 이전 분기 주식 수를
- * 새 단위로 환산한다. 그렇지 않으면 1:10 병합이 '90% 축소'로 보인다.
- * 판단: 바로 이웃한 두 분기에서 평가액은 거의 같고(0.6~1.67배) 주당 가격이 정수배(±15%)로 뛰었을 때만.
- * @param loaded applyCusipRenames 결과 (renamedFrom 이 붙은 포지션)
- * @returns { loaded, splits: [{ key, period, factor }] }
- */
-export function adjustSplitShares(loaded) {
-  const origOf = (p) => p.renamedFrom || p.cusip;
-  const byKey = new Map(); // key → [{ idx, pos }] 최신→과거
-  loaded.forEach((l, idx) => {
-    for (const p of l.positions || []) {
-      if (!byKey.has(p.key)) byKey.set(p.key, []);
-      byKey.get(p.key).push({ idx, pos: p });
-    }
-  });
-  const scale = new Map(); // `${idx}|${key}` → 곱할 배수
-  const splits = [];
-  for (const [key, seq] of byKey) {
-    if (!seq.some((e) => e.pos.renamedFrom)) continue;
-    let cumulative = 1;
-    for (let k = 0; k < seq.length; k += 1) {
-      const newer = seq[k - 1];
-      const older = seq[k];
-      if (newer && older.idx === newer.idx + 1 && origOf(older.pos) !== origOf(newer.pos)) {
-        const factor = splitFactor(newer.pos, older.pos);
-        if (factor !== 1) {
-          cumulative *= factor;
-          splits.push({ key, period: loaded[newer.idx].period, factor });
-        }
-      }
-      if (cumulative !== 1) scale.set(`${older.idx}|${key}`, cumulative);
-    }
-  }
-  if (!scale.size) return { loaded, splits };
-  const adjusted = loaded.map((l, idx) => ({
-    ...l,
-    positions: (l.positions || []).map((p) => {
-      const f = scale.get(`${idx}|${p.key}`);
-      return f ? { ...p, shares: Math.round(p.shares * f), splitAdjusted: f } : p;
-    }),
-  }));
-  return { loaded: adjusted, splits };
-}
-
-/** 새 분기 / 이전 분기 주식 수 배수 (분할·병합이 아니면 1). 예: 1:10 병합 → 0.1 */
-export function splitFactor(newer, older) {
-  if (!(newer?.shares > 0 && older?.shares > 0 && newer.value > 0 && older.value > 0)) return 1;
-  const valueRatio = newer.value / older.value;
-  if (valueRatio < 0.6 || valueRatio > 1 / 0.6) return 1;
-  const priceRatio = newer.value / newer.shares / (older.value / older.shares);
-  if (priceRatio < 1.8 && priceRatio > 1 / 1.8) return 1;
-  const snapped = priceRatio >= 1 ? Math.round(priceRatio) : 1 / Math.round(1 / priceRatio);
-  if (Math.abs(snapped - priceRatio) / priceRatio > 0.15) return 1;
-  return 1 / snapped;
 }

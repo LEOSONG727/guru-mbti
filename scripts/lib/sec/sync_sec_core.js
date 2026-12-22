@@ -20,7 +20,8 @@ import {
 import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
 import { createCusipResolver } from './openfigi.js';
 import { computePositionHistory } from './history.js';
-import { findCusipRenames, applyCusipRenames, adjustSplitShares, preferredLabel } from './cusipRename.js';
+import { findCusipRenames, applyCusipRenames, currentTicker, preferredLabel } from './cusipRename.js';
+import { applySplits, buildSplitTable, fetchSplits, findSuspects, priceSteps, splitCandidates } from './splits.js';
 import { verifySecName } from '../../sec_gurus_cik.js';
 
 export const submissionsUrl = (cik) => `https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`;
@@ -87,11 +88,11 @@ async function loadPeriod(sec, guru, group, logger) {
 }
 
 /**
- * @param deps { sec, figiFetch, db, logger, sleep }
+ * @param deps { sec, figiFetch, splitFetch (없으면 분할 기록 조회를 건너뛰고 KNOWN_SPLITS 만 씀), db, logger, sleep }
  * @param opts { gurus, dryRun, onlyGuru, noFigi, openFigiKey, allowShrink, runId, now, limits }
  */
 export async function runSecSync(deps, opts) {
-  const { sec, figiFetch = globalThis.fetch, db = null, logger = console, sleep } = deps;
+  const { sec, figiFetch = globalThis.fetch, splitFetch = null, db = null, logger = console, sleep } = deps;
   const {
     gurus,
     dryRun = false,
@@ -187,27 +188,44 @@ export async function runSecSync(deps, opts) {
   }
 
   // CUSIP 만 바뀐 종목(같은 티커 예: 엑슨모빌 재편, 같은 발행사·같은 주식 종류 예: 테바 ADR→보통주)은
-  // 한 포지션으로 묶어 '전량 매도 + 신규 매수' 로 두 번 잡히지 않게 한다. 그 사이 주식 병합·분할이
-  // 있었으면 이전 분기 주식 수를 새 단위로 환산한다. 보통주↔우선주는 별개 증권이라 묶지 않는다.
+  // 한 포지션으로 묶어 '전량 매도 + 신규 매수' 로 두 번 잡히지 않게 한다. 보통주↔우선주는 별개 증권이라 묶지 않는다.
+  const tickerOf = (c) => currentTicker(figi.map.get(c)?.ticker || null);
   for (let k = 0; k < snapshots.length; k += 1) {
     const s = snapshots[k];
-    const renames = findCusipRenames(s.loaded, (c) => figi.map.get(c)?.ticker || null);
+    const renames = findCusipRenames(s.loaded, tickerOf);
     if (!renames.size) continue;
-    const { loaded, splits } = adjustSplitShares(applyCusipRenames(s.loaded, renames));
-    const [curr, prev = null] = loaded;
-    const rebuilt = {
-      ...s,
-      loaded,
-      curr,
-      prev,
-      history: computePositionHistory(loaded.map((l) => ({ period: l.period, positions: l.positions }))),
-      rows: diffQuarters(curr.positions, prev?.positions || null),
-    };
-    delete rebuilt.capped;
-    snapshots[k] = s.guru.holdingsCap ? capSnapshot(rebuilt, s.guru.holdingsCap) : rebuilt;
-    const pairs = [...renames].map(([from, to]) => `${from}→${to}(${figi.map.get(to)?.ticker || '티커 미확인'})`);
-    logger.log(`[CUSIP] ${s.guru.id}: CUSIP 변경 ${renames.size}건을 같은 종목으로 묶음 ${pairs.join(', ')}`);
-    if (splits.length) logger.log(`[SPLIT] ${s.guru.id}: 주식 병합·분할 환산 ${splits.map((x) => `${x.key.split('|')[0]}(${x.period} ×${+x.factor.toFixed(4)})`).join(', ')}`);
+    snapshots[k] = rebuildSnapshot(s, applyCusipRenames(s.loaded, renames));
+    const cusipOf = (key) => key.split('|')[0];
+    const pairs = [...new Set([...renames].map(([from, to]) => `${cusipOf(from)}→${cusipOf(to)}(${tickerOf(cusipOf(to)) || '티커 미확인'})`))];
+    logger.log(`[CUSIP] ${s.guru.id}: CUSIP 변경 ${pairs.length}건을 같은 종목으로 묶음 ${pairs.join(', ')}`);
+  }
+
+  // 분기 사이의 주식 분할·병합: 예전 주식 수를 새 단위로 환산한다 (4:1 분할이 '+300% 추가 매수'로 보이지 않게)
+  const steps = priceSteps(snapshots);
+  let yahoo = new Map();
+  if (splitFetch) {
+    const candidates = splitCandidates(steps, tickerOf);
+    const got = await fetchSplits(candidates, { fetchImpl: splitFetch, sleep });
+    yahoo = got.splits;
+    logger.log(`[SPLIT] 분할 기록 조회 ${candidates.length}종목 (실패 ${got.failed.length}${got.failed.length ? `: ${got.failed.slice(0, 30).join(', ')}` : ''})`);
+    if (got.failed.length > candidates.length * 0.2) logger.warn('::warning::[SPLIT] 분할 기록을 많이 읽지 못했습니다. 최근 분할 종목의 증감률이 틀릴 수 있습니다.');
+  }
+  const { table, rejected } = buildSplitTable(steps, { tickerOf, yahoo });
+  const nameOf = (c) => `${tickerOf(c) || '티커 미확인'} ${c}`;
+  for (const [cusip, list] of table) {
+    const who = steps.filter((st) => st.cusip === cusip && list.some((sp) => st.from < sp.date && sp.date <= st.to));
+    logger.log(`[SPLIT] ${nameOf(cusip)}: ${list.map((sp) => `${sp.date} ${sp.ratio.join(':')}`).join(', ')} · 단가 ×${who[0]?.priceRatio.toFixed(3)} · ${who.map((st) => `${st.guruId} ${((st.shareRatio / list.filter((sp) => st.from < sp.date && sp.date <= st.to).reduce((f, sp) => f * sp.factor, 1) - 1) * 100).toFixed(1)}%`).join(', ')}`);
+  }
+  for (const r of rejected) logger.warn(`[SPLIT ✗] ${nameOf(r.cusip)}: ${r.date} ${r.ratio.join(':')} 은 실제 단가와 맞지 않아 적용하지 않음 (×${r.fit.toFixed(2)})`);
+  if (table.size) {
+    for (let k = 0; k < snapshots.length; k += 1) {
+      const s = snapshots[k];
+      if (s.loaded.some((l) => l.positions.some((p) => table.has(p.cusip)))) snapshots[k] = rebuildSnapshot(s, applySplits(s.loaded, table));
+    }
+  }
+  // 보정 뒤에도 분할처럼 보이는 것: 고치지 않고 알리기만 한다. 확인되면 splits.js 의 KNOWN_SPLITS 에 적는다
+  for (const x of findSuspects(priceSteps(snapshots).filter((st) => !table.has(st.cusip)))) {
+    logger.warn(`::warning::[SPLIT?] ${nameOf(x.cusip)} ${x.period}: 분할·병합으로 보이지만 기록이 없음 (보유 ${x.holders}곳, 주식 수 ×${x.shareRatio.toFixed(3)}, 단가 ×${x.priceRatio.toFixed(3)})`);
   }
 
   let existing = { guruIds: [], cikToId: {}, secGurusWithHoldings: 0 };
@@ -336,6 +354,21 @@ export function capSnapshot(snapshot, cap) {
     history: { ...snapshot.history, quarterRows: snapshot.history.quarterRows.filter((r) => keep.has(r.key)) },
     capped: { cap, kept: keep.size },
   };
+}
+
+/** 분기별 포지션(loaded)을 바꾼 뒤 증감·연속 매매 지표를 다시 계산한다 */
+function rebuildSnapshot(s, loaded) {
+  const [curr, prev = null] = loaded;
+  const rebuilt = {
+    ...s,
+    loaded,
+    curr,
+    prev,
+    history: computePositionHistory(loaded.map((l) => ({ period: l.period, positions: l.positions }))),
+    rows: diffQuarters(curr.positions, prev?.positions || null),
+  };
+  delete rebuilt.capped;
+  return s.guru.holdingsCap ? capSnapshot(rebuilt, s.guru.holdingsCap) : rebuilt;
 }
 
 export function toQuarterlyRows(snapshot, figiMap, { runId, syncedAt }) {
