@@ -4,12 +4,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { PGlite } from '@electric-sql/pglite';
-import { buildWelcomeEmail, nextFilingSeason, SUBJECT, SITE_URL as MAIL_SITE_URL } from '../supabase/functions/alert-welcome/email.js';
+import { buildWelcomeEmail, nextFilingSeason, SUBJECT, FEATURED_GURUS, SITE_URL as MAIL_SITE_URL } from '../supabase/functions/alert-welcome/email.js';
 import { createHandler, RESEND_URL, DEFAULT_REPLY_TO, DEFAULT_FROM } from '../supabase/functions/alert-welcome/handler.js';
 import { SITE_URL, CONTACT_EMAIL } from '../src/lib/site.js';
 import { filingDeadline } from '../src/lib/season.js';
 import { STATIC_PAGES } from '../src/lib/seo.js';
 import { ALERT_MESSAGES } from '../src/lib/alerts.js';
+import { SEC_GURUS } from '../scripts/sec_gurus_cik.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -22,7 +23,7 @@ describe('웰컴 메일 내용', () => {
     const m = mail();
     expect(m.subject).toBe(SUBJECT);
     for (const body of [m.html, m.text]) {
-      expect(body).toMatch(/새 공시가 올라온 주의 월요일/);
+      expect(body).toMatch(/공시가 올라온 주의 월요일/);
       expect(body).toMatch(/새 공시가 없는 주에는 메일을 보내지 않아요/);
       expect(body).toMatch(/2027년 2월 중순/);
       expect(body).toMatch(/투자 권유가 아니며/);
@@ -34,9 +35,9 @@ describe('웰컴 메일 내용', () => {
 
   it('사이트 주소와 안내하는 페이지가 실제로 있는 곳이다', () => {
     expect(MAIL_SITE_URL).toBe(SITE_URL);
-    const paths = [...mail().text.matchAll(/https:\/\/13farcade\.com(\/[a-z]+)/g)].map((x) => x[1]);
+    const paths = [...mail().text.matchAll(/https:\/\/13farcade\.com(\/[a-z]+)/g)].map((x) => x[1]).filter((p) => p !== '/guru');
     const known = Object.values(STATIC_PAGES).map((p) => p.path);
-    expect(paths).toHaveLength(4);
+    expect(paths).toEqual(['/mbti', '/consensus', '/unsubscribe']);
     for (const p of paths) expect(known).toContain(p);
   });
 
@@ -46,10 +47,30 @@ describe('웰컴 메일 내용', () => {
     expect(stock.text).toMatch(/관심 종목/);
     expect(stock.text).toMatch(/외 2개/);
     const guru = mail({ guruId: 'warren-buffett', guruName: '워런 버핏' });
-    expect(guru.html).toContain(`${SITE_URL}/guru/warren-buffett`);
+    expect(guru.html).toMatch(/1P SELECTED[\s\S]*워런 버핏/);
+    expect(guru.html.match(/mail\/guru\/warren-buffett\.jpg/g)).toHaveLength(1); // 고른 구루는 아래 6명에 또 나오지 않는다
+    expect(guru.html.match(/mail\/guru\//g)).toHaveLength(7);
     expect(guru.text).not.toMatch(/관심 종목|버핏의 (새|다음)/);
-    expect(mail().text).not.toMatch(/관심 종목|보고 있던 구루/);
-    expect(mail({ guruId: 'x', guruName: null }).text).not.toMatch(/보고 있던 구루/);
+    expect(mail().html).not.toMatch(/관심 종목|1P SELECTED/);
+    expect(mail({ guruId: 'x', guruName: null }).html).not.toMatch(/1P SELECTED/);
+  });
+
+  it('구루 캐릭터 그림이 모두 있고(JPG), 그림이 꺼져도 이름과 링크가 글자로 남는다', () => {
+    for (const g of SEC_GURUS) expect(fs.existsSync(path.join(root, 'public/mail/guru', `${g.id}.jpg`)), g.id).toBe(true);
+    const { html, text } = mail();
+    const srcs = [...html.matchAll(/<img src="([^"]+)"/g)].map((x) => x[1]);
+    expect(srcs).toHaveLength(7);
+    for (const src of srcs) {
+      expect(src).toMatch(/^https:\/\/13farcade\.com\/mail\/.+\.jpg$/); // 메일 앱이 못 그리는 svg·webp 는 쓰지 않는다
+      expect(fs.statSync(path.join(root, 'public', new URL(src).pathname)).size).toBeLessThan(250 * 1024);
+    }
+    const noImages = html.replace(/<img[^>]*>/g, '');
+    for (const g of FEATURED_GURUS) {
+      expect(SEC_GURUS.some((x) => x.id === g.id), g.id).toBe(true);
+      expect(noImages).toContain(g.name);
+      expect(text).toContain(`${SITE_URL}/guru/${g.id}`);
+    }
+    expect(html.length).toBeLessThan(100 * 1024); // Gmail 은 102KB 를 넘으면 메일을 자른다
   });
 
   it('DB 값에 HTML 이 섞여도 그대로 실행되지 않는다', () => {

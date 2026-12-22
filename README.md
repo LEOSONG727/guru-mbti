@@ -80,7 +80,8 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 
 - 신청(INSERT) → 트리거 `alert_subscribers_welcome` → pg_net → Edge Function `alert-welcome` → Resend. 신청 1건에 1통, 결과는 `alert_subscribers.welcome_status`(sending·sent·failed·skipped).
 - 코드: `supabase/functions/alert-welcome/`(`email.js` 내용, `handler.js` 발송), DB: `supabase/migrations/20261222010000_alert_welcome_v20.sql`.
-- **배포 순서**: ① Supabase Edge Functions Secrets 에 `RESEND_API_KEY`(선택: `ALERT_FROM_EMAIL`, `ALERT_REPLY_TO`) ② Edge Function 배포(`verify_jwt=false`, 대신 Vault 의 비밀값을 맞춰 봄) ③ 마이그레이션 적용 ④ 사이트 머지.
+- **배포 순서**: ① Supabase Edge Functions Secrets 에 `RESEND_API_KEY`(선택: `ALERT_FROM_EMAIL`, `ALERT_REPLY_TO`) ② Edge Function 배포(`verify_jwt=false`, 대신 Vault 의 비밀값을 맞춰 봄) ③ 사이트 머지(메일 그림이 `13farcade.com/mail/` 에 올라가야 함) ④ 마이그레이션 적용(이때부터 발송 시작).
+- 메일 그림: `public/mail/`(캐릭터 선택 화면, 구루 초상 JPG). 구루를 추가하면 `python3 scripts/mail/make_welcome_images.py <글꼴_폴더>` 로 다시 만든다.
 - 한도: 최근 1시간 30건·24시간 60건을 넘은 신청은 웰컴 메일만 건너뛴다(신청은 저장). 실패·건너뛴 1건을 다시 보내려면 SQL 편집기에서 `SELECT public.alert_welcome_request(<신청 id>);`
 
 ## v7: 최종 폴리싱

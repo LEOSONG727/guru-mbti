@@ -11,6 +11,12 @@ const C = {
   paper: '#FFFFFF',
   rose: '#E11D48',
   yellow: '#FDE68A',
+  roseSoft: '#FFE4E6',
+  roseDeep: '#9F1239',
+  green: '#15803D',
+  greenSoft: '#DCFCE7',
+  amberSoft: '#FEF3C7',
+  amberDeep: '#92400E',
   muted: '#52525B',
 };
 const PIXEL = "'Silkscreen','Courier New',Courier,monospace";
@@ -36,42 +42,47 @@ export function nextFilingSeason(now) {
 
 const link = (href, text, style = '') => `<a href="${esc(href)}" style="color:${C.ink};text-decoration:underline;${style}">${esc(text)}</a>`;
 
-const stageHead = (stage, title) =>
-  `<tr><td style="padding:24px 20px 10px">
-  <div style="font-family:${PIXEL};font-size:12px;font-weight:700;letter-spacing:2px;color:${C.rose}">${esc(stage)}</div>
-  <div style="font-family:${SANS};font-size:18px;font-weight:800;color:${C.ink};margin-top:4px">${esc(title)}</div>
+const IMG = `${SITE_URL}/mail`;
+/** 이름은 항상 그림 옆에 글자로 있다 → 그림이 꺼진 메일 앱에서 이름이 두 번 나오지 않게 alt 는 비운다 */
+const guruImg = (id, size) =>
+  `<img src="${esc(`${IMG}/guru/${id}.jpg`)}" width="${size}" alt="" style="display:block;width:100%;max-width:${size}px;height:auto;border:0;margin:0 auto">`;
+
+const sectionHead = (label, title, note = '') =>
+  `<tr><td style="padding:32px 20px 14px" align="center">
+  <div style="font-family:${PIXEL};font-size:12px;font-weight:700;letter-spacing:2px;color:${C.rose}">${esc(label)}</div>
+  <div style="font-family:${SANS};font-size:20px;line-height:1.35;font-weight:900;color:${C.ink};margin-top:4px;word-break:keep-all">${esc(title)}</div>${
+    note ? `\n  <div style="font-family:${SANS};font-size:14px;line-height:1.55;color:${C.muted};margin-top:4px;word-break:keep-all">${esc(note)}</div>` : ''
+  }
 </td></tr>`;
 
-const row = (i, mark, titleHtml, note) => {
-  const line = i ? `;border-top:2px dashed ${C.ink}` : '';
-  return `<tr><td width="40" valign="top" style="padding:12px 0 12px 12px${line}"><div style="width:28px;height:28px;line-height:28px;text-align:center;background:${i === 0 ? C.yellow : C.cream};border:2px solid ${C.ink};font-family:${PIXEL};font-size:14px;font-weight:700;color:${C.ink}">${mark}</div></td>
-<td style="padding:12px;font-family:${SANS};font-size:15px;line-height:1.45;color:${C.ink}${line}">${titleHtml}
-  <div style="font-size:13px;line-height:1.55;color:${C.muted};margin-top:3px">${esc(note)}</div></td></tr>`;
-};
+const button = (href, text, bg, fg) =>
+  `<a href="${esc(href)}" style="display:inline-block;background:${bg};border:3px solid ${C.ink};box-shadow:4px 4px 0 ${C.ink};color:${fg};font-family:${SANS};font-size:16px;font-weight:800;line-height:1.2;padding:13px 22px;text-decoration:none">${esc(text)}</a>`;
 
-const box = (rows) =>
-  `<tr><td style="padding:0 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${C.ink};background:${C.paper}" bgcolor="${C.paper}">${rows.join('')}</table></td></tr>`;
+// 모두 최신 분기까지 13F 를 낸 곳만 고른다 (오래전에 멈춘 구루를 '지금 보유'로 소개하지 않기 위해)
+export const FEATURED_GURUS = [
+  { id: 'warren-buffett', name: '워런 버핏' },
+  { id: 'cathie-wood', name: '캐시 우드' },
+  { id: 'nps', name: '국민연금' },
+  { id: 'ken-fisher', name: '켄 피셔' },
+  { id: 'stanley-druckenmiller', name: '드러켄밀러' },
+  { id: 'ray-dalio', name: '레이 달리오' },
+];
+const FEATURED_SPARE = { id: 'joel-greenblatt', name: '그린블라트' };
+const guruUrl = (id) => `${SITE_URL}/guru/${encodeURIComponent(id)}`;
 
-/** 신청할 때 고른 것(관심 종목·구루 화면). 실제 요약 메일이 하는 일만 적는다 */
-function personalPart({ tickers, guruId, guruName }) {
+const guruCell = (g) =>
+  `<td width="33%" valign="top" align="center" style="padding:0 5px 14px"><a href="${esc(guruUrl(g.id))}" style="display:block;border:3px solid ${C.ink};background:${C.paper};box-shadow:3px 3px 0 ${C.ink};text-decoration:none;color:${C.ink}">${guruImg(g.id, 170)}<span style="display:block;border-top:3px solid ${C.ink};padding:7px 2px;font-family:${SANS};font-size:13px;line-height:1.2;font-weight:800;color:${C.ink}">${esc(g.name)}</span></a></td>`;
+
+/** 신청할 때 고른 관심 종목. 실제 요약 메일이 하는 일만 적는다 */
+function watchPart(tickers) {
   const list = (Array.isArray(tickers) ? tickers : []).filter((t) => typeof t === 'string' && t);
   if (list.length) {
     const shown = list.slice(0, MAX_TICKERS_SHOWN);
     return {
-      stage: 'MY WATCHLIST',
       title: '내 관심 종목',
       items: shown.map((t) => ({ label: t, url: `${SITE_URL}/stock/${encodeURIComponent(t)}` })),
       more: list.length - shown.length,
       note: '새로 공시한 기관이 이 종목을 사고팔았는지 메일 맨 위에 따로 정리해 드려요.',
-    };
-  }
-  if (guruId && guruName) {
-    return {
-      stage: 'MY GURU',
-      title: '보고 있던 구루',
-      items: [{ label: guruName, url: `${SITE_URL}/guru/${encodeURIComponent(guruId)}` }],
-      more: 0,
-      note: '이름을 누르면 지금 공개된 보유 종목과 최근 매매를 볼 수 있어요.',
     };
   }
   return null;
@@ -81,18 +92,22 @@ function personalPart({ tickers, guruId, guruName }) {
 export function buildWelcomeEmail({ unsubscribeToken, tickers = [], guruId = null, guruName = null, now = new Date() }) {
   const unsubscribeUrl = `${SITE_URL}/unsubscribe?t=${encodeURIComponent(unsubscribeToken)}`;
   const season = nextFilingSeason(now);
-  const mine = personalPart({ tickers, guruId, guruName });
+  const [seasonYear, seasonMonth] = season.split(/년 /);
+  const watch = watchPart(tickers);
+  const picked = guruId && guruName ? { id: guruId, name: guruName } : null;
+  const gurus = [...FEATURED_GURUS.filter((g) => g.id !== picked?.id), FEATURED_SPARE].slice(0, 6);
 
-  const intro = '월가 거장과 기관 40여 곳이 무엇을 사고팔았는지, 핵심만 골라 메일로 보내 드릴게요.';
-  const how = [
-    ['새 공시가 올라온 주의 월요일', '새 공시가 없는 주에는 메일을 보내지 않아요.'],
-    ['여러 곳이 함께 새로 산 종목부터', '비중을 크게 실은 신규 매수와 기관별 핵심 매매도 담아요.'],
-    [`다음 공시철은 ${season}`, '13F는 분기마다 한 번 나와서, 그 전까지는 메일이 뜸할 수 있어요.'],
+  const intro = '월가 거장과 기관 40여 곳이 사고판 종목, 핵심만 골라 보내 드릴게요.';
+  const quiet = `새 공시가 없는 주에는 메일을 보내지 않아요. 13F는 분기마다 한 번 나와서, ${season} 전까지는 메일이 뜸할 수 있어요.`;
+  const hud = [
+    ['WHEN', '월요일', '새 공시 있는 주'],
+    ['PLAYERS', '40여 곳', '거장·기관'],
+    ['NEXT STAGE', seasonMonth, `${seasonYear}년 공시철`],
   ];
-  const warmUp = [
-    ['거장들이 함께 산 종목 보기', `${SITE_URL}/consensus`, '이번 분기에 거장들이 많이 사고판 종목이에요.'],
-    ['최신 매매 피드 보기', `${SITE_URL}/feed`, '기관별 매수와 매도를 한 줄씩 볼 수 있어요.'],
-    ['투자 MBTI 해 보기', `${SITE_URL}/mbti`, '나와 투자 성향이 닮은 거장을 찾아 드려요.'],
+  const moves = [
+    ['NEW', C.greenSoft, C.green, '새로 산 종목', '여러 곳이 함께 샀거나 크게 담은 종목부터'],
+    ['SOLD', C.roseSoft, C.roseDeep, '모두 판 종목', '지난 분기에 들고 있다가 다 판 종목'],
+    ['ADD', C.amberSoft, C.amberDeep, '더 산 종목', '원래 있던 종목을 크게 늘린 경우'],
   ];
   const why = '13F ARCADE에서 13F 공시 알림을 신청하셔서 한 번만 보내는 안내 메일이에요. 투자 권유가 아니며, 13F는 분기 말 기준의 과거 자료예요.';
   const notMe = '신청한 적이 없거나 더 받지 않으려면';
@@ -101,31 +116,55 @@ export function buildWelcomeEmail({ unsubscribeToken, tickers = [], guruId = nul
     '알림 신청이 완료됐어요. 반가워요!',
     intro,
     '',
-    ...(mine
-      ? [`■ ${mine.title}`, ...mine.items.map((x) => `- ${x.label} ${x.url}`), ...(mine.more ? [`- 외 ${mine.more}개`] : []), mine.note, '']
-      : []),
-    '■ 이렇게 보내 드려요',
-    ...how.map(([t, n]) => `- ${t}: ${n}`),
+    '■ 언제 오나요',
+    '- 새 공시가 올라온 주의 월요일에 보내요.',
+    `- ${quiet}`,
     '',
-    '■ 첫 메일을 기다리는 동안',
-    ...warmUp.map(([t, u]) => `- ${t}: ${u}`),
+    ...(watch ? [`■ ${watch.title}`, ...watch.items.map((x) => `- ${x.label} ${x.url}`), ...(watch.more ? [`- 외 ${watch.more}개`] : []), watch.note, ''] : []),
+    '■ 메일에서 볼 수 있는 것',
+    ...moves.map(([k, , , t, n]) => `- ${k} ${t}: ${n}`),
+    '',
+    '■ 첫 메일을 기다리는 동안 구루 만나 보기',
+    ...[...(picked ? [picked] : []), ...gurus].map((g) => `- ${g.name}: ${guruUrl(g.id)}`),
+    `- 나와 닮은 거장 찾기(투자 MBTI): ${SITE_URL}/mbti`,
+    `- 거장들이 함께 산 종목: ${SITE_URL}/consensus`,
     '',
     why,
     `${notMe} 수신 거부 페이지에서 버튼을 눌러 주세요. 이메일 주소를 바로 삭제해요: ${unsubscribeUrl}`,
   ].join('\n');
 
-  const mineHtml = mine
-    ? `${stageHead(mine.stage, mine.title)}
-${box([
-  `<tr><td style="padding:12px;font-family:${SANS};font-size:15px;line-height:1.7;color:${C.ink}">${mine.items
-    .map(
-      (x) =>
-        `<a href="${esc(x.url)}" style="display:inline-block;margin:0 4px 4px 0;padding:2px 8px;background:${C.yellow};border:2px solid ${C.ink};color:${C.ink};font-weight:800;text-decoration:none">${esc(x.label)}</a>`,
-    )
-    .join('')}${mine.more ? `<span style="font-size:13px;color:${C.muted}">외 ${mine.more}개</span>` : ''}
-  <div style="font-size:13px;line-height:1.55;color:${C.muted};margin-top:3px">${esc(mine.note)}</div></td></tr>`,
-])}`
+  const hudCell = ([label, value, sub]) =>
+    `<td width="33%" align="center" valign="top" style="padding:12px 4px;border:3px solid ${C.ink};background:${C.paper}" bgcolor="${C.paper}">
+  <div style="font-family:${PIXEL};font-size:10px;letter-spacing:1px;color:${C.rose}">${esc(label)}</div>
+  <div style="font-family:${SANS};font-size:17px;line-height:1.4;font-weight:900;color:${C.ink}">${esc(value)}</div>
+  <div style="font-family:${SANS};font-size:11px;line-height:1.4;color:${C.muted}">${esc(sub)}</div></td>`;
+
+  const watchHtml = watch
+    ? `<tr><td style="padding:16px 20px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${C.ink};background:${C.yellow}" bgcolor="${C.yellow}"><tr><td align="center" style="padding:14px;font-family:${SANS};color:${C.ink}">
+  <div style="font-size:15px;font-weight:900;margin-bottom:8px">${esc(watch.title)}</div>
+  ${watch.items
+    .map((x) => `<a href="${esc(x.url)}" style="display:inline-block;margin:0 3px 6px;padding:4px 10px;background:${C.paper};border:2px solid ${C.ink};color:${C.ink};font-size:15px;font-weight:800;text-decoration:none">${esc(x.label)}</a>`)
+    .join('')}${watch.more ? `<span style="font-size:13px">외 ${watch.more}개</span>` : ''}
+  <div style="font-size:13px;line-height:1.55;margin-top:4px;word-break:keep-all">${esc(watch.note)}</div>
+</td></tr></table></td></tr>`
     : '';
+
+  const pickedHtml = picked
+    ? `<tr><td style="padding:0 20px 18px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${C.ink};background:${C.yellow};box-shadow:4px 4px 0 ${C.ink}" bgcolor="${C.yellow}"><tr>
+  <td width="38%" style="border-right:3px solid ${C.ink}"><a href="${esc(guruUrl(picked.id))}" style="display:block;text-decoration:none">${guruImg(picked.id, 220)}</a></td>
+  <td style="padding:12px 14px;font-family:${SANS};color:${C.ink}">
+    <div style="font-family:${PIXEL};font-size:11px;font-weight:700;letter-spacing:1px;color:${C.rose}">1P SELECTED</div>
+    <div style="font-size:19px;line-height:1.3;font-weight:900;margin:4px 0 2px">${esc(picked.name)}</div>
+    <div style="font-size:13px;line-height:1.5;word-break:keep-all">신청할 때 보던 구루예요.</div>
+    <div style="margin-top:8px">${link(guruUrl(picked.id), '포트폴리오 보기', 'font-size:14px;font-weight:800')}</div>
+  </td></tr></table></td></tr>`
+    : '';
+
+  const moveRow = ([k, bg, fg, t, n], i) => {
+    const line = i ? `;border-top:2px dashed ${C.ink}` : '';
+    return `<tr><td width="70" align="center" style="padding:12px 0 12px 12px${line}"><span style="display:block;font-family:${PIXEL};font-size:13px;font-weight:700;line-height:1;letter-spacing:1px;padding:8px 0;background:${bg};color:${fg};border:2px solid ${C.ink}">${k}</span></td>
+<td style="padding:11px 12px;font-family:${SANS};font-size:15px;line-height:1.4;font-weight:800;color:${C.ink}${line}">${esc(t)}<div style="font-size:13px;line-height:1.5;font-weight:400;color:${C.muted};word-break:keep-all">${esc(n)}</div></td></tr>`;
+  };
 
   const html = `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -135,30 +174,36 @@ ${box([
 </head>
 <body style="margin:0;padding:0;background:${C.cream};word-break:keep-all" bgcolor="${C.cream}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${C.cream}">${esc(PREHEADER)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.cream}" style="background:${C.cream}"><tr><td align="center" style="padding:20px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.cream}" style="background:${C.cream}"><tr><td align="center" style="padding:16px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;border:3px solid ${C.ink};background:${C.cream}" bgcolor="${C.cream}">
-<tr><td style="padding:14px 20px;background:${C.ink}" bgcolor="${C.ink}">
+<tr><td style="padding:12px 20px;background:${C.ink}" bgcolor="${C.ink}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-    <td style="font-family:${PIXEL};font-size:22px;font-weight:700;letter-spacing:2px;color:${C.yellow}">13F ARCADE</td>
-    <td align="right" style="font-family:${PIXEL};font-size:11px;letter-spacing:1px;color:${C.paper}">PLAYER 1<br><span style="color:#FB7185">READY!</span></td>
+    <td style="font-family:${PIXEL};font-size:20px;font-weight:700;letter-spacing:2px;color:${C.yellow}">13F ARCADE</td>
+    <td align="right" style="font-family:${PIXEL};font-size:11px;letter-spacing:1px;color:#FB7185">READY!</td>
   </tr></table>
 </td></tr>
-<tr><td style="padding:24px 20px 4px">
-  <div style="font-family:${PIXEL};font-size:12px;font-weight:700;letter-spacing:2px;color:${C.rose}">WELCOME · NEW PLAYER</div>
-  <div style="font-family:${SANS};font-size:24px;line-height:1.35;font-weight:900;color:${C.ink};margin-top:6px">반가워요!<br>알림 신청이 완료됐어요</div>
-  <div style="font-family:${SANS};font-size:15px;line-height:1.6;color:#3F3F46;margin-top:8px">${esc(intro)}</div>
+<tr><td style="background:${C.ink}" bgcolor="${C.ink}" align="center"><a href="${esc(SITE_URL)}/gurus" style="display:block;text-decoration:none;color:${C.yellow}"><img src="${esc(IMG)}/welcome-hero.jpg" width="594" alt="NEW PLAYER JOINED! 구루 캐릭터 선택 화면" style="display:block;width:100%;max-width:594px;height:auto;border:0;font-family:${SANS};font-size:15px;font-weight:700;line-height:2.4;text-align:center;color:${C.yellow}"></a></td></tr>
+<tr><td align="center" style="padding:26px 20px 18px">
+  <div style="font-family:${SANS};font-size:26px;line-height:1.3;font-weight:900;color:${C.ink}">반가워요!<br>알림 신청이 완료됐어요</div>
+  <div style="font-family:${SANS};font-size:15px;line-height:1.6;color:#3F3F46;margin-top:10px;word-break:keep-all">${esc(intro)}</div>
 </td></tr>
-${mineHtml}
-${stageHead('STAGE 1 · HOW TO PLAY', '이렇게 보내 드려요')}
-${box(how.map(([t, n], i) => row(i, i + 1, `<b>${esc(t)}</b>`, n)))}
-${stageHead('STAGE 2 · WARM UP', '첫 메일을 기다리는 동안')}
-${box(warmUp.map(([t, u, n], i) => row(i, '&#9654;', link(u, t, 'font-weight:800'), n)))}
-<tr><td align="center" style="padding:26px 20px 6px">
-  <a href="${esc(SITE_URL)}" style="display:inline-block;background:${C.rose};border:3px solid ${C.ink};box-shadow:4px 4px 0 ${C.ink};color:${C.paper};font-family:${PIXEL};font-size:15px;font-weight:700;letter-spacing:1px;padding:12px 20px;text-decoration:none">&#9654; PRESS START</a>
-  <div style="font-family:${SANS};font-size:12px;color:${C.muted};margin-top:8px">13F ARCADE 바로 가기</div>
-</td></tr>
+<tr><td style="padding:0 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>${hud.map(hudCell).join('')}</tr></table>
+  <div style="font-family:${SANS};font-size:13px;line-height:1.6;color:${C.muted};margin-top:10px;text-align:center;word-break:keep-all">${esc(quiet)}</div></td></tr>
+${watchHtml}
+${sectionHead('SELECT YOUR GURU', '첫 메일이 오기 전에 만나 보세요', '캐릭터를 누르면 포트폴리오가 열려요.')}
+${pickedHtml}
+<tr><td style="padding:0 15px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed"><tr>${gurus.slice(0, 3).map(guruCell).join('')}</tr><tr>${gurus.slice(3).map(guruCell).join('')}</tr></table></td></tr>
+${sectionHead('HOW TO PLAY', '메일은 이렇게 읽으면 돼요')}
+<tr><td style="padding:0 20px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:3px solid ${C.ink};background:${C.paper}" bgcolor="${C.paper}">${moves.map(moveRow).join('')}</table></td></tr>
+<tr><td style="padding:32px 0 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${C.yellow};border-top:3px solid ${C.ink};border-bottom:3px solid ${C.ink}" bgcolor="${C.yellow}"><tr>
+  <td align="center" style="padding:24px 20px 28px">
+    <div style="font-family:${PIXEL};font-size:12px;font-weight:700;letter-spacing:2px;color:${C.roseDeep}">BONUS STAGE</div>
+    <div style="font-family:${SANS};font-size:20px;line-height:1.35;font-weight:900;color:${C.ink};margin:4px 0 16px">나는 어떤 거장과 닮았을까요?</div>
+    ${button(`${SITE_URL}/mbti`, '투자 MBTI 해 보기', C.rose, C.paper)}
+    <div style="margin-top:18px">${link(`${SITE_URL}/consensus`, '거장들이 함께 산 종목 보기', 'font-family:' + SANS + ';font-size:14px;font-weight:700')}</div>
+  </td></tr></table></td></tr>
 <tr><td style="padding:18px 20px 20px">
-  <div style="border-top:2px dashed ${C.ink};padding-top:12px;font-family:${SANS};font-size:12px;line-height:1.65;color:${C.muted}">
+  <div style="font-family:${SANS};font-size:12px;line-height:1.65;color:${C.muted};word-break:keep-all">
     ${esc(why)}<br>
     ${esc(notMe)} ${link(unsubscribeUrl, '수신 거부', `color:${C.muted}`)} 페이지에서 버튼을 눌러 주세요. 이메일 주소를 바로 삭제해요.
   </div>
