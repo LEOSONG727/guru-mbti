@@ -1,18 +1,39 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T20:59:46.454Z",
+  "updatedAt": "2026-12-22T03:49:56.400Z",
   "stats": {
     "secFetched": 15,
-    "newsFetched": 26,
-    "processed": 8,
+    "newsFetched": 30,
+    "processed": 6,
     "newsSources": {
-      "google": 20,
-      "bing": 6
+      "bing": 14,
+      "google": 16
+    },
+    "googleLinks": {
+      "resolved": 36,
+      "left": 0
     },
     "total": 60,
-    "aiSummarized": 49
+    "aiSummarized": 52
   },
   "signals": [
+    {
+      "id": "news:carl-icahn:a1f24e4012da",
+      "guruId": "carl-icahn",
+      "guruNameKr": "칼 아이칸",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "아이칸 엔터프라이즈 배당 및 자산 변동",
+      "summaryKr": "아이칸 엔터프라이즈가 칼 아이칸에게 대규모 배당을 지급한 가운데 관련 자산 변동 내역이 공개되었습니다.",
+      "tickers": [
+        "IEP"
+      ],
+      "sourceName": "24/7 Wall St. on MSN",
+      "url": "https://www.msn.com/en-us/news/other/carl-icahn-s-net-worth-fell-below-1-billion-in-a-year-his-own-company-declared-more-than-1-billion-in-payouts-to-him-here-s-what-a-72-year-old-who-bought-1000-units-for-income-got/ar-AA2k5AxL",
+      "publishedAt": "2026-12-21T18:47:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:cathie-wood:25c2a9da1830",
       "guruId": "cathie-wood",
@@ -25,23 +46,28 @@
         "AMD"
       ],
       "sourceName": "24/7 Wall St.",
-      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxPb1BtdWtIUjVkV19ONVlIeGhDeWdNUzFPT2h4aTQ3bUgwU1dqX1k2cWxvRGg0cWZCNGJISGVuRmdrLS1GYUtjTkl5YXNsbGFFdkdfMXA4akpjeTNET3pqMmw3aUFDSEt5SjVCWWlOemRiSXVLWkN5OUQyY1VocUFhUkNKT2ZSWkNlZndCRFc0SEFuYkxnXy1kUlh4VjZEbnlueXFtSllIc3FMUTR2ODY2NW4yOUFKa3FvWENjMWtCUnIyVWFMeDF0cWd4eks0RHFSYmVmNXBqSWRkV05fMDNlaHpoQWdUaW9mTVlhZ1ZTTUc?oc=5",
+      "url": "https://247wallst.com/investing/2026/12/21/cathie-woods-ark-boosted-its-amd-stake-by-14-in-two-weeks-the-chip-stock-just-fell-3-today-after-an-18-weekly-surge/",
       "publishedAt": "2026-12-21T17:58:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
     {
-      "id": "news:ray-dalio:50e5fa8d426d",
-      "guruId": "ray-dalio",
-      "guruNameKr": "레이 달리오",
-      "type": "sec_13d",
+      "id": "news:cathie-wood:bbac0f8f82a2",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
       "stance": "neutral",
-      "titleKr": "브릿지워터 어소시에이츠 옐로우 케이크 지분 공시",
-      "summaryKr": "레이 달리오의 브릿지워터 어소시에이츠가 옐로우 케이크 PLC 관련 지분 변동 공시를 제출했습니다.",
-      "tickers": [],
-      "sourceName": "TradingView",
-      "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQY0RlaEx2bGJLdS1KcndGU19TSzZLejdaYTA3VmhWR1BWcW1ROXEwY0kwVks5SEY4ZHpTX3hfSFV6YVNwckdCM19keTM3d3dHOThtdzFhWGM1YmI0MnpZbnVlczdjTWRaWFo5cGpCYkNhSXlpcDBXbVVxOWo1VTYwVTIydFpra1I2ZzVWZjUzZXlVcUs1eC1WMlpaWTR2eFhMRnk0TVJnVzFGaHJWdGFQM1hFQXRIeVNDUzNqQnh0TkRGVDhxTGgtb3Buc0d5cWZGNUZPb09n?oc=5",
-      "publishedAt": "2026-12-21T16:17:13.000Z",
+      "titleKr": "캐시 우드, 아처 에비에이션 매수 및 빅테크 축소",
+      "summaryKr": "캐시 우드가 아처 에비에이션 주식을 매수하고 엔비디아, 아마존, 메타 등 주요 기술주 비중을 줄였습니다.",
+      "tickers": [
+        "ACHR",
+        "AMZN",
+        "NVDA",
+        "META"
+      ],
+      "sourceName": "Benzinga on MSN",
+      "url": "https://www.msn.com/en-us/news/other/cathie-wood-adds-archer-after-air-taxi-stock-s-brutal-year-trims-nvidia-amazon-palantir-and-meta/ar-AA2k5qyR",
+      "publishedAt": "2026-12-21T17:40:05.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -55,7 +81,7 @@
       "summaryKr": "하워드 막스의 오크트리 캐피털이 운용하는 사모신용 펀드가 환매 제한 흐름을 비껴가는 모습을 보였습니다.",
       "tickers": [],
       "sourceName": "Bloomberg.com",
-      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQZkdfRzA3MzUwTU1tM3dOOXg5eVBZWndYUjNWLXg3MkoxdWw0Y2l6OUl0Z3ppZWtRNWdDeFgyNGI0aTBBVHRrcGJYczhpcGlHaHVCTG1fVGlDa0ZBSWw5Tm1uRVo0VXpCUHFVc3lFSTRyUEM4Ym4tTkNGbV9RX1JxU2hyM1J1UU5lU3h4NjNNaEl0X0RCTDM5OVBLTVo5elZsT0ZzSHR2Sllzb2JCdmUxdGx0RQ?oc=5",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-21/oaktree-private-credit-fund-bucks-trend-of-capping-redemptions",
       "publishedAt": "2026-12-21T14:15:23.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -72,8 +98,42 @@
         "NVDA"
       ],
       "sourceName": "Seeking Alpha",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQZWdyMUhCcE9LMVFBZkhZdzhLZWo1bzl0OTZpN1A0dWRGVk1ReU5qMjNzR1Y2eWIwYXNVaEFFaEw2dmU5QzdZdDhSYS1QLUR5MXBVcDZ3ZTRrT0s0bTlabENqWHEyb3FKZGpsNUU5QjF3bWNrOGZWQkJoYjdnNVBJaGo0WGtlekVIQV9XR05ha0xsNHZhVjlQamVWd0R6YW1hSlBrMk9mT19BLUc3?oc=5",
+      "url": "https://seekingalpha.com/news/4684903-cathie-woods-ark-invest-weekly-update-loads-up-absci-cuts-nvidia-stake",
       "publishedAt": "2026-12-21T12:10:08.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "sec:0001067983:0001193125-26-505717",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "sec_13d",
+      "stance": "neutral",
+      "titleKr": "워런 버핏 · 버크셔 해서웨이 B 13D 5% 이상 지분 정정 공시",
+      "summaryKr": "워런 버핏(Berkshire Hathaway)이 2026-12-21 버크셔 해서웨이 B 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
+      "tickers": [],
+      "issuerName": "버크셔 해서웨이 B",
+      "issuerTicker": "BRK.B",
+      "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526505717/xslSCHEDULE_13D_X02/primary_doc.xml",
+      "publishedAt": "2026-12-21T12:00:00.000Z",
+      "aiSummarized": false,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:ed3e2b45f540",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드, ARK 펀드의 AMD 지분 확대",
+      "summaryKr": "캐시 우드의 ARK 펀드가 최근 2주 동안 AMD 지분을 14% 늘렸습니다.",
+      "tickers": [
+        "AMD"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-ark-boosted-amd-175828706.html",
+      "publishedAt": "2026-12-21T09:58:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -95,6 +155,23 @@
       "tickersVerified": true
     },
     {
+      "id": "news:bill-ackman:326d13576155",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "퍼싱스퀘어, 버크셔 방식 도입에 매수 의견",
+      "summaryKr": "퍼싱 스퀘어가 버크셔 해서웨이의 전략을 벤치마킹하면서 씨티그룹으로부터 매수 상향 조정을 받았습니다.",
+      "tickers": [
+        "HHH"
+      ],
+      "sourceName": "Barron's on MSN",
+      "url": "https://www.msn.com/en-us/money/top-stocks/bill-ackman-s-pershing-square-takes-a-page-from-berkshire-playbook-citi-says-buy/ar-AA2k3Skk",
+      "publishedAt": "2026-12-21T09:12:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:michael-burry:32297cc31609",
       "guruId": "michael-burry",
       "guruNameKr": "마이클 버리",
@@ -104,7 +181,7 @@
       "summaryKr": "마이클 버리는 2027년에 AI 버블이 이미 터졌음이 드러날 것이라고 언급했습니다.",
       "tickers": [],
       "sourceName": "TradingView",
-      "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPVXFEc1A0U0JSMGs3LXNlT3RwLXUxUWJlemE5Q0ZMY1ZtVnZyeUx1YmVuN1RmUXJHSkgxbS1zbzhDNTNJcGpiODIwdFJxeWhpbE9jSG5UU21jLW5TTWpwT3RkcjdtTWVvcmlXeFJEd0VpdGUzZzdBQVgyQjRhMlpmeDZNZm94emNrakdZWmlFRjhrbk5UUHZ5UWRtSmxqZThPbGlnSV9HLWtkMW9iYjR6d2VOYXdzV2ZnM1pJWjI3YVdSVmNZbWdvTDFoV0ROR1UxbklwMm9FSjU2MFpsVEZvWmF4eDNVMEF0REw1RUV3YXJHRy00NlAzMEczQWJodXlJT0xnQlRn?oc=5",
+      "url": "https://www.tradingview.com/news/stocktwits:2d2933e3b094b:0-big-short-michael-burry-is-getting-closer-to-shorting-anthropic-says-2027-will-reveal-ai-bubble-has-already-popped/",
       "publishedAt": "2026-12-21T08:29:09.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -125,6 +202,23 @@
       "tickersVerified": true
     },
     {
+      "id": "news:michael-burry:530bb3819b6a",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "마이클 버리, 앤스로픽 숏베팅 시사",
+      "summaryKr": "마이클 버리가 급등세를 보인 앤스로픽에 대한 숏 포지션 진입을 검토 중이라고 밝혔습니다.",
+      "tickers": [
+        "ANT"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/21/michael-burry-says-hes-getting-close-to-shorting-anthropic-after-a-27-weekly-surge-heres-what-it-means-for-a-65-year-old-with-150000-in-ant-stock/",
+      "publishedAt": "2026-12-21T06:21:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:cathie-wood:744d9302363f",
       "guruId": "cathie-wood",
       "guruNameKr": "캐시 우드",
@@ -134,7 +228,7 @@
       "summaryKr": "캐시 우드는 일부 크립토 관련 주식 베팅을 줄였어야 했다고 언급했습니다.",
       "tickers": [],
       "sourceName": "Benzinga",
-      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOY1BSTENXQnVodWpDRkV2OWoxZ3BrU2dVNHdxa1dHZTFfY2dKb195Z2ZON05aRWx6UjFJcjdHNWZHc3hSUjJiQ1N5MzI1ZTBITmwzSllhb05KYlAybVRubTZhdmwxN000RGN6d1dUWGVkWktiaE5FYVB6SG9MYXBTNUdQdnBLemhYVTJCU3NBdnkxQjFZWi1neHFrV3MyajNPaGZTVjgydi1mTUV1NWYwUjZBNG1kREF2Mzg3RVNJbW41eW1VQ0JXNDVoa0dkbF9HTnNmUlVLNnc3UFR4Y0NtM3lSRkhTSUVjYzdNQ3VUTURRSkl5VVE?oc=5",
+      "url": "https://www.benzinga.com/crypto/cryptocurrency/26/12/64328115/cathie-wood-says-ark-should-have-halved-some-crypto-stock-bets-but-bitcoin-could-emerge-even-stronger",
       "publishedAt": "2026-12-21T03:35:17.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -149,7 +243,7 @@
       "summaryKr": "필리프 라퐁이 이끄는 코투 매니지먼트의 포트폴리오 변동 내역을 다룬 분석 기사입니다.",
       "tickers": [],
       "sourceName": "Seeking Alpha",
-      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOdF9nU2dET0NjNDY0MlhtQklMenZmVWlnRE5TX2tBeEZ0cHVOeXZfQXMtSm1pQldXY25TdjVoQUt5SWVIR0VoRGhOQUVIVDlrWTdlQ25LMlNUV2ZTTG5lWXk0SFc2SkI4UTB0X2xQODZ3SXFtTXlfQld1VzE1Tkc1Q0lBWU1jQmNnN1dFMGxLd08xbXN2RzhqMnlEd0t0bE11bkE?oc=5",
+      "url": "https://seekingalpha.com/article/4979323-philippe-laffont-coatue-management-portfolio-q3-2026-update",
       "publishedAt": "2026-12-21T03:22:32.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -164,7 +258,7 @@
       "summaryKr": "레이 달리오는 과거 금이 위험을 줄이고 수익을 높여주는 자산이라고 평가했습니다.",
       "tickers": [],
       "sourceName": "24/7 Wall St.",
-      "url": "https://news.google.com/rss/articles/CBMisAJBVV95cUxNbEhiR2JsZmJSX2tSbUJ6WmI5cnBqS3liRE14MWRpeDJSVFpNaHJMRW41M2FVVVk2Q18tUGdQc1ZpZDAwLU1oVWdOUlBiSG1sQmFNWi1VUTZvSXZuNXJfVGdVT1MtTUhlSURQT1AyM01mM01mZDlOa3ZEOV9OcHJhOUlmS21FSFhycEZYcURlbGl5X3B4SkhBTVFYR2xGMVAxNF83UUtCd2hRQlQ2a1Z3a3ZQYXZYYWFTV0VqY3lWRDZ5S082dEY4OUp1UVo1SjZDTFRYbXFjU012TEhlbG5POTI1V1FoN0lGRmpzTzM3dDB5SWM3YmM3SzRSU2ZjWEU5TXJlRDh1WWluSXBXdFlQWmhJMW5JQ3R3bmNXNURPTnNfRnJVWmxuR2F1S0t6SXZu?oc=5",
+      "url": "https://247wallst.com/personal-finance/2026/12/20/billionaire-ray-dalio-called-gold-risk-reducing-and-return-enhancing-in-2019-100000-in-gold-then-is-now-about-252000-and-it-barely-slipped-in-the-2020-crash/",
       "publishedAt": "2026-12-20T23:44:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -183,7 +277,7 @@
         "TSM"
       ],
       "sourceName": "finance.biggo.com",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9zRTUxTEtRcW9fOFJ4bkdzVmF4cmZLM2tiN0dDdy1Sdmg2YWQ2RlZnbWxPTWZ6TlVHUTNpbVk5NDVkOEpYSE5tQk1aTWtEWVc5Z0FtUVFDM3pMOHdHNFRIMA?oc=5",
+      "url": "https://finance.biggo.com/news/g3r7WZ4BDXrLZJaA6LHY",
       "publishedAt": "2026-12-20T15:13:51.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -215,7 +309,7 @@
         "BRK.B"
       ],
       "sourceName": "The Motley Fool",
-      "url": "https://news.google.com/rss/articles/CBMioAJBVV95cUxQdGlpbEVVU0tNN1FGb0FhVE5VOEZ4ZmhybnNVV0dmNHpGRFotd0ptdzFBMGlrU19GenBGQkxmV09JWGk0ajd0bnh2M0RqLUJsbFUxV0JzRW52ZElONzdjamFqZnowajUxTTlqU01xNi1xZmozc2Y5RFJHWWNlQ2pqamQ5emVQa2VPZU81ZnBkbHFTZFhlNTFvRlo4THM1SF90M1RYMjI5Yk5RUkRtN001VzdsWGQ5RVRCMkk1b1VIWm5MOEFWSnZMNzhCZTZUeXdURy1JVkFHYkxsZmJPT0FFSkI4TEtOMGYwM0tJdTM5T3NxaWMzblU5eHdxemphemRfdkJpOGRrQVZHcHhTVHp5eWJFcm9aWGVCNmZXUFItVDg?oc=5",
+      "url": "https://www.fool.com/investing/2026/12/20/warren-buffett-said-buyers-should-much-prefer-sinking-prices-berkshire-hathaway-stock-rose-more-than-70-in-the-year-after-its-1987-2000-and-2009-bottoms/",
       "publishedAt": "2026-12-20T13:02:02.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -232,7 +326,7 @@
         "NVDA"
       ],
       "sourceName": "The Motley Fool",
-      "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxOUzdiTHdVTmtWVkFiby1OOHpTR2hqMktSTFJVaDlyS2U1LWZuTDBweWh0ZlpLNk9BZ01uaDdZcEozQ3JucE5VLVRRdXQtM2pEd0JqelhfM19kOHFDV0hUT1ZYUUd4ZmVQTFZtclRoUHZldkFxV0xuZmk0MWxSLXVSbldJVmNrZmFzR3RXeWtDM0lpZTZmckpEaFQwa1pVMDBTcU9IWHM4QUhLdnVhWlp3WU9jVmFGUXBJaVAxbXd5T1F5ZWZaZ0dsTlN5Q3NuSG4xYTlBdFlrNkJMR1BTWWxGT09SbWlQNmhHdWdKRFlEU0g?oc=5",
+      "url": "https://www.fool.com/investing/2026/12/20/stanley-druckenmiller-hasn-t-returned-to-nvidia-yet-but-he-just-opened-a-position-in-this-high-growth-ai-big-spender/",
       "publishedAt": "2026-12-20T10:45:02.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -249,7 +343,7 @@
         "TSLA"
       ],
       "sourceName": "The Motley Fool",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxONXdFdmtuVUdhM0VBRkdPQzd5SmhaTHJBX0cyTl9Dbi1FV1FsNGZWTWdoLW14X3hLTjJSN1J5em8zOFFfRVhXdUFDTU1qbUN3XzRQSmJXQVRZX2lHSlFxdHdrbEhTM0dxTjkwYWM4RDYtVTE3Sm1vNEtVYjNESlAzQm5IN3UwN01ENnBKMVczRzJyT1IycS1kZ0c2Z1JOX2VHR2VoVDNwY0ZYSGRTRUt2Uk9GZldKUFZxQWxZX2FwSVZiZw?oc=5",
+      "url": "https://www.fool.com/investing/2026/12/19/cathie-wood-s-ark-invest-predicts-tesla-stock-will-soar-1-031-by-2031-time-to-buy/",
       "publishedAt": "2026-12-19T20:30:02.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -266,7 +360,7 @@
         "JOBY"
       ],
       "sourceName": "24/7 Wall St.",
-      "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxQQXBOZHhWQVRaRHJpSDNDa2ltWHVlczQ5Tkk3cXRtZC0xLXBwbDFVSjRneEFjeG92TmtCOVJFbzZIRzZuNHZfUXh3NjR5Q2ItZERyZmxiOHNGQVZmOFZTcjZOVWluT2NOUnBFeDFnUWFPeE4yUDNaVFhUbkh2aGR2QVRjcHRLd3F5UFoyamZaMmlqRjQ5QWY1c19odUVzbXJxQmo2ZGVmeWh0T0dxTzJZX0ZRZHpPNnd6d0pEN28ydFdJZDctU05xSVN0Y0lTNlE3SDNZbUN6Uk50OGlUV3RTMHJUWWVJcjV2SVNVOGZELUNhZkVzUTRCMEVFVnlMOUpWcmJkR2t3T0s1Z2Jq?oc=5",
+      "url": "https://247wallst.com/investing/2026/12/18/cathie-woods-ark-trimmed-its-joby-stake-in-the-third-quarter-now-the-stock-is-rising-7-alongside-archer-though-its-still-down-73-in-2026/",
       "publishedAt": "2026-12-18T19:54:00.000Z",
       "aiSummarized": true
     },
@@ -282,7 +376,7 @@
         "CRWV"
       ],
       "sourceName": "24/7 Wall St.",
-      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxNc2RMRXU2VGpNZU1vb1dGMWdYd2plTVQxcXJlRnpiQVRWNjc4aTZpelQtRzd5emtnWnNVYWVLYWRhdXE1WVp1V0lPZkRuZlh3SzJMOEZkUXJ5R1JHUVo5TlBITDRlV2FHV3FYeldSMEZPQktkT3p3eUNuc0tOcFdkdlM2eGpfTUJKZG41MGJueDRtTFhNTjlDMHlMWmVIMzJGZDJvT0preWtqN1poLURmd1J1NElCbTJ3UUV6TWYybElwdk9rN2pWbWNoRksyUFRVUWstRGZCTmFYVmk1dWZGVEpteTI0am94UF9B?oc=5",
+      "url": "https://247wallst.com/investing/2026/12/18/david-teppers-appaloosa-added-coreweave-shares-in-the-third-quarter-now-the-stock-is-climbing-6-up-25-in-a-week/",
       "publishedAt": "2026-12-18T18:56:00.000Z",
       "aiSummarized": true
     },
@@ -298,7 +392,7 @@
         "WDC"
       ],
       "sourceName": "24/7 Wall St.",
-      "url": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxPZTFpdHN4RDItQUhpWkhkQU9nYnhOaDNKWC04N1h2Wk9BdW5tWnBXcjlIVmZuWFVjbmxvNG5BaERsU0pUdUk1MGFyUm11bEFESkMyRjVXOUUyVzRiTE52UDMxLUFXRW14djRNZGxSUS1PR3M4OGJmWUl0aWRSdjU2V2s0OWtQWk1YMG5feTVMSFB4c285VkJUR2w2bWM2UE9qcW5UNEVtM19pM3RkUml6MmpwQVZWTWpuNFV1aE5Tc0VuRk9oa2s5ZFBoQ19hUHVBb1J6a1JEN1o1Q1BzSVl5cWo3M2FGS2t0ZDNSRHNDMG9rVjlMcU9VMlZnMA?oc=5",
+      "url": "https://247wallst.com/investing/2026/12/18/stanley-druckenmiller-opened-a-new-western-digital-stake-in-the-third-quarter-today-its-sliding-5-on-microns-demand-warning/",
       "publishedAt": "2026-12-18T17:58:00.000Z",
       "aiSummarized": true
     },
@@ -314,7 +408,7 @@
         "SPCX"
       ],
       "sourceName": "Benzinga",
-      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNd3ByRUJGeGtwX01vcFlKMFdrYXE3OHcyWWVlZXVscGZTal9PRnF4cHQweHNsY19zTUdkVTh3RUxoUnBIejdSYktBck1jSHJZMmZGdkk4aEs4T2FlTzkyb2xmQllWWlQ0Q0h1UDBKQXR1RW9fMnhTS2poS1RkdWJPZ21TNkJzSEpmR2s4bW1nTGsxak8z?oc=5",
+      "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64307644/space-stock-tracker-dec182026",
       "publishedAt": "2026-12-18T17:52:42.000Z",
       "aiSummarized": true
     },
@@ -347,7 +441,7 @@
         "FMCC"
       ],
       "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPcGloTkVZLWFDZXhQWXU1OENvSFhNd1QtVWpSYTZiWTJmaXdNUTJtWlVVZjdnU2U5R0JGcXJ4c1lfcWFHY19tNW9lbEttbk1IWFg3VWVIUW10SkNSRzViSmFpcWk3VFQyNXBGZkxpVUI0VXdJVGg5b19IVms3c0NKbFhpVXBFTEg2OWNCYWF2RmlvSlpWemFOUmhabw?oc=5",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/bill-ackman-kept-buying-fannie-143735455.html",
       "publishedAt": "2026-12-18T14:37:35.000Z",
       "aiSummarized": true
     },
@@ -432,7 +526,7 @@
         "PLTR"
       ],
       "sourceName": "The Motley Fool",
-      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQMUxGZ2dMVnpESDBNbkhaRDB1blBxWUFDN3FhQjlTVUFnNzZhUnctMWRSOXFpMXdlOGhoZWZNUzVfazgySFo3VllwRjRValpDblhJRFN0cXBhRUhwdzJvVmdZWlpDaXZpVWhaLVBacmlHVlh1dGdNTXNfZDBubUZocVE3eGRVYm5nUG9PX21ocDlhcXRhV1JHT2dvcURKNUs0UGtTWTRZSkZDRjdSdDRObGFna1Rud2FQ?oc=5",
+      "url": "https://www.fool.com/investing/2026/12/18/should-you-sell-palantir-stock-after-michael-burry-s-latest-bubble-warning/",
       "publishedAt": "2026-12-18T06:52:01.000Z",
       "aiSummarized": true
     },
@@ -481,7 +575,7 @@
         "META"
       ],
       "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNOVNfVndnb3R0QUMwajlYTzhDUUJadlE0ZmV2SWVENXdQanJ2ZmU1SmljVE55TXBNczVJVVFYSFcyVGdaNGg2Z2g4Q2U1VHc0ZXlUQkRMQmZULUN6MTlHWmRMTGJuVzZ1VDIwb0dXTFFPcVdkMUhfTUZ0SnpzdVpJM1hvc2sxeFpzM1BHSWVOdl8?oc=5",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-sells-1-4m-190000698.html",
       "publishedAt": "2026-12-17T19:00:00.000Z",
       "aiSummarized": true
     },
@@ -527,7 +621,7 @@
       "summaryKr": "하워드 막스가 이끄는 오크트리 캐피탈의 대출 및 금융 관련 사업에 대한 주요 분석 내용입니다.",
       "tickers": [],
       "sourceName": "Nasdaq",
-      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPQVFHN0s3SDNlY3lWV2hDY3BGcDRYMmNmTEZOM1JoLWl4WjRZY2YyLTBCUVAwd1k3ZlFYZUpGaWM5aDdQVzVYUkJvaDhsQmxnNGJvVlBPeElwYnF0N1N2ZTNJZW5iTGtUczFRbnJ2WU05QVl1RUNtWGV1QTZrZmd6RzVJRQ?oc=5",
+      "url": "https://www.nasdaq.com/articles/3-things-know-about-oaktree-specialty-lending",
       "publishedAt": "2026-12-17T09:41:00.000Z",
       "aiSummarized": true
     },
@@ -541,7 +635,7 @@
       "summaryKr": "중국 증시 약세 여파로 브리지워터의 주요 중국 펀드가 첫 연간 손실을 기록할 수 있다는 보도입니다.",
       "tickers": [],
       "sourceName": "South China Morning Post",
-      "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQOFBVekd3SlRQQXdlRGkxMWFrY2tmYjJUa010UmxPc0I2bEpmaHo0RW9GaFR2RjFiemFuOS15SlY1dzVZbEdzZmpwSkNRalFzYUdGNHFxeU9rXzVGWjlRX0RwYmQtdEpYTXRBQmhhTTlfRk9VWGU0Y1gzdUdKTDBXbkRlZ1dyV080cUh3eXlFSE9hczJBMGtIXzU0dWU5WnJLVDNIMXJLdDV4UUVqaTZ3WGFOVDhYaEJCemVZRVFRdG9Xbmg4NHduRmowM2dhSGNmdGfSAdIBQVVfeXFMUGJKZUV0WTU1WXRIV1drWVVVbnNROGlPZUN1cC1wUVh2WUdKNnJNZ21ua25ubXNfWDhaVEYzaGVjOXl5bndJUFh4QUJsSVo3SWJPdHZ6cmFVNzVtSUpGNDZ0NFdubXFveU5TNXoweHJXbllSYXhNZmJIVVo3RmtSMlRnWkJaTHdfN1RYX2wzamtpOW9FVmhORHpOcVoybUg5OUlYakRxYUpjNVRfYktwQmZpWGkteVo0T2c2bTFHSV95b3dkQ05KeE9ILWRmemFQSGpB?oc=5",
+      "url": "https://www.scmp.com/business/china-business/article/3378398/bridgewaters-flagship-china-fund-may-post-first-annual-loss-amid-stock-rout",
       "publishedAt": "2026-12-17T03:25:37.000Z",
       "aiSummarized": true
     },
@@ -587,7 +681,7 @@
         "META"
       ],
       "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOazE4Q0lVR0FLaFV5dU1kRV8yX0hJcXBVaGF3YjhSemdWa1VUM21mekF2Vno4UVV2SGdkNDV4NmxibmwwcXhkWnJ3aUc0Uk9Ua0xpMGEtM0R5ZlhrRndoajdiOTMzd3BGa1lJZ0d4UW1xT3NqUjY2VVRpcUFtZC03ejBLNEtkajdFNG1fb3VyOGJKaDVuWUoxeVV3aw?oc=5",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/meta-vs-qualcomm-brad-gerstner-121544890.html",
       "publishedAt": "2026-12-16T12:15:44.000Z",
       "aiSummarized": true
     },
@@ -601,7 +695,7 @@
       "summaryKr": "미국 등 고부채 국가들이 디폴트 대신 인플레이션을 통한 통화 가치 절하를 택할 것이라고 밝혔습니다.",
       "tickers": [],
       "sourceName": "Fortune",
-      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxQQWh5NU82R1J4OTEwOFpnbXZGTURXN1VuQk5GSmRrSmg3Z25iNE9Pa25OYTEtWnp3ZEtRY0lMYndScW5CR2xPM0dzQklDOEVCMVRCSGpUSndtYVRaQUZUYlJyS1FMcGNKbmxROGZuaFZFLWpuV1JkZXhRWnExNEdCSlk5U2VaUlNzYVJuYWQyVGJGYmVaZC1MUmdOYm1uQ3otOWxmd3FwMEFxdTRjcWVQcWMwaGZ1ZU9jYnlVNFpmWm9BeVgtTUZ5NF9pSGtzRVFIS2J5WXp6cTZyM2ZxV2oxQ2NBYWFYVHM2RkxRbnl0RUZtNWlYMFE?oc=5",
+      "url": "https://fortune.com/2026/12/16/ray-dalio-says-heavily-indebted-countries-like-the-u-s-wont-default-instead-theyll-devalue-their-currency-as-inflation-runs-rampant/",
       "publishedAt": "2026-12-16T11:47:00.000Z",
       "aiSummarized": true
     },
@@ -615,7 +709,7 @@
       "summaryKr": "체이스 콜먼이 이끄는 타이거글로벌 매니지먼트가 견조한 실적을 바탕으로 연간 수익률을 끌어올렸습니다.",
       "tickers": [],
       "sourceName": "Institutional Investor",
-      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPVHNqMWF3d19WWjlHZS1qVEo5bGp3Vm9QeWhvQmlXdlZMM3F6V1l4UWptbFhRdktERFI0U3lMRm9CNnFuTVNlN3FGRlppYS1ONVR4NS05VDl4eWFhcHhoeWhYSF9xbkdOWlZBV0xqSnB3MF9sR3NobFhaaGN3ZnEzQlN1bTUzWnlGaThSR3lyNGdVbElOZGUtSmgwRGFMdHhOTEUteVhUMzRiM1VHWUJYckduOGctQi1kNUI1WVJvVlNYSWUzQlM5clowdzhSajRn?oc=5",
+      "url": "https://www.institutionalinvestor.com/article/2bt03cbrdrogtqijd4934/portfolio/solid-august-leaves-chase-coleman-up-45-percent-this-year",
       "publishedAt": "2026-12-15T08:00:00.000Z",
       "aiSummarized": true
     },
@@ -631,7 +725,7 @@
         "DE"
       ],
       "sourceName": "TIKR.com",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNWWloVGtianpmU0gwS1Z0S2FkVkx4N3F4SldtS1VWXzJTTkRHSDdCOE5MVVJGcFlWX2ttRWhKWHNQOE90ZURreEV0Q2VPNHIxcHNTR3o5MEQzVHEwM3hKUm9SS0E1ZU5aZl84OFJDa0g0ZC1YTVM3VWpUX3QyeV9mQkJGVkhxeWRGN2RFTWxINXVqb193ZVMwekVKVzBNUld6cW5vbVVEYmw3OTBDM1JB?oc=5",
+      "url": "https://www.tikr.com/blog/cathie-wood-ken-fisher-and-another-famous-investor-own-deere-heres-who-sold-recently",
       "publishedAt": "2026-12-15T08:00:00.000Z",
       "aiSummarized": true
     },
@@ -662,9 +756,26 @@
         "SPCX"
       ],
       "sourceName": "Nacionale",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPS3RBUE9ld0d3SGx5cEgwTVNaYkFPREVHT05rR0FnNTdOTzNEeWNXaUV2YUdMUGViajkySVR3cy1WUWU0Y2o0MFZhSGhieWQtcDRqdTNfVWN0VjV3R0dsSmZnVHIxcUx4cEVydndfQTNzM0R5RG1xTWpjSUFLN2tUSndkUXpSc3BhZWdZenFzejB6RDFUNzV0VWtR?oc=5",
+      "url": "https://www.nacionale.com/en/articles/who-is-philippe-laffont-coatue-alphabet-spacex-stake-13f",
       "publishedAt": "2026-12-14T17:27:13.000Z",
       "aiSummarized": true
+    },
+    {
+      "id": "news:chase-coleman:e2d3aa72c487",
+      "guruId": "chase-coleman",
+      "guruNameKr": "체이스 콜먼",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "인도 정부, 월마트 자회사 및 타이거 글로벌 조사",
+      "summaryKr": "인도 당국이 전자상거래 조사와 관련해 월마트 산하 마인트라와 타이거 글로벌에 제재 가능성을 경고했습니다.",
+      "tickers": [
+        "WMT"
+      ],
+      "sourceName": "Reuters",
+      "url": "https://www.reuters.com/world/india-warns-walmart-unit-myntra-tiger-global-penalties-e-commerce-probe-2026-12-14/",
+      "publishedAt": "2026-12-14T12:31:32.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
     },
     {
       "id": "news:philippe-laffont:05ab044bab17",
@@ -678,7 +789,7 @@
         "GOOGL"
       ],
       "sourceName": "Nasdaq",
-      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQYUlVN1ZWZmRkNnk5emcwdm0tN19RSzlLTVJ0YnM3M0lGcEY2bEpwRDdadTQ1MjR0NDkwQkpxYlRON2EtbmNKOGtsVHplcy1QSTNxR1hJOXhpRmg3UnBXTXgtaDdqMDd0WDZ2U0VoM0NQT1gzeUI5eHR0MkM2Ul9YWTZ3S1hhbVdNa3BmZHNMTmdONFhUWHc4SklxaXgwY3k5YWhLNkFVNFN0NUQ3OVVwMEhRUk1sbVl2TTVn?oc=5",
+      "url": "https://www.nasdaq.com/articles/billionaire-philippe-laffont-sells-alphabet-stock-and-buys-ai-stock-could-soar-450-2027",
       "publishedAt": "2026-12-14T09:50:00.000Z",
       "aiSummarized": true
     },
@@ -692,7 +803,7 @@
       "summaryKr": "스탠리 드러켄밀러의 투자 운용사인 듀케인 패밀리 오피스의 3분기 주요 포트폴리오 변동 내역입니다.",
       "tickers": [],
       "sourceName": "Seeking Alpha",
-      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOcWRMSGltaVU3S2tLNDhCNDJsNjBRV0RmX0tKOFJ0ZVo1dWtKT2YzRkhZbHVQVEdDMUtvUV8xUlhTMm9KbUJhM2M3ejQ2a3RHN09tbU1hbDh5aV81WF9RdkdGenNmV0JDN2VGTTRQTmJuVGJVUEVEbW5ka0NzVVpPLVZFQmVqekx1Q0JGdjZ1WXQxZGxKTFNNMjBtTENqWHNsTG9KZVBad0JNYTJCa09Ccmd3Qk9CcTRic1NDbg?oc=5",
+      "url": "https://seekingalpha.com/article/4977280-tracking-stanley-druckenmillers-duquesne-family-office-portfolio-q3-2026-update",
       "publishedAt": "2026-12-12T03:27:43.000Z",
       "aiSummarized": true
     },
@@ -706,7 +817,7 @@
       "summaryKr": "알티미터 캐피털의 브래드 거스트너 CEO가 CNBC에 출연해 시장 전망과 투자 전략에 대해 논의했습니다.",
       "tickers": [],
       "sourceName": "CNBC",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQa2J3NzktYUo1d1UyTk1ISDVBMG5zWGpOX2VQNWp3MVZHTGpCeC1KbTNFY091WnF1Z3k3M0c1NmdiWThBSk1yblZTQTlDSWlPYUlzUHZaZFM5aFpXZDRRamk2dENwQk5zZnFublRYNTZvNC03N2RBWjJCX19CeWVaajAwOF9iMDZOZWRYcWV3Nkl2MEs0aF9kT3F4Sk9FUlJrTEhlSEtYSWVJSWIyaXpfa2RJQVViWDF5SVJLRkVFVQ?oc=5",
+      "url": "https://www.cnbc.com/video/2026/12/11/watch-cnbcs-full-interview-with-altimeter-capital-founder-and-ceo-brad-gerstner.html",
       "publishedAt": "2026-12-11T14:21:00.000Z",
       "aiSummarized": true
     },
@@ -739,7 +850,7 @@
       "summaryKr": "세스 클라만의 바우포스트 그룹이 포트폴리오의 약 38%를 단 3개 종목에 투자하고 있습니다.",
       "tickers": [],
       "sourceName": "24/7 Wall St.",
-      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNRWZVVFVUbU9nczVCZUpwRTBqQ2JKeXpobmJWdlNkLVN0d0VidHBndUtnd25lVVM5aGsxMzM3UUFUckpjZ3JDMmJ1YUUtSXAwbnNESWFZbFYxblBFZ19tMU1fRXkzUm9CTEkzNTRNMHlrc1liOTZEQjNrNUpfQ1dDU1E0UVVrb2IyTnZzR2N0N0YzYzBTbHlOUTA5S0lFd1lRc0U3RF9Ic2NPZ204LV90elJWRjVjUFFjbUNvYlRTQWZUY2VaY0ZlaUM1ZklOakQxMFJENENsTUF0UlNl?oc=5",
+      "url": "https://247wallst.com/investing/2026/12/09/billionaire-seth-klarmans-baupost-has-nearly-38-of-its-5-billion-portfolio-invested-in-just-3-stocks/",
       "publishedAt": "2026-12-09T08:00:00.000Z",
       "aiSummarized": true
     },
@@ -753,7 +864,7 @@
       "summaryKr": "세스 클라만이 13F 포트폴리오에서 높은 확신을 가지고 보유 중인 주요 종목들이 조명되었습니다.",
       "tickers": [],
       "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQcExGeXRQSG82cTFKbVR4MDdFbUpla2dZM3JoeTEtRGFRUUNjakdjclpqY0RxRUxyXzR4QmRaajM1OHhEOTZBMmNoU0E3dHZ6OTAxcE04NExkdGlIQ21Ncm5aVEtnTUxtNUhPeTJ2bWN3VlFxZ1J2SlNyWFlfSmk0V0NQX0dsTVZJTEQ2aU53Y1RCZDEwZmpzQUhLT3ZuS3B5?oc=5",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/77-conviction-5-stocks-billionaire-225605428.html",
       "publishedAt": "2026-12-09T08:00:00.000Z",
       "aiSummarized": true
     },
@@ -767,7 +878,7 @@
       "summaryKr": "켄 그리핀의 기준에 따라 현재 시장에서 성과를 내고 부진한 헤지펀드 현황을 분석했습니다.",
       "tickers": [],
       "sourceName": "eFinancialCareers",
-      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE0xSERaTTBNVl9pOHNrNVdKbGkwRmRmclRRanRhVHZUUmE5VXRMMm83RWJfYmxTNDl4OXlFUjBaMEdsTHpIblAzdWQ2bVhCSE9QUlRya0l4MUcyNTAyd2RYbzFsTVJEVnFqbF8tUFhSTVBSWVNP?oc=5",
+      "url": "https://www.efinancialcareers.com/news/hedge-fund-performance-2026",
       "publishedAt": "2026-12-09T08:00:00.000Z",
       "aiSummarized": true
     },
@@ -781,7 +892,7 @@
       "summaryKr": "세스 클라만의 바우포스트 그룹이 50억 달러 포트폴리오의 상당 부분을 소수 종목에 집중하고 있습니다.",
       "tickers": [],
       "sourceName": "Yahoo Finance",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONTg1R082dTRKcHV5QTRaeHRGckJidm5leEVGckl0bUJUa0lsQzRnSjQtNnFlYldZVVdnNnphdGtpOF82cWh5cmFDeEJ2UDF5dzI1cW1Fb0s2MFp2OHR6Ql9QOWNQZG11TnQ3Y2tiRnQwaXc2R2d2UHFfYjBqUjUwUEdwbTZwUmZyZkRaWXZ3c3ZTaWJ3aWdiUDFnaDU3N3M1XzVWUEFKcw?oc=5",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-seth-klarman-baupost-nearly-143647531.html",
       "publishedAt": "2026-12-09T08:00:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
@@ -796,7 +907,7 @@
       "summaryKr": "대니얼 로브가 아레스에 대한 투자 비중을 높이며 펀드레이징 전망을 주시하고 있습니다.",
       "tickers": [],
       "sourceName": "TradingView",
-      "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPTWQ4TVZUNDB3b2V2OVNfa25uRDNLaXZ1eGhpTGhhZUc3MVIyT21ZU3l5N1pVMnJFNGFreDdRWUhWS1lDSzJqQXFMaGJfdDBPbzdvd3daMGJ2bl9TZ180eU5NdlhGa2NTN3RsaW1IbjZ1MWQzcTFjQ1FWamJHaWkzZjE1eVh5TVJqQklPT3FuZ3MxWjM3NW5yZVJzS1c2QTZNVW5YVmRXM2ZmakhyekhnYkZadi1mVWVsel82UjVZTl92VVUwTFFGT3lBRHo5XzA?oc=5",
+      "url": "https://www.tradingview.com/news/benzinga:e118a5270094b:0-daniel-loeb-increases-ares-bet-as-firm-maintains-strong-fundraising-outlook/",
       "publishedAt": "2026-12-08T23:42:56.000Z",
       "aiSummarized": true
     },
@@ -812,7 +923,7 @@
         "HOOD"
       ],
       "sourceName": "TIKR.com",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQeFFjRFR5UG5GM3hzWDVUSnBVaUhkTDJVTnk4c1ZMUmp3b3NCai1Id3laWVJadGtKSVl3a0ttYzRxWXFUT3hiZ283S1hYSDVGMUI0SEMxeUhONGh3QlZDTHNmQzE0RDlFM2ZqMm5NQjFpN21kN1ZNWG5NMjFEZFJzeGhPSjMxQVhUbkl1a0o0VUxDMGRxeUR2M2ZlNU1HVmRkNmVtdWN5Yi1zdkc2YzFPN29kWGs3aWVsSlJhXzVNZw?oc=5",
+      "url": "https://www.tikr.com/blog/ken-fisher-cathie-wood-and-another-famous-investor-own-robinhood-markets-heres-who-sold-recently",
       "publishedAt": "2026-12-08T17:06:38.000Z",
       "aiSummarized": true
     },
@@ -826,7 +937,7 @@
       "summaryKr": "대니얼 로브가 이끄는 써드포인트의 3분기 포트폴리오 변동 내역이 공개되었습니다.",
       "tickers": [],
       "sourceName": "Seeking Alpha",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQS0NBREdac1lGZVhTV3BzSjhFWTdSVlBjOHZhdU5nTDMteFd5UWlnTTl6YlBOS0NGRFQ5a1RXMTQ3UHliZ2N4ZTk0TWs1NktKSmFfT3B4ZF9FSlVqcjhkY09fc3pSVVZjN0pmVFVqTExvRElqcVl0Zl9STTY4ZUpLeXQtY1ZiUF9hOWp1LXZoTQ?oc=5",
+      "url": "https://seekingalpha.com/article/4976059-dan-loeb-third-point-portfolio-q3-2026-update",
       "publishedAt": "2026-12-08T08:00:00.000Z",
       "aiSummarized": true
     },
@@ -859,102 +970,6 @@
       "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
       "url": "https://www.sec.gov/Archives/edgar/data/1697748/000110465926135263/xslSCHEDULE_13G_X02/primary_doc.xml",
       "publishedAt": "2026-12-07T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:howard-marks:532aa5e882d9",
-      "guruId": "howard-marks",
-      "guruNameKr": "하워드 막스",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "하워드 막스: 버핏의 투자 교훈은 인내",
-      "summaryKr": "하워드 막스는 투자에 있어 기다림의 규율이 워런 버핏의 가장 지속적인 교훈이라고 강조했습니다.",
-      "tickers": [],
-      "sourceName": "Seeking Alpha",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQWWRreEpJcENsYXFLVzFhTWhCazRud1BjcGdNTlFhekZjaENMcGdSYkEzZUM1VkRCaFNRTlRxeG0zbVZlYWtWZnRjNkpDa1UtRmJzaURLcm94M3UteFdEckVfNEVKQklzeEZEdVlSOGlIWjFZSHRITndRR2JORHk4WU4xNkpTR0hMd3k4YllWLUdEcVZMeHdxLUhEYWRxbjNmbzdXemRlZUN0R2ZNMGlJUXVjTC1FUQ?oc=5",
-      "publishedAt": "2026-12-06T08:00:00.000Z",
-      "aiSummarized": true
-    },
-    {
-      "id": "news:chase-coleman:a232cc219da0",
-      "guruId": "chase-coleman",
-      "guruNameKr": "체이스 콜먼",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "타이거 글로벌의 3분기 포트폴리오 업데이트 분석",
-      "summaryKr": "타이거 글로벌의 3분기 주식 포트폴리오 변동 내역과 주요 투자 종목들이 공개되었습니다.",
-      "tickers": [],
-      "sourceName": "Seeking Alpha",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOdmhpeUI3Vm15cldqamZZb0s3WVNWNUpDU29zOHNhVnlwYklveGxXcWNGQWlxU1N4MjU5alJwOXpaNDByZFZ2c3BfaUMzazRQRUdlMEppOGdWZHpJSnFGdnBvQ3NuVE90QW9JRUxmbUlDNnB4cVhSWEJWR3lSTG1QMlN5cFVZcktxbnRjTDk2QjJ1RkVOZTI1QWFQUmJheTY3S2FBNA?oc=5",
-      "publishedAt": "2026-12-06T08:00:00.000Z",
-      "aiSummarized": true
-    },
-    {
-      "id": "sec:0001067983:0001193125-26-465884",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "워런 버핏 · 버크셔 해서웨이 B 13D 5% 이상 지분 정정 공시",
-      "summaryKr": "워런 버핏(Berkshire Hathaway)이 2026-11-17 버크셔 해서웨이 B 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "버크셔 해서웨이 B",
-      "issuerTicker": "BRK.B",
-      "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526465884/xslSCHEDULE_13D_X02/primary_doc.xml",
-      "publishedAt": "2026-11-17T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001040273:0000899140-26-001375",
-      "guruId": "daniel-loeb",
-      "guruNameKr": "대니얼 로브",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "대니얼 로브 · Telephone And Data Systems, Inc. 13G 대…",
-      "summaryKr": "대니얼 로브(Third Point)가 2026-11-16 Telephone And Data Systems, Inc. 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "Telephone And Data Systems, Inc.",
-      "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1040273/000089914026001375/xslSCHEDULE_13G_X02/primary_doc.xml",
-      "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001541617:0001541617-26-000011",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "브래드 거스트너 · 세레브라스 시스템즈 13G 대량보유 정정 공시",
-      "summaryKr": "브래드 거스트너(Altimeter Capital)가 2026-11-16 세레브라스 시스템즈 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
-      "tickers": [
-        "CBRS"
-      ],
-      "issuerName": "세레브라스 시스템즈",
-      "issuerTicker": "CBRS",
-      "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1541617/000154161726000011/xslSCHEDULE_13G_X02/primary_doc.xml",
-      "publishedAt": "2026-11-16T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001135730:0000919574-26-008162",
-      "guruId": "philippe-laffont",
-      "guruNameKr": "필리프 라퐁",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "필리프 라퐁 · Forgent Power Solutions, Inc. 13G 대량보유…",
-      "summaryKr": "필리프 라퐁(Coatue Management)이 2026-11-16 Forgent Power Solutions, Inc. 지분 대량보유 공시(SCHEDULE 13G/A)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "Forgent Power Solutions, Inc.",
-      "sourceName": "SEC EDGAR (SCHEDULE 13G/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1135730/000091957426008162/xslSCHEDULE_13G_X02/primary_doc.xml",
-      "publishedAt": "2026-11-16T12:00:00.000Z",
       "aiSummarized": false,
       "tickersVerified": true
     }
