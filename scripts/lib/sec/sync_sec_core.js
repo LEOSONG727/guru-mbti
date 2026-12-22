@@ -8,7 +8,7 @@
 import { SyncGuardError } from '../dataroma_parser.js';
 import { detectThousandsScale, parseInfoTableXml, aggregatePositions, parsePrimaryDoc, validateAgainstSummary } from './infotable.js';
 import {
-  pickRecentPeriods,
+  groupFilersByPeriod,
   planPeriodFilings,
   pickInfoTableFile,
   filingIndexUrl,
@@ -32,13 +32,14 @@ export const SEC_LIMITS = {
   shrinkRatio: 0.7,
 };
 
-/** 한 분기의 정보표들을 받아 합친 뒤 검증 */
-async function loadPeriod(sec, guru, group, logger) {
+/** 신고 주체 한 곳의 한 분기 정보표들을 받아 합친 뒤 검증 */
+async function loadFilerPeriod(sec, guru, group, logger) {
+  const { cik } = group;
   const label = `${guru.id} ${group.period}`;
   // 정정 유형을 알기 위해 이 분기의 모든 공시 표지를 읽는다 (보통 1건)
   for (const f of group.filings) {
     try {
-      const primary = await sec.getText(filingFileUrl(guru.cik, f.accessionNumber, 'primary_doc.xml'));
+      const primary = await sec.getText(filingFileUrl(cik, f.accessionNumber, 'primary_doc.xml'));
       Object.assign(f, parsePrimaryDoc(primary));
     } catch (err) {
       if (err.status !== 404) throw err;
@@ -52,10 +53,10 @@ async function loadPeriod(sec, guru, group, logger) {
   const allRows = [];
   const filingRecords = [];
   for (const f of applied) {
-    const dir = await sec.getJson(filingDirJsonUrl(guru.cik, f.accessionNumber));
+    const dir = await sec.getJson(filingDirJsonUrl(cik, f.accessionNumber));
     const file = pickInfoTableFile(dir);
     if (!file) throw new SyncGuardError(`[${label}] ${f.accessionNumber} 공시에 정보표 XML 이 없습니다.`);
-    const url = filingFileUrl(guru.cik, f.accessionNumber, file);
+    const url = filingFileUrl(cik, f.accessionNumber, file);
     const parsed = parseInfoTableXml(await sec.getText(url), { filingDate: f.filingDate, label: `${label} ${f.accessionNumber}` });
     validateAgainstSummary(`${label} ${f.accessionNumber}`, aggregatePositions(parsed), f, f.filingDate); // 표지 합계와는 원래 단위로 대조
     // 2023년 이후에도 천 달러 단위로 낸 공시 보정 (주당 환산가 중앙값 < $1)
@@ -64,26 +65,45 @@ async function loadPeriod(sec, guru, group, logger) {
     const rows = scale === 1 ? parsed : parsed.map((r) => ({ ...r, value: r.value * scale }));
     allRows.push(...rows);
     filingRecords.push({
+      cik,
       accession_number: f.accessionNumber,
       form_type: f.form,
       amendment_type: f.amendmentType || null,
       period_of_report: group.period,
       filing_date: f.filingDate,
-      filing_url: filingIndexUrl(guru.cik, f.accessionNumber),
+      filing_url: filingIndexUrl(cik, f.accessionNumber),
       info_table_url: url,
       entry_count: rows.length,
       total_value_usd: Math.round(rows.reduce((s, r) => s + r.value, 0)),
     });
   }
-  const agg = aggregatePositions(allRows);
+  return {
+    filingDate: plan.effective.filingDate,
+    filingUrl: filingIndexUrl(cik, plan.effective.accessionNumber),
+    rows: allRows,
+    totalValue: allRows.reduce((s, r) => s + r.value, 0),
+    filingRecords,
+  };
+}
+
+/**
+ * 한 분기의 모든 신고 주체(보통 1곳, extraFilers 가 있으면 여러 곳)를 합친 스냅샷.
+ * 화면에 거는 공시 링크는 그 분기에 보유액을 가장 많이 신고한 쪽을 쓴다.
+ */
+async function loadPeriod(sec, guru, group, logger) {
+  const parts = [];
+  for (const g of group.filers) parts.push(await loadFilerPeriod(sec, guru, g, logger));
+  const main = parts.reduce((best, p) => (p.totalValue > best.totalValue ? p : best));
+  if (parts.length > 1) logger.log(`[MERGE] ${guru.id} ${group.period}: 신고 주체 ${parts.length}곳 합산 (CIK ${group.filers.map((g) => g.cik).join(', ')})`);
+  const agg = aggregatePositions(parts.flatMap((p) => p.rows));
   return {
     period: group.period,
-    filingDate: plan.effective.filingDate,
-    filingUrl: filingIndexUrl(guru.cik, plan.effective.accessionNumber),
+    filingDate: main.filingDate,
+    filingUrl: main.filingUrl,
     positions: agg.positions,
     prnCount: agg.prnCount,
     totalValue: agg.totalValue,
-    filingRecords,
+    filingRecords: parts.flatMap((p) => p.filingRecords),
   };
 }
 
@@ -118,14 +138,21 @@ export async function runSecSync(deps, opts) {
   for (const guru of targets) {
     i += 1;
     logger.log(`[SEC ${i}/${targets.length}] ${guru.id} (CIK ${guru.cik})`);
-    const subs = await sec.getJson(submissionsUrl(guru.cik));
-    const check = { id: guru.id, cik: guru.cik, ...verifySecName(subs?.name, guru.secNameIncludes) };
-    nameChecks.push(check);
-    if (!check.ok) {
-      logger.warn(`[NAME ✗] ${guru.id}: SEC="${check.actual}" 기대 키워드 누락=${check.missing.join(', ')}`);
-      continue; // 다른 구루도 모두 점검한 뒤 한꺼번에 보고
+    const filers = [{ cik: guru.cik, secNameIncludes: guru.secNameIncludes }, ...(guru.extraFilers || [])];
+    const fetched = [];
+    for (const filer of filers) {
+      const subs = await sec.getJson(submissionsUrl(filer.cik));
+      const check = { id: guru.id, cik: filer.cik, ...verifySecName(subs?.name, filer.secNameIncludes) };
+      nameChecks.push(check);
+      if (!check.ok) logger.warn(`[NAME ✗] ${guru.id}: SEC="${check.actual}" 기대 키워드 누락=${check.missing.join(', ')}`);
+      fetched.push({ filer, subs, ok: check.ok });
     }
-    const groups = pickRecentPeriods(subs, Math.max(2, historyQuarters));
+    if (fetched.some((f) => !f.ok)) continue; // 다른 구루도 모두 점검한 뒤 한꺼번에 보고
+    const { subs } = fetched[0];
+    const groups = groupFilersByPeriod(
+      fetched.map((f) => ({ cik: f.filer.cik, submissions: f.subs })),
+      Math.max(2, historyQuarters),
+    );
     if (!groups.length) throw new SyncGuardError(`[${guru.id}] 13F-HR 공시가 없습니다.`);
     const loaded = [];
     for (let k = 0; k < groups.length; k += 1) {
@@ -282,7 +309,7 @@ export async function runSecSync(deps, opts) {
       await db.insertQuarterlyHoldings(quarterlyRows.get(s.guru.id));
       await db.deleteQuarterlyExceptRun(s.guru.id, runId);
       await db.upsertSecFilings(
-        [...s.curr.filingRecords, ...(s.prev?.filingRecords || [])].map((f) => ({ ...f, guru_id: s.guru.id, cik: s.guru.cik, sync_run_id: runId })),
+        [...s.curr.filingRecords, ...(s.prev?.filingRecords || [])].map((f) => ({ ...f, guru_id: s.guru.id, sync_run_id: runId })),
       );
       await db.updateGuru(s.guru.id, {
         cik: s.guru.cik,
