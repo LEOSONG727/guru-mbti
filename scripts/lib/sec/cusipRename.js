@@ -59,6 +59,9 @@ export function shareClassOf(title, name) {
   return `COMMON${cls ? `:${cls[1]}` : ''}`;
 }
 
+/** 발행 번호(7~8번째 자리)가 숫자인 CUSIP = 주식. 문자가 섞이면 채권 등 부채 증권 */
+export const isEquityCusip = (cusip) => /^[0-9A-Z]{6}[0-9]{2}[0-9A-Z]$/.test(String(cusip || ''));
+
 const minPeriod = (periods) => Math.min(...periods);
 
 function hasOverlap(byCusip) {
@@ -113,7 +116,8 @@ function renamesByIssuer(loaded, tickerOf) {
       const ik = `${p.cusip}|${p.positionType}`;
       if (identity.has(ik)) continue;
       const name = normalizeIssuerName(p.nameOfIssuer);
-      const cls = shareClassOf(p.titleOfClass, p.nameOfIssuer);
+      // CUSIP 7~8번째(발행 번호)에 문자가 있으면 채권 등 부채 증권 (예: 블룸에너지 전환사채 093712AH0)
+      const cls = isEquityCusip(p.cusip) ? shareClassOf(p.titleOfClass, p.nameOfIssuer) : null;
       identity.set(ik, name && cls ? `${name}|${cls}|${p.positionType}` : null);
     }
   }
@@ -154,7 +158,64 @@ export function applyCusipRenames(loaded, renames) {
     ...l,
     positions: (l.positions || []).map((p) => {
       const to = renames.get(p.cusip);
-      return to ? { ...p, cusip: to, key: `${to}|${p.positionType}` } : p;
+      return to ? { ...p, cusip: to, key: `${to}|${p.positionType}`, renamedFrom: p.cusip } : p;
     }),
   }));
+}
+
+/**
+ * 묶은 종목 중 CUSIP 이 바뀐 분기에 주식 병합·분할(리버스 스플릿 등)이 있었으면 이전 분기 주식 수를
+ * 새 단위로 환산한다. 그렇지 않으면 1:10 병합이 '90% 축소'로 보인다.
+ * 판단: 바로 이웃한 두 분기에서 평가액은 거의 같고(0.6~1.67배) 주당 가격이 정수배(±15%)로 뛰었을 때만.
+ * @param loaded applyCusipRenames 결과 (renamedFrom 이 붙은 포지션)
+ * @returns { loaded, splits: [{ key, period, factor }] }
+ */
+export function adjustSplitShares(loaded) {
+  const origOf = (p) => p.renamedFrom || p.cusip;
+  const byKey = new Map(); // key → [{ idx, pos }] 최신→과거
+  loaded.forEach((l, idx) => {
+    for (const p of l.positions || []) {
+      if (!byKey.has(p.key)) byKey.set(p.key, []);
+      byKey.get(p.key).push({ idx, pos: p });
+    }
+  });
+  const scale = new Map(); // `${idx}|${key}` → 곱할 배수
+  const splits = [];
+  for (const [key, seq] of byKey) {
+    if (!seq.some((e) => e.pos.renamedFrom)) continue;
+    let cumulative = 1;
+    for (let k = 0; k < seq.length; k += 1) {
+      const newer = seq[k - 1];
+      const older = seq[k];
+      if (newer && older.idx === newer.idx + 1 && origOf(older.pos) !== origOf(newer.pos)) {
+        const factor = splitFactor(newer.pos, older.pos);
+        if (factor !== 1) {
+          cumulative *= factor;
+          splits.push({ key, period: loaded[newer.idx].period, factor });
+        }
+      }
+      if (cumulative !== 1) scale.set(`${older.idx}|${key}`, cumulative);
+    }
+  }
+  if (!scale.size) return { loaded, splits };
+  const adjusted = loaded.map((l, idx) => ({
+    ...l,
+    positions: (l.positions || []).map((p) => {
+      const f = scale.get(`${idx}|${p.key}`);
+      return f ? { ...p, shares: Math.round(p.shares * f), splitAdjusted: f } : p;
+    }),
+  }));
+  return { loaded: adjusted, splits };
+}
+
+/** 새 분기 / 이전 분기 주식 수 배수 (분할·병합이 아니면 1). 예: 1:10 병합 → 0.1 */
+export function splitFactor(newer, older) {
+  if (!(newer?.shares > 0 && older?.shares > 0 && newer.value > 0 && older.value > 0)) return 1;
+  const valueRatio = newer.value / older.value;
+  if (valueRatio < 0.6 || valueRatio > 1 / 0.6) return 1;
+  const priceRatio = newer.value / newer.shares / (older.value / older.shares);
+  if (priceRatio < 1.8 && priceRatio > 1 / 1.8) return 1;
+  const snapped = priceRatio >= 1 ? Math.round(priceRatio) : 1 / Math.round(1 / priceRatio);
+  if (Math.abs(snapped - priceRatio) / priceRatio > 0.15) return 1;
+  return 1 / snapped;
 }
