@@ -1,7 +1,8 @@
 // v20: 웰컴 메일 요청 처리 (Deno·Node 공용, 의존성 주입으로 테스트)
 //   1) DB 에서 이 신청을 '보내는 중'으로 잡는다 — 비밀값이 틀리거나 이미 보냈으면 아무것도 안 한다
 //   2) Resend 로 보낸다 (429·5xx·네트워크 오류는 최대 3번까지, 같은 Idempotency-Key 라 두 통이 되지 않음)
-//   3) 결과(sent/failed)를 기록한다. 이메일 주소는 로그에 남기지 않는다.
+//   3) 결과(sent/failed)를 기록한다. 기록이 끝내 안 되면 행이 sending 으로 남고, DB 의 재시도 작업이
+//      10분 뒤 다시 부른다 (같은 Idempotency-Key 라 메일은 한 통). 이메일 주소는 로그에 남기지 않는다.
 import { buildWelcomeEmail } from './email.js';
 
 export const RESEND_URL = 'https://api.resend.com/emails';
@@ -9,6 +10,7 @@ export const DEFAULT_FROM = '13F ARCADE <alerts@13farcade.com>';
 // alerts@ 은 받는 메일함이 없어, 회신(수신 거부 요청 등)은 사이트 공개 문의 주소로 받는다
 export const DEFAULT_REPLY_TO = '13farcade@gmail.com';
 const RETRY_WAITS_MS = [1500, 4000];
+const TIMEOUT_MS = 8000; // 상대가 답이 없을 때 함수가 붙잡혀 있지 않게
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
@@ -25,6 +27,7 @@ export function createHandler({
       method: 'POST',
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(args),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`${name} HTTP ${res.status}`);
     const text = await res.text();
@@ -40,6 +43,7 @@ export function createHandler({
           method: 'POST',
           headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
           body: JSON.stringify(message),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) return data?.id || null;
@@ -50,6 +54,22 @@ export function createHandler({
       }
       if (!retryable || attempt >= RETRY_WAITS_MS.length) throw error;
       await sleep(RETRY_WAITS_MS[attempt]);
+    }
+  }
+
+  /** 보낸 결과를 기록한다. 잠깐의 오류로 'sending' 에 멈추지 않게 몇 번 더 해 본다 */
+  async function record(args) {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        await rpc('alert_welcome_finish', args);
+        return true;
+      } catch (err) {
+        if (attempt >= RETRY_WAITS_MS.length) {
+          logger.error(`[WELCOME] 신청 #${args.p_id} 결과 기록 실패: ${err.message}`);
+          return false;
+        }
+        await sleep(RETRY_WAITS_MS[attempt]);
+      }
     }
   }
 
@@ -86,18 +106,15 @@ export function createHandler({
         now: now(),
       });
       providerId = await send(
-        { from: env('ALERT_FROM_EMAIL') || DEFAULT_FROM, to: [sub.email], reply_to: env('ALERT_REPLY_TO') || DEFAULT_REPLY_TO, ...mail },
+        { from: env('ALERT_FROM_EMAIL') || DEFAULT_FROM, to: [sub.email], reply_to: String(env('ALERT_REPLY_TO') || '').trim() || DEFAULT_REPLY_TO, ...mail },
         `13f-welcome-${id}-${sub.unsubscribe_token}`,
       );
     } catch (err) {
       error = err.message;
       logger.error(`[WELCOME] 신청 #${id} 발송 실패: ${error}`);
     }
-    try {
-      await rpc('alert_welcome_finish', { p_id: id, p_provider_id: providerId, p_error: error });
-    } catch (err) {
-      logger.error(`[WELCOME] 신청 #${id} 결과 기록 실패: ${err.message}`);
-    }
+    const recorded = await record({ p_id: id, p_provider_id: providerId, p_error: error });
+    if (!recorded) return json(500, { status: 'record-failed' });
     return json(error ? 502 : 200, { status: error ? 'failed' : 'sent' });
   };
 }

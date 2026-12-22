@@ -4,6 +4,7 @@ export const SITE_URL = 'https://13farcade.com';
 export const SUBJECT = '[13F ARCADE] 알림 신청이 완료됐어요';
 const PREHEADER = '새 13F 공시가 올라온 주의 월요일에, 거장들이 사고판 종목을 핵심만 모아 보내 드려요.';
 const MAX_TICKERS_SHOWN = 5;
+const TICKER_RE = /^[A-Z][A-Z0-9.-]{0,11}$/; // DB 제약과 같은 규칙. 메일에는 종목 기호만 들어간다
 
 const C = {
   ink: '#18181B',
@@ -75,7 +76,7 @@ const guruCell = (g) =>
 
 /** 신청할 때 고른 관심 종목. 실제 요약 메일이 하는 일만 적는다 */
 function watchPart(tickers) {
-  const list = (Array.isArray(tickers) ? tickers : []).filter((t) => typeof t === 'string' && t);
+  const list = (Array.isArray(tickers) ? tickers : []).filter((t) => typeof t === 'string' && TICKER_RE.test(t));
   if (list.length) {
     const shown = list.slice(0, MAX_TICKERS_SHOWN);
     return {
