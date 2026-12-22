@@ -20,7 +20,7 @@ import {
 import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
 import { createCusipResolver } from './openfigi.js';
 import { computePositionHistory } from './history.js';
-import { findCusipRenames, applyCusipRenames } from './cusipRename.js';
+import { findCusipRenames, applyCusipRenames, preferredLabel } from './cusipRename.js';
 import { verifySecName } from '../../sec_gurus_cik.js';
 
 export const submissionsUrl = (cik) => `https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`;
@@ -347,7 +347,7 @@ export function toQuarterlyRows(snapshot, figiMap, { runId, syncedAt }) {
       quarter: periodToQuarter(r.period),
       cusip: r.cusip,
       ticker: m?.ticker || r.cusip,
-      company_name: titleCase(r.nameOfIssuer || m?.name || r.cusip).slice(0, 200),
+      company_name: `${titleCase(r.nameOfIssuer || m?.name || r.cusip)}${preferredLabel(r.titleOfClass)}`.slice(0, 200),
       position_type: r.positionType,
       shares: Math.round(r.shares),
       value_usd: Math.round(r.value),
@@ -373,7 +373,7 @@ export function toPortfolioRows(snapshot, figiMap, { runId, syncedAt }) {
     return {
       guru_id: guru.id,
       ticker,
-      company_name: titleCase(r.nameOfIssuer || m?.name || ticker).slice(0, 200),
+      company_name: `${titleCase(r.nameOfIssuer || m?.name || ticker)}${preferredLabel(r.titleOfClass)}`.slice(0, 200),
       weight: r.weight,
       shares_held: Math.round(r.shares),
       value_usd: Math.round(r.value),
