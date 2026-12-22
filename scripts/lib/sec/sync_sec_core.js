@@ -20,7 +20,7 @@ import {
 import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
 import { createCusipResolver } from './openfigi.js';
 import { computePositionHistory } from './history.js';
-import { findCusipRenames, applyCusipRenames, preferredLabel } from './cusipRename.js';
+import { findCusipRenames, applyCusipRenames, currentTicker, preferredLabel } from './cusipRename.js';
 import { applySplits, buildSplitTable, fetchSplits, findSuspects, priceSteps, splitCandidates } from './splits.js';
 import { verifySecName } from '../../sec_gurus_cik.js';
 
@@ -189,7 +189,7 @@ export async function runSecSync(deps, opts) {
 
   // CUSIP 만 바뀐 종목(같은 티커 예: 엑슨모빌 재편, 같은 발행사·같은 주식 종류 예: 테바 ADR→보통주)은
   // 한 포지션으로 묶어 '전량 매도 + 신규 매수' 로 두 번 잡히지 않게 한다. 보통주↔우선주는 별개 증권이라 묶지 않는다.
-  const tickerOf = (c) => figi.map.get(c)?.ticker || null;
+  const tickerOf = (c) => currentTicker(figi.map.get(c)?.ticker || null);
   for (let k = 0; k < snapshots.length; k += 1) {
     const s = snapshots[k];
     const renames = findCusipRenames(s.loaded, tickerOf);

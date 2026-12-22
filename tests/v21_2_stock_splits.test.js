@@ -102,6 +102,14 @@ describe('분할 기록', () => {
     expect(rejected).toHaveLength(1);
   });
 
+  it('3:2 기록은 단가까지 맞을 때만: 스타이펠은 적용, 분사 조정인 아납티스바이오는 적용하지 않는다', () => {
+    const yahoo = new Map([['SF', [{ date: '2026-08-01', ratio: [3, 2] }]], ['ANAB', [{ date: '2026-08-01', ratio: [3, 2] }]]]);
+    const steps = priceSteps([snap('g', [P('SF', 150, 59), P('ANAB', 45, 67.5)], [P('SF', 100, 100), P('ANAB', 100, 55.46)])]);
+    const { table, rejected } = buildSplitTable(steps, { tickerOf: (c) => c, yahoo });
+    expect([...table.keys()]).toEqual(['SF']);
+    expect(rejected.map((r) => r.cusip)).toEqual(['ANAB']);
+  });
+
   it('적어 둔 비율은 모두 정수 비율이고 날짜 형식이 맞다', () => {
     for (const list of Object.values(KNOWN_SPLITS)) {
       for (const s of list) {
@@ -116,6 +124,10 @@ describe('기록 없는 분할 의심', () => {
   it('세 곳 이상이 같은 정수배로 늘고 단가가 그만큼 내렸으면 알리기만 한다', () => {
     const g = (id, n) => snap(id, [P('A', n * 5, 21)], [P('A', n, 100)]);
     expect(findSuspects(priceSteps([g('a', 10), g('b', 200), g('c', 33)]))).toMatchObject([{ cusip: 'A', period: Q[0], holders: 3 }]);
+  });
+  it('3:2 도 알아본다', () => {
+    const g = (id, n) => snap(id, [P('A', n * 1.5, 67)], [P('A', n, 100)]);
+    expect(findSuspects(priceSteps([g('a', 10), g('b', 200), g('c', 34)]))).toHaveLength(1);
   });
   it('주가만 내렸거나 한 곳만 두 배로 산 것은 의심하지 않는다', () => {
     expect(findSuspects(priceSteps([snap('a', [P('A', 10, 40)], [P('A', 10, 100)]), snap('b', [P('B', 200, 50)], [P('B', 100, 100)])]))).toEqual([]);

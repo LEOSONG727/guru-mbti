@@ -7,6 +7,7 @@ import {
   preferredLabel,
   isPreferredTitle,
   isEquityCusip,
+  currentTicker,
   applyCusipRenames,
 } from '../scripts/lib/sec/cusipRename.js';
 
@@ -51,6 +52,12 @@ describe('발행사명으로 CUSIP 변경 찾기', () => {
   it('현물과 옵션은 섞지 않는다', () => {
     const loaded = quarters([pos('M8769Q102', 'TEVA PHARMACEUTICAL INDS LTD', 'SHS', 'CALL')], [pos('881624209', 'TEVA PHARMACEUTICAL INDS LTD', 'SPONSORED ADS')]);
     expect(findCusipRenames(loaded, tickerOf).size).toBe(0);
+  });
+
+  it('루시드: OpenFIGI 가 옛 CUSIP 에 스팩 티커(CCIV)를 줘도 한 종목으로 묶는다', () => {
+    const t = (c) => currentTicker({ 549498103: 'CCIV', 549498202: 'LCID' }[c] || null);
+    const loaded = quarters([pos('549498202', 'LUCID GROUP INC', 'COM NEW')], [pos('549498103', 'LUCID GROUP INC', 'COM')]);
+    expect(findCusipRenames(loaded, t)).toEqual(new Map([['549498103|STOCK', '549498202|STOCK']]));
   });
 
   it('콜옵션만 새 CUSIP 으로 넘어간 경우, 겹쳐서 묶지 않은 현물까지 바꾸지 않는다', () => {

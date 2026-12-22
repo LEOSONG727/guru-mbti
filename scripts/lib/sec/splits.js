@@ -21,6 +21,7 @@ export const KNOWN_SPLITS = {
   '438516205': [{ date: '2026-06-29', ratio: [1, 2] }], // 허니웰: 항공우주 분사와 함께
   '22788C105': [{ date: '2026-07-02', ratio: [4, 1] }], // 크라우드스트라이크
   '482480100': [{ date: '2026-06-12', ratio: [10, 1] }], // KLA
+  '11271J107': [{ date: '2025-10-10', ratio: [3, 2] }], // 브룩필드: OpenFIGI 티커(BAMAA)가 Yahoo 에 없다
 };
 
 const PRICE_DROP = 0.75; // 단가가 이보다 많이 내린 종목만 분할을 조회한다 (3:2 분할 = 0.67)
@@ -123,7 +124,11 @@ export function splitsForCusip(cusip, { tickerOf, yahoo, known = KNOWN_SPLITS })
   return [...mine, ...found];
 }
 
-/** 기록과 실제 단가가 크게 어긋나면(5배 이상) 적용하지 않는다. 티커가 다른 회사로 넘어간 경우 등 */
+/**
+ * 기록과 실제 단가가 크게 어긋나면(5배 이상) 적용하지 않는다. 티커가 다른 회사로 넘어간 경우 등.
+ * 2배가 안 되는 비율(3:2 등)은 분사 때의 가격 조정일 수도 있어 더 좁게 본다: 아납티스바이오는 2026-04-20 분사가
+ * Yahoo 에 3:2 로 적혀 있지만 주식 수는 그대로였다. 회사 공시로 확인한 것(KNOWN_SPLITS)은 이 검사를 넓게 한다.
+ */
 export function buildSplitTable(steps, opts) {
   const table = new Map();
   const rejected = [];
@@ -137,8 +142,11 @@ export function buildSplitTable(steps, opts) {
     for (const sp of splitsForCusip(cusip, opts)) {
       const across = mine.filter((s) => s.from < sp.date && sp.date <= s.to);
       if (!across.length) continue;
-      const fit = median(across.map((s) => s.priceRatio)) * (sp.ratio[0] / sp.ratio[1]);
-      if (fit > 0.2 && fit < 5) ok.push({ ...sp, factor: sp.ratio[0] / sp.ratio[1] });
+      const factor = sp.ratio[0] / sp.ratio[1];
+      const fit = median(across.map((s) => s.priceRatio)) * factor;
+      const known = (opts.known || KNOWN_SPLITS)[cusip]?.includes(sp);
+      const band = !known && factor > 0.5 && factor < 2 ? 1.6 : 5;
+      if (fit > 1 / band && fit < band) ok.push({ ...sp, factor });
       else rejected.push({ cusip, ...sp, fit });
     }
     if (ok.length) table.set(cusip, ok);
@@ -182,10 +190,11 @@ export function findSuspects(steps) {
     const { cusip, to } = list[0];
     const price = median(list.map((s) => s.priceRatio));
     const share = median(list.map((s) => s.shareRatio));
-    const n = Math.round(share >= 1 ? share : 1 / share);
+    const times = share >= 1 ? share : 1 / share;
+    const n = Math.abs(times / 1.5 - 1) < 0.1 ? 1.5 : Math.round(times);
     const exact = list.filter((s) => Math.abs((share >= 1 ? s.shareRatio : 1 / s.shareRatio) / n - 1) < 0.03).length;
     const mirrored = price * share > 0.6 && price * share < 1.67; // 주식 수와 단가가 서로 반대로 같은 배수만큼 움직임
-    if (n >= 2 && mirrored && (list.some((s) => s.renamed) || (list.length >= 3 && exact >= 3))) out.push({ cusip, period: to, holders: list.length, shareRatio: share, priceRatio: price });
+    if (n >= 1.5 && mirrored && (list.some((s) => s.renamed) || (list.length >= 3 && exact >= 3))) out.push({ cusip, period: to, holders: list.length, shareRatio: share, priceRatio: price });
   }
   return out;
 }

@@ -29,6 +29,11 @@ const NAME_SUFFIX_TOKENS = new Set([
 ]);
 const NAME_ALIASES = { INDS: 'INDUSTRIES', INTL: 'INTERNATIONAL', PHARMACEUTICALS: 'PHARMACEUTICAL' };
 
+// OpenFIGI 가 옛 CUSIP 에 아직 예전 티커를 주는 경우. 루시드(549498103)는 상장 전 스팩 티커 CCIV 로 나와
+// 1:10 병합 뒤의 새 CUSIP(LCID)과 이어지지 않고 '전량 매도 + 신규 매수'로 보였다
+const OLD_TICKERS = { CCIV: 'LCID' };
+export const currentTicker = (ticker) => OLD_TICKERS[ticker] || ticker;
+
 /** 13F 발행사명 → 비교용 키. 'TEVA PHARMACEUTICAL INDS LTD' 와 'Teva Pharmaceutical Industries' 가 같아진다 */
 export function normalizeIssuerName(name) {
   return String(name || '')
