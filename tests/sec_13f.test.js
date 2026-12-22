@@ -455,6 +455,57 @@ describe('runSecSync', () => {
     ]);
   });
 
+  it('티커 미확인 CUSIP 도 발행사명·주식 종류가 같으면 묶고, 보통주↔우선주는 따로 두되 "(우선주)" 로 표시한다 (테바 ADR·버리 브루커 실사례)', async () => {
+    const xmlNamed = (positions) =>
+      `<informationTable xmlns="${NS}">` +
+      positions
+        .map(
+          ([cusip, shares, value, name, title]) =>
+            `<infoTable><nameOfIssuer>${name}</nameOfIssuer><titleOfClass>${title}</titleOfClass><cusip>${cusip}</cusip><value>${value}</value>` +
+            `<shrsOrPrnAmt><sshPrnamt>${shares}</sshPrnamt><sshPrnamtType>SH</sshPrnamtType></shrsOrPrnAmt></infoTable>`,
+        )
+        .join('') +
+      '</informationTable>';
+    const q3 = [
+      ['M8769Q102', 30, 600, 'TEVA PHARMACEUTICAL INDS LTD', 'SHS'],
+      ['116794207', 10, 270, 'BRUKER CORP', '6.375 PREF SER A'],
+      ['67066G104', 80, 1600, 'NVIDIA CORPORATION', 'COM'],
+    ];
+    const q2 = [
+      ['881624209', 20, 340, 'TEVA PHARMACEUTICAL INDS LTD', 'SPONSORED ADS'],
+      ['116794108', 50, 2000, 'BRUKER CORP', 'COM'],
+      ['67066G104', 60, 1100, 'NVIDIA CORPORATION', 'COM'],
+    ];
+    const b3 = 'https://www.sec.gov/Archives/edgar/data/2/bq3';
+    const b2 = 'https://www.sec.gov/Archives/edgar/data/2/bq2';
+    const sec = fakeSec({
+      [`${b3}/b-q3.xml`]: xmlNamed(q3),
+      [`${b3}/primary_doc.xml`]: primaryOf(q3),
+      [`${b2}/b-q2.xml`]: xmlNamed(q2),
+      [`${b2}/primary_doc.xml`]: primaryOf(q2),
+    });
+    const db = fakeDb();
+    // 테바 ADR(881624209)·브루커 우선주(116794207)는 OpenFIGI 가 티커를 못 찾는 상황
+    await runSecSync(deps(sec, db, figiResponder({ ...CUSIPS, M8769Q102: 'TEVA', '116794108': 'BRKR' })), opts);
+    const beta = db.insertHoldings.mock.calls.find((c) => c[0][0].guru_id === 'beta')[0];
+
+    const teva = beta.filter((r) => /Teva/.test(r.company_name));
+    expect(teva).toHaveLength(1); // 전량 매도 + 신규 두 줄이 아니라 한 줄
+    expect(teva[0]).toMatchObject({ ticker: 'TEVA', cusip: 'M8769Q102', change_code: 'ADD', prev_shares: 20, shares_held: 30 });
+
+    const bruker = beta.filter((r) => /Bruker/.test(r.company_name));
+    expect(bruker.map((r) => [r.cusip, r.change_code, r.company_name]).sort()).toEqual([
+      ['116794108', 'SOLD', 'Bruker Corp'],
+      ['116794207', 'NEW', 'Bruker Corp (우선주)'],
+    ]);
+
+    const quarterly = db.insertQuarterlyHoldings.mock.calls.flatMap((c) => c[0]).filter((r) => r.guru_id === 'beta' && /Teva/.test(r.company_name));
+    expect(quarterly.map((r) => [r.quarter, r.cusip, r.change_code]).sort()).toEqual([
+      ['2026-Q2', 'M8769Q102', null],
+      ['2026-Q3', 'M8769Q102', 'ADD'],
+    ]);
+  });
+
   it('같은 분기에 같은 티커 CUSIP 이 둘 다 있으면 별개 증권일 수 있어 묶지 않는다', () => {
     const tickerOf = (c) => ({ A1: 'XOM', B2: 'XOM', C3: 'KO' })[c] || null;
     const pos = (cusip, positionType = 'STOCK') => ({ cusip, positionType, key: `${cusip}|${positionType}` });

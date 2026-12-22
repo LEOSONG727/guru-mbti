@@ -20,7 +20,7 @@ import {
 import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
 import { createCusipResolver } from './openfigi.js';
 import { computePositionHistory } from './history.js';
-import { findCusipRenames, applyCusipRenames } from './cusipRename.js';
+import { findCusipRenames, applyCusipRenames, adjustSplitShares, preferredLabel } from './cusipRename.js';
 import { verifySecName } from '../../sec_gurus_cik.js';
 
 export const submissionsUrl = (cik) => `https://data.sec.gov/submissions/CIK${String(cik).padStart(10, '0')}.json`;
@@ -186,13 +186,14 @@ export async function runSecSync(deps, opts) {
     }
   }
 
-  // CUSIP 만 바뀐 종목(같은 티커, 예: 엑슨모빌 재편)은 한 포지션으로 묶어
-  // '전량 매도 + 신규 매수' 로 두 번 잡히지 않게 한다. 티커가 확인된 CUSIP 만 대상.
+  // CUSIP 만 바뀐 종목(같은 티커 예: 엑슨모빌 재편, 같은 발행사·같은 주식 종류 예: 테바 ADR→보통주)은
+  // 한 포지션으로 묶어 '전량 매도 + 신규 매수' 로 두 번 잡히지 않게 한다. 그 사이 주식 병합·분할이
+  // 있었으면 이전 분기 주식 수를 새 단위로 환산한다. 보통주↔우선주는 별개 증권이라 묶지 않는다.
   for (let k = 0; k < snapshots.length; k += 1) {
     const s = snapshots[k];
     const renames = findCusipRenames(s.loaded, (c) => figi.map.get(c)?.ticker || null);
     if (!renames.size) continue;
-    const loaded = applyCusipRenames(s.loaded, renames);
+    const { loaded, splits } = adjustSplitShares(applyCusipRenames(s.loaded, renames));
     const [curr, prev = null] = loaded;
     const rebuilt = {
       ...s,
@@ -204,8 +205,9 @@ export async function runSecSync(deps, opts) {
     };
     delete rebuilt.capped;
     snapshots[k] = s.guru.holdingsCap ? capSnapshot(rebuilt, s.guru.holdingsCap) : rebuilt;
-    const pairs = [...renames].map(([from, to]) => `${from}→${to}(${figi.map.get(to)?.ticker})`);
+    const pairs = [...renames].map(([from, to]) => `${from}→${to}(${figi.map.get(to)?.ticker || '티커 미확인'})`);
     logger.log(`[CUSIP] ${s.guru.id}: CUSIP 변경 ${renames.size}건을 같은 종목으로 묶음 ${pairs.join(', ')}`);
+    if (splits.length) logger.log(`[SPLIT] ${s.guru.id}: 주식 병합·분할 환산 ${splits.map((x) => `${x.key.split('|')[0]}(${x.period} ×${+x.factor.toFixed(4)})`).join(', ')}`);
   }
 
   let existing = { guruIds: [], cikToId: {}, secGurusWithHoldings: 0 };
@@ -347,7 +349,7 @@ export function toQuarterlyRows(snapshot, figiMap, { runId, syncedAt }) {
       quarter: periodToQuarter(r.period),
       cusip: r.cusip,
       ticker: m?.ticker || r.cusip,
-      company_name: titleCase(r.nameOfIssuer || m?.name || r.cusip).slice(0, 200),
+      company_name: `${titleCase(r.nameOfIssuer || m?.name || r.cusip)}${preferredLabel(r.titleOfClass)}`.slice(0, 200),
       position_type: r.positionType,
       shares: Math.round(r.shares),
       value_usd: Math.round(r.value),
@@ -373,7 +375,7 @@ export function toPortfolioRows(snapshot, figiMap, { runId, syncedAt }) {
     return {
       guru_id: guru.id,
       ticker,
-      company_name: titleCase(r.nameOfIssuer || m?.name || ticker).slice(0, 200),
+      company_name: `${titleCase(r.nameOfIssuer || m?.name || ticker)}${preferredLabel(r.titleOfClass)}`.slice(0, 200),
       weight: r.weight,
       shares_held: Math.round(r.shares),
       value_usd: Math.round(r.value),
