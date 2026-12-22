@@ -35,6 +35,8 @@ function resolvePair(pairSlug, gurus, gurusById) {
   return null;
 }
 
+const guruPeriod = (g) => quarterLabelKr(periodQuarter(g.periodOfReport) || g.quarter);
+
 function FighterCard({ side, guru, otherId, gurus, onSelect, stats }) {
   const isP1 = side === 'P1';
   const fam = guruFamily(guru);
@@ -163,7 +165,7 @@ export function GuruVsView({ data, pair = null }) {
     );
   }
 
-  const { guruA, guruB, statsA, statsB, overlapPct, shared, conflicts, onlyA, onlyB, onlyACount, onlyBCount, verdict, slug } = comparison;
+  const { guruA, guruB, statsA, statsB, overlapPct, shared, conflicts, samePeriod, onlyA, onlyB, onlyACount, onlyBCount, verdict, slug } = comparison;
   const matchupMeta = availableMatchups.find((m) => m.slug === slug) || null;
   const visibleMatchups = showAllMatchups ? availableMatchups : availableMatchups.slice(0, 8);
 
@@ -379,14 +381,14 @@ export function GuruVsView({ data, pair = null }) {
             displayB={pct(statsB.top5Weight)}
           />
           <StatCompareRow
-            label="이번 분기 매수 (신규·추가)"
+            label={`${samePeriod ? '이번 분기 매수' : '매수'} (신규·추가)`}
             rawA={statsA.buyCount}
             rawB={statsB.buyCount}
             displayA={`${statsA.buyCount}건`}
             displayB={`${statsB.buyCount}건`}
           />
           <StatCompareRow
-            label="이번 분기 매도 (축소·청산)"
+            label={`${samePeriod ? '이번 분기 매도' : '매도'} (축소·청산)`}
             rawA={statsA.sellCount}
             rawB={statsB.sellCount}
             displayA={`${statsA.sellCount}건`}
@@ -406,7 +408,9 @@ export function GuruVsView({ data, pair = null }) {
         </div>
         {conflicts.length === 0 ? (
           <p className="px-5 py-6 text-center text-[13.5px] font-semibold text-zinc-600 break-keep">
-            이번 분기 한쪽은 사고 다른 한쪽은 판 충돌 종목이 없습니다.
+            {samePeriod
+              ? '이번 분기 한쪽은 사고 다른 한쪽은 판 충돌 종목이 없습니다.'
+              : `두 구루의 13F 기준 분기가 달라(${guruPeriod(guruA)} · ${guruPeriod(guruB)}) 매수·매도 방향은 비교하지 않아요.`}
           </p>
         ) : (
           <ul className="divide-y divide-dashed divide-zinc-300">

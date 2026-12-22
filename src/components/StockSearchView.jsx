@@ -12,7 +12,8 @@ import { signalsForTicker } from '../lib/signalSource.js';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from './ui.jsx';
 import { LoadingBlock, DataStatusBanner, PageHeader } from './SharedViews.jsx';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
-import { isStock, searchStocks } from '../lib/consensus.js';
+import { isStock, periodQuarter, quarterLabelKr, searchStocks } from '../lib/consensus.js';
+import { priceAsOf } from '../lib/priceDate.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { THEMES } from '../lib/themes.js';
 import { buildPath, navigate } from '../lib/router.js';
@@ -41,6 +42,7 @@ function resolvePriceSummary(ticker, data, prices) {
   for (const h of data?.holdings || []) {
     if (!isStock(h) || !(Number(h.weight) > 0)) continue;
     if (normalizeTicker(h.ticker) !== norm) continue;
+    if (data.gurusById?.[h.guruId]?.isStale) continue; // 지난 분기 말 가격은 평균에 섞지 않는다
     const rep =
       Number(h.reportedPrice) > 0
         ? Number(h.reportedPrice)
@@ -57,13 +59,14 @@ function resolvePriceSummary(ticker, data, prices) {
   const diffPct = rawDiff !== null && rawDiff >= -75 && rawDiff <= 300 ? rawDiff : null;
   const r1y = rawEntry && typeof rawEntry === 'object' && Number.isFinite(Number(rawEntry.r1y)) ? Number(rawEntry.r1y) : null;
 
-  return { currentPrice, avgReported: avgReported ? Math.round(avgReported * 100) / 100 : null, diffPct, r1y };
+  return { currentPrice, asOf: priceAsOf(prices), avgReported: avgReported ? Math.round(avgReported * 100) / 100 : null, diffPct, r1y };
 }
 
 function StockDetail({ stock: s, data, prices = null, signals = null }) {
   const meta = getStockMeta(s.ticker);
   const normTicker = normalizeTicker(s.ticker);
   const holders = [...s.holders].sort((a, b) => b.weight - a.weight || (a.kind === 'sell') - (b.kind === 'sell'));
+  const pastHolders = (s.pastHolders || []).map((x) => ({ ...x, guru: data.gurusById[x.guruId] })).filter((x) => x.guru);
   const priceInfo = useMemo(() => resolvePriceSummary(s.ticker, data, prices), [s.ticker, data, prices]);
   const matchingThemes = useMemo(
     () => THEMES.filter((t) => t.tickers.some((tk) => normalizeTicker(tk) === normTicker)),
@@ -103,7 +106,12 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
             <div className="arcade-inset px-4 py-3 flex flex-wrap items-center justify-between gap-2.5" data-testid="stock-price-badge">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-stat text-[13px] font-bold text-zinc-800">
                 <span>
-                  현재가 <b className="text-[15px] font-black text-zinc-900">${priceInfo.currentPrice.toFixed(2)}</b>
+                  주가 <b className="text-[15px] font-black text-zinc-900">${priceInfo.currentPrice.toFixed(2)}</b>
+                  {priceInfo.asOf && (
+                    <span className="ml-1.5 text-[11.5px] font-semibold text-zinc-500" data-testid="stock-price-date">
+                      {priceInfo.asOf.label}
+                    </span>
+                  )}
                 </span>
                 {priceInfo.avgReported && (
                   <span className="text-zinc-600">
@@ -195,8 +203,27 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
         })}
       </section>
 
+      {pastHolders.length > 0 && (
+        <section className="arcade-card overflow-hidden" data-testid="stock-past-holders">
+          <header className="arcade-subbar !block space-y-0.5">
+            <h3 className="text-[15.5px] font-black text-zinc-900">지난 분기 자료 기준 보유</h3>
+            <p className="text-[11.5px] font-medium text-zinc-500 break-keep">이번 분기 13F가 확인되지 않은 곳이라 위 보유·매수·매도 수에는 넣지 않았어요.</p>
+          </header>
+          {pastHolders.map((x) => (
+            <a key={x.guruId} href={buildPath('guru', [x.guruId])} className="w-full text-left flex items-center gap-3 px-4 md:px-5 py-3 border-b border-dashed border-zinc-300 last:border-0 hover:bg-arcade-cream">
+              <PortraitFrame guru={x.guru} size={34} showInitial={false} />
+              <span className="flex-1 min-w-0">
+                <span className="block text-[14px] font-extrabold text-zinc-900 truncate">{x.guru.nameKr}</span>
+                <span className="block text-[11.5px] text-zinc-500 truncate">{quarterLabelKr(periodQuarter(x.period))} 기준</span>
+              </span>
+              <span className="text-[13.5px] font-black font-stat text-zinc-600 shrink-0">{pct(x.weight, 2)}</span>
+            </a>
+          ))}
+        </section>
+      )}
+
       {(() => {
-        const opts = data.holdings.filter((h) => h.ticker === s.ticker && (h.positionType || 'STOCK') !== 'STOCK' && h.weight > 0);
+        const opts = data.holdings.filter((h) => !data.gurusById[h.guruId]?.isStale && h.ticker === s.ticker && (h.positionType || 'STOCK') !== 'STOCK' && h.weight > 0);
         if (!opts.length) return null;
         return (
           <section className="arcade-card overflow-hidden">

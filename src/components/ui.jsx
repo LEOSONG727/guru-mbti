@@ -66,6 +66,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { activityLabel } from '../lib/activity.js';
+import { periodQuarter, quarterLabelKr } from '../lib/consensus.js';
 import { sectorColor } from '../data/koreanStockMeta.js';
 import { TYPES } from '../data/mbtiData.js';
 
@@ -274,9 +275,10 @@ export function FamilyChip({ family, size = 'sm' }) {
 }
 
 export function StaleBadge({ period }) {
+  const quarter = periodQuarter(period);
   return (
-    <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-arcade-gold/50 text-zinc-900 border border-arcade-ink/40 whitespace-nowrap" title={`최근 분기 13F 미제출 · 마지막 기준일 ${period || '-'}`}>
-      최근 공시 없음
+    <span className="inline-flex items-center text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-arcade-gold/50 text-zinc-900 border border-arcade-ink/40 whitespace-nowrap" title={`이번 분기 13F 미확인 · 마지막 기준일 ${period || '-'}`}>
+      {quarter ? `${quarterLabelKr(quarter)} 자료` : '최근 공시 없음'}
     </span>
   );
 }

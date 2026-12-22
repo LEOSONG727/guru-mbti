@@ -7,6 +7,7 @@ import { PortraitFrame } from './Portrait.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { isStock, periodQuarter, quarterLabelKr } from '../lib/consensus.js';
+import { priceAsOf } from '../lib/priceDate.js';
 import { navigate } from '../lib/router.js';
 import { useWatchlist } from '../lib/watchlist.js';
 
@@ -25,10 +26,10 @@ function resolvePriceEntry(prices, ticker) {
   return null;
 }
 
-function buildReportedPriceMap(holdings) {
+function buildReportedPriceMap(holdings, gurusById = {}) {
   const acc = new Map();
   for (const h of holdings || []) {
-    if (!isStock(h) || !(h.weight > 0) || !(Number(h.reportedPrice) > 0)) continue;
+    if (!isStock(h) || !(h.weight > 0) || !(Number(h.reportedPrice) > 0) || gurusById[h.guruId]?.isStale) continue;
     const t = normalizeTicker(h.ticker);
     if (!t) continue;
     const cur = acc.get(t) || { sum: 0, count: 0 };
@@ -56,13 +57,15 @@ export function WatchlistStrip({ data, prices = null }) {
   const { tickers, gurus, toggleTicker, toggleGuru } = useWatchlist();
   const [showAlert, setShowAlert] = useState(false);
 
+  const priceDate = priceAsOf(prices);
+
   const stockMap = useMemo(() => {
     const map = new Map();
     for (const s of data?.stocks || []) map.set(normalizeTicker(s.ticker), s);
     return map;
   }, [data]);
 
-  const reportedPriceMap = useMemo(() => buildReportedPriceMap(data?.holdings), [data]);
+  const reportedPriceMap = useMemo(() => buildReportedPriceMap(data?.holdings, data?.gurusById), [data]);
 
   if (tickers.length === 0 && gurus.length === 0) {
     return (
@@ -170,7 +173,10 @@ export function WatchlistStrip({ data, prices = null }) {
                       </div>
                       {currentPrice && (
                         <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold font-stat">
-                          <span className="text-zinc-800">${currentPrice.toFixed(2)}</span>
+                          <span className="text-zinc-800">
+                            ${currentPrice.toFixed(2)}
+                            {priceDate && <span className="ml-1 font-semibold text-zinc-500">{priceDate.label}</span>}
+                          </span>
                           {validDiff !== null && (
                             <span
                               className={`px-1.5 py-0.5 rounded border ${

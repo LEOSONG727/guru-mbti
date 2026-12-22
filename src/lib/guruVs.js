@@ -276,6 +276,8 @@ export function compareGurus(data, idA, idB) {
 
   const shared = [];
   const conflicts = [];
+  // 기준 분기가 다르면 한쪽 매수·다른 쪽 매도가 같은 때의 일이 아니므로 충돌로 세지 않는다
+  const samePeriod = !guruA.periodOfReport || !guruB.periodOfReport || guruA.periodOfReport === guruB.periodOfReport;
   const onlyAAll = [];
   const onlyBAll = [];
   let overlapSum = 0;
@@ -326,7 +328,7 @@ export function compareGurus(data, idA, idB) {
       });
     }
 
-    if (a && b) {
+    if (samePeriod && a && b) {
       const aBuy = isBuyKind(a.kind);
       const bBuy = isBuyKind(b.kind);
       const aSell = isSellKind(a.kind);
@@ -364,6 +366,7 @@ export function compareGurus(data, idA, idB) {
     slug: buildVsSlug(guruA.id, guruB.id),
     guruA,
     guruB,
+    samePeriod,
     statsA,
     statsB,
     overlapPct,

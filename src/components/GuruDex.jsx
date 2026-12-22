@@ -14,6 +14,7 @@ import { guruFamily, guruClassTitle, concentrationSegments } from '../lib/guruFa
 import { filterDex, buildActionFeed, styleDef, actionLabel } from '../lib/filters.js';
 import { StyleChips, ActionChips, ComboBar, ActionFeed, LatestTimeline } from './ArcadeFilters.jsx';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
+import { priceAsOf } from '../lib/priceDate.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { AlertSignup } from './AlertSignup.jsx';
@@ -449,6 +450,7 @@ const HUB_SHORTCUTS = [
 ];
 
 function TodayArcadeRadar({ data, prices }) {
+  const priceDate = priceAsOf(prices);
   const discountPicks = useMemo(() => buildDiscountPicks(data, prices, { limit: 3 }), [data, prices]);
   const streakPicks = useMemo(() => buildStreakRadar(data, { limit: 3 }).accumulating.slice(0, 3), [data]);
   const optionPicks = useMemo(() => {
@@ -474,7 +476,10 @@ function TodayArcadeRadar({ data, prices }) {
         {/* 1. 거장보다 싼 주식 */}
         <div className="arcade-inset overflow-hidden flex flex-col">
           <div className="arcade-subbar py-2.5 px-4">
-            <span className="text-[13px] font-black text-zinc-900">거장보다 싼 주식</span>
+            <span className="text-[13px] font-black text-zinc-900">
+              거장보다 싼 주식
+              {priceDate && <span className="ml-1.5 text-[11px] font-semibold text-zinc-500" data-testid="home-price-date">{priceDate.label}</span>}
+            </span>
             <a href="/radar?tab=discount" className="font-arcade text-[10px] text-arcade-green hover:underline">DISCOUNT →</a>
           </div>
           <div className="p-3 space-y-2 flex-1">
@@ -491,7 +496,7 @@ function TodayArcadeRadar({ data, prices }) {
                       <span className="block min-w-0 text-[12.5px] font-bold text-zinc-700 truncate">{p.nameKr || p.companyName}</span>
                     </div>
                     <div className="font-stat text-[11px] font-semibold text-zinc-500">
-                      현재 ${p.currentPrice.toFixed(2)} · 보고 ${p.reportedPrice.toFixed(2)}
+                      주가 ${p.currentPrice.toFixed(2)} · 보고 ${p.reportedPrice.toFixed(2)}
                     </div>
                   </div>
                   <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded bg-arcade-green-soft text-arcade-green border border-arcade-green/40 shrink-0">
@@ -502,7 +507,7 @@ function TodayArcadeRadar({ data, prices }) {
             ) : (
               <div className="py-5 px-3 text-center space-y-2">
                 <p className="text-[12.5px] font-semibold text-zinc-600 break-keep">
-                  {prices?.status === 'loading' ? '일일 종가 스냅샷 불러오는 중…' : '현재가 대비 할인 종목은 레이더에서 바로 확인할 수 있어요.'}
+                  {prices?.status === 'loading' ? '일일 종가 스냅샷 불러오는 중…' : '할인 종목은 레이더에서 바로 확인할 수 있어요.'}
                 </p>
                 <a href="/radar?tab=discount" className="arcade-btn h-8 px-3 bg-white text-zinc-800 text-[11.5px]">
                   할인주 레이더 보기

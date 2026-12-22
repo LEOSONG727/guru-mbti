@@ -189,13 +189,15 @@ export function latestSnapshotOnly(holdings) {
 
 // ── 종목 인덱스 (동일 종목 다수 구루 보유 집계) ────────────────
 /**
+ * @param gurusById 넘기면 지난 분기 자료에 멈춘 구루(isStale)를 이번 분기 집계(holders·각종 count)에서 빼고 pastHolders 로 따로 담는다
  * @returns {Array<StockAgg>} StockAgg = {
  *   ticker, companyName, nameKr, sector, desc,
  *   holders: [{guruId, weight, kind, pct}],   // 청산(weight 0) 포함
+ *   pastHolders: [{guruId, weight, kind, pct, period}],   // 지난 분기 자료 기준 보유 (weight > 0)
  *   holderCount, buyCount, newCount, addCount, sellCount, reduceCount, exitCount,
  *   avgWeight, maxWeight }
  */
-export function buildStockIndex(holdings) {
+export function buildStockIndex(holdings, { gurusById = null } = {}) {
   const map = new Map();
   for (const h of holdings) {
     if (!isStock(h)) continue; // 옵션은 현물 집계에 섞지 않는다
@@ -211,9 +213,18 @@ export function buildStockIndex(holdings) {
         sector: meta?.sector || '기타',
         desc: meta?.desc || null,
         holders: [],
+        pastHolders: [],
         _guruSeen: new Set(),
       };
       map.set(t, s);
+    }
+    const g = gurusById?.[h.guruId];
+    if (g?.isStale) {
+      if (!(num(h.weight) > 0)) continue; // 지난 분기의 전량 매도는 지금 볼 정보가 아니다
+      const ex = s.pastHolders.find((x) => x.guruId === h.guruId);
+      if (ex) ex.weight += num(h.weight);
+      else s.pastHolders.push({ guruId: h.guruId, weight: num(h.weight), kind: h.kind || KIND.HOLD, pct: h.pct ?? null, period: h.periodOfReport || g.periodOfReport || null });
+      continue;
     }
     // 한 구루가 같은 티커를 중복 보고한 경우 비중 합산
     if (s._guruSeen.has(h.guruId)) {
@@ -229,6 +240,7 @@ export function buildStockIndex(holdings) {
     const live = s.holders.filter((x) => x.weight > 0);
     const count = (pred) => s.holders.filter(pred).length;
     s.holders.sort((a, b) => b.weight - a.weight);
+    s.pastHolders.sort((a, b) => b.weight - a.weight);
     return {
       ...s,
       holderCount: live.length,
@@ -382,6 +394,7 @@ function emptyStock(meta) {
     sector: meta.sector,
     desc: meta.desc,
     holders: [],
+    pastHolders: [],
     holderCount: 0,
     buyCount: 0,
     newCount: 0,
@@ -455,6 +468,13 @@ export function datasetQuarter(gurus, holdings) {
 /** 데이터셋의 최신 공시 기준일(period_of_report) */
 export function datasetLatestPeriod(gurus) {
   return gurus.map((g) => g.periodOfReport).filter(Boolean).sort().pop() || null;
+}
+
+/** 가장 많은 구루가 신고한 분기(period_of_report). 같은 수면 최신 분기 — 화면의 "이번 분기" 기준 */
+export function datasetMainPeriod(gurus) {
+  const c = new Map();
+  for (const g of gurus) if (g.periodOfReport) c.set(g.periodOfReport, (c.get(g.periodOfReport) || 0) + 1);
+  return [...c.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0]?.[0] || null;
 }
 
 /** '2025-09-30' → '2025-Q3' */

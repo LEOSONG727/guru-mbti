@@ -72,7 +72,7 @@ describe('v17 정적 프리렌더 본문 품질 (1,000자+)', () => {
     expect(richOut['about.html']).toContain('주간 자동 동기화');
     expect(richOut['about.html']).toContain('면책 조항');
 
-    expect(richOut['radar.html']).toContain('2026-12-18');
+    expect(richOut['radar.html']).toContain('12월 18일 장중 기준');
     expect(richOut['radar.html']).toContain('할인 미국주식');
     expect(richOut['ranking.html']).toContain('운용 규모(AUM)');
     expect(richOut['ranking.html']).toContain('상위 5종목');

@@ -625,6 +625,7 @@ export function Live13fScreen() {
     const q = deferredSearch.trim().toLowerCase();
     return data.holdings
       .filter((h) => {
+        if (data.gurusById[h.guruId]?.isStale) return false; // 지난 분기 자료에 멈춘 구루의 매매는 이번 분기 내역이 아니다
         const isBuy = h.kind === "new" || h.kind === "add";
         const isSell = h.kind === "reduce" || h.kind === "sell";
         if (filterAction === "buy" && !isBuy) return false;
