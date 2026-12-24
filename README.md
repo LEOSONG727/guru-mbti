@@ -76,6 +76,23 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v23: 투자 궁합 · 13F 예측 게임 · 따라사기 타임머신 · 팩폭 심사
+
+방문자가 다른 방문자를 데려오는 기능 네 가지와, 그 효과를 세는 집계입니다.
+
+| 화면 | 무엇 | 코드 |
+|---|---|---|
+| `/duo` · `/duo/FCVS`(초대장) · `/duo/FCVS-FTGS`(결과) | 투자 MBTI 궁합. 초대 링크로 들어온 친구가 12문항을 마치면 결과로 바로 이동 | `src/lib/duo.js` · `DuoView.jsx` |
+| `/predict` | 다음 13F 매매 5문제 예측. 공시가 나오면 자동 채점·순위 | `src/lib/predict.js` · `predictApi.js` · `PredictView.jsx` · `scripts/run_predict.js` |
+| `/timemachine` | 1년치 실제 13F를 공시일에 따라 샀을 때 수익률. 거장 3인 조합 | `scripts/lib/timemachine.js` · `src/lib/timeMachine.js` · `TimeMachineView.jsx` |
+| `/match` 안 | 내 종목 13F 팩폭 심사 (공시 숫자로만 만든 문장) | `src/lib/roast.js` · `RoastPanel.jsx` |
+
+- **공유**: `ShareBar.jsx` (카카오톡 · X · 링크 복사 · 1080×1920 스토리 이미지). `VITE_KAKAO_JS_KEY` 가 없으면 카카오 버튼 대신 휴대폰 공유창을 엽니다.
+- **DB**: `supabase/migrations/20261224010000_growth_games_v23.sql` 을 한 번 적용해야 순위표와 집계가 켜집니다. 적용 전에도 화면은 동작하고, 예측은 브라우저에만 저장됩니다.
+- **운영**: 예측 게임은 `sync-sec-13f.yml` 이 동기화 뒤 채점하고 다음 시즌을 엽니다. 타임머신 데이터(`public/data/timemachine.json`)는 `sync-prices.yml` 이 만듭니다.
+- **효과 보기**: Supabase SQL 편집기에서 `select * from arcade_funnel_30d;` (예: `duo_invite` 대비 `duo_open`, `duo_result`).
+- **카드 이미지 다시 만들기**: `node scripts/og/duo_cards.mjs > /tmp/v23_cards.json && python3 scripts/og/make_v23_og.py /tmp/v23_cards.json <글꼴_폴더> public/og`
+
 ## v20: 알림 신청 웰컴 메일
 
 - 신청(INSERT) → 트리거 `alert_subscribers_welcome` → pg_net → Edge Function `alert-welcome` → Resend. 신청 1건에 1통, 결과는 `alert_subscribers.welcome_status`(sending·sent·failed·skipped).

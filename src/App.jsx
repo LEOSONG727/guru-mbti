@@ -12,6 +12,8 @@ import { useRoute, navigate } from "./lib/router";
 import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
 import { normalizeTypeCode } from "./lib/mbtiShare";
+import { DUO_INVITE_KEY, duoSlug, takeInvite } from "./lib/duo";
+import { track } from "./lib/events";
 
 // v15: 첫 화면(/) 외 서브 라우트는 필요할 때만 불러온다 — 메인 번들 크기 최소화
 const LandingScreen = lazy(() => import("./components/MbtiScreens").then((m) => ({ default: m.LandingScreen })));
@@ -32,6 +34,9 @@ const SeasonView = lazy(() => import("./components/SeasonView").then((m) => ({ d
 const RadarView = lazy(() => import("./components/RadarView").then((m) => ({ default: m.default || m.RadarView })));
 const GuruVsView = lazy(() => import("./components/GuruVsView").then((m) => ({ default: m.default || m.GuruVsView })));
 const ThemesView = lazy(() => import("./components/ThemesView").then((m) => ({ default: m.default || m.ThemesView })));
+const DuoView = lazy(() => import("./components/DuoView").then((m) => ({ default: m.default || m.DuoView })));
+const PredictView = lazy(() => import("./components/PredictView").then((m) => ({ default: m.default || m.PredictView })));
+const TimeMachineView = lazy(() => import("./components/TimeMachineView").then((m) => ({ default: m.default || m.TimeMachineView })));
 const ArcadeQuizView = lazy(() => import("./components/ArcadeQuizView").then((m) => ({ default: m.default || m.ArcadeQuizView })));
 
 // v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
@@ -161,8 +166,13 @@ function App() {
     safeStorage.setItem("guru_mbti_temp_result", calculated.code);
     safeStorage.setItem("guru_mbti_result", calculated.code);
     safeStorage.setItem("guru_mbti_scores", JSON.stringify(calculated.scores)); // v7: 4축 스탯 바를 새로고침 후에도 유지
-    if (user) {
-      saveProfileMbti(user, calculated.code);
+    track("mbti_complete");
+    if (user) saveProfileMbti(user, calculated.code);
+    // v23: 친구의 궁합 신청을 받고 시작한 테스트면 결과 대신 궁합 화면으로
+    const inviter = takeInvite(safeStorage);
+    if (inviter) {
+      navigate("duo", [duoSlug(inviter, calculated.code)]);
+    } else if (user) {
       goMbti("report");
     } else {
       goMbti("result");
@@ -209,7 +219,7 @@ function App() {
     }
     switch (step) {
       case "test":
-        return <TestScreen onComplete={completeTest} onBack={() => goMbti()} theme={BRAND_THEME} />;
+        return <TestScreen onComplete={completeTest} onBack={() => goMbti()} theme={BRAND_THEME} invited={Boolean(safeStorage.getItem(DUO_INVITE_KEY))} />;
       case "result":
         return <ResultScreen result={activeResult} onContinue={() => goMbti("report")} theme={BRAND_THEME} />;
       case "auth":
@@ -243,6 +253,15 @@ function App() {
       break;
     case "quiz":
       page = <ArcadeQuizView data={data} />;
+      break;
+    case "duo":
+      page = <DuoView key={route.params[0] || "duo"} slug={route.params[0] || null} data={data} savedCode={resultCode} />;
+      break;
+    case "predict":
+      page = <PredictView data={data} vs={route.query.vs || null} />;
+      break;
+    case "timemachine":
+      page = <TimeMachineView data={data} query={route.query} />;
       break;
     case "gurus":
       page = (

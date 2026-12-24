@@ -12,6 +12,8 @@ import { buildSeason, seasonMeta } from './season.js';
 import { MATCH_PAGE_META, matchGuruMeta } from './matchShare.js';
 import { POPULAR_MATCHUPS, parseVsPair, buildVsSlug } from './guruVs.js';
 import { THEMES, getThemeDef } from './themes.js';
+import { DUO_PAGE_META, duoMeta } from './duo.js';
+import { PREDICT_PAGE_META, TIMEMACHINE_PAGE_META } from './gamesMeta.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -196,6 +198,10 @@ export const STATIC_PAGES = {
     description: '워런 버핏의 1위 종목부터 거장들이 함께 산 주식까지! SEC 13F 공시 데이터로 만든 30초 5문항 아케이드 퀴즈에 도전해 보세요.',
     index: true,
   },
+  // v23 궁합 · 예측 게임 · 따라사기 타임머신
+  duo: DUO_PAGE_META,
+  predict: PREDICT_PAGE_META,
+  timemachine: TIMEMACHINE_PAGE_META,
   unsubscribe: { path: '/unsubscribe', title: '알림 수신 거부 | 13F ARCADE', description: DEFAULT_DESCRIPTION, index: false },
 };
 
@@ -416,13 +422,15 @@ export function routeMeta(route, data) {
     return { ...staticPageMeta('match', ready ? data : null), path: null, index: false };
   }
 
+  if (name === 'duo') return duoMeta(params[1] ? 'x' : params[0] || null);
+
   if (name === 'vs' && params[0]) {
     return params[1] ? { ...STATIC_PAGES.vs, path: null, index: false } : vsMeta(params[0], data);
   }
   if (name === 'themes' && params[0]) {
     return params[1] ? { ...STATIC_PAGES.themes, path: null, index: false } : themeMeta(params[0], data);
   }
-  if ((name === 'radar' || name === 'quiz') && params.length) {
+  if (['radar', 'quiz', 'predict', 'timemachine'].includes(name) && params.length) {
     return { ...STATIC_PAGES[name], path: null, index: false };
   }
 

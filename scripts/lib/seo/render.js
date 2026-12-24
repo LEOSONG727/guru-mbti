@@ -7,7 +7,7 @@
 //   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
-import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_NOTICE, SITE_HOST } from '../../../src/lib/site.js';
+import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_GAMES, PRIVACY_NOTICE, SITE_HOST } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr, periodQuarter } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr, reportedCount } from '../../../src/lib/krFormat.js';
 import { buildGuruCommentary } from '../../../src/lib/guruCommentary.js';
@@ -24,8 +24,12 @@ import { getStockMeta } from '../../../src/data/koreanStockMeta.js';
 import { buildDiscountPicks, buildStreakRadar, buildOptionRadar, buildSectorMoneyMove } from '../../../src/lib/radar.js';
 import { buildRanking } from '../../../src/lib/rankings.js';
 import { priceAsOf } from '../../../src/lib/priceDate.js';
+import { TYPE_CODES, allDuoPairs, buildDuo, duoCommonStocks, duoMeta, duoPath, duoSlug, rankedMatches } from '../../../src/lib/duo.js';
+import { FIRST_SEASON } from '../../../src/data/predictSeasons.js';
+import { seasonLabel } from '../../../src/lib/predict.js';
+import { timeMachineRanking, signedPct } from '../../../src/lib/timeMachine.js';
 
-export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz'];
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine'];
 // 종목 페이지: 5곳 이상 보유한 종목만 색인해 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
 export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
@@ -253,14 +257,14 @@ export function privacyStaticHtml() {
     `<h2 style="font-size:18px">변경 예고: ${esc(PRIVACY_NOTICE.effectiveOn)}부터</h2>`,
     `<p>아래 내용을 더 분명히 적어 적용합니다.</p><ul>${PRIVACY_NOTICE.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,
     `<h2 style="font-size:18px">1. 수집하는 개인정보 항목 및 수집 방법</h2>`,
-    `<ul><li>13F 공시 알림 신청(선택): 이메일 주소, 신청 화면(홈·구루 상세), 신청 구루 식별값, 신청 일시, 유입 경로(utm 값·이전 도메인·최초 경로). 이용자가 직접 입력하고 동의했을 때만 수집하며, 유입 경로는 신청 전 기기 로컬 저장소에 최대 30일 보관되고 신청하지 않으면 서버로 전송되지 않습니다.</li><li>로그인(선택): 투자성향 결과 저장을 위해 카카오·구글 로그인을 이용할 때 제공자가 전달하는 계정 식별값, 이메일, 저장한 투자성향 유형을 보관합니다.</li><li>방문 통계(자동): Vercel Web Analytics로 페이지 경로, 유입 경로, 국가, 브라우저·기기 종류를 집계합니다. 쿠키를 사용하지 않으며 개인을 식별하지 않는 통계 형태만 확인합니다.</li><li>브라우저 저장소(localStorage): 투자성향 테스트 결과는 이용자 기기에 저장되며 서버로 자동 전송되지 않습니다.</li></ul>`,
+    `<ul><li>13F 공시 알림 신청(선택): 이메일 주소, 신청 화면(홈·구루 상세), 신청 구루 식별값, 신청 일시, 유입 경로(utm 값·이전 도메인·최초 경로). 이용자가 직접 입력하고 동의했을 때만 수집하며, 유입 경로는 신청 전 기기 로컬 저장소에 최대 30일 보관되고 신청하지 않으면 이용자별로 서버에 저장되지 않습니다(아래 기능 이용 횟수의 합계는 제외).</li><li>로그인(선택): 투자성향 결과 저장을 위해 카카오·구글 로그인을 이용할 때 제공자가 전달하는 계정 식별값, 이메일, 저장한 투자성향 유형을 보관합니다.</li><li>방문 통계(자동): Vercel Web Analytics로 페이지 경로, 유입 경로, 국가, 브라우저·기기 종류를 집계합니다. 쿠키를 사용하지 않으며 개인을 식별하지 않는 통계 형태만 확인합니다.</li><li>13F 예측 게임(선택): ${esc(PRIVACY_GAMES.predict)}</li><li>기능 이용 횟수(자동): ${esc(PRIVACY_GAMES.counts)}</li><li>브라우저 저장소(localStorage): 투자성향 테스트 결과는 이용자 기기에 저장되며 서버로 자동 전송되지 않습니다.</li></ul>`,
     `<h2 style="font-size:18px">2. 개인정보의 이용 목적</h2>`,
     `<ul><li>알림 이메일: 신청 확인(환영) 메일 1회, 새 13F 공시 주간 요약 발송(새 공시가 올라온 주의 월요일 아침), 알림 수요 통계 파악</li><li>로그인 정보: 투자성향 결과 저장 및 불러오기</li><li>방문 통계: 인기 페이지와 유입 경로 파악을 통한 서비스 품질 개선</li></ul>`,
     `<p>수집한 이메일은 별도 사전 고지 및 명시적 동의 없이 광고성 정보 발송이나 제3자 제공에 사용하지 않습니다.</p>`,
     `<h2 style="font-size:18px">3. 보관 기간, 수신 거부 및 철회</h2>`,
     `<ul><li>알림 이메일은 수신 거부(구독 철회) 시까지 보관하며, 철회 요청 즉시 또는 서비스 종료 시 지체 없이 파기합니다.</li><li>모든 알림 메일 하단의 수신 거부 링크를 누르거나 회신해 철회할 수 있으며, 언제든 개인정보 열람·정정·삭제·처리 정지를 요청할 수 있습니다.</li><li>로그인 정보는 회원 탈퇴 요청 시 지체 없이 삭제합니다.</li></ul>`,
     `<h2 style="font-size:18px">4. 처리 위탁과 국외 이전</h2>`,
-    `<ul><li>Supabase Inc. — 데이터베이스 및 로그인 인증(저장 위치: 대한민국 서울 리전)</li><li>Vercel Inc.(미국) — 웹사이트 호스팅 및 쿠키리스 방문 통계</li><li>Resend(Plus Five Five, Inc., 미국) — 13F 알림 이메일 발송(수신 거부 시까지 메일 발송 시 네트워크 전송)</li></ul>`,
+    `<ul><li>Supabase Inc. — 데이터베이스 및 로그인 인증(저장 위치: 대한민국 서울 리전)</li><li>${esc(PRIVACY_GAMES.kakao)}</li><li>Vercel Inc.(미국) — 웹사이트 호스팅 및 쿠키리스 방문 통계</li><li>Resend(Plus Five Five, Inc., 미국) — 13F 알림 이메일 발송(수신 거부 시까지 메일 발송 시 네트워크 전송)</li></ul>`,
     `<h2 style="font-size:18px">5. 쿠키, 광고 및 제휴 링크 고지</h2>`,
     `<p>서비스에는 Google AdSense 및 카카오 애드핏(AdFit) 광고가 게재될 수 있습니다. Google을 포함한 제3자 광고 사업자는 DART 쿠키 등 쿠키를 사용해 이용자의 본 사이트 및 타 사이트 방문 기록을 바탕으로 맞춤형 광고를 제공할 수 있습니다.</p>`,
     `<ul><li>Google 맞춤 광고 설정 해제: <a href="https://adssettings.google.com" rel="noopener noreferrer">adssettings.google.com</a></li><li>Google 광고 및 쿠키 기술 안내: <a href="https://policies.google.com/technologies/ads" rel="noopener noreferrer">policies.google.com/technologies/ads</a></li><li>제3자 광고 네트워크 맞춤형 광고 옵트아웃: <a href="https://www.aboutads.info/choices/" rel="noopener noreferrer">aboutads.info/choices</a></li><li>브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있으며, 카카오 애드핏 광고 역시 브라우저 쿠키 차단 설정으로 제어할 수 있습니다.</li><li>제휴 링크 고지: 구루 상세의 도서 추천 링크가 표시되는 경우 쿠팡 파트너스 등 제휴 마케팅 링크가 포함될 수 있으며, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</li></ul>`,
@@ -430,7 +434,74 @@ function quizStaticHtml() {
   ].join('');
 }
 
-function staticBody(key, data, topStocks, { prices = null, signals = null, stockPages = new Map() } = {}) {
+// ── v23 궁합 · 예측 게임 · 타임머신 ───────────────────────────
+const roleOf = (code) => ROLE_MODEL[code].nameKr;
+
+function duoStaticHtml() {
+  const rows = TYPE_CODES.map((c) => {
+    const r = rankedMatches(c);
+    const best = r[0];
+    const worst = r[r.length - 1];
+    return `<tr><td ${TD}>${esc(roleOf(c))}형 · ${esc(shareTypeInfo(c).name)}</td><td ${TD}><a href="${esc(duoPath(c, best.code))}">${esc(roleOf(best.code))}형 ${best.score}%</a></td><td ${TD}><a href="${esc(duoPath(c, worst.code))}">${esc(roleOf(worst.code))}형 ${worst.score}%</a></td></tr>`;
+  }).join('');
+  return [
+    `<p><a href="/mbti/test" style="font-weight:800">12문항 투자 MBTI 테스트 시작하기 →</a></p>`,
+    `<h2 style="font-size:18px">투자 궁합은 어떻게 정하나요?</h2>`,
+    `<p>투자 습관을 네 가지로 나눠 비교합니다. 시장을 보는 눈(거시·종목)은 서로 다를 때 빈틈을 메워 점수가 높고, 매매 타이밍(추세·역발상)과 좋은 주식의 기준(성장·가치), 포트폴리오 모양(집중·분산)은 같을 때 덜 부딪혀 점수가 높습니다. 같은 두 유형이면 누가 열어 봐도 같은 점수가 나옵니다.</p>`,
+    `<h2 style="font-size:18px">16가지 유형별 찰떡 · 조심할 상대</h2>`,
+    `<table ${TABLE}><thead><tr><th ${TD}>유형</th><th ${TD}>가장 잘 맞는 유형</th><th ${TD}>가장 부딪히는 유형</th></tr></thead><tbody>${rows}</tbody></table>`,
+    `<p style="font-size:12px">재미로 보는 투자 성향 궁합입니다. 투자 권유가 아닙니다.</p>`,
+  ].join('');
+}
+
+/** /duo/FCVS-FTGS (b 가 없으면 초대장 /duo/FCVS) — 공유 링크가 열리는 곳 */
+export function duoBody(a, b, data) {
+  const head = crumbs([{ href: '/', label: '홈' }, { href: '/duo', label: '투자 MBTI 궁합' }, { label: b ? `${roleOf(a)}형 × ${roleOf(b)}형` : '궁합 신청' }]);
+  if (!b) {
+    const t = shareTypeInfo(a);
+    return page(`${head}<h1 style="font-size:26px">${esc(t.role.nameKr)}형 친구가 투자 궁합을 신청했어요</h1><p>친구의 투자 DNA는 <strong>${esc(t.name)}</strong>. ${esc(t.tagline)}</p><p><a href="/mbti/test" style="font-weight:800">12문항 답하고 궁합 보기 →</a></p>`);
+  }
+  const d = buildDuo(a, b);
+  const common = data?.status === 'ready' && data.gurus?.length ? duoCommonStocks(data, a, b, 3) : [];
+  return page(
+    [
+      head,
+      `<h1 style="font-size:26px">${esc(d.a.role.nameKr)}형 × ${esc(d.b.role.nameKr)}형 투자 궁합 ${d.score}%</h1>`,
+      `<p><strong>${esc(d.tier.title)}</strong>. ${esc(d.tier.summary)}</p>`,
+      `<h2 style="font-size:18px">잘 맞는 점</h2><ul>${d.good.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>`,
+      `<h2 style="font-size:18px">부딪히는 순간</h2><ul>${d.bad.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul>`,
+      common.length ? `<h2 style="font-size:18px">두 유형의 거장이 함께 담은 종목</h2><ul>${common.map((s) => `<li>${esc(s.nameKr)} (${esc(s.ticker)})</li>`).join('')}</ul>` : '',
+      `<p><a href="/mbti/test" style="font-weight:800">나도 투자 MBTI 테스트 하기 →</a></p>`,
+    ].join(''),
+  );
+}
+
+function predictStaticHtml() {
+  const s = FIRST_SEASON;
+  return [
+    `<h2 style="font-size:18px">${esc(seasonLabel(s.id))} 문제</h2>`,
+    `<ol>${s.questions.map((q) => `<li><strong>${esc(q.title)}</strong><br>${esc(q.hint)}<br>보기: ${esc(q.choices.map((c) => c.label).join(' / '))}</li>`).join('')}</ol>`,
+    `<h2 style="font-size:18px">참여 방법과 채점</h2>`,
+    `<ul><li>13F 공시가 나오기 전에 5문제와 동점 문제 하나에 답합니다. 가입은 필요 없습니다.</li><li>거장들의 공시가 나오면 SEC 13F 원문 숫자로 자동 채점합니다. 한 문제에 20점입니다.</li><li>점수가 같으면 버크셔 해서웨이 13F 총액을 더 가깝게 맞힌 사람이 위입니다.</li><li>상금이나 상품이 없는 무료 게임이며 투자 권유가 아닙니다.</li></ul>`,
+    `<p>함께 보기: <a href="/season">13F 공시 시즌</a> · <a href="/guru/warren-buffett">워런 버핏 포트폴리오</a> · <a href="/guru/nps">국민연금 미국주식</a></p>`,
+  ].join('');
+}
+
+function timeMachineStaticHtml(data, tm) {
+  const ready = tm && data?.gurusById ? { status: 'ready', ...tm } : null;
+  const rank = ready ? timeMachineRanking(ready).filter((r) => data.gurusById[r.id]) : [];
+  const spy = ready ? tm.spy[tm.spy.length - 1] - 100 : null;
+  const rows = rank.map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.id))}">${esc(searchName(data.gurusById[r.id]))}</a></td><td ${TD}>${signedPct(r.ret)}</td><td ${TD}>${signedPct(r.instant)}</td></tr>`).join('');
+  return [
+    rows
+      ? `<h2 style="font-size:18px">거장 13F를 1년 동안 따라 샀다면 (${esc(tm.dates[0])} ~ ${esc(tm.dates[tm.dates.length - 1])})</h2><p>같은 기간 S&amp;P500(SPY)은 ${signedPct(spy)}입니다. 배당을 반영한 달러 기준 수익률입니다.</p><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>공시 보고 따라 샀을 때</th><th ${TD}>분기 말에 바로 샀을 때</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '',
+    `<h2 style="font-size:18px">계산 방법</h2>`,
+    `<ul><li>지난 1년 동안 실제로 공시된 분기별 13F 보유 내역을 순서대로 따라 삽니다. 지금 보유 종목의 과거 수익률이 아닙니다.</li><li>공시가 나온 다음 거래일 종가에 비중대로 사고, 다음 공시까지 그대로 보유합니다.</li><li>환율·세금·수수료는 넣지 않았고, 13F에 나오지 않는 현금·채권·해외 주식·공매도는 빠져 있습니다.</li><li>과거 수익률은 미래를 보장하지 않으며 투자 권유가 아닙니다.</li></ul>`,
+  ].join('');
+}
+
+function staticBody(key, data, topStocks, { prices = null, signals = null, stockPages = new Map(), timeMachine = null } = {}) {
   const p = staticPageMeta(key, data) || STATIC_PAGES[key];
   let extra = '';
   if (key === 'gurus' && data.gurus.length) {
@@ -461,6 +532,12 @@ function staticBody(key, data, topStocks, { prices = null, signals = null, stock
     extra = matchStaticHtml(data);
   } else if (key === 'quiz') {
     extra = quizStaticHtml();
+  } else if (key === 'duo') {
+    extra = duoStaticHtml();
+  } else if (key === 'predict') {
+    extra = predictStaticHtml();
+  } else if (key === 'timemachine') {
+    extra = timeMachineStaticHtml(data, timeMachine);
   }
   return page(`${crumbs([{ href: '/', label: '홈' }, { label: p.title.split(' · ')[0] }])}<h1 style="font-size:26px">${esc(p.title.split(' | ')[0])}</h1><p>${esc(p.description)}</p>${extra}`);
 }
@@ -735,7 +812,7 @@ export const guruFile = (id) => `guru/${id}.html`;
  * @param template  빌드된 dist/index.html
  * @returns {{ files: Array<{file, html}>, urls: Array<{path, lastmod}> }}
  */
-export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, signals = null, minHolders = STOCK_MIN_HOLDERS }) {
+export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, signals = null, timeMachine = null, minHolders = STOCK_MIN_HOLDERS }) {
   const files = [];
   const urls = [];
   const rssItems = [];
@@ -771,7 +848,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   for (const key of STATIC_PAGE_KEYS) {
     if (key === 'season') continue;
     const p = staticPageMeta(key, data);
-    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap, timeMachine }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
   }
 
   {
@@ -783,6 +860,10 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     const meta = typeShareMeta(code, siteUrl);
     add(`mbti/${code}.html`, meta, typeBody(code, { gurusById: data.gurusById || {} }), breadcrumb([{ name: '홈', path: '/' }, { name: '투자 MBTI 테스트', path: '/mbti' }, { name: `${code} ${shareTypeInfo(code).name}`, path: meta.path }]));
   }
+
+  // v23: 투자 궁합 — 초대장 16쪽 + 결과 136쪽 (공유용, 색인 안 함)
+  for (const code of TYPE_CODES) add(`duo/${code}.html`, duoMeta(code, siteUrl), duoBody(code, null, data));
+  for (const [a, b] of allDuoPairs()) add(`duo/${duoSlug(a, b)}.html`, duoMeta(duoSlug(a, b), siteUrl), duoBody(a, b, data));
 
   // v14: 국민연금·한국투자공사 미국주식
   {

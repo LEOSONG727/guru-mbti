@@ -5,6 +5,7 @@ import { Icon, TickerBox } from './ui.jsx';
 import { PortraitFrame } from './Portrait.jsx';
 import { XLogo } from './MbtiReport.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
+import { RoastPanel } from './RoastPanel.jsx';
 import { searchStocks, isStock } from '../lib/consensus.js';
 import { isUnmappedCusip, josa } from '../lib/krFormat.js';
 import { navigate } from '../lib/router.js';
@@ -494,6 +495,9 @@ function Results({ data, picks, prices }) {
           </div>
         </>
       )}
+
+      {/* v23: 거장 4곳의 공시로 본 통과·보류·탈락 */}
+      <RoastPanel data={data} picks={picks} />
 
       <PortfolioHealthPanel data={data} picks={picks} prices={prices} />
 

@@ -214,7 +214,7 @@ describe('공유 · 메타', () => {
     expect(html).toContain('2027년 2월 16일');
     expect(html).toContain('투자 권유가 아닙니다');
     expect(urls.map((u) => u.path)).toContain('/season');
-    expect(read('vercel.json')).toMatch(/\|season\)/);
+    expect(read('vercel.json')).toMatch(/\|season[|)]/);
   });
 });
 

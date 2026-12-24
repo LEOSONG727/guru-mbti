@@ -17,6 +17,7 @@ import { GURUS_LIST } from '../src/data/gurusList.js';
 import { buildSeoPages, buildSitemap, buildRobots, buildRss } from './lib/seo/render.js';
 import { normalizeSignalPayload } from '../src/lib/signalSource.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
+import { normalizeTimeMachine } from '../src/lib/timeMachine.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -98,17 +99,19 @@ async function main() {
   // 주가·시그널 스냅샷이 없으면 레이더·1Y 요약은 안내 텍스트로 폴백 (깨진 파일이면 경고를 남긴다)
   const prices = await readJsonIfExists(path.join(ROOT, 'public', 'data', 'prices.json'), { label: 'prices.json' });
   const rawSignals = await readJsonIfExists(path.join(ROOT, 'public', 'data', 'signals.json'), { label: 'signals.json' });
+  const timeMachine = normalizeTimeMachine(await readJsonIfExists(path.join(ROOT, 'public', 'data', 'timemachine.json'), { label: 'timemachine.json' }));
   let signals = null;
   if (rawSignals) {
     // v18.2: 화면과 같은 정리(근거 없는 종목 태그 제거 등)를 검색용 페이지에도 적용
     const norm = normalizeSignalPayload(rawSignals);
     signals = norm.status === 'ready' ? { ...rawSignals, signals: norm.signals } : null;
   }
-  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals });
+  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals, timeMachine });
 
   await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
   await rm(path.join(DIST, 'mbti'), { recursive: true, force: true }); // public/og/mbti 이미지는 dist/og/mbti 라 안전
+  await rm(path.join(DIST, 'duo'), { recursive: true, force: true }); // public/og/duo 이미지는 dist/og/duo 라 안전
   await rm(path.join(DIST, 'match'), { recursive: true, force: true }); // public/og/match 이미지도 dist/og/match 라 안전
   await rm(path.join(DIST, 'vs'), { recursive: true, force: true });
   await rm(path.join(DIST, 'themes'), { recursive: true, force: true });

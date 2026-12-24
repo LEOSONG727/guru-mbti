@@ -8,7 +8,7 @@ import React from 'react';
 import { Icon } from './ui.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { navigate } from '../lib/router.js';
-import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_NOTICE, SITE_HOST } from '../lib/site.js';
+import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_GAMES, PRIVACY_NOTICE, SITE_HOST } from '../lib/site.js';
 
 function PageShell({ badge, title, lead, children }) {
   return (
@@ -297,13 +297,19 @@ export function PrivacyPage() {
         <Bullets
           items={[
             <>
-              <b>13F 공시 알림 신청(선택):</b> 이메일 주소, 신청한 화면(홈·구루 상세), 신청한 구루 식별값, 신청 일시, 유입 경로(처음 들어온 링크의 utm 값, 이전 사이트의 도메인, 처음 연 페이지 경로). 이용자가 신청 폼에 직접 입력하고 동의했을 때만 수집합니다. 유입 경로는 신청 전까지 이용자 기기의 로컬 저장소에 최대 30일 보관되며, 신청하지 않으면 서버로 전송되지 않습니다.
+              <b>13F 공시 알림 신청(선택):</b> 이메일 주소, 신청한 화면(홈·구루 상세), 신청한 구루 식별값, 신청 일시, 유입 경로(처음 들어온 링크의 utm 값, 이전 사이트의 도메인, 처음 연 페이지 경로). 이용자가 신청 폼에 직접 입력하고 동의했을 때만 수집합니다. 유입 경로는 신청 전까지 이용자 기기의 로컬 저장소에 최대 30일 보관되며, 신청하지 않으면 이용자별로 서버에 저장되지 않습니다(아래 &lsquo;기능 이용 횟수&rsquo;의 합계는 제외).
             </>,
             <>
               <b>로그인(선택):</b> 투자성향 결과를 저장하려고 카카오·구글 로그인을 이용하면, 로그인 제공자가 전달하는 계정 식별값과 이메일, 그리고 저장한 투자성향 유형을 보관합니다.
             </>,
             <>
               <b>방문 통계(자동):</b> Vercel Web Analytics로 방문한 페이지 경로, 유입 경로(어느 사이트·링크에서 왔는지), 국가, 브라우저·기기 종류를 집계합니다. 쿠키를 쓰지 않으며 개인을 식별하지 않는 통계 형태로만 확인합니다.
+            </>,
+            <>
+              <b>13F 예측 게임(선택):</b> {PRIVACY_GAMES.predict}
+            </>,
+            <>
+              <b>기능 이용 횟수(자동):</b> {PRIVACY_GAMES.counts}
             </>,
             <>
               <b>브라우저 저장소:</b> 투자성향 테스트 결과는 이용자 기기의 로컬 저장소(localStorage)에 저장되며 서버로 전송되지 않습니다. 브라우저 설정에서 언제든 지울 수 있습니다.
@@ -341,6 +347,7 @@ export function PrivacyPage() {
         <Bullets
           items={[
             'Supabase Inc. — 데이터베이스·로그인 인증 (데이터 저장 위치: 대한민국 서울 리전)',
+            PRIVACY_GAMES.kakao,
             'Vercel Inc. (미국) — 웹사이트 호스팅과 방문 통계. 접속 시 네트워크를 통해 이전되며, 서비스 이용 기간 동안 처리됩니다.',
             'Resend (Plus Five Five, Inc., 미국) — 13F 알림 메일 발송. 알림을 신청한 이메일 주소가 메일을 보낼 때마다 네트워크를 통해 이전되며, 수신 거부 시까지 처리됩니다.',
           ]}
