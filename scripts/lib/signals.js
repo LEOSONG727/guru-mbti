@@ -12,7 +12,7 @@ import { sanitizeSignal } from '../../src/lib/signalTickers.js';
 import { SIGNAL_GURUS, SEC_BY_ID } from './signals/common.js';
 import { fetchSecRealTimeSignals, buildSecSignal } from './signals/sec.js';
 import { fetchGuruNewsSignals } from './signals/news.js';
-import { summarizeSignalsWithGemini } from './signals/ai.js';
+import { originalTitle, summarizeSignalsWithGemini, urlWords } from './signals/ai.js';
 import { resolveGoogleNewsLinks } from './signals/googleNews.js';
 
 export {
@@ -118,8 +118,8 @@ export async function syncSignals({
         firm: g?.firm || '',
         rawType: s.type || 'news',
         sourceName: s.sourceName || 'News',
-        rawTitle: s.titleKr || '',
-        rawSummary: s.summaryKr || '',
+        rawTitle: originalTitle(s),
+        rawSummary: s.rawTitle ? '' : urlWords(s.url), // 저장된 요약은 우리가 만든 문구라 원문 정보가 아니다. 제목이 잘렸을 수 있으면 주소로 보충한다
         url: s.url || '',
         publishedAt: s.publishedAt || now.toISOString(),
         tickers: Array.isArray(s.tickers) ? s.tickers : [],

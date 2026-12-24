@@ -274,7 +274,7 @@ function App() {
       page = <DuoView key={route.params[0] || "duo"} slug={route.params[0] || null} data={data} savedCode={resultCode} />;
       break;
     case "newyear":
-      page = <NewYearView key={route.params[0] || "newyear"} slug={route.params[0] || null} mission={route.query.m || null} data={data} savedCode={resultCode} />;
+      page = <NewYearView key={`${route.params[0] || "newyear"}.${route.query.m || ""}`} slug={route.params[0] || null} mission={route.query.m || null} data={data} savedCode={resultCode} />;
       break;
     case "predict":
       page = <PredictView data={data} vs={route.query.vs || null} />;

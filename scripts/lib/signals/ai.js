@@ -6,6 +6,28 @@ import { tickerHasEvidence, hasImplausibleAmount, stripImplausibleAmount } from 
 import { SIGNAL_TYPES, SIGNAL_STANCES, isValidSignalTicker, extractTickersFromText, inferNewsType, inferStance, clipText } from './common.js';
 import { buildSecSignal } from './sec.js';
 
+/**
+ * v26: 요약하지 못하고 저장한 소식의 원래 제목.
+ * 전에는 규칙 문구로 줄인 제목을 다시 원문처럼 넘겨, 실패할 때마다 '캐시 우드 시장 소식 · 캐시 우드 시장 소식 · …'로 겹치고 뒤가 잘려 나갔다.
+ */
+export function originalTitle(s) {
+  if (s?.rawTitle) return s.rawTitle;
+  const fromSummary = String(s?.summaryKr || '').match(/^.{1,60}? 보도: (.+?)(?:\. 원문.*|\. 원…|…)?$/)?.[1];
+  const prefix = /^(?:\S+(?: \S+){0,3} (?:X 발언|방송·인터뷰|서한·메모|시장 소식) · )+/;
+  return (fromSummary || String(s?.titleKr || '')).replace(prefix, '').replace(/…$/, '').trim();
+}
+
+/** 기사 주소의 제목 부분 → 낱말 ('/2026/12/23/cathie-wood-buys-more-tsmc.html' → 'cathie wood buys more tsmc'). 잘린 제목을 보충한다 */
+export function urlWords(url) {
+  try {
+    const last = new URL(url).pathname.split('/').filter(Boolean).pop() || '';
+    const words = last.replace(/\.\w+$/, '').split('-').filter((w) => w && !/^\d{5,}$/.test(w));
+    return words.length >= 4 ? words.join(' ') : '';
+  } catch {
+    return '';
+  }
+}
+
 /** Gemini 키 미설정·실패 시 규칙 기반 한국어 fallback */
 export function buildFallbackSignal(raw) {
   const isSec = raw.rawType === 'sec_13d' || raw.rawType === 'sec_form4';
@@ -25,6 +47,7 @@ export function buildFallbackSignal(raw) {
     type,
     stance,
     titleKr: clipText(`${raw.guruNameKr} ${typeLabel} · ${raw.rawTitle}`, 45),
+    rawTitle: clipText(raw.rawTitle, 240), // 다음 실행에서 다시 요약할 때 쓰는 원래 제목
     summaryKr: clipText(`${raw.sourceName} 보도: ${raw.rawTitle}. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.`, 140),
     tickers,
     sourceName: raw.sourceName,
@@ -35,7 +58,7 @@ export function buildFallbackSignal(raw) {
   };
 }
 
-function buildGeminiPrompt(batch) {
+export function buildGeminiPrompt(batch) {
   const payload = batch.map((it, idx) => ({
     idx,
     guru: `${it.guruNameKr} (${it.guruNameEn}, ${it.firm})`,
@@ -75,7 +98,7 @@ function parseGeminiJsonArray(text) {
  * v25: 앞에서부터 차례로 시도한다. 예비 모델이던 gemini-2.0-flash 는 2026-06-01 에 종료됐고,
  * 2.5-flash 가 503(혼잡)일 때는 예비로 넘어가지도 않아 9번 중 4번은 요약 없이 저장됐다.
  */
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.8-flash'];
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

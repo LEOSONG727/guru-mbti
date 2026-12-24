@@ -48,15 +48,19 @@ function PlayStages({ season, initial, onSubmit, busy, error, challenger }) {
   const [picks, setPicks] = useState(initial?.picks || {});
   const [tiebreak, setTiebreak] = useState(initial?.tiebreak ?? season.tiebreak.base);
   const headRef = useRef(null);
+  const timer = useRef(null);
   const q = season.questions[stage];
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   function go(next) {
+    clearTimeout(timer.current); // v26: 빨리 눌러 이미 넘어갔으면, 뒤늦은 자동 넘김이 앞 문제로 되돌리지 않게
     setStage(next);
     headRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }
   function choose(key) {
     setPicks((p) => ({ ...p, [q.id]: key }));
-    setTimeout(() => go(stage + 1), 180);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => go(stage + 1), 180);
   }
   const step = season.tiebreak.step || 10;
   const clamp = (v) => Math.min(season.tiebreak.max, Math.max(season.tiebreak.min, v));
@@ -208,7 +212,10 @@ function Ticket({ season, entry, nick, grade, stats, friend, onNick }) {
         })}
         <li className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 text-[13.5px] font-bold text-zinc-700">
           <span>동점 문제 · 버크셔 13F 총액</span>
-          <span className="font-stat font-black text-zinc-900">{eok(entry.tiebreak)}</span>
+          <span className="text-right">
+            <span className="block font-stat font-black text-zinc-900">{eok(entry.tiebreak)}</span>
+            {season.tiebreakAnswer != null && <span className="block text-[12.5px] text-zinc-700">답: {eok(season.tiebreakAnswer)}</span>}
+          </span>
         </li>
       </ul>
     </section>
@@ -265,9 +272,83 @@ function HowTo({ season }) {
         <li>답은 {seasonLabel(season.id)} 말 기준 SEC 13F 공시로만 정해요. 공시 마감은 {dateKr(season.deadline, { withYear: true })}이에요.</li>
         <li>한 문제에 20점, 모두 맞히면 100점이에요. 점수가 같으면 동점 문제를 더 가깝게 맞힌 사람이 위예요.</li>
         <li>마감 뒤 7일까지 공시로 확인되지 않는 문제는 모두 정답으로 쳐요.</li>
+        {season.questions.some((q) => q.type === 'top_buy') && <li>가장 많은 거장이 산 종목은 티커마다 따로 세요. 공시 시즌 화면의 ‘가장 많이 산 종목’과 같은 기준이에요.</li>}
         <li>가입도 이름도 받지 않아요. 별명은 정해진 낱말로 만들어지고, 참가 기록은 이 브라우저로만 구분해요. 상금이나 상품은 없어요.</li>
       </ul>
     </section>
+  );
+}
+
+/** 점수 · 친구와 비교 · 예측표 · 공유. 진행 중인 시즌과 지난 시즌이 함께 쓴다 */
+function MyResult({ season, entry, nick, grade, stats, friend, onNick }) {
+  const total = season.questions.length;
+  const done = Boolean(grade && !grade.waiting);
+  const same = friend ? samePicks(season, entry.picks, friend) : 0;
+  const friendHits = friend && grade && season.status === 'graded' ? gradePicks(season, friend, season.answers, { final: true }).hits : null;
+  const story = () => ({
+    accent: '#E11D48',
+    onAccent: '#FFFFFF',
+    kicker: '13F PREDICT',
+    code: season.id,
+    blocks: [
+      { type: 'text', text: done ? `${total}문제 중 ${grade.hits}개 적중` : '거장들의 다음 매매, 나는 이렇게 걸었다', size: 56, weight: 900 },
+      { type: 'portraits', items: ['warren-buffett', 'nps', 'stanley-druckenmiller'].map((id, i) => ({ src: localPortraitUrl(id), label: ['버핏', '국민연금', '드러켄밀러'][i], bg: '#FEF3C7' })) },
+      { type: 'rows', items: season.questions.map((q) => ({ label: q.short || q.title, value: labelOf(q, entry.picks[q.id]) })) },
+      { type: 'pill', text: nickLabel(nick), size: 40 },
+    ],
+    cta: '나보다 많이 맞힐 수 있어?',
+    url: `${SITE_HOST}/predict`,
+  });
+  return (
+    <>
+      {grade && (
+        <div className="arcade-card p-5 text-center space-y-1" data-testid="predict-score">
+          <div className="font-arcade text-[11px] text-zinc-600">{grade.waiting ? 'LIVE SCORE' : 'FINAL SCORE'}</div>
+          <p className="font-arcade text-[56px] leading-none text-zinc-900">
+            {grade.hits}/{total}
+          </p>
+          <p className="text-[14px] font-bold text-zinc-700">{grade.waiting ? `아직 ${grade.waiting}문제가 남았어요.` : `${grade.points}점`}</p>
+          {season.status === 'graded' && entry.synced === false && <p className="text-[12.5px] font-semibold text-zinc-600 break-keep">마감 전에 서버로 보내지 못해 순위표에는 없어요.</p>}
+        </div>
+      )}
+      {friend && (
+        <p className="arcade-card p-4 bg-arcade-gold text-center text-[15px] font-black text-zinc-900 break-keep" data-testid="predict-friend">
+          {friendHits !== null
+            ? `친구는 ${friendHits}개, 나는 ${grade.hits}개 맞혔어요.`
+            : same === total
+              ? '친구와 답이 모두 같아요. 동점 문제가 승부를 가려요.'
+              : `친구와 ${total}문제 중 ${same}개가 같아요. 누가 이길까요?`}
+        </p>
+      )}
+      <Ticket season={season} entry={entry} nick={nick} grade={grade} stats={stats} friend={friend} onNick={onNick} />
+      <ShareBar
+        testId="predict-share"
+        primary={done ? '결과 자랑하기' : '친구에게 도전장 보내기'}
+        title="13F 예측 게임"
+        text={predictShareText(season, entry.picks, grade)}
+        url={(source) => predictShareUrl(season, entry.picks, source)}
+        kakao={{ title: '거장들의 다음 매매, 누가 더 많이 맞힐까?', description: `${seasonLabel(season.id)} 13F 예측 게임 · 5문제 · 1분`, imageUrl: PREDICT_PAGE_META.image, buttonTitle: '도전 받기' }}
+        story={{ filename: `13f-predict-${season.id}.png`, spec: story }}
+        onShare={(channel) => track('predict_share', { channel })}
+      />
+    </>
+  );
+}
+
+/** 새 시즌이 열린 뒤에도 지난 시즌 내 성적표를 볼 수 있게 하는 전환 버튼 */
+function SeasonTabs({ tab, onTab, current, past }) {
+  return (
+    <div className="grid grid-cols-2 gap-3" role="group" aria-label="시즌 고르기" data-testid="predict-tabs">
+      {[
+        ['past', `${seasonLabel(past.id)}`, '내 성적표'],
+        ['now', `${seasonLabel(current.id)}`, '이번 문제'],
+      ].map(([key, top, label]) => (
+        <button key={key} type="button" aria-pressed={tab === key} onClick={() => onTab(key)} className={`arcade-btn h-auto min-h-[58px] py-2 px-3 !flex-col !gap-0.5 text-zinc-900 ${tab === key ? 'bg-arcade-gold' : 'bg-white'}`} data-testid={`predict-tab-${key}`}>
+          <span className="text-[12px] font-bold text-zinc-700">{top}</span>
+          <span className="text-[15px] font-black">{label}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -279,6 +360,7 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [stats, setStats] = useState(null);
+  const [pastStats, setPastStats] = useState(null);
   const [board, setBoard] = useState(null);
 
   useEffect(() => {
@@ -293,10 +375,15 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
   // 지금 받는 시즌이 있으면 그 시즌, 없으면 가장 최근 시즌
   const season = seasons.find((s) => seasonPhase(s, clock) === 'open') || seasons[0];
   const lastGraded = seasons.find((s) => s.id !== season.id && s.status === 'graded') || null;
+  // v26: 채점과 동시에 새 시즌이 열려, 참가자가 돌아왔을 때 성적표가 사라졌다 → 내가 참가한 지난 시즌을 따로 보여 준다
+  const past = seasons.find((s) => s.id !== season.id && s.status === 'graded' && player.entries[s.id]) || null;
+  const [picked, setPicked] = useState(null); // 직접 고른 화면 ('past' | 'now')
+  // 처음 돌아왔을 때는 성적표부터. 이번 시즌에 이미 참가했거나, 이번 시즌 도전장으로 왔으면 이번 문제부터
+  const tab = past ? picked || (past === lastGraded && !player.entries[season.id] && !challengeFromQuery(season, vs) ? 'past' : 'now') : 'now';
   const phase = seasonPhase(season, clock);
   const entry = player.entries[season.id] || null;
   const friend = useMemo(() => challengeFromQuery(season, vs), [season, vs]);
-  const boardSeason = phase === 'graded' ? season : lastGraded;
+  const boardSeason = tab === 'past' ? past : phase === 'graded' ? season : lastGraded;
   const boardId = boardSeason?.id || null;
 
   const refreshStats = useCallback(() => loadStats(client, season.id).then((s) => s && setStats(s)), [client, season.id]);
@@ -306,11 +393,21 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
   useEffect(() => {
     if (!ready || !boardId) return undefined;
     let alive = true;
+    setBoard(null);
     loadBoard(client, boardId, player.token).then((b) => alive && setBoard(b));
     return () => {
       alive = false;
     };
   }, [ready, boardId, client, player.token]);
+  const pastId = past?.id || null;
+  useEffect(() => {
+    if (!ready || !pastId) return undefined;
+    let alive = true;
+    loadStats(client, pastId).then((s) => alive && setPastStats(s));
+    return () => {
+      alive = false;
+    };
+  }, [ready, pastId, client]);
   useEffect(() => {
     if (friend) track('predict_challenge', { once: true });
   }, [friend]);
@@ -372,23 +469,7 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
   const left = timeLeft(season.closesAt, clock);
   const q4 = seasonLabel(season.id);
   const playing = phase === 'open' && (!entry || editing);
-  const shareable = entry && season;
   const people = stats?.participants >= MIN_CROWD ? stats.participants : null;
-
-  const story = () => ({
-    accent: '#E11D48',
-    onAccent: '#FFFFFF',
-    kicker: '13F PREDICT',
-    code: season.id,
-    blocks: [
-      { type: 'text', text: grade && !grade.waiting ? `${season.questions.length}문제 중 ${grade.hits}개 적중` : '거장들의 다음 매매, 나는 이렇게 걸었다', size: 56, weight: 900 },
-      { type: 'portraits', items: ['warren-buffett', 'nps', 'stanley-druckenmiller'].map((id, i) => ({ src: localPortraitUrl(id), label: ['버핏', '국민연금', '드러켄밀러'][i], bg: '#FEF3C7' })) },
-      { type: 'rows', items: season.questions.map((q) => ({ label: q.short || q.title, value: labelOf(q, entry.picks[q.id]) })) },
-      { type: 'pill', text: nickLabel(player.nick), size: 40 },
-    ],
-    cta: '나보다 많이 맞힐 수 있어?',
-    url: `${SITE_HOST}/predict`,
-  });
 
   return (
     <div className="w-full max-w-[860px] mx-auto px-4 py-7 md:py-10 space-y-6" data-testid="predict-view">
@@ -396,29 +477,44 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-arcade-ink text-white">
             <span className="font-arcade text-[11px] text-arcade-gold">13F PREDICT</span>
-            <span className="text-[12px] font-bold">{q4}</span>
+            <span className="text-[12px] font-bold">{tab === 'past' ? seasonLabel(past.id) : q4}</span>
           </span>
           <span className="px-3 py-1 rounded-md border-2 border-arcade-ink bg-arcade-gold text-[12px] font-black text-zinc-900" data-testid="predict-clock">
-            {phase === 'open' ? (left.days > 0 ? `마감까지 ${left.days}일` : `마감까지 ${left.hours}시간 ${left.minutes}분`) : phase === 'locked' ? '마감 · 공시 기다리는 중' : '채점 완료'}
+            {tab === 'past' ? '채점 완료' : phase === 'open' ? (left.days > 0 ? `마감까지 ${left.days}일` : `마감까지 ${left.hours}시간 ${left.minutes}분`) : phase === 'locked' ? '마감 · 공시 기다리는 중' : '채점 완료'}
           </span>
         </div>
         <h1 className="text-[30px] sm:text-[44px] font-black text-zinc-900 leading-[1.15] break-keep">
-          거장들의 다음 매매,
-          <br className="sm:hidden" /> 맞혀 볼래요?
+          {tab === 'past' ? '지난 예측,' : '거장들의 다음 매매,'}
+          <br className="sm:hidden" /> {tab === 'past' ? '얼마나 맞혔을까요?' : '맞혀 볼래요?'}
         </h1>
         <p className="text-[15px] font-semibold text-zinc-700 break-keep">
-          {phase === 'open'
+          {tab === 'past'
+            ? `${seasonLabel(past.id)} 13F 공시로 채점을 마쳤어요. 새 분기 문제도 열려 있어요.`
+            : phase === 'open'
             ? `거장들은 이미 샀고, 공개는 2월이에요. 답을 먼저 걸어 두면 공시가 뜨는 대로 채점해 드려요.`.replace('2월', `${Number(season.deadline.slice(5, 7))}월`)
             : phase === 'locked'
               ? `13F 마감은 ${dateKr(season.deadline)}이에요. 공시가 나오는 대로 정답이 하나씩 열려요.`
               : `${q4} 공시로 채점을 마쳤어요.`}
         </p>
-        {people && <p className="text-[13px] font-bold text-zinc-700">지금까지 {people.toLocaleString('en-US')}명 참가</p>}
+        {tab === 'now' && people && <p className="text-[13px] font-bold text-zinc-700">지금까지 {people.toLocaleString('en-US')}명 참가</p>}
       </header>
 
-      {playing && <PlayStages key={season.id} season={season} initial={entry} onSubmit={submit} busy={busy} error={error} challenger={Boolean(friend)} />}
+      {past && <SeasonTabs tab={tab} onTab={setPicked} current={season} past={past} />}
 
-      {!playing && entry && (
+      {tab === 'past' && (
+        <>
+          <MyResult key={past.id} season={past} entry={player.entries[past.id]} nick={player.nick} grade={gradePicks(past, player.entries[past.id].picks, past.answers, { final: true })} stats={pastStats} friend={challengeFromQuery(past, vs)} />
+          <div className="text-center">
+            <button type="button" onClick={() => { setPicked('now'); window.scrollTo?.({ top: 0 }); }} className="arcade-btn h-12 px-6 bg-arcade-rose text-white text-[15px]" data-testid="predict-next-season">
+              {seasonLabel(season.id)} 문제 풀기 <Icon name="arrow-right" size={16} />
+            </button>
+          </div>
+        </>
+      )}
+
+      {tab === 'now' && playing && <PlayStages key={season.id} season={season} initial={entry} onSubmit={submit} busy={busy} error={error} challenger={Boolean(friend)} />}
+
+      {tab === 'now' && !playing && entry && (
         <>
           {phase === 'open' && (
             <div className="arcade-card p-5 bg-[#DCFCE7] text-center space-y-1" role="status" data-testid="predict-done">
@@ -428,35 +524,7 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
               </p>
             </div>
           )}
-          {grade && (
-            <div className="arcade-card p-5 text-center space-y-1" data-testid="predict-score">
-              <div className="font-arcade text-[11px] text-zinc-600">{grade.waiting ? 'LIVE SCORE' : 'FINAL SCORE'}</div>
-              <p className="font-arcade text-[56px] leading-none text-zinc-900">
-                {grade.hits}/{season.questions.length}
-              </p>
-              <p className="text-[14px] font-bold text-zinc-700">{grade.waiting ? `아직 ${grade.waiting}문제가 남았어요.` : `${grade.points}점`}</p>
-            </div>
-          )}
-          {friend && (
-            <p className="arcade-card p-4 bg-arcade-gold text-center text-[15px] font-black text-zinc-900 break-keep" data-testid="predict-friend">
-              {samePicks(season, entry.picks, friend) === season.questions.length
-                ? '친구와 답이 모두 같아요. 동점 문제가 승부를 가려요.'
-                : `친구와 ${season.questions.length}문제 중 ${samePicks(season, entry.picks, friend)}개가 같아요. 누가 이길까요?`}
-            </p>
-          )}
-          <Ticket season={season} entry={entry} nick={player.nick} grade={grade} stats={stats} friend={friend} onNick={phase === 'open' ? reroll : null} />
-          {shareable && (
-            <ShareBar
-              testId="predict-share"
-              primary={grade && !grade.waiting ? '결과 자랑하기' : '친구에게 도전장 보내기'}
-              title="13F 예측 게임"
-              text={predictShareText(season, entry.picks, grade)}
-              url={(source) => predictShareUrl(season, entry.picks, source)}
-              kakao={{ title: '거장들의 다음 매매, 누가 더 많이 맞힐까?', description: `${q4} 13F 예측 게임 · 5문제 · 1분`, imageUrl: PREDICT_PAGE_META.image, buttonTitle: '도전 받기' }}
-              story={{ filename: `13f-predict-${season.id}.png`, spec: story }}
-              onShare={(channel) => track('predict_share', { channel })}
-            />
-          )}
+          <MyResult season={season} entry={entry} nick={player.nick} grade={grade} stats={stats} friend={friend} onNick={phase === 'open' ? reroll : null} />
           {phase === 'open' && (
             <div className="text-center">
               <button type="button" onClick={() => setEditing(true)} className="text-[13.5px] font-bold text-zinc-800 underline h-10" data-testid="predict-edit">
@@ -467,7 +535,7 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
         </>
       )}
 
-      {!playing && !entry && (
+      {tab === 'now' && !playing && !entry && (
         <div className="arcade-card p-6 text-center space-y-3" data-testid="predict-missed">
           <p className="text-[17px] font-black text-zinc-900 break-keep">{phase === 'locked' ? '이번 시즌은 마감됐어요' : '다음 시즌을 준비하고 있어요'}</p>
           <p className="text-[13.5px] font-semibold text-zinc-700 break-keep">{phase === 'locked' ? '채점이 끝나면 다음 분기 문제가 바로 열려요.' : '새 분기 문제가 곧 열려요.'} 아래에서 메일을 신청해 두면 새 공시 소식을 받을 수 있어요.</p>
@@ -476,8 +544,8 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
 
       <Board board={board} season={boardSeason || season} />
 
-      {!playing && <AlertSignup sourcePage="home" />}
-      <HowTo season={season} />
+      {(tab === 'past' || !playing) && <AlertSignup sourcePage="home" />}
+      <HowTo season={tab === 'past' ? past : season} />
     </div>
   );
 }

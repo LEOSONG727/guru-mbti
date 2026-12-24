@@ -319,7 +319,8 @@ export function TimeMachineView({ data, query = {}, tm: injected = null }) {
   const last = result.dates[result.dates.length - 1];
   const rangeLabel = RANGES.find((r) => r.key === view.range).label;
   const seedLabel = SEEDS.find((s) => s.key === view.seed).label;
-  const steps = tm.gurus[team[0].id].steps || [];
+  // v26: 고른 기간 안에서 갈아탄 날만 (첫날 산 것은 갈아탄 게 아니다)
+  const switches = (tm.gurus[team[0].id].steps || []).filter((s) => s.traded > result.dates[0]);
   const lateGood = result.delayCost > 0;
 
   const story = () => ({
@@ -464,7 +465,7 @@ export function TimeMachineView({ data, query = {}, tm: injected = null }) {
           <li>지금 보유 종목을 거꾸로 돌린 값이 아니에요. 지난 1년 동안 실제로 공시된 분기별 13F 보유 내역을 순서대로 따라 샀어요.</li>
           <li>
             공시가 나온 다음 거래일 종가에 비중대로 사고, 다음 공시까지 그대로 들고 있어요.
-            {steps.length > 1 && ` ${josa(searchName(data.gurusById[team[0].id]), '은', '는')} ${steps.slice(1).map((s) => dateKr(s.traded)).join(', ')}에 갈아탔어요.`}
+            {switches.length > 0 && ` ${josa(searchName(data.gurusById[team[0].id]), '은', '는')} ${switches.map((s) => dateKr(s.traded)).join(', ')}에 갈아탔어요.`}
           </li>
           <li>주가는 배당과 주식 분할을 반영한 종가예요. 달러 기준 수익률을 원화 금액에 그대로 곱했고, 환율·세금·수수료는 넣지 않았어요.</li>
           <li>13F의 주식만 따라 샀어요. 콜·풋 옵션과 가격을 구하지 못한 종목은 뺐고, 현금·채권·해외 주식·공매도는 13F에 나오지 않아 거장의 실제 수익률과 달라요. 옵션이 절반을 넘는 곳은 싣지 않아요.</li>

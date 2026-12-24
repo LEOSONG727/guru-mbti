@@ -95,7 +95,7 @@ export function roastPortfolio(data, picks) {
   if (data?.status !== 'ready' || !picks?.length) return null;
   const mine = userWeights(picks);
   if (!mine.size) return null;
-  const usable = (id) => data.gurusById?.[id] && !data.gurusById[id].isStale && data.holdingsByGuru?.[id]?.length;
+  const usable = (id) => data.gurusById?.[id] && !data.gurusById[id].isStale && guruWeights(data.holdingsByGuru?.[id]).size > 0; // 옵션·미확인 종목뿐이면 견줄 것이 없다
   const ids = [...JUDGE_IDS, ...BACKUP_IDS].filter(usable).slice(0, 4);
   if (ids.length < 2) return null;
   const judges = ids.map((id, seat) => judge(data, data.gurusById[id], mine, seat));

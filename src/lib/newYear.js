@@ -88,7 +88,10 @@ export function dealThree(code, rand = Math.random) {
   return out;
 }
 
-/** 카드 한 장에 들어갈 내용. 유형이 잘못됐으면 null, 미션이 없으면 mission: null */
+/** 그 유형에서 실제로 나올 수 있는 미션인지 (주소를 고쳐 만든 조합은 받지 않는다) */
+export const isMissionOf = (code, id) => isMission(id) && missionPool(code).includes(id);
+
+/** 카드 한 장에 들어갈 내용. 유형이 잘못됐으면 null, 미션이 없거나 그 유형의 것이 아니면 mission: null */
 export function newYearCard(rawCode, missionId = null) {
   const code = normalizeTypeCode(rawCode);
   if (!code) return null;
@@ -104,7 +107,7 @@ export function newYearCard(rawCode, missionId = null) {
         ? `${name}형은 시장의 큰 흐름부터 봐요. 내가 기업만 들여다보다 놓치는 금리와 환율을 대신 챙겨 줄 사람이에요.`
         : `${name}형은 회사 하나하나를 파고들어요. 큰 흐름은 보이는데 무엇을 살지 막힐 때 도와줄 사람이에요.`,
     watch: WATCH[code],
-    mission: isMission(missionId) ? { id: missionId, ...MISSIONS[missionId] } : null,
+    mission: isMissionOf(code, missionId) ? { id: missionId, ...MISSIONS[missionId] } : null,
   };
 }
 
@@ -151,7 +154,7 @@ export function loadDraw(storage) {
   try {
     const v = JSON.parse(storage?.getItem(DRAW_KEY) || 'null');
     const code = normalizeTypeCode(v?.code);
-    return code && isMission(v.mission) ? { code, mission: v.mission } : null;
+    return code && isMissionOf(code, v.mission) ? { code, mission: v.mission } : null;
   } catch {
     return null;
   }
