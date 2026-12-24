@@ -8,7 +8,7 @@ import { UnsubscribePage } from '../src/components/UnsubscribePage.jsx';
 import { PrivacyPage } from '../src/components/InfoPages.jsx';
 import { privacyStaticHtml } from '../scripts/lib/seo/render.js';
 import { SUBSCRIBED_KEY } from '../src/lib/alertCta.js';
-import { PRIVACY_NOTICE } from '../src/lib/site.js';
+import { PRIVACY_NOTICES, privacyTimeline } from '../src/lib/site.js';
 
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
@@ -59,8 +59,9 @@ describe('개인정보처리방침', () => {
     const box = document.createElement('div');
     box.innerHTML = privacyStaticHtml();
     for (const text of [page, box.textContent]) {
-      expect(text).toContain(`변경 예고: ${PRIVACY_NOTICE.effectiveOn}부터`);
-      for (const item of PRIVACY_NOTICE.items) expect(text).toContain(item);
+      // v25: 날짜가 지나면 '변경 예고'가 '적용된 변경'으로 바뀐다 (내용은 그대로 남는다)
+      for (const n of privacyTimeline().notices) expect(text).toContain(n.title);
+      for (const item of PRIVACY_NOTICES.flatMap((n) => n.items)) expect(text).toContain(item);
       expect(text).toContain('신청 확인(환영) 메일 1회');
     }
   });

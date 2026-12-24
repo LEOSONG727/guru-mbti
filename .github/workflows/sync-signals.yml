@@ -9,22 +9,30 @@ on:
     - cron: '5 23 * * 0-4'
     - cron: '5 12 * * 1-5'
   workflow_dispatch:
+  # v25: 수집·요약 코드를 고치는 PR 은 실제로 모아 보고 결과만 출력한다 (커밋 없음)
+  pull_request:
+    paths:
+      - 'scripts/lib/signals/**'
+      - 'scripts/lib/signals.js'
+      - 'scripts/sync_signals.js'
 
 permissions:
   contents: write
 
 concurrency:
-  group: sync-signals
+  group: sync-signals-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
   sync:
+    # 포크에서 온 PR 은 비밀값을 받지 못하므로 건너뛴다
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -35,18 +43,16 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEC_USER_AGENT: '13FArcade 13farcade@gmail.com'
-        run: node scripts/sync_signals.js
+          IS_PR: ${{ github.event_name == 'pull_request' }}
+        run: |
+          if [ "$IS_PR" = "true" ]; then
+            node scripts/sync_signals.js --check-models
+            node scripts/sync_signals.js --dry-run
+          else
+            node scripts/sync_signals.js
+          fi
 
       - name: Commit and push updated signals.json
+        if: ${{ github.event_name != 'pull_request' }}
         run: |
-          if [ -z "$(git status --porcelain -- public/data/signals.json)" ]; then
-            echo "No changes to public/data/signals.json"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/signals.json
-          git commit -m "chore: sync live guru signals ($(date -u +%Y-%m-%d))"
-          # 다른 동기화가 먼저 main 에 올렸으면 그 위에 얹어서 올린다 (push 거절 방지)
-          git pull --rebase origin main
-          git push
+          bash scripts/ci/push_data.sh "chore: sync live guru signals ($(date -u +%Y-%m-%d))" public/data/signals.json

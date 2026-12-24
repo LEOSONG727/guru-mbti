@@ -296,13 +296,13 @@ describe('화면', () => {
     render(<TimeMachineView data={DATA} tm={{ status: 'unavailable' }} />);
     expect(screen.getByTestId('tm-unavailable')).toBeTruthy();
   });
-  it('홈 게임 4개: 유형이 없으면 테스트로, 있으면 궁합으로', () => {
+  it('홈 게임 4개: 유형이 없으면 테스트로, 있으면 궁합으로', async () => {
     const { rerender } = render(<GamesDeck now={new Date('2026-12-25T00:00:00Z')} />);
     expect(screen.getByTestId('game-mbti').getAttribute('href')).toBe('/mbti/test');
-    expect(screen.getByTestId('game-predict').textContent).toContain('D-42');
+    await waitFor(() => expect(screen.getByTestId('game-predict').textContent).toContain('D-42'));
     rerender(<GamesDeck savedMbti="FCVS" now={new Date('2027-03-01T00:00:00Z')} />);
     expect(screen.getByTestId('game-duo').getAttribute('href')).toBe('/duo');
-    expect(screen.getByTestId('game-predict').textContent).toContain('PREDICT');
+    expect(screen.getByTestId('game-predict').textContent).toContain('GRADING');
   });
 });
 
@@ -310,7 +310,7 @@ describe('운영', () => {
   it('주가 동기화가 타임머신을 만들고, SEC 동기화가 메일보다 먼저 예측 게임을 채점한다', () => {
     const prices = read('.github/workflows/sync-prices.yml');
     expect(prices).toContain('node scripts/sync_timemachine.js');
-    expect(prices).toContain('git add public/data/timemachine.json');
+    expect(prices).toContain('public/data/timemachine.json');
     const sec = read('.github/workflows/sync-sec-13f.yml');
     expect(sec.indexOf('node scripts/run_predict.js')).toBeGreaterThan(0);
     expect(sec.indexOf('node scripts/run_predict.js')).toBeLessThan(sec.indexOf('node scripts/send_13f_alerts.js'));

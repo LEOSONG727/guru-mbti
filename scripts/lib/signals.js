@@ -65,6 +65,14 @@ export function mergeSignals(existingSignals = [], incomingSignals = [], { maxAg
 
 const countBy = (list, key) => list.reduce((acc, x) => ({ ...acc, [key(x)]: (acc[key(x)] || 0) + 1 }), {});
 
+/**
+ * v25: 저장해도 되는 결과인지. 안 되면 이유, 되면 null.
+ * SEC·뉴스 모두 0건이면 새 소식이 없는 게 아니라 수집이 막힌 것이다 → 갱신 시각만 새로 찍지 않는다.
+ */
+export function signalSyncProblem(stats) {
+  return stats?.secFetched || stats?.newsFetched ? null : 'SEC·뉴스 어느 쪽도 받지 못했습니다';
+}
+
 /** 전체 오케스트레이터: Track A(SEC) + Track B(RSS) + Track C(Gemini) + 병합 */
 export async function syncSignals({
   existingData = null,
@@ -119,10 +127,13 @@ export async function syncSignals({
     }
   }
 
+  const aiReport = {};
   const processed = await summarizeSignalsWithGemini(needsProcess, {
     apiKey,
     fetchImpl,
     logger,
+    retryDelayMs: delayMs > 0 ? 4000 : 0,
+    report: aiReport,
   });
 
   // API 키가 있을 때는 백필에서 relevant:false 로 탈락한 기존 non-AI 항목이 남지 않도록 AI 완료분만 유지
@@ -151,6 +162,7 @@ export async function syncSignals({
       googleLinks: { resolved: linkStats.resolved, left: linkStats.left },
       total: merged.length,
       aiSummarized: aiCount,
+      ai: aiReport,
     },
     signals: merged,
   };

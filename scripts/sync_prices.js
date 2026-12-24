@@ -6,7 +6,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { syncPrices } from './lib/prices.js';
+import { priceSyncProblem, syncPrices } from './lib/prices.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -25,9 +25,9 @@ export async function main() {
     logger: console,
   });
 
-  if (stats.total < 10 || !payload.benchmarks?.SPY || !payload.benchmarks?.QQQ) {
-    throw new Error(`유효한 주가 수집 결과가 부족합니다 (total=${stats.total}, SPY=${Boolean(payload.benchmarks?.SPY)}, QQQ=${Boolean(payload.benchmarks?.QQQ)})`);
-  }
+  // v25: 대부분 예전 값이면 저장하지 않는다 (날짜만 새것인 옛 주가가 올라가지 않게). 사이트에는 지난 파일이 그대로 남는다
+  const problem = priceSyncProblem(stats);
+  if (problem) throw new Error(`${problem} — 기존 주가 파일을 그대로 둡니다`);
 
   await mkdir(path.dirname(OUT_FILE), { recursive: true });
   await writeFile(OUT_FILE, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');

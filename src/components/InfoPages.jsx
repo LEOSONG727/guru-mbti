@@ -8,7 +8,7 @@ import React from 'react';
 import { Icon } from './ui.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { navigate } from '../lib/router.js';
-import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_GAMES, PRIVACY_NOTICE, SITE_HOST } from '../lib/site.js';
+import { CONTACT_EMAIL, PRIVACY_GAMES, SITE_HOST, privacyTimeline } from '../lib/site.js';
 
 function PageShell({ badge, title, lead, children }) {
   return (
@@ -280,18 +280,21 @@ export function GuidePage() {
 }
 
 // ── /privacy ────────────────────────────────────────────────
-export function PrivacyPage() {
+export function PrivacyPage({ now = null }) {
+  const { effectiveDate, notices } = privacyTimeline(now || new Date());
   return (
     <PageShell
       badge="PRIVACY & DISCLAIMER"
       title="개인정보처리방침 & 면책 조항"
-      lead={`13F ARCADE(${SITE_HOST}, 이하 "서비스")는 이용자의 개인정보를 꼭 필요한 만큼만 수집하고, 목적이 끝나면 지체 없이 파기합니다. 이 방침은 ${PRIVACY_EFFECTIVE_DATE}부터 적용됩니다.`}
+      lead={`13F ARCADE(${SITE_HOST}, 이하 "서비스")는 이용자의 개인정보를 꼭 필요한 만큼만 수집하고, 목적이 끝나면 지체 없이 파기합니다. 이 방침은 ${effectiveDate}부터 적용됩니다.`}
     >
-      <section className="arcade-card p-5 space-y-2" data-testid="privacy-notice">
-        <h2 className="text-[15px] font-black text-zinc-900">변경 예고: {PRIVACY_NOTICE.effectiveOn}부터</h2>
-        <p className="text-[13px] text-zinc-700 leading-relaxed break-keep">아래 내용을 더 분명히 적어 적용합니다.</p>
-        <Bullets items={PRIVACY_NOTICE.items} />
-      </section>
+      {notices.map((n) => (
+        <section key={n.title} className="arcade-card p-5 space-y-2" data-testid="privacy-notice">
+          <h2 className="text-[15px] font-black text-zinc-900">{n.title}</h2>
+          <p className="text-[13px] text-zinc-700 leading-relaxed break-keep">{n.upcoming ? '아래 내용을 더 분명히 적어 적용합니다.' : '아래 내용이 방침에 더해졌습니다.'}</p>
+          <Bullets items={n.items} />
+        </section>
+      ))}
 
       <Section id="collect" stage="01" title="수집하는 개인정보와 방법">
         <Bullets
@@ -412,7 +415,7 @@ export function PrivacyPage() {
         />
       </Section>
 
-      <p className="text-[12px] text-zinc-600 px-1">시행일: {PRIVACY_EFFECTIVE_DATE}. 내용이 바뀌면 이 페이지에서 시행 7일 전에 알려 드립니다.</p>
+      <p className="text-[12px] text-zinc-600 px-1">시행일: {effectiveDate}. 내용이 바뀌면 이 페이지에서 시행 7일 전에 알려 드립니다.</p>
       <NextLinks links={[['guide', '13F 공시 가이드'], ['about', '서비스 소개']]} />
     </PageShell>
   );

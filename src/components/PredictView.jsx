@@ -278,7 +278,6 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [saved, setSaved] = useState(null); // 'ok' | 'offline'
   const [stats, setStats] = useState(null);
   const [board, setBoard] = useState(null);
 
@@ -316,6 +315,27 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
     if (friend) track('predict_challenge', { once: true });
   }, [friend]);
 
+  // v25: 서버가 쉬는 동안 낸 답은 이 브라우저에만 있다. 다시 열었을 때 자동으로 보낸다 (전에는 순위표에서 조용히 빠졌다)
+  const unsent = ready && phase === 'open' && entry?.synced === false ? entry : null;
+  useEffect(() => {
+    if (!unsent) return undefined;
+    let alive = true;
+    submitPicks(client, { season, token: player.token, nick: player.nick, picks: unsent.picks, tiebreak: unsent.tiebreak }).then((r) => {
+      if (!alive || r.status !== 'ok') return;
+      setPlayer((p) => {
+        const next = { ...p, entries: { ...p.entries, [season.id]: { ...unsent, synced: true } } };
+        savePlayer(next);
+        return next;
+      });
+      refreshStats();
+    });
+    return () => {
+      alive = false;
+    };
+    // 화면을 열 때 한 번만 (방금 실패한 답을 곧바로 되풀이해 보내지 않는다)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, season.id]);
+
   // 채점: 서버가 확정한 답이 있으면 그것, 없으면 화면이 가진 공시로 지금까지 나온 것만
   const live = useMemo(() => (phase === 'locked' ? resolveSeason(season, data, { today: todayKst(clock) }) : null), [phase, season, data, clock]);
   const grade = entry && phase !== 'open' ? gradePicks(season, entry.picks, season.answers || live?.answers, { final: phase === 'graded' }) : null;
@@ -331,7 +351,6 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
     const next = { ...player, entries: { ...player.entries, [season.id]: { picks, tiebreak, at: new Date().toISOString(), synced: r.status === 'ok' } } };
     savePlayer(next);
     setPlayer(next);
-    setSaved(r.status);
     setEditing(false);
     track('predict_submit');
     if (r.participants) setStats((s) => ({ ...(s || {}), participants: r.participants }));
@@ -348,7 +367,8 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
     if (entry && phase === 'open') await submitPicks(client, { season, token: next.token, nick: next.nick, picks: entry.picks, tiebreak: entry.tiebreak });
   }
 
-  if (!season) return <LoadingBlock />;
+  // v25: 서버에서 지금 시즌을 받기 전에 지난 시즌 문제를 잠깐 보여 주지 않는다
+  if (!season || (!ready && phase !== 'open')) return <LoadingBlock />;
   const left = timeLeft(season.closesAt, clock);
   const q4 = seasonLabel(season.id);
   const playing = phase === 'open' && (!entry || editing);
@@ -402,9 +422,9 @@ export function PredictView({ data, vs = null, client = supabase, now = null }) 
         <>
           {phase === 'open' && (
             <div className="arcade-card p-5 bg-[#DCFCE7] text-center space-y-1" role="status" data-testid="predict-done">
-              <p className="text-[18px] font-black text-zinc-900 break-keep">{saved === 'offline' ? '예측을 이 브라우저에 저장했어요' : '예측을 받았어요!'}</p>
+              <p className="text-[18px] font-black text-zinc-900 break-keep">{entry.synced === false ? '예측을 이 브라우저에 저장했어요' : '예측을 받았어요!'}</p>
               <p className="text-[13.5px] font-semibold text-zinc-800 break-keep">
-                {saved === 'offline' ? '지금은 순위표에 올리지 못했어요. 공시가 나오면 여기서 채점해 드려요.' : `${closeText(season)}까지는 고칠 수 있어요.`}
+                {entry.synced === false ? '지금은 순위표에 올리지 못했어요. 공시가 나오면 여기서 채점해 드려요.' : `${closeText(season)}까지는 고칠 수 있어요.`}
               </p>
             </div>
           )}

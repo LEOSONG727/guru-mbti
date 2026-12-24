@@ -22,12 +22,14 @@ concurrency:
 
 jobs:
   sync:
+    # 포크에서 온 PR 은 비밀값을 받지 못하므로 건너뛴다
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -40,6 +42,7 @@ jobs:
 
       # v23: 따라사기 타임머신 (과거 분기 13F × 일별 종가). 실패해도 주가 동기화는 그대로 올린다
       - name: Build copy-trading time machine
+        id: timemachine
         continue-on-error: ${{ github.event_name != 'pull_request' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -48,7 +51,7 @@ jobs:
 
       - name: Upload time machine preview
         if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: timemachine
           path: public/data/timemachine.json
@@ -57,15 +60,11 @@ jobs:
       - name: Commit and push updated data
         if: ${{ github.event_name != 'pull_request' }}
         run: |
-          if [ -z "$(git status --porcelain -- public/data/prices.json public/data/timemachine.json)" ]; then
-            echo "No changes to price data"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/prices.json
-          if [ -f public/data/timemachine.json ]; then git add public/data/timemachine.json; fi
-          git commit -m "chore: sync market prices ($(date -u +%Y-%m-%d))"
-          # 다른 동기화가 먼저 main 에 올렸으면 그 위에 얹어서 올린다 (push 거절 방지)
-          git pull --rebase origin main
-          git push
+          bash scripts/ci/push_data.sh "chore: sync market prices ($(date -u +%Y-%m-%d))" public/data/prices.json public/data/timemachine.json
+
+      # v25: 위에서 넘어간 실패를 여기서 드러낸다. 전에는 타임머신이 멈춰도 실행이 초록색이라 아무도 몰랐다
+      - name: Fail the run if the time machine step failed
+        if: ${{ !cancelled() && steps.timemachine.outcome == 'failure' && github.event_name != 'pull_request' }}
+        run: |
+          echo "::error::따라사기 타임머신 계산이 실패했습니다. 주가는 올라갔고, 타임머신은 지난 결과가 그대로 보입니다."
+          exit 1

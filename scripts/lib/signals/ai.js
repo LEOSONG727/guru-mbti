@@ -71,55 +71,78 @@ function parseGeminiJsonArray(text) {
   return Array.isArray(parsed) ? parsed : [];
 }
 
+/**
+ * v25: 앞에서부터 차례로 시도한다. 예비 모델이던 gemini-2.0-flash 는 2026-06-01 에 종료됐고,
+ * 2.5-flash 가 503(혼잡)일 때는 예비로 넘어가지도 않아 9번 중 4번은 요약 없이 저장됐다.
+ */
+export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** 한 모델에 한 번 묻는다. @returns {{ rows: Array|null, retry: boolean, error: string|null }} */
+export async function askGemini(model, prompt, { key, fetchImpl = globalThis.fetch, timeoutMs = 60000 } = {}) {
+  // Gemini 3 부터는 temperature 를 쓰지 않는다
+  const generationConfig = { responseMimeType: 'application/json', ...(/^gemini-2/.test(model) ? { temperature: 0.2 } : {}) };
+  try {
+    const res = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig }),
+      signal: AbortSignal.timeout ? AbortSignal.timeout(timeoutMs) : undefined,
+    });
+    if (!res.ok) return { rows: null, retry: RETRY_STATUS.has(res.status), error: `HTTP ${res.status}` };
+    const json = await res.json();
+    // 생각 과정이 섞여 올 수 있어 답 부분만 잇는다
+    const text = (json?.candidates?.[0]?.content?.parts || []).filter((p) => p?.text && !p.thought).map((p) => p.text).join('');
+    const rows = parseGeminiJsonArray(text);
+    return rows.length ? { rows, retry: false, error: null } : { rows: null, retry: false, error: '답이 비어 있습니다' };
+  } catch (err) {
+    return { rows: null, retry: false, error: err?.message || String(err) };
+  }
+}
+
 /** Track C: Gemini AI 배치 정제 및 한국어 요약 (실패 시 fallback) */
 export async function summarizeSignalsWithGemini(
   rawItems,
   {
     apiKey = '',
     fetchImpl = globalThis.fetch,
-    model = 'gemini-2.5-flash',
-    fallbackModel = 'gemini-2.0-flash',
+    models = GEMINI_MODELS,
     batchSize = 12,
+    retryDelayMs = 0,
     logger = console,
+    report = {},
   } = {},
 ) {
+  Object.assign(report, { asked: 0, failed: 0, models: {} });
   if (!Array.isArray(rawItems) || rawItems.length === 0) return [];
   const key = String(apiKey || '').trim();
   if (!key) return rawItems.map(buildFallbackSignal);
 
   const out = [];
-  const modelsToTry = model === fallbackModel ? [model] : [model, fallbackModel];
+  let first = 0; // 마지막으로 성공한 모델부터 시작한다 (막힌 모델을 묶음마다 다시 기다리지 않게)
 
   for (let start = 0; start < rawItems.length; start += batchSize) {
     const batch = rawItems.slice(start, start + batchSize);
     const prompt = buildGeminiPrompt(batch);
     let parsed = null;
+    report.asked += batch.length;
 
-    for (const mdl of modelsToTry) {
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetchImpl(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
-          }),
-          signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
-        });
-        if (!res.ok) {
-          logger.warn?.(`[signals:gemini] ${mdl} HTTP ${res.status}`);
-          if (res.status === 404 || res.status === 400) continue;
+    for (let m = first; m < models.length && !parsed; m += 1) {
+      for (let attempt = 0; attempt < 2 && !parsed; attempt += 1) {
+        const r = await askGemini(models[m], prompt, { key, fetchImpl });
+        parsed = r.rows;
+        if (parsed) {
+          first = m;
+          report.models[models[m]] = (report.models[models[m]] || 0) + batch.length;
           break;
         }
-        const json = await res.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        parsed = parseGeminiJsonArray(text);
-        break;
-      } catch (err) {
-        logger.warn?.(`[signals:gemini] ${mdl} 실패: ${err.message}`);
+        logger.warn?.(`[signals:gemini] ${models[m]} 실패: ${String(r.error).split(key).join('***')}`);
+        if (!r.retry) break;
+        if (attempt === 0 && retryDelayMs > 0) await sleep(retryDelayMs);
       }
     }
+    if (!parsed) report.failed += batch.length;
 
     if (!parsed) {
       out.push(...batch.map(buildFallbackSignal));

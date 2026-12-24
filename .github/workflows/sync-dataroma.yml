@@ -8,7 +8,7 @@ on:
       dry_run:
         description: '수집·검증만 하고 DB에 쓰지 않음'
         type: boolean
-        default: false
+        default: true  # v25: 실수로 한 번 눌러 SEC 데이터를 옛 수집원으로 덮어쓰지 않게 기본은 확인만
       guru:
         description: '특정 구루 id만 동기화 (비우면 전체)'
         type: string
@@ -30,9 +30,9 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       SYNC_DELAY_MS: '3000'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -59,7 +59,7 @@ jobs:
 
       - name: Upload dry-run snapshot
         if: ${{ inputs.dry_run == true }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dataroma-snapshot
           path: scripts/out/*.json
