@@ -76,7 +76,7 @@ export function buildGeminiPrompt(batch) {
     '- Return JSON array only, same indices `idx` as input.',
     '- `relevant`: true ONLY if genuinely about stock positions, short bets, portfolio moves, macro market outlook, shareholder letters/memos, SEC 13D/13G/Form 4 filings, or investing interviews/X posts. Set false for unrelated politics, celebrity gossip, sports, or generic clickbait listicles.',
     '- `titleKr`: concise original Korean headline (<= 42 chars). Do NOT copy English sentences verbatim.',
-    '- `summaryKr`: 1-2 factual original Korean sentences (<= 130 chars). Neutral tone, NO investment advice, NO fabricated numbers not present in the input.',
+    '- `summaryKr`: 1-2 factual original Korean sentences (<= 130 chars). Polite formal endings (~습니다/~했습니다). Neutral tone, NO investment advice, NO fabricated numbers not present in the input.',
     '- Money: convert units correctly ($5 billion = 50억 달러, $300 million = 3억 달러, $1.2 trillion = 1.2조 달러). If unsure, omit the amount.',
     '- Use the investor name exactly as given in `guru` (Korean part).',
     '- `tickers`: up to 4 uppercase US stock tickers of companies NAMED in the title/snippet (e.g. ["NVDA","TSLA"]). Do not guess unnamed companies. Return [] if none.',
@@ -98,7 +98,7 @@ function parseGeminiJsonArray(text) {
  * v25: 앞에서부터 차례로 시도한다. 예비 모델이던 gemini-2.0-flash 는 2026-06-01 에 종료됐고,
  * 2.5-flash 가 503(혼잡)일 때는 예비로 넘어가지도 않아 9번 중 4번은 요약 없이 저장됐다.
  */
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.8-flash'];
+export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite'];
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
