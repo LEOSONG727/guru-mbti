@@ -228,7 +228,7 @@ describe('집계', () => {
     expect(c.rpc).toHaveBeenCalledTimes(1);
   });
   it('화면과 DB 가 아는 이벤트 이름이 같다', () => {
-    const sql = read('supabase/migrations/20261224010000_growth_games_v23.sql');
+    const sql = read('supabase/migrations/20261225010000_newyear_autopost_v24.sql');
     const list = sql.match(/p_event NOT IN \(([\s\S]*?)\)/)[1].match(/'([a-z_]+)'/g).map((x) => x.slice(1, -1));
     expect(new Set(list)).toEqual(EVENTS);
   });

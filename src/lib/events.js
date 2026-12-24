@@ -11,6 +11,7 @@ export const EVENTS = new Set([
   'duo_invite', 'duo_open', 'duo_result', 'duo_share',
   'predict_open', 'predict_submit', 'predict_share', 'predict_challenge',
   'tm_open', 'tm_share', 'roast_share',
+  'newyear_open', 'newyear_draw', 'newyear_share',
 ]);
 export const CHANNELS = new Set(['kakao', 'x', 'share_sheet', 'copy_link', 'story']);
 const ONCE_KEY = 'arcade.counted.v1';

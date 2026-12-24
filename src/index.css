@@ -138,3 +138,15 @@
   .group:hover .pixel-bounce,
   .group:focus-visible .pixel-bounce { animation: none; }
 }
+
+/* v24 새해 카드 뒤집기 */
+.ny-card { perspective: 900px; aspect-ratio: 5 / 8; width: 100%; transition: opacity 0.3s, transform 0.2s; }
+.ny-card:not(:disabled):hover { transform: translateY(-4px); }
+.ny-card:focus-visible { outline: 3px solid #0369A1; outline-offset: 4px; border-radius: 12px; }
+.ny-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.ny-card.is-open .ny-inner { transform: rotateY(180deg); }
+.ny-face { position: absolute; inset: 0; display: block; border: 2px solid #18181B; border-radius: 12px; box-shadow: 4px 4px 0 #18181B; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ny-back { display: grid; transform: rotateY(180deg); box-shadow: -4px 4px 0 #18181B; }
+@media (prefers-reduced-motion: reduce) {
+  .ny-card, .ny-inner { transition: none; }
+}

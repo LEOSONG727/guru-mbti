@@ -76,6 +76,26 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v24: 새해 투자 카드 · 스레드/X 자동 게시
+
+**새해 카드** (`/newyear`): 투자 MBTI 유형에 맞는 카드 세 장 중 하나를 골라 올해의 미션·조심할 습관·도와줄 거장을 받습니다. 홈 띠와 하단 링크는 2027-02-14 까지만 보입니다 (`src/lib/newYear.js` 의 `NEWYEAR`). 카드 이미지: `node scripts/og/newyear_cards.mjs > /tmp/v24_cards.json && python3 scripts/og/make_v24_og.py /tmp/v24_cards.json <글꼴_폴더> public/og`
+
+**자동 게시**: 글과 이미지는 공시 숫자와 정해 둔 문장 틀로만 만듭니다 (AI 사용 안 함).
+
+| 언제 | 무엇 | 실행 |
+|---|---|---|
+| SEC 동기화 뒤 | 새 13F. 많이 찾는 거장은 하루 3편까지 따로, 나머지는 한 편으로 묶음 | `sync-sec-13f.yml` → `run_social.js filings` |
+| 화·금 낮 | 타임머신·새해 카드·예측·최다 매수·궁합·순위·의견 대립을 차례로 한 편. 공시 글을 올린 지 이틀 안이면 쉼 | `social-weekly.yml` → `run_social.js weekly` |
+
+켜는 법 (둘 중 하나만 해도 됩니다):
+
+1. `supabase/migrations/20261225010000_newyear_autopost_v24.sql` 을 한 번 적용합니다.
+2. **스레드**: [Meta for Developers](https://developers.facebook.com/) 에서 앱을 만들고 "Access the Threads API" 를 고른 뒤, `threads_basic`·`threads_content_publish` 권한을 추가합니다. 앱 역할에서 내 스레드 계정을 Threads Tester 로 초대하고, 스레드 설정 > 웹사이트 권한에서 수락합니다. 발급한 **장기 토큰(60일)** 을 GitHub 비밀값 `THREADS_ACCESS_TOKEN` 에 넣습니다. 이후에는 자동으로 갱신합니다.
+3. **X**: 앱 키와 계정 토큰 4개를 `X_API_KEY`·`X_API_SECRET`·`X_ACCESS_TOKEN`·`X_ACCESS_SECRET` 에 넣습니다. X API 는 글 한 편마다 요금이 붙고 링크가 있으면 훨씬 비싸서, X 글에는 주소를 넣지 않고 이미지에만 넣습니다.
+
+- 미리 보기: Actions > Social weekly post > Run workflow (dry_run 켠 채로) → `social-preview` 첨부. 로컬은 `bash scripts/ci/social_tools.sh` 뒤 `SOCIAL_TOOLS_DIR=/tmp/social-tools/node_modules node scripts/run_social.js weekly --dry-run`.
+- 멈추기: 저장소 변수 `SOCIAL_PAUSED=true`. 기록: `select channel, post_key, status, error, posted_at from social_posts order by id desc;`
+
 ## v23: 투자 궁합 · 13F 예측 게임 · 따라사기 타임머신 · 팩폭 심사
 
 방문자가 다른 방문자를 데려오는 기능 네 가지와, 그 효과를 세는 집계입니다.

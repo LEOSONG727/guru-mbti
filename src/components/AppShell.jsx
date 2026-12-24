@@ -3,6 +3,8 @@ import React from 'react';
 import { Icon } from './ui.jsx';
 import { navigate, buildPath } from '../lib/router.js';
 import { CONTACT_EMAIL } from '../lib/site.js';
+import { newYearPhase } from '../lib/newYear.js';
+import { todayKst } from '../lib/season.js';
 
 const NAV = [
   { key: 'home', label: '홈', icon: 'home', match: ['home'] },
@@ -151,6 +153,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
               <div className="space-y-2">
                 <div className="font-arcade text-[10px] text-zinc-500">ARCADE TOOLS</div>
                 <ul className="space-y-1.5 font-bold text-zinc-700">
+                  {newYearPhase(todayKst()) === 'on' && <li><a href="/newyear" className="hover:text-zinc-900 hover:underline">2027 새해 투자 카드</a></li>}
                   <li><a href="/duo" className="hover:text-zinc-900 hover:underline">투자 MBTI 궁합</a></li>
                   <li><a href="/predict" className="hover:text-zinc-900 hover:underline">13F 예측 게임</a></li>
                   <li><a href="/timemachine" className="hover:text-zinc-900 hover:underline">따라사기 타임머신</a></li>

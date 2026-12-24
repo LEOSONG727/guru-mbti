@@ -11,6 +11,7 @@ import { navigate } from '../lib/router.js';
 import { SITE_HOST } from '../lib/site.js';
 import { typeShareUrl, typeShareText, xIntentUrl } from '../lib/mbtiShare.js';
 import { DuoInviteShare, MatchTable } from './DuoView.jsx';
+import { NewYearBanner } from './NewYearBanner.jsx';
 import { track } from '../lib/events.js';
 
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
@@ -200,6 +201,8 @@ export function ArcadeReport({ result, data, children, onRestart }) {
           </button>
         )}
       </div>
+
+      <NewYearBanner />
 
       {/* v23: 결과를 본 바로 그 자리에서 친구를 부른다 */}
       <section className="arcade-card overflow-hidden" data-testid="duo-invite-card">

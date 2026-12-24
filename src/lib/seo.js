@@ -13,6 +13,7 @@ import { MATCH_PAGE_META, matchGuruMeta } from './matchShare.js';
 import { POPULAR_MATCHUPS, parseVsPair, buildVsSlug } from './guruVs.js';
 import { THEMES, getThemeDef } from './themes.js';
 import { DUO_PAGE_META, duoMeta } from './duo.js';
+import { NEWYEAR_PAGE_META, newYearMeta } from './newYear.js';
 import { PREDICT_PAGE_META, TIMEMACHINE_PAGE_META } from './gamesMeta.js';
 
 export const SITE_NAME = '13F ARCADE';
@@ -202,6 +203,7 @@ export const STATIC_PAGES = {
   duo: DUO_PAGE_META,
   predict: PREDICT_PAGE_META,
   timemachine: TIMEMACHINE_PAGE_META,
+  newyear: NEWYEAR_PAGE_META,
   unsubscribe: { path: '/unsubscribe', title: '알림 수신 거부 | 13F ARCADE', description: DEFAULT_DESCRIPTION, index: false },
 };
 
@@ -422,6 +424,7 @@ export function routeMeta(route, data) {
     return { ...staticPageMeta('match', ready ? data : null), path: null, index: false };
   }
 
+  if (name === 'newyear') return newYearMeta(params[1] ? 'x' : params[0] || null);
   if (name === 'duo') return duoMeta(params[1] ? 'x' : params[0] || null);
 
   if (name === 'vs' && params[0]) {

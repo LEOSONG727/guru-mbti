@@ -47,6 +47,12 @@ jobs:
       OPENFIGI_API_KEY: ${{ secrets.OPENFIGI_API_KEY }}
       SEC_HISTORY_QUARTERS: '6'  # v4: 최근 4~6개 분기 히스토리
       # 수동 실행은 입력값, PR 은 항상 dry-run, 스케줄·push 는 실동기화
+      THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+      X_API_KEY: ${{ secrets.X_API_KEY }}
+      X_API_SECRET: ${{ secrets.X_API_SECRET }}
+      X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+      X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+      SOCIAL_PAUSED: ${{ vars.SOCIAL_PAUSED }}
       IS_DRY: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
     steps:
       - uses: actions/checkout@v4
@@ -92,6 +98,14 @@ jobs:
           ALERT_FROM_EMAIL: ${{ secrets.ALERT_FROM_EMAIL }}
           ALERT_REPLY_TO: ${{ secrets.ALERT_REPLY_TO }}
         run: node scripts/send_13f_alerts.js
+
+      # v24: 새 공시를 스레드·X 에 올린다. 계정 비밀값이 없으면 건너뛴다. 같은 글은 두 번 올라가지 않는다 (social_posts)
+      - name: Post new filings to Threads / X
+        if: ${{ env.IS_DRY != 'true' && !inputs.guru && (env.THREADS_ACCESS_TOKEN != '' || env.X_API_KEY != '') }}
+        continue-on-error: true
+        run: |
+          bash scripts/ci/social_tools.sh
+          SOCIAL_TOOLS_DIR="$RUNNER_TEMP/social-tools/node_modules" node scripts/run_social.js filings
 
       # v15: 동기화가 끝나면 사이트를 다시 배포한다. 페이지 제목의 분기 표시·사이트맵·RSS·구루/종목 HTML 은
       #   배포 때 Supabase 스냅샷으로 미리 그려 두므로, 다시 배포해야 새 공시가 검색용 페이지에도 반영된다.

@@ -13,6 +13,7 @@ import { useDocumentMeta } from "./lib/useDocumentMeta";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
 import { normalizeTypeCode } from "./lib/mbtiShare";
 import { DUO_INVITE_KEY, duoSlug, takeInvite } from "./lib/duo";
+import { takeNewYearReturn } from "./lib/newYear";
 import { track } from "./lib/events";
 
 // v15: 첫 화면(/) 외 서브 라우트는 필요할 때만 불러온다 — 메인 번들 크기 최소화
@@ -36,6 +37,7 @@ const GuruVsView = lazy(() => import("./components/GuruVsView").then((m) => ({ d
 const ThemesView = lazy(() => import("./components/ThemesView").then((m) => ({ default: m.default || m.ThemesView })));
 const DuoView = lazy(() => import("./components/DuoView").then((m) => ({ default: m.default || m.DuoView })));
 const PredictView = lazy(() => import("./components/PredictView").then((m) => ({ default: m.default || m.PredictView })));
+const NewYearView = lazy(() => import("./components/NewYearView").then((m) => ({ default: m.default || m.NewYearView })));
 const TimeMachineView = lazy(() => import("./components/TimeMachineView").then((m) => ({ default: m.default || m.TimeMachineView })));
 const ArcadeQuizView = lazy(() => import("./components/ArcadeQuizView").then((m) => ({ default: m.default || m.ArcadeQuizView })));
 
@@ -170,8 +172,11 @@ function App() {
     if (user) saveProfileMbti(user, calculated.code);
     // v23: 친구의 궁합 신청을 받고 시작한 테스트면 결과 대신 궁합 화면으로
     const inviter = takeInvite(safeStorage);
+    const toNewYear = takeNewYearReturn(safeStorage); // v24: 새해 카드에서 시작했으면 카드 뽑기로
     if (inviter) {
       navigate("duo", [duoSlug(inviter, calculated.code)]);
+    } else if (toNewYear) {
+      navigate("newyear");
     } else if (user) {
       goMbti("report");
     } else {
@@ -256,6 +261,9 @@ function App() {
       break;
     case "duo":
       page = <DuoView key={route.params[0] || "duo"} slug={route.params[0] || null} data={data} savedCode={resultCode} />;
+      break;
+    case "newyear":
+      page = <NewYearView key={route.params[0] || "newyear"} slug={route.params[0] || null} mission={route.query.m || null} data={data} savedCode={resultCode} />;
       break;
     case "predict":
       page = <PredictView data={data} vs={route.query.vs || null} />;

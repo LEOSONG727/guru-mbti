@@ -1,0 +1,74 @@
+name: Social weekly post
+
+# v24: 공시가 없는 주에도 화·금 낮에 글 한 편을 스레드·X 에 올린다.
+#   계정 비밀값이 없으면 미리보기만 만든다. 멈추려면 저장소 변수 SOCIAL_PAUSED 를 true 로 둔다.
+on:
+  schedule:
+    - cron: '17 3 * * 2,5' # 화·금 12:17 KST (GitHub 예약은 몇 시간 늦을 수 있다)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '올리지 않고 글·이미지만 만들어 보기'
+        type: boolean
+        default: true
+  # 글 만드는 코드를 고치는 PR 은 실제 데이터로 미리보기만 만들어 첨부한다
+  pull_request:
+    paths:
+      - 'scripts/lib/social/**'
+      - 'scripts/run_social.js'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      IS_DRY: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install image tools
+        run: |
+          bash scripts/ci/social_tools.sh
+          echo "SOCIAL_TOOLS_DIR=$RUNNER_TEMP/social-tools/node_modules" >> "$GITHUB_ENV"
+
+      - name: Preview
+        if: ${{ env.IS_DRY == 'true' }}
+        run: |
+          node scripts/run_social.js weekly --dry-run
+          node scripts/run_social.js filings --sample
+
+      - name: Post
+        if: ${{ env.IS_DRY != 'true' }}
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          SOCIAL_PAUSED: ${{ vars.SOCIAL_PAUSED }}
+        run: node scripts/run_social.js weekly
+
+      - name: Upload preview
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: social-preview
+          path: scripts/out/social/
+          if-no-files-found: ignore
+          retention-days: 14
