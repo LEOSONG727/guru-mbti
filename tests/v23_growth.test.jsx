@@ -8,7 +8,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react';
 import { finalizeDataset } from '../src/lib/datasetCore.js';
 import { mapGuruRow, mapHoldingRow } from '../src/lib/consensus.js';
-import { buildTimeMachine, fetchQuotes, groupHoldings, indexOnOrBefore, parseDaily, priceMatches, tickersOf, weeklyIndexes } from '../scripts/lib/timemachine.js';
+import { buildTimeMachine, fetchQuotes, groupHoldings, indexOnOrBefore, lateTickers, orderSteps, parseDaily, priceMatches, tickersOf, weeklyIndexes } from '../scripts/lib/timemachine.js';
 import {
   decodeTeam, encodeTeam, maxDrawdown, normalizeTimeMachine, runTimeMachine, teamCurve, timeMachineRanking, timeMachineShareText, timeMachineShareUrl, wonKr,
 } from '../src/lib/timeMachine.js';
@@ -67,6 +67,26 @@ describe('타임머신 계산', () => {
   it('나중에 산 종목의 과거 상승은 섞이지 않는다 (지금 보유 종목 × 1년 수익률이 아님)', () => {
     const late = buildTimeMachine({ holdings: groupHoldings([row('g', '2025-09-30', 'OLD', 100), row('g', '2026-09-30', 'JMP', 100, 200)]), quotes });
     expect(late.payload.gurus.g.filed.at(-1)).toBe(100);
+  });
+
+  it('추가 공시로 늦게 드러난 종목은 그 날부터만 산다 (애크먼 2026Q2 처럼 공개 전 정보를 쓰지 않게)', () => {
+    // 2025Q4: OLD 는 2/2 첫 공시, JMP(두 배 뛰는 종목)는 3/2 추가 공시로 처음 공개
+    const list = [row('g', '2025-09-30', 'OLD', 100), row('g', '2025-12-31', 'OLD', 50), { ...row('g', '2025-12-31', 'JMP', 50), value_usd: 1007 }, row('g', '2026-09-30', 'OLD', 100)];
+    const base = { holdings: groupHoldings(list), quotes, filings: { g: { '2025-12-31': '2026-02-02' } } };
+    expect(buildTimeMachine(base).payload.gurus.g.filed.at(-1)).toBe(150);
+    const known = buildTimeMachine({ ...base, extras: { g: { '2025-12-31': { filed: '2026-03-02', value: 1007, count: 1 } } } }).payload.gurus.g;
+    expect(known.filed.at(-1)).toBe(100);
+    expect(known.steps.map((x) => x.filed)).toEqual(['2025-11-14', '2026-02-02', '2026-03-02', '2026-11-16']);
+    // 어느 종목인지 못 가리면 분기 전체를 추가 공시일에 안 것으로 본다
+    const unknown = buildTimeMachine({ ...base, extras: { g: { '2025-12-31': { filed: '2026-03-02', value: 0, count: 0 } } } }).payload.gurus.g;
+    expect(unknown.filed.at(-1)).toBe(100);
+    expect(unknown.steps.map((x) => x.filed)).toEqual(['2025-11-14', '2026-03-02', '2026-11-16']);
+    expect(lateTickers([{ ticker: 'A', value: 5 }, { ticker: 'B', value: 5 }], { count: 1, value: 5 })).toBeNull();
+  });
+
+  it('갈아타는 순서: 새 분기로 옮긴 뒤 온 옛 분기 공시와 같은 날 덮이는 공시는 버린다', () => {
+    const s = (at, period) => ({ at, period });
+    expect(orderSteps([s(-1, 'a'), s(9, 'b'), s(9, 'c'), s(12, 'b'), s(Infinity, 'd')])).toEqual([s(-1, 'a'), s(9, 'c')]);
   });
 
   it('가격이 없는 종목이 많거나, 공시가 멈춘 거장은 뺀다', () => {

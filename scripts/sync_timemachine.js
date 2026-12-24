@@ -34,26 +34,36 @@ export async function main() {
       () => db.from('guru_quarterly_holdings').select('guru_id, period_of_report, ticker, position_type, shares, value_usd, weight').gte('period_of_report', since).gte('weight', 0.1).gt('shares', 0).order('id'),
       'guru_quarterly_holdings',
     ),
-    selectAll(() => db.from('sec_filings').select('accession_number, guru_id, period_of_report, filing_date').order('accession_number'), 'sec_filings'),
+    selectAll(() => db.from('sec_filings').select('accession_number, guru_id, period_of_report, filing_date, amendment_type, entry_count, total_value_usd').order('accession_number'), 'sec_filings'),
   ]);
   const keep = new Set(gurus.filter((g) => !isBroadQuantOrIndex(g)).map((g) => g.id));
   const filingDates = {};
+  const extras = {};
   for (const f of filings) {
     const cur = (filingDates[f.guru_id] ||= {});
     if (!cur[f.period_of_report] || f.filing_date < cur[f.period_of_report]) cur[f.period_of_report] = f.filing_date;
+  }
+  for (const f of filings) {
+    if (f.amendment_type !== 'NEW HOLDINGS' || f.filing_date <= filingDates[f.guru_id][f.period_of_report]) continue;
+    const cur = (extras[f.guru_id] ||= {});
+    const prev = cur[f.period_of_report];
+    // 추가 공시가 여러 번이면 무엇이 언제 나왔는지 가릴 수 없다 → 마지막 날짜로 본다 (count 0)
+    cur[f.period_of_report] = prev
+      ? { filed: prev.filed > f.filing_date ? prev.filed : f.filing_date, value: 0, count: 0 }
+      : { filed: f.filing_date, value: Number(f.total_value_usd), count: Number(f.entry_count) };
   }
   const holdings = groupHoldings(rows.filter((r) => keep.has(r.guru_id)));
   const tickers = [...new Set(['SPY', 'QQQ', ...tickersOf(holdings)])];
   console.log(`[timemachine] 기관 ${Object.keys(holdings).length}곳 · 보유 행 ${rows.length} · 종목 ${tickers.length}`);
   const quotes = await fetchQuotes(tickers);
-  const { payload, skipped } = buildTimeMachine({ holdings, filings: filingDates, quotes, gurus: keep });
+  const { payload, skipped, audit } = buildTimeMachine({ holdings, filings: filingDates, extras, quotes, gurus: keep });
   const n = Object.keys(payload.gurus).length;
   if (n < 15) throw new Error(`계산된 거장이 너무 적습니다 (${n}곳) — 기존 파일을 그대로 둡니다`);
   await mkdir(path.dirname(OUT_FILE), { recursive: true });
   await writeFile(OUT_FILE, `${JSON.stringify(payload)}\n`, 'utf8');
   const last = (a) => a[a.length - 1];
   console.log(`[timemachine] 저장 ${OUT_FILE}: ${payload.dates[0]} ~ ${last(payload.dates)} · ${n}곳 · SPY ${last(payload.spy)} · QQQ ${last(payload.qqq)}`);
-  for (const [id, g] of Object.entries(payload.gurus).sort((a, b) => last(b[1].filed) - last(a[1].filed))) console.log(`  ${id.padEnd(26)} filed ${last(g.filed)}  instant ${last(g.instant)}  coverage ${g.coverage}%`);
+  for (const [id, g] of Object.entries(payload.gurus).sort((a, b) => last(b[1].filed) - last(a[1].filed))) console.log(`  ${id.padEnd(26)} filed ${last(g.filed)}  instant ${last(g.instant)}  coverage ${g.coverage}%  | ${audit[id].map(([p, f, i]) => `${p} ${f}/${i}`).join('  ')}`);
   if (skipped.length) console.log('[timemachine] 제외:', skipped.map(([id, why]) => `${id}(${why})`).join(', '));
 }
 

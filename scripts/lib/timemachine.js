@@ -7,6 +7,7 @@
 //   * filed   : 공시가 나온 다음 거래일 종가에 그 공시대로 갈아탄다 (실제로 따라 할 수 있는 방법)
 //   * instant : 분기 마지막 거래일 종가에 바로 갈아탄다 (공시 전이라 불가능 — 늦은 공시의 대가를 재는 비교용)
 //   * 비중은 13F 평가액 비중, 갈아탄 뒤에는 다음 공시까지 그대로 들고 간다. 세금·수수료·환율은 넣지 않는다.
+//   * 나중에 추가 공시(13F-HR/A NEW HOLDINGS)로 드러난 종목은 그 추가 공시일부터만 산다 (공개 전 정보를 쓰지 않게).
 //   * 가격을 못 구한 종목은 빼고 나머지 비중을 100%로 맞춘다. 빠진 비중이 크면(coverage) 그 거장은 싣지 않는다.
 // ─────────────────────────────────────────────────────────────
 import { normalizeTicker } from '../../src/data/koreanStockMeta.js';
@@ -31,8 +32,10 @@ export function groupHoldings(rows) {
     const list = ((out[r.guru_id] ||= {})[r.period_of_report] ||= []);
     const same = list.find((x) => x.ticker === ticker);
     const price = Number(r.value_usd) / Number(r.shares);
-    if (same) same.weight += Number(r.weight);
-    else list.push({ ticker, weight: Number(r.weight), price: Number.isFinite(price) ? price : null });
+    if (same) {
+      same.weight += Number(r.weight);
+      same.value += Number(r.value_usd) || 0;
+    } else list.push({ ticker, weight: Number(r.weight), value: Number(r.value_usd) || 0, price: Number.isFinite(price) ? price : null });
   }
   for (const periods of Object.values(out)) {
     for (const p of Object.keys(periods)) {
@@ -144,6 +147,31 @@ export function simulate(steps, calendar, quotes) {
   return value;
 }
 
+/**
+ * 추가 공시로 늦게 드러난 종목. DB 는 원본과 추가분을 한 분기로 합쳐 두므로 금액으로 되짚는다.
+ * @param extra { filed, value, count } 추가 공시의 제출일·합계 금액·줄 수
+ * @returns Set(ticker) | null — 한 줄짜리이고 금액이 같은 종목이 하나일 때만 알 수 있다
+ */
+export function lateTickers(rows, extra) {
+  if (extra.count !== 1) return null;
+  const hit = rows.filter((x) => x.value > 0 && x.value === extra.value);
+  return hit.length === 1 ? new Set([hit[0].ticker]) : null;
+}
+
+/** 시행 순서대로 놓고, 더 새 분기로 갈아탄 뒤에 온 옛 분기 공시와 같은 날 덮이는 공시는 버린다 */
+export function orderSteps(list) {
+  let newest = '';
+  return list
+    .filter((x) => x.at !== Infinity)
+    .sort((a, b) => a.at - b.at || a.period.localeCompare(b.period))
+    .filter((x) => {
+      if (x.period < newest) return false;
+      newest = x.period;
+      return true;
+    })
+    .filter((x, i, all) => all[i + 1]?.at !== x.at);
+}
+
 /** 매주 마지막 거래일 + 첫날 + 마지막 날 */
 export function weeklyIndexes(calendar) {
   const out = [0];
@@ -158,9 +186,10 @@ export function weeklyIndexes(calendar) {
 /**
  * @param holdings  groupHoldings() 결과
  * @param filings   { guruId: { period: 'YYYY-MM-DD' } } 첫 공시일 (없으면 13F 마감일로 본다)
+ * @param extras    { guruId: { period: { filed, value, count } } } 처음 공시보다 늦게 나온 추가 공시
  * @param quotes    Map(ticker → parseDaily 결과), SPY·QQQ 포함
  */
-export function buildTimeMachine({ holdings, filings = {}, quotes, gurus, now = new Date() }) {
+export function buildTimeMachine({ holdings, filings = {}, extras = {}, quotes, gurus, now = new Date() }) {
   const spy = quotes.get('SPY');
   const qqq = quotes.get('QQQ');
   if (!spy || !qqq) throw new Error('SPY·QQQ 가격이 없습니다');
@@ -174,6 +203,7 @@ export function buildTimeMachine({ holdings, filings = {}, quotes, gurus, now = 
 
   const out = {};
   const skipped = [];
+  const audit = {}; // 분기 말마다의 가치 (로그로 남겨 검산한다. 파일에는 넣지 않는다)
   for (const [guruId, periods] of Object.entries(holdings)) {
     if (gurus && !gurus.has(guruId)) continue;
     const steps = { filed: [], instant: [] };
@@ -188,17 +218,24 @@ export function buildTimeMachine({ holdings, filings = {}, quotes, gurus, now = 
         return k >= 0 && priceMatches(x.price, q.close[k]);
       });
       const cov = total > 0 ? (usable.reduce((s, x) => s + x.weight, 0) / total) * 100 : 0;
-      const filedOn = filings[guruId]?.[period] || filingDeadline(period);
       const weights = usable.map((x) => [x.ticker, x.weight]);
+      const extra = extras[guruId]?.[period];
+      const late = extra ? lateTickers(rows, extra) : null;
+      // 무엇이 늦게 나왔는지 못 가리면 그 분기 전체를 추가 공시일에 안 것으로 본다
+      const filedOn = extra && !late ? extra.filed : filings[guruId]?.[period] || filingDeadline(period);
       // 공시 다음 거래일 · 분기 마지막 거래일
-      const filedAt = calendar.findIndex((d) => d > filedOn);
+      const tradeAt = (day) => {
+        const k = calendar.findIndex((d) => d > day);
+        return day < calendar[0] ? -1 : k < 0 ? Infinity : k;
+      };
       const instAt = indexOnOrBefore(calendar, period);
-      steps.filed.push({ at: filedOn < calendar[0] ? -1 : filedAt < 0 ? Infinity : filedAt, weights, cov, period, filedOn });
+      steps.filed.push({ at: tradeAt(filedOn), weights: late ? weights.filter(([t]) => !late.has(t)) : weights, cov, period, filedOn });
+      if (late) steps.filed.push({ at: tradeAt(extra.filed), weights, cov, period, filedOn: extra.filed });
       steps.instant.push({ at: instAt, weights, cov, period });
     }
     // 시작일에 이미 알 수 있던 마지막 공시부터 쓴다
     const clean = (list) => {
-      const inRange = list.filter((x) => x.at !== Infinity);
+      const inRange = orderSteps(list);
       const firsts = inRange.filter((x) => x.at <= 0);
       return firsts.length ? [firsts[firsts.length - 1], ...inRange.filter((x) => x.at > 0)] : [];
     };
@@ -217,9 +254,11 @@ export function buildTimeMachine({ holdings, filings = {}, quotes, gurus, now = 
       continue;
     }
     for (const x of filed) log.push({ period: x.period, filed: x.filedOn, traded: calendar[Math.max(0, x.at)] });
+    const daily = { filed: simulate(filed, calendar, quotes), instant: simulate(instant, calendar, quotes) };
+    audit[guruId] = instant.filter((x) => x.at > 0).map((x) => [x.period, r2(daily.filed[x.at]), r2(daily.instant[x.at])]);
     out[guruId] = {
-      filed: rebase(simulate(filed, calendar, quotes)),
-      instant: rebase(simulate(instant, calendar, quotes)),
+      filed: rebase(daily.filed),
+      instant: rebase(daily.instant),
       coverage: Math.round(coverage),
       steps: log,
     };
@@ -227,6 +266,7 @@ export function buildTimeMachine({ holdings, filings = {}, quotes, gurus, now = 
   return {
     payload: { version: TM_VERSION, updatedAt: now.toISOString(), source: 'sec-13f + yahoo-finance-v8', dates: weekly.map((i) => calendar[i]), spy: bench(spy), qqq: bench(qqq), gurus: out },
     skipped,
+    audit,
   };
 }
 
