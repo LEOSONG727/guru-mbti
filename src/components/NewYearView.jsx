@@ -10,7 +10,7 @@ import { TYPE_CODES, duoPath } from '../lib/duo.js';
 import { track } from '../lib/events.js';
 import { shareTypeInfo } from '../lib/mbtiShare.js';
 import {
-  NEWYEAR, dealThree, isMission, loadDraw, newYearCard, newYearOgImage, newYearShareText, newYearShareUrl, rememberNewYearReturn, saveDraw,
+  NEWYEAR, dealThree, loadDraw, newYearCard, newYearOgImage, newYearShareText, newYearShareUrl, rememberNewYearReturn, saveDraw,
 } from '../lib/newYear.js';
 import { helperFacts } from '../lib/newYearFacts.js';
 import { navigate } from '../lib/router.js';
@@ -249,12 +249,16 @@ function Result({ card, mine, data, onAgain, onDrawMine }) {
 }
 
 export function NewYearView({ slug = null, mission = null, data = null, savedCode = null }) {
-  const shared = useMemo(() => (slug && isMission(mission) ? newYearCard(slug, mission) : null), [slug, mission]);
+  const shared = useMemo(() => {
+    const card = slug ? newYearCard(slug, mission) : null;
+    return card?.mission ? card : null;
+  }, [slug, mission]);
   const [draw, setDraw] = useState(() => loadDraw(store()));
   // 친구 카드로 들어왔어도 내가 뽑은 것과 같은 카드면 내 카드로 본다
   const [viewingFriend, setViewingFriend] = useState(() => Boolean(shared && !(draw && draw.code === shared.code && draw.mission === shared.mission.id)));
   const known = savedCode && TYPES[savedCode] ? savedCode : null;
-  const [code, setCode] = useState(() => draw?.code || known || null);
+  // v26: 공유하다 ?m= 이 잘려 /newyear/FCVS 만 남으면 유형 고르기 대신 그 유형의 카드 뽑기로 잇는다 (유형은 화면에서 바꿀 수 있다)
+  const [code, setCode] = useState(() => draw?.code || known || newYearCard(slug)?.code || null);
   useEffect(() => {
     track('newyear_open', { once: true });
   }, []);

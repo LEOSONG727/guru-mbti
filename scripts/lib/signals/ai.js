@@ -6,6 +6,28 @@ import { tickerHasEvidence, hasImplausibleAmount, stripImplausibleAmount } from 
 import { SIGNAL_TYPES, SIGNAL_STANCES, isValidSignalTicker, extractTickersFromText, inferNewsType, inferStance, clipText } from './common.js';
 import { buildSecSignal } from './sec.js';
 
+/**
+ * v26: 요약하지 못하고 저장한 소식의 원래 제목.
+ * 전에는 규칙 문구로 줄인 제목을 다시 원문처럼 넘겨, 실패할 때마다 '캐시 우드 시장 소식 · 캐시 우드 시장 소식 · …'로 겹치고 뒤가 잘려 나갔다.
+ */
+export function originalTitle(s) {
+  if (s?.rawTitle) return s.rawTitle;
+  const fromSummary = String(s?.summaryKr || '').match(/^.{1,60}? 보도: (.+?)(?:\. 원문.*|\. 원…|…)?$/)?.[1];
+  const prefix = /^(?:\S+(?: \S+){0,3} (?:X 발언|방송·인터뷰|서한·메모|시장 소식) · )+/;
+  return (fromSummary || String(s?.titleKr || '')).replace(prefix, '').replace(/…$/, '').trim();
+}
+
+/** 기사 주소의 제목 부분 → 낱말 ('/2026/12/23/cathie-wood-buys-more-tsmc.html' → 'cathie wood buys more tsmc'). 잘린 제목을 보충한다 */
+export function urlWords(url) {
+  try {
+    const last = new URL(url).pathname.split('/').filter(Boolean).pop() || '';
+    const words = last.replace(/\.\w+$/, '').split('-').filter((w) => w && !/^\d{5,}$/.test(w));
+    return words.length >= 4 ? words.join(' ') : '';
+  } catch {
+    return '';
+  }
+}
+
 /** Gemini 키 미설정·실패 시 규칙 기반 한국어 fallback */
 export function buildFallbackSignal(raw) {
   const isSec = raw.rawType === 'sec_13d' || raw.rawType === 'sec_form4';
@@ -25,6 +47,7 @@ export function buildFallbackSignal(raw) {
     type,
     stance,
     titleKr: clipText(`${raw.guruNameKr} ${typeLabel} · ${raw.rawTitle}`, 45),
+    rawTitle: clipText(raw.rawTitle, 240), // 다음 실행에서 다시 요약할 때 쓰는 원래 제목
     summaryKr: clipText(`${raw.sourceName} 보도: ${raw.rawTitle}. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.`, 140),
     tickers,
     sourceName: raw.sourceName,
@@ -35,7 +58,7 @@ export function buildFallbackSignal(raw) {
   };
 }
 
-function buildGeminiPrompt(batch) {
+export function buildGeminiPrompt(batch) {
   const payload = batch.map((it, idx) => ({
     idx,
     guru: `${it.guruNameKr} (${it.guruNameEn}, ${it.firm})`,
@@ -53,7 +76,7 @@ function buildGeminiPrompt(batch) {
     '- Return JSON array only, same indices `idx` as input.',
     '- `relevant`: true ONLY if genuinely about stock positions, short bets, portfolio moves, macro market outlook, shareholder letters/memos, SEC 13D/13G/Form 4 filings, or investing interviews/X posts. Set false for unrelated politics, celebrity gossip, sports, or generic clickbait listicles.',
     '- `titleKr`: concise original Korean headline (<= 42 chars). Do NOT copy English sentences verbatim.',
-    '- `summaryKr`: 1-2 factual original Korean sentences (<= 130 chars). Neutral tone, NO investment advice, NO fabricated numbers not present in the input.',
+    '- `summaryKr`: 1-2 factual original Korean sentences (<= 130 chars). Polite formal endings (~습니다/~했습니다). Neutral tone, NO investment advice, NO fabricated numbers not present in the input.',
     '- Money: convert units correctly ($5 billion = 50억 달러, $300 million = 3억 달러, $1.2 trillion = 1.2조 달러). If unsure, omit the amount.',
     '- Use the investor name exactly as given in `guru` (Korean part).',
     '- `tickers`: up to 4 uppercase US stock tickers of companies NAMED in the title/snippet (e.g. ["NVDA","TSLA"]). Do not guess unnamed companies. Return [] if none.',
@@ -74,8 +97,12 @@ function parseGeminiJsonArray(text) {
 /**
  * v25: 앞에서부터 차례로 시도한다. 예비 모델이던 gemini-2.0-flash 는 2026-06-01 에 종료됐고,
  * 2.5-flash 가 503(혼잡)일 때는 예비로 넘어가지도 않아 9번 중 4번은 요약 없이 저장됐다.
+ * v26: 실제 키로 모델마다 세 번 넘게 물어 고른 순서 (2026-12-24, --check-models).
+ *   2.5-flash 6/6 · 3.1-flash-lite 3/3 · 3.5-flash-lite 3/6 (나머지 503, 1초 안에 답함)
+ *   3.6-flash 1/3 (22초) · gemini-helium 0/3 (60초 시간 초과) · 3.8-flash 0/4 (503) 는 뺐다
+ *   3.1-flash-lite 는 이르면 2027-05-07 에 종료된다고 공지됐다. 종료되면 자동으로 다음 모델로 넘어간다.
  */
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

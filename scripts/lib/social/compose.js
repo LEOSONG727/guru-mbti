@@ -255,7 +255,10 @@ const TEMPLATES = {
     const s = buildSeason(data, { now });
     const top = (s?.topBuys || []).filter((x) => x.buyCount >= 3).slice(0, 5);
     if (top.length < 3) return null;
-    const name = (x) => String(x.nameKr || x.companyName).replace(/ [A-C]$/, '');
+    // 알파벳 A·C 가 함께 들면 이름을 줄이지 않는다 (줄이면 '알파벳'이 두 번 나온다)
+    const full = (x) => String(x.nameKr || x.companyName);
+    const short = (x) => full(x).replace(/ [A-C]$/, '');
+    const name = (x) => (top.filter((y) => short(y) === short(x)).length > 1 ? full(x) : short(x));
     return {
       guruIds: [],
       head: `${s.rankLabel}, 월가 거장들이 가장 많이 산 미국주식`,

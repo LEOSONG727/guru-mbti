@@ -9,7 +9,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { signalSyncProblem, syncSignals } from './lib/signals.js';
-import { GEMINI_MODELS, askGemini } from './lib/signals/ai.js';
+import { GEMINI_MODELS, askGemini, buildGeminiPrompt } from './lib/signals/ai.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,13 +35,28 @@ async function readExisting(filePath) {
   return readJsonIfExists(filePath, { label: path.basename(filePath) });
 }
 
+// 모델을 견줄 때 쓰는 실제 기사 제목 (2026년 12월). 셋째는 투자와 무관해 걸러져야 한다
+const SAMPLES = [
+  { guruNameKr: '브래드 거스트너', guruNameEn: 'Brad Gerstner', firm: 'Altimeter Capital', rawType: 'interview', sourceName: 'CNBC', publishedAt: '2026-12-23', rawTitle: 'Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’' },
+  { guruNameKr: '체이스 콜먼', guruNameEn: 'Chase Coleman', firm: 'Tiger Global', rawType: 'news', sourceName: '24/7 Wall St.', publishedAt: '2026-12-23', rawTitle: 'Coatue and Tiger Global Own $3 Billion of Broadcom. After a 6-Month Downturn, Baird Says 76% Returns Are Coming' },
+  { guruNameKr: '스탠리 드러켄밀러', guruNameEn: 'Stanley Druckenmiller', firm: 'Duquesne Family Office', rawType: 'news', sourceName: 'Duquesne University', publishedAt: '2026-12-23', rawTitle: 'Duquesne\'s New Pittsburgh Promise Plus Full-Tuition Guarantee Program' },
+];
+
+/** 모델마다 같은 기사를 요약시켜 응답 여부·걸린 시간·결과를 나란히 보여 준다 */
 async function checkModels(key) {
   if (!key) throw new Error('GEMINI_API_KEY 가 없습니다');
   let ok = 0;
   for (const model of GEMINI_MODELS) {
-    const r = await askGemini(model, 'Return exactly this JSON array and nothing else: [{"idx":0,"relevant":true}]', { key });
-    if (r.rows) ok += 1;
-    console.log(`[signals:gemini] ${model}: ${r.rows ? '정상' : `실패 (${r.error})`}`);
+    const results = [];
+    for (let i = 0; i < 3; i += 1) {
+      const started = Date.now();
+      const r = await askGemini(model, buildGeminiPrompt(SAMPLES), { key });
+      results.push({ ...r, sec: ((Date.now() - started) / 1000).toFixed(1) });
+    }
+    const good = results.find((r) => r.rows);
+    if (good) ok += 1;
+    console.log(`[signals:gemini] ${model}: ${results.map((r) => (r.rows ? `정상 ${r.sec}초` : `실패 ${r.error} ${r.sec}초`)).join(' · ')}`);
+    for (const row of good?.rows || []) console.log(`    ${row.relevant === false ? '제외' : '채택'} | ${row.titleKr || '-'} | ${row.summaryKr || '-'} | ${(row.tickers || []).join(',')} | ${row.stance}`);
   }
   if (!ok) throw new Error('응답하는 AI 모델이 하나도 없습니다');
 }
