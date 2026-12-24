@@ -1,35 +1,189 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24T03:09:26.290Z",
+  "updatedAt": "2026-12-24T18:38:23.433Z",
   "stats": {
     "secFetched": 16,
-    "newsFetched": 29,
-    "processed": 28,
+    "newsFetched": 32,
+    "processed": 32,
     "newsSources": {
-      "bing": 13,
-      "google": 16
+      "bing": 8,
+      "google": 24
     },
     "googleLinks": {
-      "resolved": 10,
+      "resolved": 13,
       "left": 0
     },
     "total": 60,
-    "aiSummarized": 38
+    "aiSummarized": 60,
+    "ai": {
+      "asked": 38,
+      "failed": 0,
+      "models": {
+        "gemini-2.5-flash": 38
+      }
+    }
   },
   "signals": [
+    {
+      "id": "news:stanley-druckenmiller:730454397fbe",
+      "guruId": "stanley-druckenmiller",
+      "guruNameKr": "스탠리 드러켄밀러",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "스탠리 드러켄밀러, 팔란티어 주식 재매수",
+      "summaryKr": "과거 팔란티어 주식을 매도했던 스탠리 드러켄밀러가 AI 혁명 국면에서 해당 종목을 다시 매수했습니다.",
+      "tickers": [
+        "PLTR"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/24/stanley-druckenmiller-dumped-palantir-stock-earlier-in-the-artificial-intelligence-ai-revolution-here-s-why-he-just-bought-it-back/",
+      "publishedAt": "2026-12-24T18:00:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:philippe-laffont:7893948278de",
+      "guruId": "philippe-laffont",
+      "guruNameKr": "필리프 라퐁",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "필리프 라퐁의 코투, 홀리데이 시즌 앞두고 대규모 전자상거래 지분 취득",
+      "summaryKr": "필리프 라퐁이 이끄는 코투 매니지먼트가 연말 쇼핑 시즌을 앞두고 11.5억 달러 규모의 전자상거래 주식 포지션을 신규 구축했다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/24/billionaire-philippe-laffont-opened-a-1-15-billion-position-in-this-e-commerce-stock-ahead-of-the-holiday-shopping-season/",
+      "publishedAt": "2026-12-24T15:33:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:36ff365900f6",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "interview",
+      "stance": "bullish",
+      "titleKr": "마이클 버리, 브로드컴 매수하며 엔비디아 대항마로 지목",
+      "summaryKr": "마이클 버리가 브로드컴 주식을 매수하며 엔비디아의 시대가 저물고 자연스러운 승자가 될 것이라고 전망했습니다.",
+      "tickers": [
+        "NVDA",
+        "AVGO"
+      ],
+      "sourceName": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/24/michael-burry-buys-broadcom-says-it-is-natural-winner-as-nvidias-reign-fades.html",
+      "publishedAt": "2026-12-24T14:19:17.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:bill-ackman:be492af9c199",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼, AI 관련 주식에 대규모 투자",
+      "summaryKr": "억만장자 투자자 빌 애크먼이 인공지능 관련 핵심 주식들에 수십억 달러 규모의 자금을 투자했습니다.",
+      "tickers": [],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/24/billionaire-bill-ackman-has-usd4-2-billion-invested-in-these-2-dirt-cheap-artificial-intelligence-ai-stocks/",
+      "publishedAt": "2026-12-24T14:00:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:daniel-loeb:068abe73eea2",
+      "guruId": "daniel-loeb",
+      "guruNameKr": "대니얼 로브",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "대니얼 로브의 써드포인트, 메타 주식 포트폴리오 10% 이상 보유",
+      "summaryKr": "대니얼 로브가 이끄는 써드포인트가 전체 주식 포트폴리오의 10% 이상을 메타 주식에 투자하고 있는 것으로 나타났다.",
+      "tickers": [
+        "META"
+      ],
+      "sourceName": "TIKR.com",
+      "url": "https://www.tikr.com/blog/brad-gerstner-and-dan-loeb-each-have-10-or-more-of-their-stock-portfolios-in-meta?",
+      "publishedAt": "2026-12-24T13:20:47.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:cb170c654ef7",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "마이클 버리, 영국 주택 시장에 베팅",
+      "summaryKr": "빅 쇼트의 주인공 마이클 버리가 영국 주택 시장을 대상으로 새로운 투자 포지션을 구축했습니다.",
+      "tickers": [],
+      "sourceName": "Bloomberg.com",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-24/big-short-s-michael-burry-places-a-bet-on-british-housing-market",
+      "publishedAt": "2026-12-24T12:19:24.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:09f9300ae2fb",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "워런 버핏, 금리 인하가 버크셔 실적에 미치는 영향 분석",
+      "summaryKr": "트럼프 미국 대통령의 저금리 기조 발언에 따라, 금리 변동이 버크셔 해서웨이의 영업이익에 미칠 영향이 주목받고 있습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/economy/policy/articles/trump-wants-lowest-interest-rates-171347722.html",
+      "publishedAt": "2026-12-24T09:12:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:8ff4f4264918",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "letter",
+      "stance": "bullish",
+      "titleKr": "워런 버핏, 시장 하락은 특별한 투자 기회",
+      "summaryKr": "워런 버핏은 과거 서한을 통해 시장의 큰 폭 하락이 장기 투자자들에게는 이례적인 투자 기회를 제공한다고 강조했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/24/warren-buffett-said-big-market-declines-offer-extraordinary-opportunities-berkshire-hathaway-stock-has-recovered-from-all-5-of-its-30-drops-since-1980/",
+      "publishedAt": "2026-12-24T06:45:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:brad-gerstner:4804c70e3bf1",
+      "guruId": "brad-gerstner",
+      "guruNameKr": "브래드 거스트너",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "브래드 거스트너, 엔비디아와 코어위브 주식 매수 재개",
+      "summaryKr": "브래드 거스트너는 인공지능 관련 두 종목의 주가가 지나치게 저렴해졌다고 판단해 매수를 재개했다.",
+      "tickers": [
+        "NVDA",
+        "CRWV"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/brad-gerstner-buying-nvidia-coreweave-125223032.html",
+      "publishedAt": "2026-12-24T04:52:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:ray-dalio:73dcf92ba645",
       "guruId": "ray-dalio",
       "guruNameKr": "레이 달리오",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "레이 달리오 시장 소식 · Bridgewater Added to Its Crit…",
-      "summaryKr": "24/7 Wall St. 보도: Bridgewater Added to Its Critical Metals Stake in the Third Quarter. Today CRML Is Soaring 37% as China Weighs Broader Ra…",
+      "stance": "bullish",
+      "titleKr": "레이 달리오의 브리지워터, 핵심 금속 지분 확대",
+      "summaryKr": "중국의 희토류 규제 검토 속에서 브리지워터가 핵심 금속 관련 투자 지분을 늘렸습니다.",
       "tickers": [],
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/23/bridgewater-added-to-its-critical-metals-stake-in-the-third-quarter-today-crml-is-soaring-37-as-china-weighs-broader-rare-earth-curbs/",
       "publishedAt": "2026-12-23T20:02:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -37,32 +191,14 @@
       "guruId": "li-lu",
       "guruNameKr": "리 루",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "리 루 시장 소식 · Tracking Li Lu's Himalaya Capita…",
-      "summaryKr": "Seeking Alpha 보도: Tracking Li Lu's Himalaya Capital Management 13F Portfolio - Q3 2026 Update. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "bullish",
+      "titleKr": "리 루의 히말라야 캐피탈, 2026년 3분기 13F 포트폴리오 공개",
+      "summaryKr": "리 루의 히말라야 캐피탈은 3분기 13F 포트폴리오 자산 규모가 약 37억 달러로 증가했으며, 텐센트 뮤직 지분을 확대했다.",
       "tickers": [],
       "sourceName": "Seeking Alpha",
       "url": "https://seekingalpha.com/article/4980074-tracking-li-lus-himalaya-capital-management-13f-portfolio-q3-2026-update",
       "publishedAt": "2026-12-23T18:59:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:brad-gerstner:d61b45957070",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "interview",
-      "stance": "neutral",
-      "titleKr": "브래드 거스트너 방송·인터뷰 · Altimeter’s Gerstner got b…",
-      "summaryKr": "CNBC 보도: Altimeter’s Gerstner got back into buying Nvidia and CoreWeave after stocks got ‘too cheap to ignore’. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습…",
-      "tickers": [
-        "NVDA",
-        "CRWV"
-      ],
-      "sourceName": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
-      "publishedAt": "2026-12-23T18:50:01.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -71,13 +207,13 @@
       "guruNameKr": "브래드 거스트너",
       "type": "interview",
       "stance": "neutral",
-      "titleKr": "브래드 거스트너 방송·인터뷰 · Watch CNBC's full intervie…",
-      "summaryKr": "CNBC 보도: Watch CNBC's full interview with Altimeter Capital CEO Brad Gerstner. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "브래드 거스트너 알티메터 캐피탈 CEO CNBC 인터뷰",
+      "summaryKr": "브래드 거스트너가 CNBC 방송에 출연하여 투자 관련 견해를 밝혔다.",
       "tickers": [],
       "sourceName": "CNBC",
       "url": "https://www.cnbc.com/video/2026/12/23/watch-cnbcs-full-interview-with-altimeter-capital-ceo-brad-gerstner.html",
       "publishedAt": "2026-12-23T18:36:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -86,16 +222,15 @@
       "guruNameKr": "캐시 우드",
       "type": "news",
       "stance": "bullish",
-      "titleKr": "캐시 우드 시장 소식 · Cathie Wood buys more TSMC sto…",
-      "summaryKr": "Benzinga on MSN 보도: Cathie Wood buys more TSMC stock as Trump questions chip curbs, Ark trims Anthropic. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "캐시 우드, TSMC 주식 추가 매수 및 앤스로픽 축소",
+      "summaryKr": "캐시 우드의 ARK 인베스트먼트가 트럼프의 반도체 규제 검토 속에서 TSMC 주식을 추가 매수하고 앤스로픽 비중을 조절했다.",
       "tickers": [
-        "TSM",
-        "ANT"
+        "TSM"
       ],
       "sourceName": "Benzinga on MSN",
       "url": "https://www.msn.com/en-us/money/top-stocks/cathie-wood-buys-more-tsmc-stock-as-trump-questions-chip-curbs-ark-trims-anthropic/ar-AA2kexg2",
       "publishedAt": "2026-12-23T18:00:28.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -104,13 +239,13 @@
       "guruNameKr": "브래드 거스트너",
       "type": "interview",
       "stance": "neutral",
-      "titleKr": "브래드 거스트너 방송·인터뷰 · 브래드 거스트너 방송·인터뷰 · Brad Ger…",
-      "summaryKr": "CNBC 보도: 브래드 거스트너 방송·인터뷰 · Brad Gerstner: There is a…. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "브래드 거스트너 CNBC 방송 인터뷰 진행",
+      "summaryKr": "알티메터 캐피탈의 브래드 거스트너가 CNBC에 출연해 시장 현황에 대해 언급했다.",
       "tickers": [],
       "sourceName": "CNBC",
       "url": "https://www.cnbc.com/video/2026/12/23/brad-gerstner-there-is-a-very-robust-regulatory-environment-in-washington.html",
       "publishedAt": "2026-12-23T17:57:01.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -118,16 +253,16 @@
       "guruId": "michael-burry",
       "guruNameKr": "마이클 버리",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "마이클 버리 시장 소식 · ‘Oracle Could Fail, Yes,’ Say…",
-      "summaryKr": "Yahoo Finance 보도: ‘Oracle Could Fail, Yes,’ Says Michael Burry. Oracle Stock Is Down 39% This Year, and He Says It Did Something ‘Catastrop…",
+      "stance": "bearish",
+      "titleKr": "마이클 버리, 오라클 주가 하락세 속 경고 메시지",
+      "summaryKr": "마이클 버리가 오라클의 실패 가능성을 언급하며 올해 주가 급락과 관련된 중대한 우려를 제기했다.",
       "tickers": [
         "ORCL"
       ],
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-could-fail-yes-says-175154082.html",
       "publishedAt": "2026-12-23T17:51:54.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -135,9 +270,9 @@
       "guruId": "cathie-wood",
       "guruNameKr": "캐시 우드",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "캐시 우드 시장 소식 · 캐시 우드 시장 소식 · Cathie Wood's AR…",
-      "summaryKr": "24/7 Wall St. 보도: 캐시 우드 시장 소식 · Cathie Wood's ARK Boosted Its…. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "bullish",
+      "titleKr": "캐시 우드 ARK 펀드, 주요 기술주 매수 확대",
+      "summaryKr": "캐시 우드의 ARK 펀드가 엔비디아와 TSMC 등 주요 기술 관련 주식의 보유 물량을 늘렸다.",
       "tickers": [
         "NVDA",
         "TSM"
@@ -145,7 +280,7 @@
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/23/cathie-woods-ark-boosted-its-taiwan-semiconductor-stake-20-in-a-week-while-nearly-halving-nvidia-tsm-has-climbed-8-over-that-stretch/",
       "publishedAt": "2026-12-23T16:03:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -154,47 +289,15 @@
       "guruNameKr": "마이클 버리",
       "type": "news",
       "stance": "bearish",
-      "titleKr": "마이클 버리 시장 소식 · New Palantir Price Target Aft…",
-      "summaryKr": "RealMoney Pro 보도: New Palantir Price Target After Big Short’s Michael Burry Sends $500 Billion Warning. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "마이클 버리, 5,000억 달러 규모 경고 제기",
+      "summaryKr": "마이클 버리의 거시적 경고 발언 이후 팔란티어 등의 종목 목표가와 관련된 시장 분석이 제기되었다.",
       "tickers": [
         "PLTR"
       ],
       "sourceName": "RealMoney Pro",
       "url": "https://pro.thestreet.com/trade-ideas/new-palantir-price-target-after-big-shorts-michael-burry-sends-500-million-warning",
       "publishedAt": "2026-12-23T15:33:45.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:a378699d93b4",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "캐시 우드 시장 소식 · Cathie Wood’s ARK Holds Anthro…",
-      "summaryKr": "24/7 Wall St. 보도: Cathie Wood’s ARK Holds Anthropic in Four Funds. Today ANT Is Jumping 10% as VanEck’s Matthew Sigel Ties It to a $5.2 Bil…",
-      "tickers": [
-        "ANT"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/23/cathie-woods-ark-holds-anthropic-in-four-funds-today-ant-is-jumping-10-as-vanecks-matthew-sigel-ties-it-to-a-5-2-billion-data-center-lease/",
-      "publishedAt": "2026-12-23T10:53:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:david-tepper:0a81257cdc4b",
-      "guruId": "david-tepper",
-      "guruNameKr": "데이비드 테퍼",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "데이비드 테퍼 시장 소식 · VIX Today: What Wall Street’…",
-      "summaryKr": "24/7 Wall St. 보도: VIX Today: What Wall Street’s Fear Gauge Is Telling Investors Today. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/23/vix-today-what-wall-streets-fear-gauge-is-telling-investors-today/",
-      "publishedAt": "2026-12-23T07:08:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -202,16 +305,68 @@
       "guruId": "seth-klarman",
       "guruNameKr": "세스 클라만",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "세스 클라만 시장 소식 · Peter Thiel, Seth Klarman and…",
-      "summaryKr": "Yahoo Finance 보도: Peter Thiel, Seth Klarman and Another Famous Investor Each Have 14% or More of Their Stock Portfolios in Amazon. 원문 기사에서…",
+      "stance": "bullish",
+      "titleKr": "세스 클라만과 피터 틸, 아마존에 포트폴리오 14% 이상 투자",
+      "summaryKr": "세스 클라만이 이끄는 바우포스트 그룹을 포함한 유명 투자자들이 아마존 주식을 14% 이상 보유하고 있는 것으로 전해졌다.",
       "tickers": [
         "AMZN"
       ],
+      "sourceName": "TIKR.com",
+      "url": "https://www.tikr.com/blog/peter-thiel-seth-klarman-and-another-famous-investor-each-have-14-or-more-of-their-stock-portfolios-in-amazon?",
+      "publishedAt": "2026-12-23T14:09:58.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:4ea47a366bce",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "캐시 우드, 엔비디아 주식 대규모 매도",
+      "summaryKr": "캐시 우드가 이끄는 아크 인베스트먼트가 엔비디아 주식을 처분했습니다.",
+      "tickers": [
+        "NVDA"
+      ],
       "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/peter-thiel-seth-klarman-another-133815269.html",
-      "publishedAt": "2026-12-23T05:38:00.000Z",
-      "aiSummarized": false,
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-dumps-nearly-49-112009494.html",
+      "publishedAt": "2026-12-23T11:20:09.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:a378699d93b4",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드 ARK 펀드, 앤스로픽 보유 지분 유지",
+      "summaryKr": "캐시 우드의 ARK 펀드가 여러 펀드에 걸쳐 앤스로픽 지분을 보유 중이며 관련 시장 동향이 주목받고 있다.",
+      "tickers": [
+        "ANT"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/23/cathie-woods-ark-holds-anthropic-in-four-funds-today-ant-is-jumping-10-as-vanecks-matthew-sigel-ties-it-to-a-5-2-billion-data-center-lease/",
+      "publishedAt": "2026-12-23T10:53:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:brad-gerstner:d61b45957070",
+      "guruId": "brad-gerstner",
+      "guruNameKr": "브래드 거스트너",
+      "type": "interview",
+      "stance": "bullish",
+      "titleKr": "브래드 거스트너 \"엔비디아와 코어위브 주가 저렴해져 다시 매수\"",
+      "summaryKr": "브래드 거스트너는 AI 관련주들의 급락으로 엔비디아와 코어위브의 주가가 매력적인 수준으로 떨어졌다고 밝혔다.",
+      "tickers": [
+        "NVDA",
+        "CRWV"
+      ],
+      "sourceName": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+      "publishedAt": "2026-12-23T10:50:00.000Z",
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -220,28 +375,13 @@
       "guruNameKr": "워런 버핏",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "워런 버핏 시장 소식 · Warren Buffett's final chapter…",
-      "summaryKr": "Insider 보도: Warren Buffett's final chapter: surprise, succession, and one last stock pick. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "워런 버핏의 마지막 장과 투자 종목 조명",
+      "summaryKr": "버크셔 해서웨이의 워런 버핏과 관련된 은퇴 국면, 승계 구도 및 마지막 주식 선택을 조명했다.",
       "tickers": [],
       "sourceName": "Insider",
       "url": "https://www.businessinsider.com/warren-buffett-death-will-succession-berkshire-stocks-investing-leadership-transition-2026-12",
       "publishedAt": "2026-12-23T04:28:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:071497439fcd",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드 시장 소식 · 캐시 우드 시장 소식 · Cathie Wood’s AR…",
-      "summaryKr": "Yahoo Finance 보도: 캐시 우드 시장 소식 · Cathie Wood’s ARK Invest Buys…. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-ark-invest-buys-022004941.html",
-      "publishedAt": "2026-12-23T02:20:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -260,18 +400,18 @@
       "tickersVerified": true
     },
     {
-      "id": "news:ray-dalio:c074b8d0e283",
-      "guruId": "ray-dalio",
-      "guruNameKr": "레이 달리오",
+      "id": "news:cathie-wood:071497439fcd",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "레이 달리오 시장 소식 · Bridgewater Bancshares, Inc.…",
-      "summaryKr": "Nasdaq 보도: Bridgewater Bancshares, Inc. Approves New $30 million Stock Repurchase Program. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "stance": "bullish",
+      "titleKr": "캐시 우드 ARK 인베스트, 신규 주식 매수 진행",
+      "summaryKr": "캐시 우드의 ARK 인베스트먼트가 포트폴리오 다각화를 위해 추가 주식 매수에 나섰다.",
       "tickers": [],
-      "sourceName": "Nasdaq",
-      "url": "https://www.nasdaq.com/articles/bridgewater-bancshares-inc-approves-new-30-million-stock-repurchase-program",
-      "publishedAt": "2026-12-23T01:18:00.000Z",
-      "aiSummarized": false,
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-ark-invest-buys-022004941.html",
+      "publishedAt": "2026-12-23T02:20:00.000Z",
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -287,21 +427,6 @@
       "url": "https://www.thestreet.com/investing/michael-burry-shorts-palantir-again",
       "publishedAt": "2026-12-23T00:17:00.000Z",
       "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:stanley-druckenmiller:d523caf5b32e",
-      "guruId": "stanley-druckenmiller",
-      "guruNameKr": "스탠리 드러켄밀러",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "스탠리 드러켄밀러 시장 소식 · Duquesne's New Pittsburgh…",
-      "summaryKr": "Duquesne University 보도: Duquesne's New Pittsburgh Promise Plus Full-Tuition Guarantee Program. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
-      "tickers": [],
-      "sourceName": "Duquesne University",
-      "url": "https://www.duq.edu/news-and-stories/releases/pittsburgh-promise-plus-scholarships.php",
-      "publishedAt": "2026-12-22T20:06:06.000Z",
-      "aiSummarized": false,
       "tickersVerified": true
     },
     {
@@ -401,6 +526,21 @@
       "tickersVerified": true
     },
     {
+      "id": "news:cathie-wood:1cec48edc644",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드가 매수한 단 하나의 종목",
+      "summaryKr": "캐시 우드의 아크 인베스트먼트가 특정 종목을 추가 매수하며 포트폴리오를 조정했습니다.",
+      "tickers": [],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/22/this-is-the-only-stock-that-cathie-wood-bought-on-monday/",
+      "publishedAt": "2026-12-22T16:12:01.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:warren-buffett:6a28a860f066",
       "guruId": "warren-buffett",
       "guruNameKr": "워런 버핏",
@@ -454,16 +594,16 @@
       "guruId": "stanley-druckenmiller",
       "guruNameKr": "스탠리 드러켄밀러",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "스탠리 드러켄밀러 시장 소식 · Stanley Druckenmiller Just…",
-      "summaryKr": "24/7 Wall St. 보도: Stanley Druckenmiller Just Built a 7.1% Storage Bet on Seagate. Here's What He Sees Coming vs. Amazon. 원문 기사에서 상세 발언과 맥락을…",
+      "stance": "bullish",
+      "titleKr": "스탠리 드러켄밀러, 씨게이트 지분 확대",
+      "summaryKr": "스탠리 드러켄밀러가 씨게이트 스토리지 부문에 대규모 지분을 구축하며 아마존과의 경쟁 구도를 분석했다.",
       "tickers": [
         "AMZN"
       ],
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/22/stanley-druckenmiller-just-built-a-7-1-storage-bet-on-seagate-heres-what-he-sees-coming-vs-amazon/",
       "publishedAt": "2026-12-22T15:25:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -504,14 +644,14 @@
       "guruId": "bill-ackman",
       "guruNameKr": "빌 애크먼",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "빌 애크먼 시장 소식 · Billionaire Bill Ackman Just W…",
-      "summaryKr": "24/7 Wall St. 보도: Billionaire Bill Ackman Just Walked Away From Nearly 15 Million Shares of This Once-Promising Turnaround Stock. 원문 기사에서 상…",
+      "stance": "bearish",
+      "titleKr": "빌 애크먼, 턴어라운드 종목 주식 1,500만 주 처분",
+      "summaryKr": "빌 애크먼이 한때 유망했던 턴어라운드 기업의 주식 약 1,500만 주를 대거 매각하며 지분을 정리했습니다.",
       "tickers": [],
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/22/billionaire-bill-ackman-just-walked-away-from-nearly-15-million-shares-of-this-once-promising-turnaround-stock/",
       "publishedAt": "2026-12-22T13:04:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -536,16 +676,16 @@
       "guruId": "chase-coleman",
       "guruNameKr": "체이스 콜먼",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "체이스 콜먼 시장 소식 · Coatue and Tiger Global Own $…",
-      "summaryKr": "24/7 Wall St. 보도: Coatue and Tiger Global Own $3 Billion of Broadcom. After a 6-Month Downturn, Baird Says 76% Returns Are Coming. 원문 기사에서…",
+      "stance": "bullish",
+      "titleKr": "코투와 타이거글로벌, 브로드컴 주식 30억 달러 보유",
+      "summaryKr": "코투와 타이거글로벌이 총 30억 달러어치의 브로드컴 주식을 보유하고 있으며, 향후 주가 반등 전망이 제기됐다.",
       "tickers": [
         "AVGO"
       ],
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/22/coatue-and-tiger-global-own-3-billion-of-broadcom-after-a-6-month-downturn-baird-says-76-returns-are-coming/",
       "publishedAt": "2026-12-22T12:19:00.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -628,9 +768,9 @@
       "guruId": "david-tepper",
       "guruNameKr": "데이비드 테퍼",
       "type": "news",
-      "stance": "neutral",
-      "titleKr": "데이비드 테퍼 시장 소식 · Billionaire David Tepper is…",
-      "summaryKr": "The Motley Fool on MSN 보도: Billionaire David Tepper is invoking 1929 to warn about AI spending. Should you sell Nvidia and Micron stock?. 원…",
+      "stance": "bearish",
+      "titleKr": "데이비드 테퍼, AI 지출 급증에 1929년 대공황 경고",
+      "summaryKr": "데이비드 테퍼는 AI 관련 지출 확대를 1929년에 비유하며 시장에 경고 메시지를 보냈습니다.",
       "tickers": [
         "NVDA",
         "MU"
@@ -638,7 +778,22 @@
       "sourceName": "The Motley Fool on MSN",
       "url": "https://www.msn.com/en-us/money/general/billionaire-david-tepper-is-invoking-1929-to-warn-about-ai-spending-should-you-sell-nvidia-and-micron-stock/ar-AA2k81Vy",
       "publishedAt": "2026-12-22T06:39:37.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:paul-singer:951657d9a75a",
+      "guruId": "paul-singer",
+      "guruNameKr": "폴 싱어",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "엘리엇 매니지먼트, 암라이즈 관련 성명 발표",
+      "summaryKr": "폴 싱어의 엘리엇 매니지먼트가 암라이즈 주식회사에 대한 공식 성명을 발표했다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/news/elliott-management-statement-amrize-ltd-063000705.html",
+      "publishedAt": "2026-12-22T06:30:00.000Z",
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -662,13 +817,13 @@
       "guruNameKr": "하워드 막스",
       "type": "news",
       "stance": "neutral",
-      "titleKr": "하워드 막스 시장 소식 · Oaktree’s Private Credit Fund…",
-      "summaryKr": "Yahoo Finance 보도: Oaktree’s Private Credit Fund Avoids Redemption Limits for Third Straight Quarter. 원문 기사에서 상세 발언과 맥락을 확인할 수 있습니다.",
+      "titleKr": "하워드 막스 오크트리, 사모신용 펀드 환매 제한 방어",
+      "summaryKr": "오크트리 캐피털의 사모신용 펀드가 3분기 연속 환매 제한 위기를 안정적으로 넘겼습니다.",
       "tickers": [],
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/oaktree-private-credit-fund-avoids-211835932.html",
       "publishedAt": "2026-12-21T21:18:35.000Z",
-      "aiSummarized": false,
+      "aiSummarized": true,
       "tickersVerified": true
     },
     {
@@ -833,154 +988,6 @@
       "sourceName": "Seeking Alpha",
       "url": "https://seekingalpha.com/news/4684903-cathie-woods-ark-invest-weekly-update-loads-up-absci-cuts-nvidia-stake",
       "publishedAt": "2026-12-21T12:10:08.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "sec:0001067983:0001193125-26-505717",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "sec_13d",
-      "stance": "neutral",
-      "titleKr": "워런 버핏 · 버크셔 해서웨이 B 13D 5% 이상 지분 정정 공시",
-      "summaryKr": "워런 버핏(Berkshire Hathaway)이 2026-12-21 버크셔 해서웨이 B 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
-      "tickers": [],
-      "issuerName": "버크셔 해서웨이 B",
-      "issuerTicker": "BRK.B",
-      "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
-      "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526505717/xslSCHEDULE_13D_X02/primary_doc.xml",
-      "publishedAt": "2026-12-21T12:00:00.000Z",
-      "aiSummarized": false,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:ed3e2b45f540",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드, ARK 펀드의 AMD 지분 확대",
-      "summaryKr": "캐시 우드의 ARK 펀드가 최근 2주 동안 AMD 지분을 14% 늘렸습니다.",
-      "tickers": [
-        "AMD"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-ark-boosted-amd-175828706.html",
-      "publishedAt": "2026-12-21T09:58:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:daniel-loeb:c4f452797f6a",
-      "guruId": "daniel-loeb",
-      "guruNameKr": "대니얼 로브",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "대니얼 로브 서드포인트, 캐피털 원 파이낸셜 신규 매수",
-      "summaryKr": "대니얼 로브의 서드포인트를 포함한 대형 펀드들이 3분기 동안 캐피털 원 파이낸셜 주식을 매입하거나 지분을 늘렸습니다.",
-      "tickers": [
-        "COF"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/dan-loeb-4-other-big-171623589.html",
-      "publishedAt": "2026-12-21T09:16:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:326d13576155",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "퍼싱스퀘어, 버크셔 방식 도입에 매수 의견",
-      "summaryKr": "퍼싱 스퀘어가 버크셔 해서웨이의 전략을 벤치마킹하면서 씨티그룹으로부터 매수 상향 조정을 받았습니다.",
-      "tickers": [
-        "HHH"
-      ],
-      "sourceName": "Barron's on MSN",
-      "url": "https://www.msn.com/en-us/money/top-stocks/bill-ackman-s-pershing-square-takes-a-page-from-berkshire-playbook-citi-says-buy/ar-AA2k3Skk",
-      "publishedAt": "2026-12-21T09:12:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:michael-burry:32297cc31609",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "마이클 버리 AI 버블 전망",
-      "summaryKr": "마이클 버리는 2027년에 AI 버블이 이미 터졌음이 드러날 것이라고 언급했습니다.",
-      "tickers": [],
-      "sourceName": "TradingView",
-      "url": "https://www.tradingview.com/news/stocktwits:2d2933e3b094b:0-big-short-michael-burry-is-getting-closer-to-shorting-anthropic-says-2027-will-reveal-ai-bubble-has-already-popped/",
-      "publishedAt": "2026-12-21T08:29:09.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:8cc985d2f8f1",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "빌 애크먼 퍼싱스퀘어, 최근 10년래 최악의 부진 직면",
-      "summaryKr": "빌 애크먼은 현재 주가가 저렴하다고 평가했으나, 모기지 관련 자산 등의 부진으로 펀드가 큰 손실을 겪고 있습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/21/bill-ackman-is-headed-for-his-worst-year-in-a-decade/",
-      "publishedAt": "2026-12-21T06:52:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:michael-burry:530bb3819b6a",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "마이클 버리, 앤스로픽 숏베팅 시사",
-      "summaryKr": "마이클 버리가 급등세를 보인 앤스로픽에 대한 숏 포지션 진입을 검토 중이라고 밝혔습니다.",
-      "tickers": [
-        "ANT"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/21/michael-burry-says-hes-getting-close-to-shorting-anthropic-after-a-27-weekly-surge-heres-what-it-means-for-a-65-year-old-with-150000-in-ant-stock/",
-      "publishedAt": "2026-12-21T06:21:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:79ee4937c43e",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "워런 버핏, 델타 주식 대량 매수 후 지분 확대",
-      "summaryKr": "버크셔 해서웨이가 사흘간의 집중 매수 끝에 델타 항공 지분을 확대했다고 야후 파이낸스가 보도했다.",
-      "tickers": [
-        "DAL",
-        "BRK.B"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/warren-buffetts-berkshire-expands-delta-140024573.html",
-      "publishedAt": "2026-12-21T06:00:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:744d9302363f",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "캐시 우드 암호화폐 투자 언급",
-      "summaryKr": "캐시 우드는 일부 크립토 관련 주식 베팅을 줄였어야 했다고 언급했습니다.",
-      "tickers": [],
-      "sourceName": "Benzinga",
-      "url": "https://www.benzinga.com/crypto/cryptocurrency/26/12/64328115/cathie-wood-says-ark-should-have-halved-some-crypto-stock-bets-but-bitcoin-could-emerge-even-stronger",
-      "publishedAt": "2026-12-21T03:35:17.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
