@@ -7,18 +7,23 @@ on:
     - cron: '17 22 * * 1-5'
     - cron: '43 3 * * 2-6'
   workflow_dispatch:
+  # v23: 타임머신 계산 코드를 고치는 PR 은 실제 데이터로 계산만 해 보고 결과를 첨부한다 (커밋 없음)
+  pull_request:
+    paths:
+      - 'scripts/lib/timemachine.js'
+      - 'scripts/sync_timemachine.js'
 
 permissions:
   contents: write
 
 concurrency:
-  group: sync-prices
+  group: sync-prices-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -30,17 +35,36 @@ jobs:
       - run: npm ci
 
       - name: Sync Yahoo Finance v8 prices
+        if: ${{ github.event_name != 'pull_request' }}
         run: node scripts/sync_prices.js
 
-      - name: Commit and push updated prices.json
+      # v23: 따라사기 타임머신 (과거 분기 13F × 일별 종가). 실패해도 주가 동기화는 그대로 올린다
+      - name: Build copy-trading time machine
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/sync_timemachine.js
+
+      - name: Upload time machine preview
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: timemachine
+          path: public/data/timemachine.json
+          retention-days: 7
+
+      - name: Commit and push updated data
+        if: ${{ github.event_name != 'pull_request' }}
         run: |
-          if [ -z "$(git status --porcelain -- public/data/prices.json)" ]; then
-            echo "No changes to public/data/prices.json"
+          if [ -z "$(git status --porcelain -- public/data/prices.json public/data/timemachine.json)" ]; then
+            echo "No changes to price data"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/prices.json
+          if [ -f public/data/timemachine.json ]; then git add public/data/timemachine.json; fi
           git commit -m "chore: sync market prices ($(date -u +%Y-%m-%d))"
           # 다른 동기화가 먼저 main 에 올렸으면 그 위에 얹어서 올린다 (push 거절 방지)
           git pull --rebase origin main

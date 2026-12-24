@@ -368,6 +368,7 @@ export function renderText(d, { unsubscribeUrl }) {
   }
   if (d.moreGurus) out.push(`움직임이 있던 나머지 ${d.moreGurus}곳은 사이트에서 볼 수 있어요: ${d.siteUrl}/feed`, '');
   if (d.quiet.length) out.push(`큰 변화가 없던 곳(${d.quiet.length}곳): ${d.quiet.join(', ')}`, '');
+  out.push(`13F 예측 게임: 내 예측은 맞았을까요? 채점과 다음 문제는 여기서 볼 수 있어요. ${d.siteUrl}/predict`, '');
   out.push(
     `비중은 각 기관의 13F 포트폴리오에서 차지하는 비율이에요. 비중 ${MATERIAL.newWeight}% 미만의 작은 매매와 ETF는 뺐어요.`,
     '이 메일은 13F ARCADE에서 13F 공시 알림을 신청하셔서 보내 드려요. 투자 권유가 아니며, 13F는 분기 말 기준의 과거 자료예요.',
@@ -540,6 +541,7 @@ ${tail.length ? `<tr><td style="padding:4px 20px 0;font-family:${SANS};font-size
 <tr><td align="center" style="padding:22px 20px 6px">
   <a href="${esc(d.siteUrl)}" style="display:inline-block;background:${C.rose};border:3px solid ${C.ink};box-shadow:4px 4px 0 ${C.ink};color:${C.paper};font-family:${PIXEL};font-size:15px;font-weight:700;letter-spacing:1px;padding:12px 20px;text-decoration:none">&#9654; PRESS START</a>
   <div style="font-family:${SANS};font-size:12px;color:${C.muted};margin-top:8px">13F ARCADE에서 전체 포트폴리오 보기</div>
+  <div style="font-family:${SANS};font-size:13px;color:${C.ink};margin-top:12px">내 예측은 맞았을까요? ${link(`${d.siteUrl}/predict`, '13F 예측 게임 채점 보기', 'font-weight:700')}</div>
 </td></tr>
 <tr><td style="padding:18px 20px 20px">
   <div style="border-top:2px dashed ${C.ink};padding-top:12px;font-family:${SANS};font-size:12px;line-height:1.65;color:${C.muted}">

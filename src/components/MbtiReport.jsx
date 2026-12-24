@@ -10,6 +10,8 @@ import { isUnmappedCusip } from '../lib/krFormat.js';
 import { navigate } from '../lib/router.js';
 import { SITE_HOST } from '../lib/site.js';
 import { typeShareUrl, typeShareText, xIntentUrl } from '../lib/mbtiShare.js';
+import { DuoInviteShare, MatchTable } from './DuoView.jsx';
+import { track } from '../lib/events.js';
 
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 
@@ -135,6 +137,7 @@ export function ArcadeReport({ result, data, children, onRestart }) {
   //      utm 으로 어떤 공유(X 버튼 · 휴대폰 공유창 · 링크 복사)가 방문·알림 신청까지 이어졌는지 센다.
   function handleShareX() {
     window.open(xIntentUrl(code), '_blank', 'noopener,noreferrer');
+    track('mbti_share', { channel: 'x' });
   }
 
   async function handleShare() {
@@ -147,6 +150,7 @@ export function ArcadeReport({ result, data, children, onRestart }) {
     if (navigator.share) {
       try {
         await navigator.share({ title: `13F ARCADE · ${result.name}`, text, url: typeShareUrl(code, 'native') });
+        track('mbti_share', { channel: 'share_sheet' });
       } catch (e) {
         if (e.name !== 'AbortError') copy(`${text}\n${typeShareUrl(code, 'copy')}`);
       }
@@ -196,6 +200,20 @@ export function ArcadeReport({ result, data, children, onRestart }) {
           </button>
         )}
       </div>
+
+      {/* v23: 결과를 본 바로 그 자리에서 친구를 부른다 */}
+      <section className="arcade-card overflow-hidden" data-testid="duo-invite-card">
+        <div className="arcade-bar">
+          <span className="font-arcade text-[11px] text-arcade-gold">PLAYER 2 WANTED</span>
+          <span className="text-[13px] font-black">투자 궁합</span>
+        </div>
+        <div className="p-5 sm:p-6 space-y-4 text-center">
+          <h2 className="text-[20px] sm:text-[24px] font-black text-zinc-900 break-keep">친구와 나, 투자 궁합 몇 %일까?</h2>
+          <p className="text-[14px] font-semibold text-zinc-700 break-keep">링크를 받은 친구가 12문항을 마치면 둘의 궁합이 바로 나와요.</p>
+          <DuoInviteShare code={code} />
+        </div>
+      </section>
+      <MatchTable code={code} />
 
       {/* 강점 · 함정 */}
       <section className="grid md:grid-cols-2 gap-5" data-testid="insights">

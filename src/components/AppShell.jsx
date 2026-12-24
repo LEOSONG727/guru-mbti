@@ -1,4 +1,4 @@
-// 상단 네비게이션 셸 (v16 13F ARCADE): 7개 핵심 탐색 허브 + 퀴즈·START CTA + 전체 디렉토리 푸터
+// 상단 네비게이션 셸 (v16 13F ARCADE): 핵심 탐색 허브 + 퀴즈·START CTA + 전체 디렉토리 푸터
 import React from 'react';
 import { Icon } from './ui.jsx';
 import { navigate, buildPath } from '../lib/router.js';
@@ -7,6 +7,8 @@ import { CONTACT_EMAIL } from '../lib/site.js';
 const NAV = [
   { key: 'home', label: '홈', icon: 'home', match: ['home'] },
   { key: 'gurus', label: '구루 도감', icon: 'users', match: ['gurus', 'guru'] },
+  { key: 'timemachine', label: '타임머신', icon: 'clock', match: ['timemachine'] },
+  { key: 'predict', label: '예측', icon: 'crown', match: ['predict'] },
   { key: 'radar', label: '레이더', icon: 'crosshair', match: ['radar'] },
   { key: 'ranking', label: '순위', icon: 'trophy', match: ['ranking'] },
   { key: 'consensus', label: '컨센서스', icon: 'bar-chart', match: ['consensus', 'themes', 'season', 'feed'] },
@@ -15,7 +17,7 @@ const NAV = [
 ];
 
 export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, savedMbti, children }) {
-  const isMbti = route.name === 'mbti' || route.name === 'styles';
+  const isMbti = route.name === 'mbti' || route.name === 'styles' || route.name === 'duo';
   const isQuiz = route.name === 'quiz';
   const goMbti = () => navigate('mbti', savedMbti ? ['result'] : []);
 
@@ -44,13 +46,12 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
                   key={n.key}
                   href={buildPath(n.key)}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-1.5 h-9 px-2.5 lg:px-3 rounded-lg border-2 whitespace-nowrap transition ${
+                  className={`flex items-center gap-1.5 h-9 px-2 lg:px-2.5 rounded-lg border-2 whitespace-nowrap transition ${
                     active
                       ? 'bg-arcade-ink border-arcade-ink text-arcade-gold'
                       : 'border-transparent text-zinc-700 hover:text-zinc-900 hover:border-arcade-ink hover:bg-white'
                   }`}
                 >
-                  <Icon name={n.icon} size={14} />
                   <span>{n.label}</span>
                 </a>
               );
@@ -150,8 +151,11 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
               <div className="space-y-2">
                 <div className="font-arcade text-[10px] text-zinc-500">ARCADE TOOLS</div>
                 <ul className="space-y-1.5 font-bold text-zinc-700">
+                  <li><a href="/duo" className="hover:text-zinc-900 hover:underline">투자 MBTI 궁합</a></li>
+                  <li><a href="/predict" className="hover:text-zinc-900 hover:underline">13F 예측 게임</a></li>
+                  <li><a href="/timemachine" className="hover:text-zinc-900 hover:underline">따라사기 타임머신</a></li>
                   <li><a href="/vs" className="hover:text-zinc-900 hover:underline">구루 VS 구루 대결</a></li>
-                  <li><a href="/match" className="hover:text-zinc-900 hover:underline">내 종목 검진·닮은 구루</a></li>
+                  <li><a href="/match" className="hover:text-zinc-900 hover:underline">내 종목 팩폭 심사·닮은 구루</a></li>
                   <li><a href="/search" className="hover:text-zinc-900 hover:underline">종목 역검색</a></li>
                   <li><a href="/korea-funds" className="hover:text-zinc-900 hover:underline">국민연금·KIC 미국주식</a></li>
                   <li><a href="/seohak" className="hover:text-zinc-900 hover:underline">서학개미 vs 구루</a></li>

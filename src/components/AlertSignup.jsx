@@ -181,7 +181,7 @@ export function AlertSignup({
               aria-invalid={result?.status === 'invalid' ? true : undefined}
               aria-describedby={result ? errorId : undefined}
               maxLength={254}
-              className="w-full min-w-0 flex-1 h-11 px-3 rounded-lg border-2 border-arcade-ink bg-arcade-cream text-[14px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
+              className="w-full min-w-0 shrink-0 sm:shrink sm:flex-1 h-11 px-3 rounded-lg border-2 border-arcade-ink bg-arcade-cream text-[14px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300"
             />
             <button type="submit" disabled={busy} className="arcade-btn h-11 px-4 bg-arcade-rose text-white text-[13.5px] shrink-0 disabled:opacity-70">
               <span className="font-arcade text-[11px]">{busy ? 'WAIT' : 'GO'}</span>

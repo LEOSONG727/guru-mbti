@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useDeferredValue } from "react";
+import React, { useState, useMemo, useDeferredValue, useEffect } from "react";
 import { QUESTIONS, TYPES } from "../data/mbtiData";
 import { GROUP_CONSENSUS } from "../data/groupConsensus";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "../utils/supabase";
@@ -11,6 +11,7 @@ import { useGuruDataset } from "../lib/dataSource.js";
 import { quarterLabelKr, guruPortfolioStats } from "../lib/consensus.js";
 import { getStockMeta, sectorColor } from "../data/koreanStockMeta.js";
 import { navigate } from "../lib/router.js";
+import { track } from "../lib/events.js";
 
 function axisLabel(axis) {
   return ({ MF: "거시 vs 종목", TC: "추세 vs 역발상", GV: "성장 vs 가치", SA: "집중 vs 분산" })[axis];
@@ -100,12 +101,15 @@ export function LandingScreen({ onStart }) {
 // ─────────────────────────────────────────
 // 2. TEST (12문항)
 // ─────────────────────────────────────────
-export function TestScreen({ onComplete, onBack }) {
+export function TestScreen({ onComplete, onBack, invited = false }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(Array(QUESTIONS.length).fill(null));
   const [selecting, setSelecting] = useState(null);
   const q = QUESTIONS[step];
   const done = step + (selecting ? 1 : 0);
+  useEffect(() => {
+    track("mbti_start", { once: true });
+  }, []);
 
   function pick(choice) {
     if (selecting) return;
@@ -130,6 +134,11 @@ export function TestScreen({ onComplete, onBack }) {
 
   return (
     <div className="w-full max-w-[820px] mx-auto px-4 py-8 space-y-5">
+      {invited && (
+        <p className="text-center text-[13.5px] font-extrabold text-zinc-900 bg-arcade-gold border-2 border-arcade-ink rounded-lg px-4 py-2.5 break-keep" data-testid="test-invited">
+          다 답하면 친구와의 투자 궁합이 바로 나와요
+        </p>
+      )}
       <div className="flex items-center gap-3">
         <button onClick={goBack} className="arcade-btn h-10 w-10 bg-white text-zinc-900" aria-label="이전 문항">
           <Icon name="chevron-left" size={20} />

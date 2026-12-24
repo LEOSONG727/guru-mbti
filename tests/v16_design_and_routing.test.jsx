@@ -209,7 +209,7 @@ describe('13F ARCADE 디자인 시스템 통일', () => {
 describe('AppShell 네비게이션 및 푸터 디렉토리', () => {
   const theme = { textStrong: '#18181B' };
 
-  it('상단 네비 7개 메뉴, 오른쪽 퀴즈·MBTI CTA, 전체 허브 푸터 링크를 렌더링한다', () => {
+  it('상단 네비 9개 메뉴, 오른쪽 퀴즈·MBTI CTA, 전체 허브 푸터 링크를 렌더링한다', () => {
     render(
       <AppShell theme={theme} route={parseRoute('/radar')} user={null} onLogOut={() => {}} savedMbti="FCVS">
         <div>body</div>
@@ -221,6 +221,8 @@ describe('AppShell 네비게이션 및 푸터 디렉토리', () => {
     expect(navLinks.map((a) => a.textContent.trim())).toEqual([
       '홈',
       '구루 도감',
+      '타임머신',
+      '예측',
       '레이더',
       '순위',
       '컨센서스',
@@ -252,6 +254,9 @@ describe('AppShell 네비게이션 및 푸터 디렉토리', () => {
       '/about',
       '/privacy',
       '/styles',
+      '/duo',
+      '/predict',
+      '/timemachine',
     ];
     const hrefs = within(footerNav).getAllByRole('link').map((a) => a.getAttribute('href'));
     for (const p of expectedPaths) {

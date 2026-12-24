@@ -5,7 +5,7 @@
 // 무엇을: 처음 들어온 주소의 utm_source/medium/campaign/content, 이전 사이트의 도메인(호스트만),
 //     처음 연 경로(쿼리 없이). 개인을 알아볼 수 있는 값(전체 URL·IP·기기 정보)은 남기지 않는다.
 // 어떻게: utm 이나 외부 유입이 있는 첫 방문만 이 브라우저 localStorage 에 30일 보관(first touch),
-//     신청할 때 그 값을 신청 행에 함께 넣는다. 서버로 따로 보내는 일은 없다.
+//     신청할 때 그 값을 신청 행에 함께 넣는다. v23 부터 utm_source·utm_campaign 은 기능 이용 횟수 합계(events.js)에도 쓴다.
 
 export const ATTRIBUTION_KEY = 'arcade.attribution.v1';
 export const ATTRIBUTION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
