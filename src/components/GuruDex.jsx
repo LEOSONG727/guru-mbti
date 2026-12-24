@@ -18,6 +18,7 @@ import { priceAsOf } from '../lib/priceDate.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { GamesDeck } from './GamesDeck.jsx';
+import { NewYearBanner } from './NewYearBanner.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
 import { AlertStickyBar } from './AlertCta.jsx';
 import { SignalCard } from './SignalCard.jsx';
@@ -645,7 +646,11 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-8 md:space-y-10">
       <HeroSearch data={data} />
       {/* v23: 게임 네 가지를 첫 화면 바로 아래로 (투자 MBTI · 예측 · 타임머신 · 팩폭 심사) */}
-      <GamesDeck savedMbti={savedMbti} />
+      {/* v24: 새해 카드 띠는 설 다음 주까지만 보인다 */}
+      <div className="space-y-4">
+        <NewYearBanner />
+        <GamesDeck savedMbti={savedMbti} />
+      </div>
       <WatchlistStrip data={data} prices={prices} />
       <TodayArcadeRadar data={data} prices={prices} />
       <LiveSignalStrip data={data} signals={signals} />

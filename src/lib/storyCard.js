@@ -2,7 +2,7 @@
 // v23 인스타 스토리·카톡 프로필용 세로 카드 (1080×1920) — 캔버스에 직접 그린다
 //   html2canvas 로 화면을 찍는 대신, 어떤 기기에서 눌러도 같은 모양이 나오게 정해진 배치로 그린다.
 //   그림은 같은 출처(/portraits)만 쓴다 → 저장이 막히지 않는다.
-//   spec = { accent, onAccent, kicker, code, blocks: [...], cta, url }
+//   spec = { accent, onAccent, kicker, code, blocks: [...], cta, url, note }
 // ─────────────────────────────────────────────────────────────
 import { SITE_HOST } from './site.js';
 
@@ -124,7 +124,7 @@ const BLOCKS = {
   portraits(ctx, b) {
     const n = b.items.length;
     const gap = n > 2 ? 28 : 104;
-    const size = Math.min(n === 1 ? 380 : 330, Math.floor((INNER - gap * (n - 1)) / n));
+    const size = Math.min(b.size || (n === 1 ? 380 : 330), Math.floor((INNER - gap * (n - 1)) / n));
     const labelH = 62;
     const subH = b.items.some((i) => i.sub) ? 46 : 0;
     const h = size + 24 + labelH + subH;
@@ -154,7 +154,7 @@ const BLOCKS = {
             ctx.textBaseline = 'middle';
             ctx.fillText(it.glyph, px + size / 2, y + size / 2 + 8);
           }
-          const lw = size + gap * 0.9;
+          const lw = n === 1 ? INNER : size + gap * 0.9;
           const fs = fitSize(ctx, it.label, 42, lw, 900, KR, 24);
           ctx.font = font(fs, 900);
           ctx.fillStyle = INK;
@@ -311,6 +311,18 @@ const BLOCKS = {
       },
     };
   },
+  pixels(ctx, b) {
+    return {
+      h: b.h * b.cell,
+      draw(x, y) {
+        const left = x + (INNER - b.w * b.cell) / 2;
+        for (const c of b.cells) {
+          ctx.fillStyle = c.fill;
+          ctx.fillRect(left + c.x * b.cell, y + c.y * b.cell, b.cell + 0.5, b.cell + 0.5);
+        }
+      },
+    };
+  },
   gap(_ctx, b) {
     return { h: b.h || 30, draw() {} };
   },
@@ -388,7 +400,7 @@ export async function renderStory(spec, doc = document) {
   ctx.fillText(spec.url || SITE_HOST, STORY_W / 2, cy + ctaH + 50);
   ctx.fillStyle = MUTED;
   ctx.font = font(24, 600);
-  ctx.fillText('SEC 공식 13F 기반 · 투자 권유 아님', STORY_W / 2, cy + ctaH + 100);
+  ctx.fillText(spec.note || 'SEC 공식 13F 기반 · 투자 권유 아님', STORY_W / 2, cy + ctaH + 100);
   return canvas;
 }
 

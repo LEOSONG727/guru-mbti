@@ -26,10 +26,11 @@ import { buildRanking } from '../../../src/lib/rankings.js';
 import { priceAsOf } from '../../../src/lib/priceDate.js';
 import { TYPE_CODES, allDuoPairs, buildDuo, duoCommonStocks, duoMeta, duoPath, duoSlug, rankedMatches } from '../../../src/lib/duo.js';
 import { FIRST_SEASON } from '../../../src/data/predictSeasons.js';
+import { MISSIONS, NEWYEAR, newYearCard, newYearMeta, newYearPath } from '../../../src/lib/newYear.js';
 import { seasonLabel } from '../../../src/lib/predict.js';
 import { timeMachineRanking, signedPct } from '../../../src/lib/timeMachine.js';
 
-export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine'];
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear'];
 // 종목 페이지: 5곳 이상 보유한 종목만 색인해 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
 export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
@@ -476,6 +477,35 @@ export function duoBody(a, b, data) {
   );
 }
 
+function newYearStaticHtml() {
+  const rows = TYPE_CODES.map((c) => {
+    const k = newYearCard(c);
+    return `<tr><td ${TD}><a href="${esc(newYearPath(c))}">${esc(roleOf(c))}형 (${c})</a></td><td ${TD}>${esc(k.helper.role.nameKr)}</td><td ${TD}>${esc(k.watch)}</td></tr>`;
+  }).join('');
+  return [
+    `<p><a href="/mbti/test" style="font-weight:800">12문항 답하고 내 카드 뽑기 →</a></p>`,
+    `<h2 style="font-size:18px">유형별 ${NEWYEAR.year}년 도와줄 거장과 조심할 습관</h2>`,
+    `<table ${TABLE}><thead><tr><th ${TD}>내 유형</th><th ${TD}>도와줄 거장</th><th ${TD}>조심할 습관</th></tr></thead><tbody>${rows}</tbody></table>`,
+    `<h2 style="font-size:18px">올해의 미션 ${Object.keys(MISSIONS).length}장</h2>`,
+    `<ul>${Object.values(MISSIONS).map((m) => `<li><strong>${esc(m.title)}</strong>: ${esc(m.text)}</li>`).join('')}</ul>`,
+    `<p style="font-size:12px">재미로 보는 새해 카드입니다. 수익률이나 시장을 예측하지 않으며 투자 권유가 아닙니다.</p>`,
+  ].join('');
+}
+
+/** /newyear/FCVS — 친구가 보낸 카드 링크가 열리는 곳 */
+export function newYearBody(code) {
+  const k = newYearCard(code);
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: '/newyear', label: `${NEWYEAR.year} 새해 투자 카드` }, { label: `${k.type.role.nameKr}형` }]),
+      `<h1 style="font-size:26px">${esc(k.type.role.nameKr)}형의 ${NEWYEAR.year} 투자 카드</h1>`,
+      `<p><strong>도와줄 거장: ${esc(k.helper.role.nameKr)}</strong>. ${esc(k.helpText)}</p>`,
+      `<p><strong>올해 조심할 습관</strong>: ${esc(k.watch)}</p>`,
+      `<p><a href="/newyear" style="font-weight:800">나도 카드 뽑기 →</a></p>`,
+    ].join(''),
+  );
+}
+
 function predictStaticHtml() {
   const s = FIRST_SEASON;
   return [
@@ -538,6 +568,8 @@ function staticBody(key, data, topStocks, { prices = null, signals = null, stock
     extra = predictStaticHtml();
   } else if (key === 'timemachine') {
     extra = timeMachineStaticHtml(data, timeMachine);
+  } else if (key === 'newyear') {
+    extra = newYearStaticHtml();
   }
   return page(`${crumbs([{ href: '/', label: '홈' }, { label: p.title.split(' · ')[0] }])}<h1 style="font-size:26px">${esc(p.title.split(' | ')[0])}</h1><p>${esc(p.description)}</p>${extra}`);
 }
@@ -864,6 +896,9 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   // v23: 투자 궁합 — 초대장 16쪽 + 결과 136쪽 (공유용, 색인 안 함)
   for (const code of TYPE_CODES) add(`duo/${code}.html`, duoMeta(code, siteUrl), duoBody(code, null, data));
   for (const [a, b] of allDuoPairs()) add(`duo/${duoSlug(a, b)}.html`, duoMeta(duoSlug(a, b), siteUrl), duoBody(a, b, data));
+
+  // v24: 새해 투자 카드 공유용 16쪽 (색인 안 함)
+  for (const code of TYPE_CODES) add(`newyear/${code}.html`, newYearMeta(code, siteUrl), newYearBody(code));
 
   // v14: 국민연금·한국투자공사 미국주식
   {

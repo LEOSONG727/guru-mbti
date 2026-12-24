@@ -112,6 +112,7 @@ async function main() {
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
   await rm(path.join(DIST, 'mbti'), { recursive: true, force: true }); // public/og/mbti 이미지는 dist/og/mbti 라 안전
   await rm(path.join(DIST, 'duo'), { recursive: true, force: true }); // public/og/duo 이미지는 dist/og/duo 라 안전
+  await rm(path.join(DIST, 'newyear'), { recursive: true, force: true }); // public/og/newyear 이미지는 dist/og/newyear 라 안전
   await rm(path.join(DIST, 'match'), { recursive: true, force: true }); // public/og/match 이미지도 dist/og/match 라 안전
   await rm(path.join(DIST, 'vs'), { recursive: true, force: true });
   await rm(path.join(DIST, 'themes'), { recursive: true, force: true });
