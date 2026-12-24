@@ -97,8 +97,12 @@ function parseGeminiJsonArray(text) {
 /**
  * v25: 앞에서부터 차례로 시도한다. 예비 모델이던 gemini-2.0-flash 는 2026-06-01 에 종료됐고,
  * 2.5-flash 가 503(혼잡)일 때는 예비로 넘어가지도 않아 9번 중 4번은 요약 없이 저장됐다.
+ * v26: 실제 키로 모델마다 세 번 넘게 물어 고른 순서 (2026-12-24, --check-models).
+ *   2.5-flash 6/6 · 3.1-flash-lite 3/3 · 3.5-flash-lite 3/6 (나머지 503, 1초 안에 답함)
+ *   3.6-flash 1/3 (22초) · gemini-helium 0/3 (60초 시간 초과) · 3.8-flash 0/4 (503) 는 뺐다
+ *   3.1-flash-lite 는 이르면 2027-05-07 에 종료된다고 공지됐다. 종료되면 자동으로 다음 모델로 넘어간다.
  */
-export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.1-flash-lite'];
+export const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
