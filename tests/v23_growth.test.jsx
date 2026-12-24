@@ -8,7 +8,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react';
 import { finalizeDataset } from '../src/lib/datasetCore.js';
 import { mapGuruRow, mapHoldingRow } from '../src/lib/consensus.js';
-import { buildTimeMachine, fetchQuotes, groupHoldings, indexOnOrBefore, lateTickers, orderSteps, parseDaily, priceMatches, tickersOf, weeklyIndexes } from '../scripts/lib/timemachine.js';
+import { buildTimeMachine, fetchQuotes, groupHoldings, indexOnOrBefore, lateTickers, optionHeavy, orderSteps, parseDaily, priceMatches, tickersOf, weeklyIndexes } from '../scripts/lib/timemachine.js';
 import {
   decodeTeam, encodeTeam, maxDrawdown, normalizeTimeMachine, runTimeMachine, teamCurve, timeMachineRanking, timeMachineShareText, timeMachineShareUrl, wonKr,
 } from '../src/lib/timeMachine.js';
@@ -82,6 +82,11 @@ describe('타임머신 계산', () => {
     expect(unknown.filed.at(-1)).toBe(100);
     expect(unknown.steps.map((x) => x.filed)).toEqual(['2025-11-14', '2026-03-02', '2026-11-16']);
     expect(lateTickers([{ ticker: 'A', value: 5 }, { ticker: 'B', value: 5 }], { count: 1, value: 5 })).toBeNull();
+  });
+
+  it('옵션이 보고액의 절반을 넘는 분기가 있는 기관을 찾는다', () => {
+    const opt = (g, p, v) => ({ ...row(g, p, 'OLD', 10), position_type: 'PUT', value_usd: v });
+    expect([...optionHeavy([row('a', '2025-09-30', 'OLD', 100), opt('a', '2025-09-30', 1001), row('b', '2025-09-30', 'OLD', 100), opt('b', '2025-09-30', 900)])]).toEqual(['a']);
   });
 
   it('갈아타는 순서: 새 분기로 옮긴 뒤 온 옛 분기 공시와 같은 날 덮이는 공시는 버린다', () => {

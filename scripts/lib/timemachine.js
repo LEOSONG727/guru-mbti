@@ -18,6 +18,7 @@ export const TM_VERSION = 1;
 export const MIN_COVERAGE = 70;
 export const CUM_WEIGHT_TARGET = 90; // 비중 합이 이만큼 되면 아주 작은 종목은 넣지 않는다 (국민연금 500여 종목)
 export const MAX_NAMES = 150;
+export const MAX_OPTION_SHARE = 50; // 옵션이 보고액의 절반을 넘는 분기가 있으면 주식만 따라 사는 계산이 그 기관을 대표하지 못한다
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const r2 = (n) => Math.round(n * 100) / 100;
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -52,6 +53,20 @@ export function groupHoldings(rows) {
     }
   }
   return out;
+}
+
+/** 콜·풋 옵션이 보고액의 절반을 넘은 분기가 있는 기관 */
+export function optionHeavy(rows) {
+  const sums = new Map();
+  for (const r of rows || []) {
+    const key = `${r.guru_id}|${r.period_of_report}`;
+    const cur = sums.get(key) || { id: r.guru_id, opt: 0, all: 0 };
+    const v = Number(r.value_usd) || 0;
+    cur.all += v;
+    if ((r.position_type || 'STOCK') !== 'STOCK') cur.opt += v;
+    sums.set(key, cur);
+  }
+  return new Set([...sums.values()].filter((x) => x.all > 0 && (x.opt / x.all) * 100 > MAX_OPTION_SHARE).map((x) => x.id));
 }
 
 export function tickersOf(grouped) {

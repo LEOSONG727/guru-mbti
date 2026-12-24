@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { isBroadQuantOrIndex } from '../src/data/guruStyles.js';
 import { addDays } from '../src/lib/season.js';
 import { getSupabaseFromEnv, loadEnv } from './lib/runtime.js';
-import { buildTimeMachine, fetchQuotes, groupHoldings, tickersOf } from './lib/timemachine.js';
+import { buildTimeMachine, fetchQuotes, groupHoldings, optionHeavy, tickersOf } from './lib/timemachine.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_FILE = process.env.TIMEMACHINE_OUT || path.join(ROOT, 'public', 'data', 'timemachine.json');
@@ -36,7 +36,8 @@ export async function main() {
     ),
     selectAll(() => db.from('sec_filings').select('accession_number, guru_id, period_of_report, filing_date, amendment_type, entry_count, total_value_usd').order('accession_number'), 'sec_filings'),
   ]);
-  const keep = new Set(gurus.filter((g) => !isBroadQuantOrIndex(g)).map((g) => g.id));
+  const optioned = optionHeavy(rows);
+  const keep = new Set(gurus.filter((g) => !isBroadQuantOrIndex(g) && !optioned.has(g.id)).map((g) => g.id));
   const filingDates = {};
   const extras = {};
   for (const f of filings) {
@@ -64,6 +65,7 @@ export async function main() {
   const last = (a) => a[a.length - 1];
   console.log(`[timemachine] 저장 ${OUT_FILE}: ${payload.dates[0]} ~ ${last(payload.dates)} · ${n}곳 · SPY ${last(payload.spy)} · QQQ ${last(payload.qqq)}`);
   for (const [id, g] of Object.entries(payload.gurus).sort((a, b) => last(b[1].filed) - last(a[1].filed))) console.log(`  ${id.padEnd(26)} filed ${last(g.filed)}  instant ${last(g.instant)}  coverage ${g.coverage}%  | ${audit[id].map(([p, f, i]) => `${p} ${f}/${i}`).join('  ')}`);
+  if (optioned.size) console.log('[timemachine] 옵션이 절반을 넘어 제외:', [...optioned].join(', '));
   if (skipped.length) console.log('[timemachine] 제외:', skipped.map(([id, why]) => `${id}(${why})`).join(', '));
 }
 

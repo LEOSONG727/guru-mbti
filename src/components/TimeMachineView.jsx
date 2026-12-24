@@ -467,7 +467,7 @@ export function TimeMachineView({ data, query = {}, tm: injected = null }) {
             {steps.length > 1 && ` ${josa(searchName(data.gurusById[team[0].id]), '은', '는')} ${steps.slice(1).map((s) => dateKr(s.traded)).join(', ')}에 갈아탔어요.`}
           </li>
           <li>주가는 배당과 주식 분할을 반영한 종가예요. 달러 기준 수익률을 원화 금액에 그대로 곱했고, 환율·세금·수수료는 넣지 않았어요.</li>
-          <li>13F에는 미국 상장 주식만 나와요. 현금·채권·해외 주식·공매도가 빠져 있어 거장의 실제 수익률과 달라요. 가격을 구하지 못한 종목은 빼고 계산했어요.</li>
+          <li>13F의 주식만 따라 샀어요. 콜·풋 옵션과 가격을 구하지 못한 종목은 뺐고, 현금·채권·해외 주식·공매도는 13F에 나오지 않아 거장의 실제 수익률과 달라요. 옵션이 절반을 넘는 곳은 싣지 않아요.</li>
           <li>{dateKr(last, { withYear: true })} 종가 기준이에요. 과거 수익률은 미래를 보장하지 않고, 특정 종목이나 기관을 따라 사라는 권유가 아니에요.</li>
         </ul>
       </section>
