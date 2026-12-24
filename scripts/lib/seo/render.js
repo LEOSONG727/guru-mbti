@@ -7,7 +7,7 @@
 //   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
-import { CONTACT_EMAIL, PRIVACY_EFFECTIVE_DATE, PRIVACY_GAMES, PRIVACY_NOTICE, SITE_HOST } from '../../../src/lib/site.js';
+import { CONTACT_EMAIL, PRIVACY_GAMES, SITE_HOST, privacyTimeline } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr, periodQuarter } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr, reportedCount } from '../../../src/lib/krFormat.js';
 import { buildGuruCommentary } from '../../../src/lib/guruCommentary.js';
@@ -27,7 +27,7 @@ import { priceAsOf } from '../../../src/lib/priceDate.js';
 import { TYPE_CODES, allDuoPairs, buildDuo, duoCommonStocks, duoMeta, duoPath, duoSlug, rankedMatches } from '../../../src/lib/duo.js';
 import { FIRST_SEASON } from '../../../src/data/predictSeasons.js';
 import { MISSIONS, NEWYEAR, newYearCard, newYearMeta, newYearPath } from '../../../src/lib/newYear.js';
-import { seasonLabel } from '../../../src/lib/predict.js';
+import { seasonLabel, seasonPhase } from '../../../src/lib/predict.js';
 import { timeMachineRanking, signedPct } from '../../../src/lib/timeMachine.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear'];
@@ -252,11 +252,11 @@ function guideStaticHtml() {
   ].join('');
 }
 
-export function privacyStaticHtml() {
+export function privacyStaticHtml(now = new Date()) {
+  const { effectiveDate, notices } = privacyTimeline(now);
   return [
-    `<p>${esc(SITE_NAME)}(${esc(SITE_HOST)}, 이하 "서비스")는 이용자의 개인정보를 꼭 필요한 만큼만 수집하고, 목적이 달성되면 지체 없이 파기합니다. 시행일: ${esc(PRIVACY_EFFECTIVE_DATE)}.</p>`,
-    `<h2 style="font-size:18px">변경 예고: ${esc(PRIVACY_NOTICE.effectiveOn)}부터</h2>`,
-    `<p>아래 내용을 더 분명히 적어 적용합니다.</p><ul>${PRIVACY_NOTICE.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,
+    `<p>${esc(SITE_NAME)}(${esc(SITE_HOST)}, 이하 "서비스")는 이용자의 개인정보를 꼭 필요한 만큼만 수집하고, 목적이 달성되면 지체 없이 파기합니다. 시행일: ${esc(effectiveDate)}.</p>`,
+    ...notices.map((n) => `<h2 style="font-size:18px">${esc(n.title)}</h2><ul>${n.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`),
     `<h2 style="font-size:18px">1. 수집하는 개인정보 항목 및 수집 방법</h2>`,
     `<ul><li>13F 공시 알림 신청(선택): 이메일 주소, 신청 화면(홈·구루 상세), 신청 구루 식별값, 신청 일시, 유입 경로(utm 값·이전 도메인·최초 경로). 이용자가 직접 입력하고 동의했을 때만 수집하며, 유입 경로는 신청 전 기기 로컬 저장소에 최대 30일 보관되고 신청하지 않으면 이용자별로 서버에 저장되지 않습니다(아래 기능 이용 횟수의 합계는 제외).</li><li>로그인(선택): 투자성향 결과 저장을 위해 카카오·구글 로그인을 이용할 때 제공자가 전달하는 계정 식별값, 이메일, 저장한 투자성향 유형을 보관합니다.</li><li>방문 통계(자동): Vercel Web Analytics로 페이지 경로, 유입 경로, 국가, 브라우저·기기 종류를 집계합니다. 쿠키를 사용하지 않으며 개인을 식별하지 않는 통계 형태만 확인합니다.</li><li>13F 예측 게임(선택): ${esc(PRIVACY_GAMES.predict)}</li><li>기능 이용 횟수(자동): ${esc(PRIVACY_GAMES.counts)}</li><li>브라우저 저장소(localStorage): 투자성향 테스트 결과는 이용자 기기에 저장되며 서버로 자동 전송되지 않습니다.</li></ul>`,
     `<h2 style="font-size:18px">2. 개인정보의 이용 목적</h2>`,
@@ -506,10 +506,12 @@ export function newYearBody(code) {
   );
 }
 
-function predictStaticHtml() {
-  const s = FIRST_SEASON;
+/** season: 배포할 때 DB 에서 읽은 지금 시즌 (없으면 첫 시즌 문제) */
+function predictStaticHtml(season, now) {
+  const s = season || FIRST_SEASON;
+  const note = { open: '', locked: '<p>참여가 마감됐고, 거장들의 13F 공시가 나오는 대로 채점합니다.</p>', graded: '<p>채점이 끝난 시즌입니다. 다음 시즌 문제는 곧 열립니다.</p>' }[seasonPhase(s, now)];
   return [
-    `<h2 style="font-size:18px">${esc(seasonLabel(s.id))} 문제</h2>`,
+    `<h2 style="font-size:18px">${esc(seasonLabel(s.id))} 문제</h2>${note}`,
     `<ol>${s.questions.map((q) => `<li><strong>${esc(q.title)}</strong><br>${esc(q.hint)}<br>보기: ${esc(q.choices.map((c) => c.label).join(' / '))}</li>`).join('')}</ol>`,
     `<h2 style="font-size:18px">참여 방법과 채점</h2>`,
     `<ul><li>13F 공시가 나오기 전에 5문제와 동점 문제 하나에 답합니다. 가입은 필요 없습니다.</li><li>거장들의 공시가 나오면 SEC 13F 원문 숫자로 자동 채점합니다. 한 문제에 20점입니다.</li><li>점수가 같으면 버크셔 해서웨이 13F 총액을 더 가깝게 맞힌 사람이 위입니다.</li><li>상금이나 상품이 없는 무료 게임이며 투자 권유가 아닙니다.</li></ul>`,
@@ -531,7 +533,7 @@ function timeMachineStaticHtml(data, tm) {
   ].join('');
 }
 
-function staticBody(key, data, topStocks, { prices = null, signals = null, stockPages = new Map(), timeMachine = null } = {}) {
+function staticBody(key, data, topStocks, { prices = null, signals = null, stockPages = new Map(), timeMachine = null, season = null, now = new Date() } = {}) {
   const p = staticPageMeta(key, data) || STATIC_PAGES[key];
   let extra = '';
   if (key === 'gurus' && data.gurus.length) {
@@ -545,7 +547,7 @@ function staticBody(key, data, topStocks, { prices = null, signals = null, stock
   } else if (key === 'guide') {
     extra = guideStaticHtml();
   } else if (key === 'privacy') {
-    extra = privacyStaticHtml();
+    extra = privacyStaticHtml(now);
   } else if (key === 'about') {
     extra = aboutStaticHtml(data);
   } else if (key === 'radar') {
@@ -565,7 +567,7 @@ function staticBody(key, data, topStocks, { prices = null, signals = null, stock
   } else if (key === 'duo') {
     extra = duoStaticHtml();
   } else if (key === 'predict') {
-    extra = predictStaticHtml();
+    extra = predictStaticHtml(season, now);
   } else if (key === 'timemachine') {
     extra = timeMachineStaticHtml(data, timeMachine);
   } else if (key === 'newyear') {
@@ -844,7 +846,7 @@ export const guruFile = (id) => `guru/${id}.html`;
  * @param template  빌드된 dist/index.html
  * @returns {{ files: Array<{file, html}>, urls: Array<{path, lastmod}> }}
  */
-export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, signals = null, timeMachine = null, minHolders = STOCK_MIN_HOLDERS }) {
+export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, signals = null, timeMachine = null, season: predictSeason = null, minHolders = STOCK_MIN_HOLDERS }) {
   const files = [];
   const urls = [];
   const rssItems = [];
@@ -880,7 +882,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   for (const key of STATIC_PAGE_KEYS) {
     if (key === 'season') continue;
     const p = staticPageMeta(key, data);
-    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap, timeMachine }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap, timeMachine, season: predictSeason, now }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
   }
 
   {

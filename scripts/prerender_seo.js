@@ -18,6 +18,8 @@ import { buildSeoPages, buildSitemap, buildRobots, buildRss } from './lib/seo/re
 import { normalizeSignalPayload } from '../src/lib/signalSource.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
 import { normalizeTimeMachine } from '../src/lib/timeMachine.js';
+import { mapSeasonRow } from '../src/lib/predict.js';
+import { SEASONS_QUERY } from '../src/lib/predictApi.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -50,32 +52,58 @@ export function datasetFromPayload(p) {
   };
 }
 
-async function fetchPayload() {
-  if (process.env.SEO_SNAPSHOT_FILE) {
-    const j = JSON.parse(await readFile(process.env.SEO_SNAPSHOT_FILE, 'utf8'));
-    return Array.isArray(j) ? j[0]?.payload : j.payload || j;
-  }
+/** 공개 읽기 테이블을 받는다 (세 번까지) */
+async function fetchRows(query, label) {
   const url = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error('VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY 가 없습니다');
   let lastErr;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const res = await fetch(`${url.replace(/\/+$/, '')}/rest/v1/dataset_snapshots?id=eq.latest&select=payload`, {
+      const res = await fetch(`${url.replace(/\/+$/, '')}/rest/v1/${query}`, {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         signal: AbortSignal.timeout(30000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const rows = await res.json();
-      if (!rows?.[0]?.payload) throw new Error('스냅샷 행이 없습니다');
-      return rows[0].payload;
+      return await res.json();
     } catch (err) {
       lastErr = err;
-      console.warn(`[seo] 스냅샷 받기 실패 (${attempt}/3): ${err.message}`);
+      console.warn(`[seo] ${label} 받기 실패 (${attempt}/3): ${err.message}`);
       await new Promise((r) => setTimeout(r, 2000 * attempt));
     }
   }
   throw lastErr;
+}
+
+async function fetchPayload() {
+  if (process.env.SEO_SNAPSHOT_FILE) {
+    const j = JSON.parse(await readFile(process.env.SEO_SNAPSHOT_FILE, 'utf8'));
+    return Array.isArray(j) ? j[0]?.payload : j.payload || j;
+  }
+  const rows = await fetchRows('dataset_snapshots?id=eq.latest&select=payload', '스냅샷');
+  if (!rows?.[0]?.payload) throw new Error('스냅샷 행이 없습니다');
+  return rows[0].payload;
+}
+
+/** v25: 예측 게임의 최근 시즌. 못 받으면 빈 목록 (화면이 서버에서 직접 읽는다) */
+async function fetchSeasons() {
+  try {
+    return await fetchRows(SEASONS_QUERY, '예측 시즌');
+  } catch (err) {
+    console.warn(`[seo] 예측 시즌 없이 만듭니다: ${err.message}`);
+    return [];
+  }
+}
+
+export const MIN_GURUS_FOR_PRODUCTION = 20;
+/**
+ * v25: 운영 배포는 데이터가 있어야만 한다. 전에는 배포하는 순간 Supabase 가 응답하지 않으면
+ * 구루·종목 페이지가 모두 빠진 빈 사이트가 그대로 공개됐다 → 빌드를 실패시켜 Vercel 이 지금 사이트를 유지하게 한다.
+ */
+export function assertPublishable(data, env = process.env) {
+  if (env.VERCEL_ENV !== 'production') return;
+  const n = data?.gurus?.length || 0;
+  if (n < MIN_GURUS_FOR_PRODUCTION) throw new Error(`운영 배포를 멈춥니다: 13F 데이터를 받지 못했습니다 (구루 ${n}곳). 지금 열려 있는 사이트는 그대로 유지됩니다.`);
 }
 
 const EMPTY = { status: 'ready', gurus: [], allGurus: [], gurusById: {}, holdingsByGuru: {}, stocks: [], quarter: null };
@@ -94,6 +122,8 @@ async function main() {
   } catch (err) {
     console.warn(`[seo] ⚠️ 데이터 없이 안내 페이지만 만듭니다: ${err.message}`);
   }
+  assertPublishable(data);
+  const seasonRows = await fetchSeasons();
 
   const profiles = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
   // 주가·시그널 스냅샷이 없으면 레이더·1Y 요약은 안내 텍스트로 폴백 (깨진 파일이면 경고를 남긴다)
@@ -106,7 +136,7 @@ async function main() {
     const norm = normalizeSignalPayload(rawSignals);
     signals = norm.status === 'ready' ? { ...rawSignals, signals: norm.signals } : null;
   }
-  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals, timeMachine });
+  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals, timeMachine, season: mapSeasonRow(seasonRows[0]) });
 
   await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
@@ -133,6 +163,11 @@ async function main() {
     await writeFile(snapOut, compactJson);
     const savedPct = v1Bytes ? (((v1Bytes - v2Bytes) / v1Bytes) * 100).toFixed(1) : '0.0';
     console.log(`[seo] 정적 스냅샷 dist/data/snapshot.json (${(v1Bytes / 1024).toFixed(1)}KB -> ${(v2Bytes / 1024).toFixed(1)}KB, -${savedPct}%)`);
+  }
+  // v25: 첫 화면의 D-day 와 서버를 못 읽을 때의 예비 문제가 언제나 지금 시즌을 따르게 한다
+  if (seasonRows.length) {
+    await mkdir(path.join(DIST, 'data'), { recursive: true });
+    await writeFile(path.join(DIST, 'data', 'predict.json'), JSON.stringify(seasonRows));
   }
   await writeFile(path.join(DIST, 'sitemap.xml'), buildSitemap(urls, SITE_URL));
   await writeFile(path.join(DIST, 'robots.txt'), buildRobots(SITE_URL));

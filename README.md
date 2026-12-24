@@ -47,6 +47,7 @@ supabase/migrations/      # 비파괴 마이그레이션 SQL
 tests/                    # vitest (fixtures 포함)
 .github/workflows/sync-sec-13f.yml   # 매주 월 09:00 KST + 수동 실행
 .github/workflows/sync-dataroma.yml  # 레거시, 수동 실행만
+.github/workflows/ops-watch.yml      # v25 매일 점검 · 실패 알림 (이슈)
 ```
 
 ## 로컬 개발
@@ -75,6 +76,33 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **광고 준비**: `public/ads.txt`(주석 한 줄만 게시자 ID 로 바꾸면 됨), `index.html` 의 `SITE-VERIFICATION` 자리에 서치콘솔·네이버·애드센스 메타태그 1줄씩.
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
+
+## v25: 운영 감시와 안정성
+
+**문제가 생기면 GitHub 이슈로 알립니다.** `ops-watch.yml` 이 매일 한 번 사이트를 점검하고, 자동 작업이 실패로 끝날 때마다 `[자동 점검] …` 이슈를 열어 저장소 주인에게 배정합니다. 같은 문제는 이슈 하나로 묶고, 정상으로 돌아오면 스스로 닫습니다.
+
+| 매일 보는 것 | 문제로 치는 때 |
+|---|---|
+| 주요 화면 10곳·실행 파일·사이트맵 | 열리지 않거나, 있어야 할 내용이 빠짐 |
+| 주가·타임머신·거장 소식 | 100시간 넘게 갱신 없음 (주말 72시간 + 예약 지연을 뺀 값) |
+| 13F 공시 데이터 | 9일 넘게 갱신 없음 |
+| 배포 | 저장소에는 새 데이터가 있는데 사이트는 옛것 |
+| 예측 게임 | 13F 마감 15일 뒤에도 채점 안 됨, 다음 시즌이 안 열림 |
+| 알림 메일·자동 게시·AI 요약 | 최근 8일 발송 실패, 토큰 만료 10일 전, 요약 없는 소식 8건 이상 |
+
+직접 보기: `node scripts/check_health.js` (비밀값이 없으면 화면과 데이터만 봅니다). 점검 기준은 `scripts/lib/ops/health.js`.
+
+**데이터를 지키는 장치**
+
+- 넘어가는 단계(`continue-on-error`: 타임머신·예측 채점·메일·자동 게시·재배포)가 실패하면 데이터는 그대로 올리고 실행은 빨간색으로 끝냅니다.
+- 주가를 새로 받은 비율이 70% 미만이거나 SPY·QQQ 를 못 받으면 저장하지 않습니다. SEC·뉴스가 모두 0건일 때도 같습니다. 사이트에는 지난 파일이 남습니다.
+- 데이터 커밋은 `scripts/ci/push_data.sh` 가 다른 동기화와 겹쳐도 다섯 번까지 다시 올리고, 깨진 JSON 은 올리지 않습니다.
+- Gemini 가 혼잡하면 다음 모델로 넘어갑니다 (`GEMINI_MODELS`, `scripts/lib/signals/ai.js`). 확인: `node scripts/sync_signals.js --check-models`
+- 운영 배포 중에 Supabase 가 응답하지 않으면 빌드를 멈춰, 지금 열려 있는 사이트를 유지합니다.
+
+**개인정보처리방침을 바꿀 때**: `src/lib/site.js` 의 `PRIVACY_NOTICES` 에 `postedOn`·`effectiveOn`(7일 이후)과 내용을 더하면 됩니다. 시행일이 지나면 예고가 스스로 '적용된 변경'으로 바뀝니다.
+
+**날짜가 지나면 깨지는 테스트가 있는지 보기**: `npm test` 는 SEC 동기화의 첫 단계라, 날짜 때문에 깨지면 동기화가 멈춥니다. 2027-01 ~ 2028-02 의 여섯 날짜로 돌려 확인했습니다 (libfaketime).
 
 ## v24: 새해 투자 카드 · 스레드/X 자동 게시
 
@@ -220,8 +248,8 @@ Supabase SQL Editor에서 순서대로 실행합니다.
 ### 2) 수동 실행
 
 ```bash
-npm run sync:dry                       # 수집·검증만, scripts/out/*.json 저장 (DB 쓰기 없음)
-npm run sync                           # 전체 동기화
+npm run sync:dataroma:dry              # 수집·검증만, scripts/out/*.json 저장 (DB 쓰기 없음)
+npm run sync:dataroma                  # 전체 동기화
 node scripts/sync_dataroma.js li-lu    # 특정 구루만
 npm run classify                       # MBTI 재분류 (--dry-run 지원)
 ```
@@ -229,8 +257,8 @@ npm run classify                       # MBTI 재분류 (--dry-run 지원)
 ### 3) 자동 실행 (GitHub Actions)
 
 `.github/workflows/sync-dataroma.yml`
-- **매주 월요일 09:00 KST** (`cron: '0 0 * * 1'`, UTC 00:00)
-- **수동 실행**: Actions 탭 → *Sync Dataroma 13F* → *Run workflow* (`dry_run`, `guru` 입력 가능)
+- 예약 실행은 없습니다 (SEC 데이터를 덮어쓰지 않게 v3 에서 뺐습니다).
+- **수동 실행**: Actions 탭 → *Sync Dataroma 13F* → *Run workflow* (`dry_run` 기본 켜짐, `guru` 입력 가능)
 - 순서: `npm ci` → `npm test`(파서/가드 테스트 실패 시 동기화 안 함) → sync → classify
 
 ### GitHub Secrets 설정

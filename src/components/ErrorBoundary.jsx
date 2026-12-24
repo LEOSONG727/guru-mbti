@@ -1,4 +1,5 @@
 import React from 'react';
+import { claimReload, isStaleChunkError } from '../lib/staleChunk.js';
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -22,6 +23,7 @@ export class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error('[ErrorBoundary]', error, info);
+    if (isStaleChunkError(error) && claimReload()) this.handleReload();
   }
 
   handleReload = () => {

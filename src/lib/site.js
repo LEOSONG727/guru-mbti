@@ -6,18 +6,52 @@ export const OG_IMAGE_URL = `${SITE_URL}/og-image.png`;
 
 // v8: 개인정보 보호책임자·광고 문의 연락처. 채우면 개인정보처리방침·서비스 소개에 자동 표시된다 (비우면 숨김).
 export const CONTACT_EMAIL = '13farcade@gmail.com';
-// 개인정보처리방침 시행일
-export const PRIVACY_EFFECTIVE_DATE = '2026년 12월 15일';
-// v21.1: 방침 변경 예고 (시행 7일 전 게시). 화면(InfoPages)과 검색용 정적 HTML(render.js)이 같은 내용을 쓴다.
-// 게시가 늦어지면 effectiveOn 을 게시일 + 7일 이후로 옮긴다.
-export const PRIVACY_NOTICE = {
-  effectiveOn: '2026년 12월 31일',
-  items: [
-    '알림 신청 때 저장하는 항목에 "신청할 때 고른 종목(티커)"과 "신청한 화면(종목 상세·관심 목록)"을 더 분명히 적습니다. 고른 구루·종목의 매매를 알림 메일에 먼저 싣는 데만 씁니다.',
-    '알림 메일의 발송 기록(보낸 시각, 성공 여부, 시도 횟수)을 중복 발송과 오류를 막기 위해 보관합니다. 수신 거부하면 이메일 주소와 함께 삭제합니다. 짧은 시간에 신청이 몰리는 것을 막기 위한 요청 시각 기록은 이메일 주소 없이 2일 안에 지웁니다.',
-    '이용자 기기의 브라우저 저장소에는 투자성향 결과 외에 관심 종목·구루 목록, 알림 신청 여부, 안내 바를 닫았는지도 저장됩니다. 서버로 보내지 않으며 브라우저 설정에서 지울 수 있습니다.',
-  ],
+// 개인정보처리방침 시행일 (첫 방침). 화면에 보이는 시행일은 privacyTimeline() 이 아래 변경 내역으로 계산한다
+export const PRIVACY_FIRST_DATE = '2026-12-15';
+/**
+ * 방침 변경 내역. 화면(InfoPages)과 검색용 정적 HTML(render.js)이 같은 내용을 쓴다.
+ * 시행 7일 전에 알린다고 약속했으므로 effectiveOn 은 postedOn + 7일 이후로 잡는다 (테스트로 확인).
+ * v25: 날짜가 지나면 '변경 예고'가 스스로 '적용된 변경'으로 바뀐다 (전에는 시행 뒤에도 예고로 남았다).
+ */
+export const PRIVACY_NOTICES = [
+  {
+    postedOn: '2026-12-22',
+    effectiveOn: '2026-12-31',
+    items: [
+      '알림 신청 때 저장하는 항목에 "신청할 때 고른 종목(티커)"과 "신청한 화면(종목 상세·관심 목록)"을 더 분명히 적습니다. 고른 구루·종목의 매매를 알림 메일에 먼저 싣는 데만 씁니다.',
+      '알림 메일의 발송 기록(보낸 시각, 성공 여부, 시도 횟수)을 중복 발송과 오류를 막기 위해 보관합니다. 수신 거부하면 이메일 주소와 함께 삭제합니다. 짧은 시간에 신청이 몰리는 것을 막기 위한 요청 시각 기록은 이메일 주소 없이 2일 안에 지웁니다.',
+      '이용자 기기의 브라우저 저장소에는 투자성향 결과 외에 관심 종목·구루 목록, 알림 신청 여부, 안내 바를 닫았는지도 저장됩니다. 서버로 보내지 않으며 브라우저 설정에서 지울 수 있습니다.',
+    ],
+  },
+  {
+    postedOn: '2026-12-24',
+    effectiveOn: '2027-01-02',
+    items: [
+      '12월 24일에 시작한 13F 예측 게임의 참가 기록(고른 답, 정해진 낱말로 만든 별명, 무작위 번호, 참가 일시)을 수집 항목에 적습니다. 이름·이메일·IP 주소는 저장하지 않으며, 해당 분기가 끝난 뒤 400일이 지나면 삭제합니다.',
+      '테스트 시작·공유 같은 기능 이용 횟수를 날짜별 합계로만 센다는 점과, 카카오톡 공유 버튼을 누르면 카카오의 공유 창이 열린다는 점을 적습니다.',
+    ],
+  },
+];
+
+const krDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${y}년 ${m}월 ${d}일`;
 };
+
+/** 오늘 기준 방침 상태. @returns {{ effectiveDate: '2026년 12월 15일', notices: [{ title, items, upcoming }] }} 새 변경이 위 */
+export function privacyTimeline(now = new Date()) {
+  const today = new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10); // 한국 날짜
+  const active = PRIVACY_NOTICES.filter((n) => n.effectiveOn <= today);
+  return {
+    effectiveDate: krDate(active.map((n) => n.effectiveOn).sort().pop() || PRIVACY_FIRST_DATE),
+    notices: [...PRIVACY_NOTICES]
+      .sort((a, b) => b.effectiveOn.localeCompare(a.effectiveOn))
+      .map((n) => {
+        const upcoming = n.effectiveOn > today;
+        return { upcoming, items: n.items, title: upcoming ? `변경 예고: ${krDate(n.effectiveOn)}부터` : `${krDate(n.effectiveOn)}부터 적용된 변경` };
+      }),
+  };
+}
 
 // v23: 게임 기능과 함께 추가된 항목 (화면·검색용 정적 HTML 공용)
 export const PRIVACY_GAMES = {

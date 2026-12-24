@@ -7,6 +7,8 @@ import { isUnmappedCusip } from '../../src/lib/krFormat.js';
 import { readJsonIfExists } from './jsonFile.js';
 
 export const BENCHMARKS = ['SPY', 'QQQ'];
+/** v25: 이번에 새로 받은 비율이 이보다 낮으면 저장하지 않는다 */
+export const MIN_FRESH_RATIO = 0.7;
 export const SNAPSHOT_URL = 'https://13farcade.com/data/snapshot.json';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -201,6 +203,7 @@ export async function syncPrices({
   const prevPrices = existingData?.prices || {};
   const prevBenchmarks = existingData?.benchmarks || {};
   const results = new Map();
+  const staleTickers = new Set(); // 이번에 못 받아 예전 값을 그대로 쓴 종목
   let nextSlotAt = 0;
   let slotChain = Promise.resolve();
   let idx = 0;
@@ -254,6 +257,7 @@ export async function syncPrices({
           const fallback = prevPrices[ticker] || prevBenchmarks[ticker];
           if (fallback && Number(fallback.p) > 0) {
             results.set(ticker, fallback);
+            staleTickers.add(ticker);
             cachedCount += 1;
           } else {
             failedCount += 1;
@@ -274,6 +278,7 @@ export async function syncPrices({
   for (const [ticker, val] of results.entries()) {
     prices[ticker] = val;
   }
+  const freshBenchmarks = BENCHMARKS.filter((b) => results.get(b) && !staleTickers.has(b));
 
   return {
     payload: {
@@ -289,6 +294,20 @@ export async function syncPrices({
       cached: cachedCount,
       failed: failedCount,
       total: Object.keys(prices).length,
+      freshBenchmarks,
     },
   };
+}
+
+/**
+ * v25: 저장해도 되는 결과인지. 안 되면 이유(문자열), 되면 null.
+ * 야후가 막히면 거의 모든 종목이 예전 값인데도 파일에는 "오늘 갱신"으로 찍혔다 → 새로 받은 비율을 본다.
+ */
+export function priceSyncProblem(stats) {
+  if (!stats?.requested || stats.total < 10) return `받은 종목이 너무 적습니다 (${stats?.total ?? 0}개)`;
+  const missing = BENCHMARKS.filter((b) => !stats.freshBenchmarks?.includes(b));
+  if (missing.length) return `비교 지수를 새로 받지 못했습니다 (${missing.join(', ')})`;
+  const ratio = stats.fetched / stats.requested;
+  if (ratio < MIN_FRESH_RATIO) return `새로 받은 종목이 ${stats.fetched}/${stats.requested}개(${Math.round(ratio * 100)}%)뿐입니다`;
+  return null;
 }

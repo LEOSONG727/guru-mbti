@@ -256,6 +256,15 @@ export function timeLeft(iso, now = new Date()) {
   return { ms, days: Math.floor(ms / 86400000), hours: Math.floor(ms / 3600000) % 24, minutes: Math.floor(ms / 60000) % 60 };
 }
 
+/** 예측 게임 카드 배지: 마감 60일 전부터 D-day, 마감 뒤 채점 중, 채점이 끝나면 결과 */
+export function predictBadge(season, clock) {
+  const phase = seasonPhase(season, clock);
+  if (phase === 'locked') return 'GRADING';
+  if (phase === 'graded') return 'RESULT';
+  const { days } = timeLeft(season.closesAt, clock);
+  return days < 60 ? `D-${days}` : 'PREDICT';
+}
+
 /** DB 행 → 앱 모델 */
 export function mapSeasonRow(r) {
   if (!r?.id || !Array.isArray(r.questions) || !r.questions.length) return null;

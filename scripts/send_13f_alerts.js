@@ -42,6 +42,8 @@ async function main() {
     console.log(`[${preview ? 'PREVIEW' : 'DRY-RUN'}] 미리보기 저장: ${base}.html / .txt`);
   }
   console.log(`=== 알림 메일: ${result.status} ===`);
+  // v25: 일부만 실패해도 실행 결과에 드러나게 한다 (못 보낸 메일은 재시도 한도 안에서 다음 실행 때 다시 보낸다)
+  if (result.failed) process.exitCode = 1;
 }
 
 main().catch((err) => {

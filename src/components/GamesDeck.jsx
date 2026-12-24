@@ -1,10 +1,10 @@
 // v23 홈 첫 화면 아래 게임 네 가지 (모바일에서 MBTI 가 인기 종목 목록 뒤에 묻히던 것을 맨 위로)
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon } from './ui.jsx';
 import { TYPES } from '../data/mbtiData.js';
 import { localPortraitUrl } from '../data/guruPortraits.js';
-import { FIRST_SEASON } from '../data/predictSeasons.js';
-import { seasonPhase, timeLeft } from '../lib/predict.js';
+import { predictBadge, seasonPhase } from '../lib/predict.js';
+import { fallbackSeason, loadStaticSeasons } from '../lib/predictApi.js';
 import { duoPath } from '../lib/duo.js';
 import { ROLE_MODEL } from '../lib/mbtiReport.js';
 
@@ -19,15 +19,22 @@ function Faces({ ids }) {
 }
 
 export function GamesDeck({ savedMbti = null, now = null }) {
+  // v25: 첫 시즌에 고정돼 있어 2월 5일 뒤로는 D-day 가 다시 나오지 않았다 → 배포 때 저장한 지금 시즌을 읽는다
+  const [season, setSeason] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadStaticSeasons().then((list) => alive && setSeason(list.find((s) => seasonPhase(s) === 'open') || list[0] || fallbackSeason()));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const has = savedMbti && TYPES[savedMbti];
   const clock = now || new Date();
-  const open = seasonPhase(FIRST_SEASON, clock) === 'open';
-  const days = timeLeft(FIRST_SEASON.closesAt, clock).days;
   const cards = [
     has
       ? { key: 'duo', href: duoPath(savedMbti), en: 'DUO', title: '친구와 투자 궁합 보기', desc: `나는 ${ROLE_MODEL[savedMbti].nameKr}형. 친구는?`, faces: [ROLE_MODEL[savedMbti].id, 'cathie-wood'], bg: '#FFE4E6' }
       : { key: 'mbti', href: '/mbti/test', en: 'MBTI', title: '나는 어떤 거장형일까?', desc: '12문항 투자 MBTI · 친구와 궁합까지', faces: ['warren-buffett', 'cathie-wood'], bg: '#FFE4E6' },
-    { key: 'predict', href: '/predict', en: open && days < 60 ? `D-${days}` : 'PREDICT', title: '거장의 다음 매매 맞히기', desc: '5문제 예측 · 공시 뜨면 자동 채점', faces: ['nps', 'bill-ackman'], bg: '#FDE68A' },
+    { key: 'predict', href: '/predict', en: season ? predictBadge(season, clock) : 'PREDICT', title: '거장의 다음 매매 맞히기', desc: '5문제 예측 · 공시 뜨면 자동 채점', faces: ['nps', 'bill-ackman'], bg: '#FDE68A' },
     { key: 'timemachine', href: '/timemachine', en: '1 YEAR', title: '1년 전부터 버핏을 따라 샀다면?', desc: '내 1,000만 원은 지금 얼마일까', faces: ['warren-buffett', 'stanley-druckenmiller'], bg: '#DBEAFE' },
     { key: 'roast', href: '/match', en: 'CHECK', title: '내 종목 팩폭 심사', desc: '거장 4곳의 공시로 통과·탈락', faces: ['cathie-wood', 'nps'], bg: '#DCFCE7' },
   ];

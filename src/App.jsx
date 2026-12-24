@@ -97,7 +97,11 @@ function saveProfileMbti(user, code) {
       .from("profiles")
       .update({ mbti_type: code })
       .eq("id", user.id)
-      .then(() => safeStorage.removeItem("guru_mbti_temp_result"));
+      .then(({ error }) => {
+        // v25: 저장에 실패했으면 임시 결과를 지우지 않는다 (다음 로그인 때 다시 저장)
+        if (!error) safeStorage.removeItem("guru_mbti_temp_result");
+      })
+      .catch(() => {});
   } else {
     fallbackAuth.updateProfileMbti(code);
   }
@@ -147,10 +151,13 @@ function App() {
         goMbti("report");
       }
     };
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      syncCachedResult(session?.user);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        setUser(session?.user ?? null);
+        syncCachedResult(session?.user);
+      })
+      .catch(() => {}); // 로그인 서버가 쉬어도 로그인하지 않은 상태로 계속 쓴다
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
@@ -191,8 +198,12 @@ function App() {
   }
 
   async function handleLogOut() {
-    if (isSupabaseConfigured) await supabase.auth.signOut();
-    else await fallbackAuth.signOut();
+    try {
+      if (isSupabaseConfigured) await supabase.auth.signOut();
+      else await fallbackAuth.signOut();
+    } catch {
+      /* 서버에 못 알려도 이 기기에서는 로그아웃한다 */
+    }
     safeStorage.removeItem("guru_mbti_temp_result");
     setUser(null);
     navigate("home");
