@@ -1,29 +1,46 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24T18:38:23.433Z",
+  "updatedAt": "2026-12-25T02:59:26.862Z",
   "stats": {
     "secFetched": 16,
-    "newsFetched": 32,
-    "processed": 32,
+    "newsFetched": 29,
+    "processed": 6,
     "newsSources": {
-      "bing": 8,
-      "google": 24
+      "bing": 9,
+      "google": 20
     },
     "googleLinks": {
-      "resolved": 13,
+      "resolved": 1,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 60,
     "ai": {
-      "asked": 38,
+      "asked": 9,
       "failed": 0,
       "models": {
-        "gemini-2.5-flash": 38
+        "gemini-2.5-flash": 9
       }
     }
   },
   "signals": [
+    {
+      "id": "news:cathie-wood:b5820c8cbc3b",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드, TSMC 주식 900만 달러 규모 매입",
+      "summaryKr": "캐시 우드의 ARK 인베스트먼트가 12월을 앞두고 TSMC 주식을 900만 달러어치 매입했습니다.",
+      "tickers": [
+        "TSM"
+      ],
+      "sourceName": "TradingView",
+      "url": "https://www.tradingview.com/news/gurufocus:73db86ac8094b:0-cathie-wood-buys-9-million-of-tsmc-stock-ahead-of-a-big-december/",
+      "publishedAt": "2026-12-24T19:18:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:stanley-druckenmiller:730454397fbe",
       "guruId": "stanley-druckenmiller",
@@ -107,6 +124,21 @@
       "tickersVerified": true
     },
     {
+      "id": "news:chase-coleman:57fc33b8305d",
+      "guruId": "chase-coleman",
+      "guruNameKr": "체이스 콜먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "체이스 콜먼, 이탈리아 슈퍼카 제조사 지분 매입",
+      "summaryKr": "타이거 글로벌 매니지먼트가 럭셔리 자동차 제조사인 페라리 주식을 대량 매입했습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-chase-coleman-bought-602-203629619.html",
+      "publishedAt": "2026-12-24T12:36:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:michael-burry:cb170c654ef7",
       "guruId": "michael-burry",
       "guruNameKr": "마이클 버리",
@@ -150,6 +182,23 @@
       "sourceName": "The Motley Fool",
       "url": "https://www.fool.com/investing/2026/12/24/warren-buffett-said-big-market-declines-offer-extraordinary-opportunities-berkshire-hathaway-stock-has-recovered-from-all-5-of-its-30-drops-since-1980/",
       "publishedAt": "2026-12-24T06:45:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:f6bd5be4261b",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "워런 버핏, 포트폴리오의 60%를 4개 종목에 집중",
+      "summaryKr": "버크셔 해서웨이의 주식 포트폴리오 중 60% 이상이 단 4개 기업에 집중되어 있는 것으로 나타났습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/24/berkshire-hathaway-puts-60-of-its-stock-portfolio-in-just-4-companies-heres-what-100000-in-each-did-over-10-years/",
+      "publishedAt": "2026-12-24T05:33:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -941,53 +990,6 @@
       "sourceName": "Benzinga on MSN",
       "url": "https://www.msn.com/en-us/news/other/cathie-wood-adds-archer-after-air-taxi-stock-s-brutal-year-trims-nvidia-amazon-palantir-and-meta/ar-AA2k5qyR",
       "publishedAt": "2026-12-21T17:40:05.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:a21885d4907f",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "퍼싱스퀘어, 보험 사업 피벗으로 주가 상승",
-      "summaryKr": "빌 애크먼의 퍼싱스퀘어가 보험 부문으로의 사업 전환 소식에 힘입어 주가가 급등했습니다.",
-      "tickers": [],
-      "sourceName": "Barron's",
-      "url": "https://www.barrons.com/articles/bill-ackman-pershing-square-stock-berkshire-63358ced",
-      "publishedAt": "2026-12-21T17:12:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:howard-marks:e0145405ddd0",
-      "guruId": "howard-marks",
-      "guruNameKr": "하워드 막스",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "오크트리 사모신용 펀드, 환매 제한 추세 역행",
-      "summaryKr": "하워드 막스의 오크트리 캐피털이 운용하는 사모신용 펀드가 환매 제한 흐름을 비껴가는 모습을 보였습니다.",
-      "tickers": [],
-      "sourceName": "Bloomberg.com",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-21/oaktree-private-credit-fund-bucks-trend-of-capping-redemptions",
-      "publishedAt": "2026-12-21T14:15:23.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:08bc7bff0c14",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "캐시 우드 아크인베스트, 앱시 매수 및 엔비디아 축소",
-      "summaryKr": "아크 인베스트의 주간 포트폴리오 변동에서 앱시 주식을 매입하고 엔비디아 지분을 축소한 것으로 나타났습니다.",
-      "tickers": [
-        "NVDA"
-      ],
-      "sourceName": "Seeking Alpha",
-      "url": "https://seekingalpha.com/news/4684903-cathie-woods-ark-invest-weekly-update-loads-up-absci-cuts-nvidia-stake",
-      "publishedAt": "2026-12-21T12:10:08.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
