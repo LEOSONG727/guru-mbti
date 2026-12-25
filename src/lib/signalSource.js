@@ -19,14 +19,14 @@ export const SIGNAL_TYPE_META = Object.freeze({
   sec_13d: { label: 'SEC 13D/G', short: '13D', cls: 'bg-arcade-ink text-arcade-gold border-arcade-ink', group: 'sec' },
   sec_form4: { label: 'SEC Form 4', short: 'FORM 4', cls: 'bg-arcade-ink text-white border-arcade-ink', group: 'sec' },
   x_post: { label: 'X 발언', short: 'X POST', cls: 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky', group: 'voice' },
-  interview: { label: '방송·인터뷰', short: 'ON AIR', cls: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose', group: 'voice' },
+  interview: { label: '방송·인터뷰', short: 'ON AIR', cls: 'bg-arcade-rose-soft text-rose-700 border-arcade-rose', group: 'voice' },
   letter: { label: '서한·메모', short: 'MEMO', cls: 'bg-[#FEF3C7] text-[#92400E] border-[#92400E]', group: 'voice' },
   news: { label: '속보·보도', short: 'NEWS', cls: 'bg-arcade-cream text-zinc-700 border-zinc-400', group: 'voice' },
 });
 
 export const STANCE_META = Object.freeze({
-  bullish: { label: '강세', cls: 'bg-arcade-green-soft text-arcade-green border-arcade-green' },
-  bearish: { label: '약세', cls: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose' },
+  bullish: { label: '강세', cls: 'bg-arcade-green-soft text-emerald-700 border-arcade-green' },
+  bearish: { label: '약세', cls: 'bg-arcade-rose-soft text-rose-700 border-arcade-rose' },
   neutral: { label: '중립', cls: 'bg-white text-zinc-600 border-zinc-300' },
 });
 

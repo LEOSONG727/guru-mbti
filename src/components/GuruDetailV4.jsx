@@ -17,6 +17,9 @@ import { useGuruTickerHistory } from '../lib/dataSource.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { POPULAR_MATCHUPS, buildVsSlug } from '../lib/guruVs.js';
 import { GuruBooks } from './GuruBooks.jsx';
+import { PastQuarters } from './HistoryCards.jsx';
+import { ShareChip } from './ShareBar.jsx';
+import { guruPath, guruQuarterLabel, searchName } from '../lib/seo.js';
 import { AdSlot } from './AdSlot.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
 import { AlertCtaStrip, AlertStickyBar } from './AlertCta.jsx';
@@ -272,6 +275,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
                 >
                   <Icon name="scale" size={13} /> VS 대결
                 </a>
+                <ShareChip title={`${searchName(guru)} 포트폴리오`} text={`${searchName(guru)} ${guruQuarterLabel(guru)} 포트폴리오, 뭘 사고팔았는지 보기`} path={guruPath(guru.id)} campaign="guru_share" />
               </div>
             </div>
             {guru.portfolioValueUsd ? (
@@ -499,6 +503,9 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
 
       {/* v19.1: 표만 있는 페이지가 되지 않도록 사람이 읽을 해설을 붙인다 */}
       <GuruCommentary guru={guru} holdings={holdings} />
+
+      {/* v27: 지난 분기 기록 */}
+      <PastQuarters guru={guru} />
 
       {/* 맥락형 크로스셀: 유사 MBTI/투자스타일 구루 + 대표 VS 맞대결 */}
       {(similarGurus.length > 0 || featuredVs) && (

@@ -15,8 +15,8 @@ import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { matchPath } from '../../../src/lib/matchShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
-import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, searchName, searchTopic, SEARCH_NAMES, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
-import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames } from '../../../src/lib/season.js';
+import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, robotsContent, searchName, searchTopic, SEARCH_NAMES, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
+import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames, filingDeadline, quarterEndAfter } from '../../../src/lib/season.js';
 import { SEOHAK_PATH, SEOHAK_FAQ, SEOHAK_ORIGIN, buildSeohak, seohakMeta, dotDateKr, rankText, stockLabel } from '../../../src/lib/seohak.js';
 import { POPULAR_MATCHUPS, compareGurus } from '../../../src/lib/guruVs.js';
 import { THEMES, buildThemeReport } from '../../../src/lib/themes.js';
@@ -29,11 +29,20 @@ import { FIRST_SEASON } from '../../../src/data/predictSeasons.js';
 import { MISSIONS, NEWYEAR, newYearCard, newYearMeta, newYearPath } from '../../../src/lib/newYear.js';
 import { seasonLabel, seasonPhase } from '../../../src/lib/predict.js';
 import { timeMachineRanking, signedPct } from '../../../src/lib/timeMachine.js';
+import { resolvePriceSummary } from '../../../src/lib/stockPrice.js';
+import {
+  ARCHIVE_GURUS, QUARTERS_PATH, TREND_NOTE, guruQuarterMeta, guruQuarterPath, guruQuarterSentences, guruQuarterView, mainPeriod, marketQuarterMeta,
+  OPTION_LABEL, marketQuarterPath, marketQuarterSentences, marketQuarterView, pastPeriods, periodLabel, periodToSlug, stockTrend, stockTrendSentences, tickerLabel, weightText,
+} from '../../../src/lib/quarters.js';
+import { guruCard, guruQuarterCard, marketQuarterCard, stockCard, themeCard, vsCard } from './cards.js';
 
-export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear'];
-// 종목 페이지: 5곳 이상 보유한 종목만 색인해 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear', 'quarters'];
+// 종목 페이지: 5곳 이상 보유한 종목만 만들어 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
+//   v27: 그중 한글 이름·설명이 없는 종목은 검색에서 뺀다 (stockMeta 의 index). 이름을 채우면 다음 배포에서 저절로 들어간다.
 export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
+/** 페이지 틀을 크게 고친 날. sitemap 의 고친 날짜는 이 날짜와 데이터가 바뀐 날짜 중 늦은 쪽 (틀을 고치면 여기도 올린다) */
+export const REVISED = { all: '2026-12-13', guru: '2026-12-25', stock: '2026-12-25', quarters: '2026-12-25' };
 
 export function esc(s) {
   return String(s ?? '')
@@ -82,7 +91,9 @@ export function applyHead(template, meta, siteUrl, extraHead = '') {
     // 대표 주소가 없는 화면(앱 전용 대체 파일): canonical 을 빼서 홈으로 잘못 묶이지 않게 한다
     rep(/\s*<link rel="canonical" href="[^"]*"\s*\/?>/, '');
   }
-  const robots = `<meta name="robots" content="${meta.index ? 'index,follow' : 'noindex,follow'}" />`;
+  // v27: 틀에 있는 robots 태그를 빼고 하나만 둔다 (둘이면 화면이 뜬 뒤 한쪽만 바뀌어 서로 달라진다)
+  html = html.replace(/\s*<meta name="robots" content="[^"]*"\s*\/?>/g, '');
+  const robots = `<meta name="robots" content="${robotsContent(meta.index)}" />`;
   html = html.replace('</head>', `    ${robots}\n${extraHead ? `    ${extraHead}\n` : ''}  </head>`);
   return html;
 }
@@ -123,7 +134,19 @@ function page(inner) {
   return `<main ${WRAP}><p style="font-weight:800;margin:0">${SITE_NAME}</p>${siteNav()}${inner}${footer()}</main>`;
 }
 
-export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
+/** v27: 지난 분기 포트폴리오로 가는 링크 */
+function pastQuarterLinks(guru, archive) {
+  const list = pastPeriods(archive, guru.periodOfReport);
+  if (!list.length) return '';
+  return `<h2 style="font-size:18px">지난 분기 포트폴리오</h2><ul>${list
+    .map((p) => {
+      const [ticker, name, weight] = archive.quarters[p].rows[0];
+      return `<li><a href="${esc(guruQuarterPath(guru.id, p))}">${esc(searchName(guru))} ${esc(periodLabel(p))} 포트폴리오</a> · 1위 ${esc(tickerLabel(ticker, name, { short: true }))} ${pct(weight)} · ${archive.quarters[p].count.toLocaleString('en-US')}종목</li>`;
+    })
+    .join('')}</ul>`;
+}
+
+export function guruBody(guru, holdings, { stockPages, profile, allGurus, archive = null }) {
   const live = (holdings || []).filter((h) => isStock(h) && h.weight > 0).sort((a, b) => b.weight - a.weight);
   const sold = (holdings || []).filter((h) => isStock(h) && h.kind === 'sell');
   const q = guruQuarterLabel(guru);
@@ -158,12 +181,33 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus }) {
       sold.length ? `<h2 style="font-size:18px">전량 매도한 종목</h2><p>${sold.map((h) => stockCell(h)).join(', ')}</p>` : '',
       `<h2 style="font-size:18px">${esc(commentary.readingTitle)}</h2><ul>${commentary.reading.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><p style="font-size:13px;color:#52525b">${esc(commentary.note)} 13F를 처음 보신다면 <a href="/guide">13F 공시 가이드</a>를 먼저 읽어 보세요.</p>`,
       guru.filingUrl ? `<p><a href="${esc(guru.filingUrl)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
+      pastQuarterLinks(guru, archive),
       others.length ? `<h2 style="font-size:18px">다른 거장 포트폴리오</h2>${guruLinks(others)}` : '',
     ].join(''),
   );
 }
 
-export function stockBody(stock, { gurusById, quarter, related }) {
+/** v27: 분기별 보유 거장 추이 표와 문장 */
+function stockTrendHtml(trend, gurusById, label) {
+  if (!trend) return '';
+  const who = (ids) => ids.map((id) => gurusById[id]).filter(Boolean).map((g) => `<a href="${esc(guruPath(g.id))}">${esc(searchName(g))}</a>`).join(', ') || '-';
+  const rows = [...trend.quarters]
+    .reverse()
+    .map((q) => `<tr><td ${TD}>${esc(q.label)}</td><td ${TD}>${q.holders}곳</td><td ${TD}>${esc(formatUsdKr(q.valueUsd))}</td><td ${TD}>${who(q.entered)}</td><td ${TD}>${who(q.left)}</td></tr>`)
+    .join('');
+  return `<h2 style="font-size:18px">${esc(label)} 분기별 보유 거장 추이</h2>${stockTrendSentences(trend, gurusById, label).map((x) => `<p>${esc(x)}</p>`).join('')}<table ${TABLE}><thead><tr><th ${TD}>분기</th><th ${TD}>보유</th><th ${TD}>보유액 합계</th><th ${TD}>새로 담은 곳</th><th ${TD}>모두 판 곳</th></tr></thead><tbody>${rows}</tbody></table><p style="font-size:13px;color:#52525b">${esc(TREND_NOTE(trend.panel))}</p>`;
+}
+
+/** v27: 현재가와 거장 보고가 비교 한 문단 */
+function stockPriceHtml(info) {
+  if (!info) return '';
+  const parts = [`${info.asOf ? `${info.asOf.label} ` : ''}주가는 ${info.currentPrice.toFixed(2)}달러입니다.`];
+  if (info.avgReported) parts.push(`거장들이 분기 말에 신고한 평균 단가는 ${info.avgReported.toFixed(2)}달러${info.diffPct === null ? '' : `로, 지금 주가가 ${Math.abs(info.diffPct).toFixed(1)}% ${info.diffPct < 0 ? '낮습니다' : '높습니다'}`}${info.diffPct === null ? '입니다' : ''}.`);
+  if (info.r1y !== null) parts.push(`최근 1년 수익률은 ${signedPct(info.r1y)}입니다.`);
+  return `<h2 style="font-size:18px">주가와 거장 보고가</h2><p>${esc(parts.join(' '))}</p><p style="font-size:13px;color:#52525b">보고가는 분기 말 평가액을 주식 수로 나눈 값으로, 거장이 실제로 산 가격이 아닙니다. 투자 권유가 아닙니다.</p>`;
+}
+
+export function stockBody(stock, { gurusById, quarter, related, trend = null, price = null }) {
   const holders = (stock.holders || []).filter((x) => x.weight > 0);
   // 전량 매도는 청산 표시(kind=sell)로만 센다. 요약줄의 청산 수(stock.exitCount)와 같은 기준.
   const exits = (stock.holders || []).filter((x) => x.kind === 'sell');
@@ -191,6 +235,8 @@ export function stockBody(stock, { gurusById, quarter, related }) {
             .map((g) => `<a href="${esc(guruPath(g.id))}">${esc(g.nameKr || g.nameEn)}</a>`)
             .join(', ')}</p>`
         : '',
+      stockTrendHtml(trend, gurusById, stock.nameKr || stock.ticker),
+      stockPriceHtml(price),
       past.length
         ? `<h2 style="font-size:18px">지난 분기 자료 기준 보유</h2><p>이번 분기 13F가 확인되지 않아 위 집계에서 뺀 곳입니다.</p><ul>${past
             .map((x) => `<li><a href="${esc(guruPath(x.guru.id))}">${esc(guruLabel(x.guru))}</a> · ${esc(quarterLabelKr(periodQuarter(x.period)))} 기준 ${pct(x.weight)}</li>`)
@@ -789,6 +835,88 @@ export function matchBody(guru, holdings, { stockNames = {} } = {}) {
   );
 }
 
+// ── v27 분기 기록실 ──────────────────────────────────────────
+const KIND_OF = { NEW: 'new', ADD: 'add', REDUCE: 'reduce', SOLD: 'sell', HOLD: 'hold' };
+const stockRef = (stockPages) => (h) => {
+  const label = esc(tickerLabel(h.ticker, h.companyName));
+  return stockPages.has(h.ticker) ? `<a href="${esc(stockPath(h.ticker))}">${label}</a>` : label;
+};
+const h2 = (t) => `<h2 style="font-size:18px">${esc(t)}</h2>`;
+const table = (heads, rows) => `<table ${TABLE}><thead><tr>${heads.map((x) => `<th ${TD}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td ${TD}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+/** /guru/<id>/2026q2 */
+export function guruQuarterBody(guru, v, { stockPages = new Map() } = {}) {
+  const ref = stockRef(stockPages);
+  const name = searchName(guru);
+  const list = (title, items, tail = () => '') => (items.length ? `${h2(title)}<ul>${items.map((h) => `<li>${ref(h)}${tail(h)}</li>`).join('')}</ul>` : '');
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: guruPath(guru.id), label: name }, { label: v.label }]),
+      `<h1 style="font-size:26px">${esc(name)} ${esc(v.label)} 포트폴리오</h1>`,
+      `<p>${v.filed ? `SEC 제출 ${esc(v.filed)} · ` : ''}${esc(v.label)} 말 보유 기준${v.options ? ` · 옵션 ${v.options}건은 따로 셈` : ''}</p>`,
+      guruQuarterSentences(v, guru).map((x) => `<p>${esc(x)}</p>`).join(''),
+      h2(`${v.label} 보유 종목 ${v.count > v.rows.length ? `상위 ${v.rows.length}개` : `${v.rows.length}개`}`),
+      table(['종목', '비중', '평가액', '직전 분기 대비'], v.rows.map((h) => [ref(h), h.weight >= 0.005 ? pct(h.weight) : weightText(h.weight), esc(formatUsdKr(h.valueUsd)), h.code ? `${esc(KIND_LABEL_KR[KIND_OF[h.code]] || '')}${h.pct != null ? ` ${pct(h.pct)}` : ''}` : '-'])),
+      v.opts.length ? `${h2(`옵션 ${v.options}건`)}<p>옵션 금액은 기초자산의 명목가치라 위 현물 금액과 더할 수 없습니다.</p><ul>${v.opts.map((h) => `<li>${ref(h)} · ${esc(OPTION_LABEL[h.type] || '옵션')} · 명목 ${esc(formatUsdKr(h.valueUsd))}</li>`).join('')}</ul>` : '',
+      list('새로 산 종목', v.bought, (h) => ` · 비중 ${weightText(h.weight)}`),
+      list('크게 늘린 종목', v.added, (h) => ` · 주식 수 +${pct(h.pct)}`),
+      list('크게 줄인 종목', v.cut, (h) => ` · 주식 수 -${pct(h.pct)}`),
+      list('모두 판 종목', v.sold),
+      v.later.length ? `${h2('그 뒤 어떻게 됐나')}${table(['종목', `${v.label} 비중`, `${periodLabel(v.currentPeriod)} 비중`], v.later.map((h) => [ref(h), pct(h.weight), h.nowWeight > 0 ? pct(h.nowWeight) : '보유 없음']))}` : '',
+      v.url ? `<p><a href="${esc(v.url)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
+      `<p>${[
+        v.prev && `<a href="${esc(guruQuarterPath(guru.id, v.prev))}">${esc(name)} ${esc(periodLabel(v.prev))}</a>`,
+        v.next && `<a href="${esc(guruQuarterPath(guru.id, v.next))}">${esc(name)} ${esc(periodLabel(v.next))}</a>`,
+        `<a href="${esc(guruPath(guru.id))}">${esc(name)} 최신 포트폴리오</a>`,
+        `<a href="${QUARTERS_PATH}">분기 기록실</a>`,
+      ].filter(Boolean).join(' · ')}</p>`,
+    ].join(''),
+  );
+}
+
+/** /quarters/2026q2 */
+export function marketQuarterBody(v, { gurusById = {}, stockPages = new Map() } = {}) {
+  const ref = stockRef(stockPages);
+  const block = (title, items, cols, tail) => (items.length ? `${h2(title)}${table(['종목', ...cols], items.map((h) => [ref(h), ...tail(h)]))}` : '');
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: QUARTERS_PATH, label: '분기 기록실' }, { label: v.label }]),
+      `<h1 style="font-size:26px">${esc(v.label)} 월가 거장 13F 결산</h1>`,
+      `<p>추적하는 거장 ${v.panel}곳이 SEC에 신고한 보유 내역을 모아 셌습니다. 연기금·재단과 초대형 퀀트는 빠져 있습니다.</p>`,
+      marketQuarterSentences(v).map((x) => `<p>${esc(x)}</p>`).join(''),
+      block('가장 많이 산 종목', v.bought, ['산 거장', '그중 신규'], (h) => [`${h.n}곳`, `${h.m}곳`]),
+      block('가장 많이 판 종목', v.sold, ['줄이거나 판 거장', '그중 전량 매도'], (h) => [`${h.n}곳`, `${h.m}곳`]),
+      block('가장 많이 들고 있던 종목', v.held, ['보유 거장'], (h) => [`${h.n}곳`]),
+      v.gurus.length
+        ? `${h2(`거장별 ${v.label} 포트폴리오`)}${table(['거장', '종목 수', '평가액', '비중 1위', '신규 매수', '전량 매도'], v.gurus.filter((x) => gurusById[x.id]).map((x) => {
+            const g = gurusById[x.id];
+            const href = v.period < (g.periodOfReport || '') ? guruQuarterPath(x.id, v.period) : guruPath(x.id);
+            return [`<a href="${esc(href)}">${esc(searchName(g))}</a>`, x.count.toLocaleString('en-US'), esc(formatUsdKr(x.total)), `${ref(x)} ${pct(x.weight)}`, x.nNew ?? '-', x.nSold ?? '-'];
+          }))}`
+        : '',
+      `<p>${[v.prev && `<a href="${esc(marketQuarterPath(v.prev))}">${esc(periodLabel(v.prev))} 결산</a>`, v.next && `<a href="${esc(marketQuarterPath(v.next))}">${esc(periodLabel(v.next))} 결산</a>`, '<a href="/consensus">이번 분기 컨센서스</a>'].filter(Boolean).join(' · ')}</p>`,
+    ].join(''),
+  );
+}
+
+/** /quarters */
+export function quartersBody(index, { gurusById = {}, archives = {}, main = null } = {}) {
+  const past = pastPeriods(index, main);
+  const gurus = ARCHIVE_GURUS.filter((id) => gurusById[id] && archives[id]);
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { label: '분기 기록실' }]),
+      '<h1 style="font-size:26px">분기 기록실</h1>',
+      '<p>거장들의 지난 분기 포트폴리오를 그대로 남겨 둔 곳입니다. 새 분기 공시가 끝나면 한 분기씩 늘어납니다.</p>',
+      past.length ? `${h2('분기별 결산')}<ul>${past.map((p) => {
+        const v = marketQuarterView(index, p, main);
+        return `<li><a href="${esc(marketQuarterPath(p))}">${esc(v.label)} 월가 거장 13F 결산</a> · ${esc(marketQuarterSentences(v)[0] || '')}</li>`;
+      }).join('')}</ul>` : '',
+      gurus.length ? `${h2('거장별 지난 분기 포트폴리오')}${gurus.map((id) => `<h3 style="font-size:16px">${esc(searchName(gurusById[id]))}</h3><p>${pastPeriods(archives[id], gurusById[id].periodOfReport).map((p) => `<a href="${esc(guruQuarterPath(id, p))}">${esc(periodLabel(p))}</a>`).join(' · ')}</p>`).join('')}` : '',
+    ].join(''),
+  );
+}
+
 /** 종목 페이지를 만들 종목 목록 */
 export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
   return (stocks || [])
@@ -841,21 +969,45 @@ export function pickRelatedStocks(stock, stockPages, topStocks, limit = 10) {
 export const stockFile = (ticker) => `stock/${ticker}.html`;
 export const guruFile = (id) => `guru/${id}.html`;
 
+/** v27: 공유 카드 이미지를 만들 목록 (scripts/lib/ogcards.js 의 renderOgCards 에 넘긴다) */
+export function collectCards(data, { history = {}, minHolders = STOCK_MIN_HOLDERS } = {}) {
+  if (data.status !== 'ready' || !data.gurus?.length) return [];
+  const gurusById = data.gurusById || {};
+  const main = mainPeriod(data);
+  const cards = data.gurus.map((g) => guruCard(g, data.holdingsByGuru?.[g.id] || []));
+  for (const m of POPULAR_MATCHUPS) cards.push(vsCard(m, data));
+  for (const t of THEMES) cards.push(themeCard(t, buildThemeReport(data, t.slug), data));
+  for (const p of main ? pastPeriods(history.index, main) : []) cards.push(marketQuarterCard(marketQuarterView(history.index, p, main)));
+  for (const id of ARCHIVE_GURUS) {
+    const g = gurusById[id];
+    if (!g || !history.gurus?.[id]) continue;
+    for (const p of pastPeriods(history.gurus[id], g.periodOfReport)) cards.push(guruQuarterCard(g, guruQuarterView(history.gurus[id], p, { guru: g })));
+  }
+  for (const s of pickStockPages(data.stocks, { minHolders })) cards.push(stockCard(s, { gurusById, quarter: data.quarter }));
+  return cards;
+}
+
 /**
  * @param data      finalizeDataset() 결과 (status ready). 데이터가 없으면 gurus/stocks 가 빈 배열
  * @param template  빌드된 dist/index.html
  * @returns {{ files: Array<{file, html}>, urls: Array<{path, lastmod}> }}
  */
-export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, signals = null, timeMachine = null, season: predictSeason = null, minHolders = STOCK_MIN_HOLDERS }) {
+export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod = null, now = new Date(), prices = null, signals = null, timeMachine = null, season: predictSeason = null, minHolders = STOCK_MIN_HOLDERS, history = {}, ogImages = new Map() }) {
   const files = [];
   const urls = [];
   const rssItems = [];
   const rssHead = `<link rel="alternate" type="application/rss+xml" title="${esc(SITE_NAME)} · 거장 13F 공시" href="${esc(siteUrl)}/rss.xml" />`;
-  const add = (file, meta, body, ld = null, pageLastmod = lastmod) => {
+  // v27: 배포 때 그린 공유 카드가 있으면 그 그림을, 없으면 사이트 기본 이미지를 쓴다
+  const withCard = (meta, card) => {
+    const url = ogImages.get(`${card.kind}/${card.slug}`);
+    return url ? { ...meta, image: `${siteUrl}${url}`, imageAlt: card.alt } : meta;
+  };
+  // v27: 고친 날짜는 정말로 바뀐 날만 적는다. 모르면 비워 둔다 (모두 같은 날짜를 적으면 검색 로봇이 믿지 않는다)
+  const add = (file, meta, body, ld = null, pageLastmod = null) => {
     let html = applyHead(template, meta, siteUrl, [...[].concat(ld || []).map(jsonLd), rssHead].join('\n    '));
     if (body) html = withBody(html, body);
     files.push({ file, html });
-    if (meta.index && meta.path) urls.push({ path: meta.path, lastmod: pageLastmod || lastmod });
+    if (meta.index && meta.path) urls.push({ path: meta.path, lastmod: pageLastmod || null });
   };
   const breadcrumb = (items) => ({
     '@context': 'https://schema.org',
@@ -866,6 +1018,17 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   const stockPages = pickStockPages(data.stocks, { minHolders });
   const stockMap = new Map(stockPages.map((s) => [s.ticker, s]));
   const topStocks = rankMostHeld(stockPages, 30);
+  const gurusById = data.gurusById || {};
+  const day = (d) => (/^\d{4}-\d{2}-\d{2}/.test(String(d || '')) ? String(d).slice(0, 10) : null);
+  const latest = (...dates) => dates.flat().map(day).filter(Boolean).sort().pop() || null;
+  const filedOf = (ids) => ids.map((id) => gurusById[id]?.filingDate);
+  // 13F 숫자로 만든 화면은 마지막 공시일에, 매일 갱신하는 화면은 그 데이터의 날짜에 바뀐다
+  const lastFiled = latest(filedOf((data.gurus || []).map((g) => g.id))) || day(lastmod);
+  const since = (key, ...dates) => latest(REVISED[key] || REVISED.all, ...dates);
+  const STATIC_LASTMOD = {
+    consensus: since('all', lastFiled), ranking: since('all', lastFiled), feed: since('all', lastFiled), gurus: since('all', lastFiled), vs: since('all', lastFiled), themes: since('all', lastFiled),
+    quarters: since('quarters', lastFiled), radar: since('all', prices?.updatedAt, signals?.updatedAt), timemachine: since('all', timeMachine?.updatedAt),
+  };
 
   // 앱 전용 대체 파일 (색인 안 하는 화면·알 수 없는 주소): canonical 없음 + noindex.
   // 색인할 주소는 모두 위에서 HTML 을 미리 만들므로, 여기로 오는 주소는 검색에 넣지 않는다.
@@ -877,17 +1040,45 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     name: SITE_NAME,
     url: `${siteUrl}/`,
     inLanguage: 'ko-KR',
-  });
+  }, since('all', lastFiled, signals?.updatedAt));
 
   for (const key of STATIC_PAGE_KEYS) {
-    if (key === 'season') continue;
+    if (key === 'season' || key === 'quarters') continue;
     const p = staticPageMeta(key, data);
-    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap, timeMachine, season: predictSeason, now }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]));
+    add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap, timeMachine, season: predictSeason, now }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]), STATIC_LASTMOD[key]);
+  }
+
+  // v27: 분기 기록실 — 목록 · 분기 결산 · 거장 10곳의 지난 분기
+  {
+    const main = mainPeriod(data);
+    const archives = history.gurus || {};
+    const index = history.index || null;
+    const home = { name: '홈', path: '/' };
+    const hub = { name: '분기 기록실', path: QUARTERS_PATH };
+    add('quarters.html', STATIC_PAGES.quarters, quartersBody(index, { gurusById, archives, main }), breadcrumb([home, hub]), STATIC_LASTMOD.quarters);
+    for (const p of main ? pastPeriods(index, main) : []) {
+      const v = marketQuarterView(index, p, main);
+      // 다음 분기 공시가 끝날 무렵 이 페이지가 생긴다 (앞날의 날짜는 적지 않는다)
+      const born = since('quarters', [filingDeadline(quarterEndAfter(p)), now.toISOString().slice(0, 10)].sort()[0]);
+      const meta = withCard(marketQuarterMeta(v), marketQuarterCard(v));
+      add(`quarters/${periodToSlug(p)}.html`, meta, marketQuarterBody(v, { gurusById, stockPages: stockMap }), breadcrumb([home, hub, { name: v.label, path: meta.path }]), born);
+      rssItems.push({ title: meta.title.replace(new RegExp(` \\| ${SITE_NAME}$`), ''), path: meta.path, description: meta.description, date: born, guid: `quarter:${p}`, isStale: false });
+    }
+    for (const id of ARCHIVE_GURUS) {
+      const g = gurusById[id];
+      if (!g || !archives[id]) continue;
+      for (const p of pastPeriods(archives[id], g.periodOfReport)) {
+        const v = guruQuarterView(archives[id], p, { guru: g, current: data.holdingsByGuru?.[id] || [] });
+        const meta = withCard(guruQuarterMeta(g, v), guruQuarterCard(g, v));
+        // '그 뒤 어떻게 됐나'가 최신 공시와 비교하므로 그 거장이 새로 공시한 날에도 바뀐다
+        add(`guru/${id}/${periodToSlug(p)}.html`, meta, guruQuarterBody(g, v, { stockPages: stockMap }), breadcrumb([home, { name: searchName(g), path: guruPath(id) }, { name: v.label, path: meta.path }]), since('quarters', g.filingDate));
+      }
+    }
   }
 
   {
     const season = data.allGurus?.length ? buildSeason(data, { now }) : null;
-    add('season.html', seasonMeta(season, siteUrl), seasonBody(season, { gurusById: data.gurusById || {} }), breadcrumb([{ name: '홈', path: '/' }, { name: '13F 공시 시즌', path: '/season' }]));
+    add('season.html', seasonMeta(season, siteUrl), seasonBody(season, { gurusById: data.gurusById || {} }), breadcrumb([{ name: '홈', path: '/' }, { name: '13F 공시 시즌', path: '/season' }]), since('all', lastFiled));
   }
 
   for (const code of Object.keys(ROLE_MODEL)) {
@@ -908,7 +1099,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     add('korea-funds.html', meta, koreaFundsBody(data, { stockPages: stockMap }), [
       breadcrumb([{ name: '홈', path: '/' }, { name: '국민연금·한국투자공사 미국주식', path: KOREA_FUNDS_PATH }]),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: KOREA_FUNDS_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-    ]);
+    ], since('all', filedOf(KOREA_FUNDS.map((f) => f.id))));
   }
 
   // v19: 서학개미 vs 월가 구루
@@ -917,17 +1108,17 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     add('seohak.html', meta, seohakBody(data, { stockPages: stockMap }), [
       breadcrumb([{ name: '홈', path: '/' }, { name: '서학개미 vs 월가 구루', path: SEOHAK_PATH }]),
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: SEOHAK_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-    ]);
+    ], since('all', lastFiled));
   }
 
   // v16: 구루 VS 대결 20선 (/vs/<slug>) + 테마별 월가 픽 6종 (/themes/<slug>)
   for (const m of POPULAR_MATCHUPS) {
-    const meta = vsMeta(m.slug, data);
-    add(`vs/${m.slug}.html`, meta, vsBody(m, data), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 VS 대결', path: '/vs' }, { name: m.title, path: meta.path }]));
+    const meta = withCard(vsMeta(m.slug, data), vsCard(m, data));
+    add(`vs/${m.slug}.html`, meta, vsBody(m, data), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 VS 대결', path: '/vs' }, { name: m.title, path: meta.path }]), since('all', filedOf([m.a, m.b])));
   }
   for (const t of THEMES) {
-    const meta = themeMeta(t.slug, data);
     const report = buildThemeReport(data, t.slug);
+    const meta = withCard(themeMeta(t.slug, data), themeCard(t, report, data));
     add(`themes/${t.slug}.html`, meta, themeBody(t, report, { stockPages: stockMap }), [
       breadcrumb([{ name: '홈', path: '/' }, { name: '테마별 월가 픽', path: '/themes' }, { name: t.title, path: meta.path }]),
       {
@@ -939,7 +1130,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
           acceptedAnswer: { '@type': 'Answer', text: f.a },
         })),
       },
-    ]);
+    ], since('all', lastFiled));
   }
 
   // v14: 닮은 구루 공유 페이지 — 거장마다 하나 (색인 안 함, 거장별 카드 이미지)
@@ -951,10 +1142,10 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
 
   for (const g of data.gurus || []) {
     const holdings = data.holdingsByGuru?.[g.id] || [];
-    const meta = guruMeta(g, holdings, { stockNames: Object.fromEntries((data.stocks || []).map((s) => [s.ticker, s])) });
-    // sitemap·RSS 날짜: 그 구루의 13F 제출일 (없으면 동기화 날짜)
+    const meta = withCard(guruMeta(g, holdings, { stockNames }), guruCard(g, holdings));
+    // RSS 날짜: 그 구루의 13F 제출일 (없으면 동기화 날짜). sitemap 은 페이지 틀을 고친 날과 견줘 늦은 쪽
     const filed = g.filingDate || lastmod;
-    add(guruFile(g.id), meta, guruBody(g, holdings, { stockPages: stockMap, profile: profiles[g.id], allGurus: data.gurus }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 도감', path: '/gurus' }, { name: searchName(g), path: meta.path }]), filed);
+    add(guruFile(g.id), meta, guruBody(g, holdings, { stockPages: stockMap, profile: profiles[g.id], allGurus: data.gurus, archive: history.gurus?.[g.id] || null }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 도감', path: '/gurus' }, { name: searchName(g), path: meta.path }]), since('guru', filed));
     rssItems.push({ title: meta.title.replace(new RegExp(` \\| ${SITE_NAME}$`), ''), path: meta.path, description: meta.description, date: filed, guid: `${g.id}:${g.periodOfReport || g.quarter || ''}`, isStale: Boolean(g.isStale) });
   }
 
@@ -995,9 +1186,9 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   }
 
   for (const s of stockPages) {
-    const meta = stockMeta(s, data.gurusById || {}, { quarter: data.quarter });
+    const meta = withCard(stockMeta(s, gurusById, { quarter: data.quarter }), stockCard(s, { gurusById, quarter: data.quarter }));
     const related = pickRelatedStocks(s, stockPages, topStocks, 10);
-    add(stockFile(s.ticker), meta, stockBody(s, { gurusById: data.gurusById || {}, quarter: data.quarter, related }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 컨센서스', path: '/consensus' }, { name: s.nameKr || s.companyName || s.ticker, path: meta.path }]));
+    add(stockFile(s.ticker), meta, stockBody(s, { gurusById, quarter: data.quarter, related, trend: stockTrend(history.stocks, s.ticker), price: resolvePriceSummary(s.ticker, data, prices) }), breadcrumb([{ name: '홈', path: '/' }, { name: '구루 컨센서스', path: '/consensus' }, { name: s.nameKr || s.companyName || s.ticker, path: meta.path }]), since('stock', filedOf((s.holders || []).map((x) => x.guruId))));
   }
 
   // 지연(isStale) 구루는 RSS 하단으로 내리고, 최신 정상 항목끼리 날짜 내림차순 정렬

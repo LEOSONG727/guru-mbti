@@ -14,11 +14,11 @@ import { markSubscribed } from '../lib/alertCta.js';
 const VALUE_CHIPS = ['무료', '새 공시가 나온 주 월요일 아침', '언제든 수신 거부'];
 
 const TONE = {
-  success: 'bg-arcade-green-soft text-arcade-green',
+  success: 'bg-arcade-green-soft text-emerald-700',
   duplicate: 'bg-arcade-gold text-zinc-900',
-  invalid: 'bg-arcade-rose-soft text-arcade-rose',
-  consent: 'bg-arcade-rose-soft text-arcade-rose',
-  unavailable: 'bg-arcade-rose-soft text-arcade-rose',
+  invalid: 'bg-arcade-rose-soft text-rose-700',
+  consent: 'bg-arcade-rose-soft text-rose-700',
+  unavailable: 'bg-arcade-rose-soft text-rose-700',
 };
 
 export function AlertSignup({

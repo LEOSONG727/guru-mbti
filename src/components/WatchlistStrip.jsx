@@ -164,7 +164,7 @@ export function WatchlistStrip({ data, prices = null }) {
                         <span className="px-1.5 py-0.5 rounded bg-white border border-zinc-300 text-zinc-700">
                           보유 {s?.holderCount ?? 0}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-arcade-rose-soft border border-arcade-rose text-arcade-rose">
+                        <span className="px-1.5 py-0.5 rounded bg-arcade-rose-soft border border-arcade-rose text-rose-700">
                           매수 {s?.buyCount ?? 0}
                         </span>
                         <span className="px-1.5 py-0.5 rounded bg-arcade-sky-soft border border-arcade-sky text-arcade-sky">
@@ -181,8 +181,8 @@ export function WatchlistStrip({ data, prices = null }) {
                             <span
                               className={`px-1.5 py-0.5 rounded border ${
                                 validDiff < 0
-                                  ? 'bg-arcade-green-soft text-arcade-green border-arcade-green'
-                                  : 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
+                                  ? 'bg-arcade-green-soft text-emerald-700 border-arcade-green'
+                                  : 'bg-arcade-rose-soft text-rose-700 border-arcade-rose'
                               }`}
                             >
                               보고가 대비 {validDiff > 0 ? `+${validDiff.toFixed(1)}%` : `${validDiff.toFixed(1)}%`}
@@ -241,7 +241,7 @@ export function WatchlistStrip({ data, prices = null }) {
                           <span
                             className={`px-1.5 py-0.5 rounded border font-stat ${
                               topMove.kind === 'new' || topMove.kind === 'add'
-                                ? 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
+                                ? 'bg-arcade-rose-soft text-rose-700 border-arcade-rose'
                                 : 'bg-arcade-gold text-zinc-900 border-arcade-ink'
                             }`}
                           >

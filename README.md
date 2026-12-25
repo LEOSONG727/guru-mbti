@@ -77,6 +77,17 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v27: 저절로 자라는 페이지와 검색 노출
+
+기능보다 **사람들이 들어오는 길**을 넓힌 판입니다. 아래는 모두 사람이 손대지 않아도 돌아갑니다.
+
+- **분기 기록실** (`/quarters`, `/quarters/2026q2`, `/guru/<id>/2026q2`): 거장 10곳의 지난 분기 포트폴리오와 분기별 결산. 새 분기 공시가 끝나면 한 분기씩 늘어납니다. DB 는 최근 6개 분기만 남기므로 기록은 `public/data/quarters/*.json` 에 쌓습니다 (`scripts/sync_history.js`, 매일 `sync-prices.yml`). 이미 쌓인 기록은 지우지 않습니다. 최신 분기는 `/guru/<id>` 와 `/consensus` 가 맡아 같은 내용이 두 주소에 생기지 않습니다. 거장을 늘리려면 `src/lib/quarters.js` 의 `ARCHIVE_GURUS` 에 추가합니다.
+- **종목 페이지 보강**: 분기별 보유 거장 추이, 새로 담은·모두 판 거장, 주가와 보고가 비교(`public/data/stock-history.json`). 한글 이름이 없던 126종목에 이름·설명을 넣었습니다. `koreanStockMeta.js` 에 이름이 없는 종목은 페이지는 만들되 검색에는 내놓지 않고(noindex), 이름을 넣으면 다음 배포에서 들어갑니다.
+- **공유 카드**: 거장·종목·대결·테마·분기 기록마다 그 페이지 숫자가 든 1200×630 그림을 배포할 때 그립니다 (`scripts/lib/ogcards.js` → `dist/og/c/`). 내용이 같으면 지난 배포의 그림을 다시 씁니다. 못 그려도 배포는 멈추지 않고 기본 이미지를 씁니다. `SKIP_OG=1` 이면 건너뜁니다.
+- **검색엔진 알림**: `indexnow.yml` 이 매일 `sitemap.xml` 에서 새로 생기거나 바뀐 주소만 골라 네이버·빙에 알립니다(IndexNow). 구글은 이 방식을 받지 않아 sitemap 으로 읽습니다. 알림은 접수일 뿐 노출을 약속하지 않습니다.
+- **사이트맵 날짜**: 실제로 바뀐 날만 적습니다. 페이지 틀을 크게 고치면 `render.js` 의 `REVISED` 날짜를 올려 주세요. 언제 바뀌었는지 모르는 안내 페이지는 비워 둡니다.
+- **공유 버튼**: 거장·종목·지난 분기 화면에 추가했습니다. 주소에 `utm_campaign=guru_share|stock_share|quarter_share` 가 붙습니다.
+
 ## v26: 외부 리뷰 반영
 
 - **예측 게임 지난 성적표**: 채점과 동시에 새 시즌이 열려, 참가자가 돌아왔을 때 점수·정답·자랑하기가 사라졌습니다. 이제 참가한 지난 시즌이 있으면 `내 성적표 / 이번 문제` 전환 버튼이 나오고, 처음 돌아왔을 때는 성적표부터 보여 줍니다.

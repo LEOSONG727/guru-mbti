@@ -9,7 +9,7 @@ on:
     - cron: '41 5 * * *' # 14:41 KST (GitHub 예약은 몇 시간 늦을 수 있다). 새벽 동기화가 모두 끝난 뒤
   workflow_dispatch:
   workflow_run:
-    workflows: ['Sync Market Prices', 'Sync Live Signals', 'Sync SEC 13F', 'Social weekly post', 'CI']
+    workflows: ['Sync Market Prices', 'Sync Live Signals', 'Sync SEC 13F', 'Social weekly post', 'Notify search engines', 'CI']
     types: [completed]
   # 점검 코드를 고치는 PR 은 운영 사이트를 점검만 해 본다 (이슈를 열지 않음)
   pull_request:

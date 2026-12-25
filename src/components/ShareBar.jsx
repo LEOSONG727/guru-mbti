@@ -1,7 +1,7 @@
 // v23 공유 버튼 묶음: 카카오톡(키가 없으면 휴대폰 공유창) · X · 링크 복사 · 스토리 이미지
 import React, { useEffect, useRef, useState } from 'react';
 import { Icon } from './ui.jsx';
-import { copyShareText, openXShare, shareNative } from '../lib/share.js';
+import { buildShareUrl, copyShareText, openXShare, shareNative } from '../lib/share.js';
 import { isKakaoConfigured, loadKakao, shareKakao } from '../lib/kakao.js';
 
 function KakaoLogo({ size = 17 }) {
@@ -111,6 +111,32 @@ export function ShareBar({ title, text, url, kakao = null, story = null, onShare
         {note}
       </p>
     </div>
+  );
+}
+
+/**
+ * v27 작은 공유 버튼: 휴대폰은 공유창(카카오톡 포함), 컴퓨터는 링크 복사.
+ * 받은 사람에게는 그 페이지 숫자로 그린 카드가 보인다 (배포 때 만드는 og/c 이미지).
+ */
+export function ShareChip({ title, text = title, path, campaign, className = '' }) {
+  const [done, setDone] = useState('');
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function onClick() {
+    const link = (source) => buildShareUrl(path, { source, campaign });
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      await shareNative({ title, text, url: link('share_sheet') });
+      return;
+    }
+    const ok = await copyShareText(`${text}\n${link('copy_link')}`);
+    setDone(ok ? '링크 복사됨' : '복사 실패');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setDone(''), 2500);
+  }
+  return (
+    <button type="button" onClick={onClick} className={`arcade-btn h-8 px-2.5 bg-white text-zinc-900 text-[12px] whitespace-nowrap ${className}`} data-testid="share-chip">
+      <Icon name="share-2" size={13} /> <span role="status" aria-live="polite">{done || '공유'}</span>
+    </button>
   );
 }
 

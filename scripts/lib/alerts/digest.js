@@ -7,7 +7,7 @@
 //   - ETF·인덱스 펀드는 종목 움직임이 아니므로 뺀다.
 //   - 포트폴리오에서 차지하는 비중이 작은 움직임(0.2% 미만 등)은 빼고, 비중이 큰 순서로 보여 준다.
 // ─────────────────────────────────────────────────────────────
-import { getStockMeta } from '../../../src/data/koreanStockMeta.js';
+import { TICKER_ALIASES, getStockMeta } from '../../../src/data/koreanStockMeta.js';
 import { GURUS_LIST } from '../../../src/data/gurusList.js';
 
 // 메일에 싣는 순서: 사이트 구루 도감 순서(버핏 → 리 루 → …)가 곧 '독자에게 익숙한 순서'
@@ -38,7 +38,7 @@ const titleCase = (s) =>
     .toLowerCase()
     .replace(/\b([a-z])/g, (m) => m.toUpperCase());
 
-const cleanTicker = (t) => (isCusipLike(t) ? null : t || null);
+const cleanTicker = (t) => (isCusipLike(t) ? null : TICKER_ALIASES[t] || t || null); // v27: 브룩필드 BAMAA → BN
 
 /** 종목 표시명: 한글명(티커) → 영문명(티커) → 영문명 */
 export function stockLabel(h) {
@@ -193,8 +193,8 @@ export function buildDigest({ quarter, gurus, holdings, siteUrl }) {
       const who = [...c.list].sort((a, b) => num(b.weight) - num(a.weight)).map((h) => nameOf.get(h.guru_id));
       return {
         label: stockLabel(c.h),
-        ticker: c.h.ticker,
-        url: `${siteUrl}/stock/${encodeURIComponent(c.h.ticker)}`,
+        ticker: cleanTicker(c.h.ticker),
+        url: `${siteUrl}/stock/${encodeURIComponent(cleanTicker(c.h.ticker))}`,
         count: c.list.length,
         who: who.slice(0, 3),
         whoMore: Math.max(0, who.length - 3),
@@ -256,7 +256,7 @@ export function buildWatchSection({ tickers, gurus, holdings, siteUrl, limits = 
   const nameOf = new Map((gurus || []).map((g) => [g.id, g.name_kr || g.name_en || g.id]));
   const items = [];
   for (const t of list) {
-    const mine = rows.filter((h) => String(h.ticker).toUpperCase() === t);
+    const mine = rows.filter((h) => String(cleanTicker(h.ticker)).toUpperCase() === (TICKER_ALIASES[t] || t));
     const moves = mine
       .filter((h) => WATCH_ACTION[h.change_code])
       .sort((a, b) => num(b.weight) - num(a.weight) || num(b.prev_value_usd) - num(a.prev_value_usd))

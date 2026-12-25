@@ -74,7 +74,7 @@ function ThemeShareBar({ path, campaign, content, title, text }) {
 function FlowBadge({ netFlow }) {
   if (netFlow > 0) {
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded border border-arcade-ink bg-arcade-rose-soft text-arcade-rose font-stat text-[11px] font-black whitespace-nowrap">
+      <span className="inline-flex items-center px-2 py-0.5 rounded border border-arcade-ink bg-arcade-rose-soft text-rose-700 font-stat text-[11px] font-black whitespace-nowrap">
         +{netFlow} 순매수
       </span>
     );

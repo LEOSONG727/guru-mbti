@@ -34,7 +34,7 @@ describe('워크플로: 실패가 초록색으로 묻히지 않는다', () => {
         expect(text, `${file}: steps.${id}.outcome`).toContain(`steps.${id}.outcome`);
       }
     }
-    expect(n).toBe(5);
+    expect(n).toBe(6);
   });
   it('데이터를 올리는 두 동기화는 재시도하는 스크립트를 쓴다', () => {
     for (const f of ['sync-prices.yml', 'sync-signals.yml']) {

@@ -7,10 +7,10 @@ import { buildPath } from '../lib/router.js';
 import { SIGNAL_TYPE_META, STANCE_META, formatSignalDate, matchSignalTo13F } from '../lib/signalSource.js';
 
 const MATCH_BADGE_CLS = {
-  new: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose/50',
-  held: 'bg-arcade-green-soft text-arcade-green border-arcade-green/50',
+  new: 'bg-arcade-rose-soft text-rose-700 border-arcade-rose/50',
+  held: 'bg-arcade-green-soft text-emerald-700 border-arcade-green/50',
   put: 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky/50',
-  call: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose/50',
+  call: 'bg-arcade-rose-soft text-rose-700 border-arcade-rose/50',
   sold: 'bg-zinc-100 text-zinc-600 border-zinc-400',
   none: 'bg-arcade-cream text-zinc-600 border-zinc-300',
   unknown: 'bg-arcade-cream text-zinc-500 border-zinc-300',

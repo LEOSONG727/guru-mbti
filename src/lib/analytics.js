@@ -19,6 +19,7 @@ export function analyticsRoute(route) {
   if (name === 'home') return '/';
   if (name === 'guru') {
     if (params[1] === 'stock' && params[2]) return '/guru/[id]/stock/[ticker]';
+    if (/^\d{4}q[1-4]$/i.test(params[1] || '')) return '/guru/[id]/[quarter]';
     return params[0] ? '/guru/[id]' : '/guru';
   }
   if (name === 'stock') return params[0] ? '/stock/[ticker]' : '/stock';
@@ -31,6 +32,7 @@ export function analyticsRoute(route) {
   if (name === 'match') return params[0] ? '/match/[id]' : '/match';
   // v23: 궁합 초대장·결과 주소는 묶어서 본다
   if (name === 'duo') return !params[0] ? '/duo' : params[0].includes('-') ? '/duo/[pair]' : '/duo/[type]';
+  if (name === 'quarters') return params[0] ? '/quarters/[quarter]' : '/quarters';
   if (name === 'vs') return params[0] ? '/vs/[pair]' : '/vs';
   if (name === 'themes') return params[0] ? '/themes/[slug]' : '/themes';
   return `/${name}`;

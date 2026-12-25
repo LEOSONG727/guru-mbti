@@ -31,6 +31,9 @@ export const DEFAULT_DESCRIPTION =
 //   * 13F 는 분기 말 기준 45일 뒤 공시라 실시간 매매처럼 보이지 않게 항상 분기를 붙인다.
 //   * 구루 이름은 searchName() 으로 (한국 언론·검색 표기). 다른 표기는 aliases 로 설명문에 넣는다.
 // ─────────────────────────────────────────────────────────────
+/** 검색에 내놓는 쪽은 큰 이미지 미리보기도 허용한다 */
+export const robotsContent = (index) => (index ? 'index,follow,max-image-preview:large' : 'noindex,follow');
+
 export const quarterTag = (quarterLabel) => (quarterLabel ? ` (${quarterLabel} 13F)` : '');
 export function seoTitle(main, quarterLabel = null) {
   return `${main}${quarterTag(quarterLabel)} | ${SITE_NAME}`;
@@ -204,6 +207,13 @@ export const STATIC_PAGES = {
   predict: PREDICT_PAGE_META,
   timemachine: TIMEMACHINE_PAGE_META,
   newyear: NEWYEAR_PAGE_META,
+  // v27: 지난 분기 기록 모음 (/quarters · /quarters/2026q2 · /guru/<id>/2026q2). 글 만들기는 src/lib/quarters.js
+  quarters: {
+    path: '/quarters',
+    title: '분기 기록실 · 워런 버핏·국민연금 지난 분기 포트폴리오 모음 | 13F ARCADE',
+    description: '워런 버핏, 국민연금, 캐시 우드 등 거장 10곳의 지난 분기 SEC 13F 포트폴리오와, 분기마다 월가 거장들이 가장 많이 사고판 미국주식을 모았습니다.',
+    index: true,
+  },
   unsubscribe: { path: '/unsubscribe', title: '알림 수신 거부 | 13F ARCADE', description: DEFAULT_DESCRIPTION, index: false },
 };
 
@@ -219,7 +229,7 @@ export function staticPageMeta(key, data = null) {
   return { ...p, title: seoTitle(main, quarterLabelKr(data.quarter)) };
 }
 
-const clip = (s, n) => {
+export const clip = (s, n) => {
   const t = String(s || '').replace(/\s+/g, ' ').trim();
   return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t;
 };
@@ -229,6 +239,9 @@ export function isIndexableTicker(t) {
   const s = String(t || '');
   return /^[A-Z][A-Z0-9.]{0,9}$/.test(s) && !isUnmappedCusip(s);
 }
+
+/** /guru/<id>/2026q2 · /quarters/2026q2 의 끝부분 */
+export const QUARTER_SLUG_RE = /^\d{4}q[1-4]$/i;
 
 export const guruPath = (id) => buildPath('guru', [id]);
 export const stockPath = (ticker) => buildPath('stock', [ticker]);
@@ -313,7 +326,8 @@ export function stockMeta(stock, gurusById = {}, { quarter = null } = {}) {
   ].filter(Boolean);
   const moves = moveParts.length ? ` 이번 분기 변동(${moveParts.join('·')}).` : '';
   const description = `${named} 현재 보유 ${holders.length}곳: ${names}${holders.length > 4 ? ' 등' : ''} (${q || '최근 분기'} SEC 13F).${moves}${stock.desc ? ` ${stock.desc}.` : ''}`;
-  return { title, description: clip(description, 160), path: stockPath(stock.ticker), index: true };
+  // v27: 한글 이름·설명이 없는 종목은 내용이 얇아 검색에 내놓지 않는다 (koreanStockMeta 에 이름을 넣으면 들어간다)
+  return { title, description: clip(description, 160), path: stockPath(stock.ticker), index: Boolean(stock.nameKr) };
 }
 
 /** v16 구루 VS 대결 (/vs/<pair>) 메타 */
@@ -386,6 +400,8 @@ export function routeMeta(route, data) {
         index: false, // 조합이 너무 많아 색인하지 않는다 (구루·종목 페이지가 대표)
       };
     }
+    // v27: 지난 분기 기록(/guru/<id>/2026q2)은 기록 파일을 받은 화면이 직접 제목을 단다
+    if (QUARTER_SLUG_RE.test(params[1] || '')) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: null, index: true, pending: true };
     // 데이터를 받기 전: 미리 만든 HTML 의 제목을 그대로 둔다 (pending → useDocumentMeta 가 건너뜀)
     if (!ready) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: guruPath(params[0]), index: true, pending: true };
     const g = data.gurusById[params[0]];
@@ -399,7 +415,8 @@ export function routeMeta(route, data) {
     const t = String(params[0]).toUpperCase();
     const s = (data.stocks || []).find((x) => x.ticker === t);
     if (!s || !s.holderCount) return { title: `${t} 보유 구루 | ${SITE_NAME}`, description: DEFAULT_DESCRIPTION, path: null, index: false };
-    return { ...stockMeta(s, data.gurusById, { quarter: data.quarter }), index: isIndexableTicker(s.ticker) };
+    const meta = stockMeta(s, data.gurusById, { quarter: data.quarter });
+    return { ...meta, index: meta.index && isIndexableTicker(s.ticker) };
   }
 
   if (name === 'mbti') {
@@ -433,6 +450,7 @@ export function routeMeta(route, data) {
   if (name === 'themes' && params[0]) {
     return params[1] ? { ...STATIC_PAGES.themes, path: null, index: false } : themeMeta(params[0], data);
   }
+  if (name === 'quarters' && params[0]) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: null, index: true, pending: true };
   if (['radar', 'quiz', 'predict', 'timemachine'].includes(name) && params.length) {
     return { ...STATIC_PAGES[name], path: null, index: false };
   }

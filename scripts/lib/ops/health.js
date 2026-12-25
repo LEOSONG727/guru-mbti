@@ -13,6 +13,7 @@ export const LIVE_PAGES = [
   { path: '/predict', must: ['문제'] },
   { path: '/timemachine', must: ['<table'] },
   { path: '/mbti', must: ['MBTI'] },
+  { path: '/quarters', must: ['/quarters/20', '워런 버핏'] }, // v27: 분기 기록이 빠진 채 배포된 것을 잡는다
   { path: '/privacy', must: ['개인정보'] },
   { path: '/robots.txt', must: ['Sitemap:'] },
 ];
