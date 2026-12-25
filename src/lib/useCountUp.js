@@ -13,7 +13,8 @@ export function useCountUp(target, ms = 900) {
     let raf = 0;
     const t0 = performance.now();
     const tick = (now) => {
-      const p = Math.min(1, (now - t0) / ms);
+      // 첫 프레임의 now 는 t0 보다 이를 수 있다 → 0 밑으로 내려가면 마이너스 금액이 잠깐 보인다
+      const p = Math.max(0, Math.min(1, (now - t0) / ms));
       setV(target * (1 - (1 - p) ** 3));
       if (p < 1) raf = requestAnimationFrame(tick);
       else setV(target);
