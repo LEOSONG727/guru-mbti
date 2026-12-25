@@ -14,7 +14,9 @@ import { mapGuruRow, mapHoldingRow, latestSnapshotOnly } from '../src/lib/consen
 import { buildCompactSnapshot, expandCompactSnapshot, finalizeDataset } from '../src/lib/datasetCore.js';
 import { SITE_URL } from '../src/lib/site.js';
 import { GURUS_LIST } from '../src/data/gurusList.js';
-import { buildSeoPages, buildSitemap, buildRobots, buildRss } from './lib/seo/render.js';
+import { buildSeoPages, buildSitemap, buildRobots, buildRss, collectCards } from './lib/seo/render.js';
+import { renderOgCards } from './lib/ogcards.js';
+import { ARCHIVE_GURUS, normalizeGuruArchive, normalizeQuarterIndex, normalizeStockHistory } from '../src/lib/quarters.js';
 import { normalizeSignalPayload } from '../src/lib/signalSource.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
 import { normalizeTimeMachine } from '../src/lib/timeMachine.js';
@@ -106,6 +108,17 @@ export function assertPublishable(data, env = process.env) {
   if (n < MIN_GURUS_FOR_PRODUCTION) throw new Error(`운영 배포를 멈춥니다: 13F 데이터를 받지 못했습니다 (구루 ${n}곳). 지금 열려 있는 사이트는 그대로 유지됩니다.`);
 }
 
+/** v27: 저장소에 쌓아 둔 분기 기록·종목 추이. 없으면 그 부분만 빠진다 */
+export async function loadHistory(dir = path.join(ROOT, 'public', 'data')) {
+  const read = (f) => readJsonIfExists(path.join(dir, f), { label: f });
+  const gurus = {};
+  for (const id of ARCHIVE_GURUS) {
+    const a = normalizeGuruArchive(await read(path.join('quarters', `${id}.json`)));
+    if (a) gurus[id] = a;
+  }
+  return { gurus, index: normalizeQuarterIndex(await read(path.join('quarters', 'index.json'))), stocks: normalizeStockHistory(await read('stock-history.json')) };
+}
+
 const EMPTY = { status: 'ready', gurus: [], allGurus: [], gurusById: {}, holdingsByGuru: {}, stocks: [], quarter: null };
 
 async function main() {
@@ -136,7 +149,10 @@ async function main() {
     const norm = normalizeSignalPayload(rawSignals);
     signals = norm.status === 'ready' ? { ...rawSignals, signals: norm.signals } : null;
   }
-  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals, timeMachine, season: mapSeasonRow(seasonRows[0]) });
+  const history = await loadHistory();
+  await rm(path.join(DIST, 'og', 'c'), { recursive: true, force: true });
+  const ogImages = process.env.SKIP_OG === '1' ? new Map() : await renderOgCards(collectCards(data, { history }), { root: ROOT, dist: DIST });
+  const { files, urls, rssItems } = buildSeoPages(data, template, { siteUrl: SITE_URL, profiles, lastmod, prices, signals, timeMachine, season: mapSeasonRow(seasonRows[0]), history, ogImages });
 
   await rm(path.join(DIST, 'guru'), { recursive: true, force: true });
   await rm(path.join(DIST, 'stock'), { recursive: true, force: true });
@@ -146,6 +162,7 @@ async function main() {
   await rm(path.join(DIST, 'match'), { recursive: true, force: true }); // public/og/match 이미지도 dist/og/match 라 안전
   await rm(path.join(DIST, 'vs'), { recursive: true, force: true });
   await rm(path.join(DIST, 'themes'), { recursive: true, force: true });
+  await rm(path.join(DIST, 'quarters'), { recursive: true, force: true });
   await rm(path.join(DIST, 'data', 'snapshot.json'), { force: true }); // public/data/prices.json 은 유지
   for (const f of files) {
     const out = path.join(DIST, f.file);
@@ -173,13 +190,14 @@ async function main() {
   await writeFile(path.join(DIST, 'robots.txt'), buildRobots(SITE_URL));
   await writeFile(path.join(DIST, 'rss.xml'), buildRss(rssItems, SITE_URL, { buildDate: lastmod })); // v14: 네이버 RSS 제출용
 
-  const gurus = files.filter((f) => f.file.startsWith('guru/')).length;
+  const gurus = files.filter((f) => /^guru\/[^/]+$/.test(f.file)).length;
+  const quarterPages = files.filter((f) => /^guru\/[^/]+\/|^quarters\//.test(f.file)).length;
   const stocks = files.filter((f) => f.file.startsWith('stock/')).length;
   const types = files.filter((f) => f.file.startsWith('mbti/')).length;
   const matches = files.filter((f) => f.file.startsWith('match/')).length;
   const vsPages = files.filter((f) => f.file.startsWith('vs/')).length;
   const themePages = files.filter((f) => f.file.startsWith('themes/')).length;
-  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks} · 투자 MBTI 유형 ${types} · 닮은 구루 공유 ${matches} · VS ${vsPages} · 테마 ${themePages}) · sitemap 주소 ${urls.length}개 · RSS ${Math.min(rssItems.length, 50)}개`);
+  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks} · 투자 MBTI 유형 ${types} · 닮은 구루 공유 ${matches} · VS ${vsPages} · 테마 ${themePages} · 분기 기록 ${quarterPages}) · sitemap 주소 ${urls.length}개 · RSS ${Math.min(rssItems.length, 50)}개`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

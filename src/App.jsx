@@ -10,6 +10,7 @@ import { useMarketPrices } from "./lib/priceSource";
 import { useGuruSignals } from "./lib/signalSource";
 import { useRoute, navigate } from "./lib/router";
 import { useDocumentMeta } from "./lib/useDocumentMeta";
+import { QUARTER_SLUG_RE } from "./lib/seo";
 import { analyticsPath, analyticsRoute, beforeSendAnalytics } from "./lib/analytics";
 import { normalizeTypeCode } from "./lib/mbtiShare";
 import { DUO_INVITE_KEY, duoSlug, takeInvite } from "./lib/duo";
@@ -30,6 +31,8 @@ const ConsensusView = lazy(() => import("./components/ConsensusView").then((m) =
 const StockSearchView = lazy(() => import("./components/StockSearchView").then((m) => ({ default: m.default || m.StockSearchView })));
 const GuruDetailV4 = lazy(() => import("./components/GuruDetailV4").then((m) => ({ default: m.GuruDetailV4 })));
 const StockHistoryView = lazy(() => import("./components/GuruDetailV4").then((m) => ({ default: m.StockHistoryView })));
+const GuruQuarterView = lazy(() => import("./components/QuarterViews").then((m) => ({ default: m.GuruQuarterView })));
+const QuartersView = lazy(() => import("./components/QuarterViews").then((m) => ({ default: m.QuartersView })));
 const RankingView = lazy(() => import("./components/RankingView").then((m) => ({ default: m.default || m.RankingView })));
 const SeasonView = lazy(() => import("./components/SeasonView").then((m) => ({ default: m.default || m.SeasonView })));
 const RadarView = lazy(() => import("./components/RadarView").then((m) => ({ default: m.default || m.RadarView })));
@@ -309,9 +312,15 @@ function App() {
       page =
         route.params[1] === "stock" && route.params[2] ? (
           <StockHistoryView key={route.path} data={data} guruId={route.params[0]} ticker={route.params[2]} />
+        ) : QUARTER_SLUG_RE.test(route.params[1] || "") ? (
+          // v27: 지난 분기 기록 (/guru/warren-buffett/2026q2)
+          <GuruQuarterView key={route.path} data={data} guruId={route.params[0]} slug={route.params[1]} />
         ) : (
           <GuruDetailV4 key={route.params[0]} data={data} guruId={route.params[0]} signals={signals} />
         );
+      break;
+    case "quarters": // v27: 분기 기록실
+      page = <QuartersView key={route.path} data={data} slug={route.params[0] || null} />;
       break;
     case "feed":
       page = <Live13fScreen theme={BRAND_THEME} />;

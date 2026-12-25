@@ -210,7 +210,7 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
                     <span className="text-zinc-600">{formatUsdPrice(item.reportedPrice)}</span>
                   </div>
                 </div>
-                <span className="font-stat px-2.5 py-1 rounded-lg border-2 border-arcade-green bg-arcade-green-soft text-arcade-green text-[13px] font-black whitespace-nowrap">
+                <span className="font-stat px-2.5 py-1 rounded-lg border-2 border-arcade-green bg-arcade-green-soft text-emerald-700 text-[13px] font-black whitespace-nowrap">
                   {signedPct(item.discountPct, 1)} 할인
                 </span>
               </div>
@@ -236,7 +236,7 @@ function StreakTab({ streakData }) {
             <h2 className="text-[15.5px] font-black text-zinc-900 break-keep">연속 매집 레이더 (2분기+ 연속 매수)</h2>
             <p className="text-[11.5px] text-zinc-600 break-keep">여러 분기에 걸쳐 거장들이 주식을 꾸준히 늘린 종목입니다.</p>
           </div>
-          <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-arcade-ink bg-arcade-rose-soft text-arcade-rose shrink-0">
+          <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-arcade-ink bg-arcade-rose-soft text-rose-700 shrink-0">
             {accumulating.length}종목
           </span>
         </div>
@@ -266,7 +266,7 @@ function StreakTab({ streakData }) {
                   </div>
                 </div>
                 <div className="text-right shrink-0 space-y-0.5">
-                  <span className="inline-block font-stat text-[12px] font-black px-2 py-0.5 rounded border border-arcade-rose bg-arcade-rose-soft text-arcade-rose">
+                  <span className="inline-block font-stat text-[12px] font-black px-2 py-0.5 rounded border border-arcade-rose bg-arcade-rose-soft text-rose-700">
                     최대 {item.maxStreak}분기 연속
                   </span>
                   <div className="font-stat text-[11px] font-bold text-zinc-600">{item.guruCount}명 동시 매집</div>
@@ -336,7 +336,7 @@ function OptionList({ title, type, items, totalCount, totalValueUsd }) {
         </div>
         <span
           className={`font-stat text-[12px] font-black px-2 py-0.5 rounded border-2 border-arcade-ink ${
-            isPut ? 'bg-arcade-sky-soft text-arcade-sky' : 'bg-arcade-rose-soft text-arcade-rose'
+            isPut ? 'bg-arcade-sky-soft text-arcade-sky' : 'bg-arcade-rose-soft text-rose-700'
           }`}
         >
           {items.length}종목
@@ -470,7 +470,7 @@ function SectorTab({ sectors }) {
                     <span
                       className={`font-stat text-[12.5px] font-black px-2 py-0.5 rounded border ${
                         deltaPositive
-                          ? 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
+                          ? 'bg-arcade-rose-soft text-rose-700 border-arcade-rose'
                           : deltaNegative
                             ? 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky'
                             : 'bg-zinc-100 text-zinc-700 border-zinc-300'
@@ -499,7 +499,7 @@ function SectorTab({ sectors }) {
                       <a
                         key={`b-${t.ticker}`}
                         href={buildPath('stock', [t.ticker])}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-arcade-rose bg-arcade-rose-soft text-arcade-rose text-[11px] font-bold hover:brightness-95"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-arcade-rose bg-arcade-rose-soft text-rose-700 text-[11px] font-bold hover:brightness-95"
                       >
                         <span className="font-stat">▲ {t.ticker}</span>
                         <span className="font-stat">({t.buyCount})</span>

@@ -2,6 +2,7 @@
 //   /                     → home (히어로 검색 · 인기 종목 · 구루 도감)
 //   /consensus            → 컨센서스 전체 (동시 매수/매도/의견 대립 · 국민연금 비교)
 //   /guru/:id/stock/:ticker → 구루 × 종목 분기별 히스토리
+//   /guru/:id/2026q2      → 지난 분기 기록 (v27), /quarters, /quarters/2026q2
 //   /search?q=NVDA        → 종목 역검색
 //   /stock/NVDA           → 종목 상세(보유 구루)
 //   /gurus                → 구루 목록

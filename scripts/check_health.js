@@ -44,6 +44,11 @@ async function checkPages(base) {
   const script = home.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
   const js = script ? await get(`${base}${script}`) : { status: 0, error: '첫 화면에 실행 파일이 없습니다' };
   pages.push({ path: script || '/assets', status: js.status, error: js.error });
+  // v27: 거장 페이지의 공유 이미지가 열리는지 (배포 때 그림을 못 만들면 기본 이미지라 여기서는 문제로 보지 않는다)
+  const guru = await get(`${base}/guru/warren-buffett`);
+  const card = guru.text.match(/<meta property="og:image" content="([^"]+)"/)?.[1]?.replace(/^https?:\/\/[^/]+/, '');
+  const img = card ? await get(`${base}${card.replace(/&amp;/g, '&')}`) : { status: 0, error: '공유 이미지 주소가 없습니다' };
+  pages.push({ path: card?.split('?')[0] || '공유 이미지', status: img.status, error: img.error, missing: img.status === 200 && !img.text.includes('PNG') ? ['그림 파일'] : [] });
   const map = await get(`${base}/sitemap.xml`);
   const urls = (map.text.match(/<loc>/g) || []).length;
   pages.push({ path: '/sitemap.xml', status: map.status, error: map.error, missing: urls < MIN_SITEMAP_URLS ? [`주소 ${urls}개`] : [] });
@@ -87,7 +92,7 @@ async function main() {
     problems.push({ key: 'db', text: `데이터베이스에 연결하지 못했습니다 (${err.message})` });
   }
 
-  console.log(`[health] 화면 ${LIVE_PAGES.length + 2}곳 · 데이터 갱신 ${JSON.stringify(updated)}`);
+  console.log(`[health] 화면 ${LIVE_PAGES.length + 3}곳 · 데이터 갱신 ${JSON.stringify(updated)}`);
   console.log(problems.length ? problems.map((p) => `✗ ${p.text}`).join('\n') : '✓ 이상 없음');
   if (args.has('--issue')) {
     const url = env.GITHUB_RUN_ID ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` : '';

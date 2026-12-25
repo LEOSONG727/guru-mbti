@@ -24,7 +24,7 @@ const guruName = (g) => g?.nameKr || g?.nameEn || g?.id || '';
 
 const THERMOMETER_BADGE = {
   hot_buy: { label: '집중 매수', cls: 'bg-arcade-rose text-white border-arcade-ink' },
-  buy: { label: '매수·보유', cls: 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose' },
+  buy: { label: '매수·보유', cls: 'bg-arcade-rose-soft text-rose-700 border-arcade-rose' },
   mixed: { label: '의견 혼재', cls: 'bg-arcade-gold text-zinc-900 border-arcade-ink' },
   sell_warning: { label: '매도 주의', cls: 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky' },
   no_holders: { label: '거장 미보유', cls: 'bg-white text-zinc-600 border-zinc-300' },
@@ -381,7 +381,7 @@ function PortfolioHealthPanel({ data, picks, prices }) {
                       <span className="text-zinc-600">보유 {item.holderCount}</span>
                     </div>
                     {item.discountPct !== null && (
-                      <span className="px-1.5 py-0.5 rounded bg-arcade-green-soft border border-arcade-green text-arcade-green">
+                      <span className="px-1.5 py-0.5 rounded bg-arcade-green-soft border border-arcade-green text-emerald-700">
                         보고가 대비 {item.discountPct.toFixed(1)}%
                       </span>
                     )}

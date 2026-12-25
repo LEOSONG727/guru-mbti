@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../utils/supabase';
+import { tickerVariants } from '../data/koreanStockMeta.js';
 import { mapGuruRow, mapHoldingRow, mapQuarterRow, latestSnapshotOnly } from './consensus.js';
 import { expandSnapshotRows, buildCompactSnapshot, expandCompactSnapshot, finalizeDataset } from './datasetCore.js';
 import { loadFallbackDataset } from './fallbackDataset.js';
@@ -138,7 +139,7 @@ export async function fetchGuruTickerHistory(guruId, ticker, { client = supabase
     .from('guru_quarterly_holdings')
     .select('*')
     .eq('guru_id', guruId)
-    .eq('ticker', ticker)
+    .in('ticker', tickerVariants(ticker))
     .order('period_of_report', { ascending: true });
   if (error) return { status: 'error', error: error.message, rows: [] };
   return { status: 'ready', rows: data.map(mapQuarterRow) };

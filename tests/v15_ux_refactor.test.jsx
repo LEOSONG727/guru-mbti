@@ -201,14 +201,12 @@ describe('CI · Node 24 · package.json 의존성 정리', () => {
     }
   });
 
-  it('스크립트 전용 패키지는 devDependencies에만 있고 sharp는 추가되지 않았다', () => {
+  it('스크립트 전용 패키지는 devDependencies에만 있다 (v27: 배포 때 공유 카드를 그리는 sharp·resvg 포함)', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    for (const dep of ['axios', 'cheerio', 'fast-xml-parser']) {
+    for (const dep of ['axios', 'cheerio', 'fast-xml-parser', 'sharp', '@resvg/resvg-js']) {
       expect(pkg.dependencies[dep]).toBeUndefined();
       expect(pkg.devDependencies[dep]).toBeTruthy();
     }
-    expect(pkg.dependencies.sharp).toBeUndefined();
-    expect(pkg.devDependencies.sharp).toBeUndefined();
   });
 });
 

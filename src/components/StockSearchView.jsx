@@ -12,55 +12,18 @@ import { signalsForTicker } from '../lib/signalSource.js';
 import { Icon, ActivityBadge, SectorBadge, MbtiBadge, TickerBox, PositionTypeBadge } from './ui.jsx';
 import { LoadingBlock, DataStatusBanner, PageHeader } from './SharedViews.jsx';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
-import { isStock, periodQuarter, quarterLabelKr, searchStocks } from '../lib/consensus.js';
-import { priceAsOf } from '../lib/priceDate.js';
+import { periodQuarter, quarterLabelKr, searchStocks } from '../lib/consensus.js';
+import { resolvePriceSummary } from '../lib/stockPrice.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { THEMES } from '../lib/themes.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { pctText as pct } from '../lib/numberFormat.js';
+import { StockTrendCard } from './HistoryCards.jsx';
+import { ShareChip } from './ShareBar.jsx';
 
 const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.companyName;
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
 const SEARCH_EXAMPLES = ['NVDA', '엔비디아', '애플', '마이크로소프트', '구글', '버크셔'];
-
-function resolvePriceSummary(ticker, data, prices) {
-  const norm = normalizeTicker(ticker);
-  const priceMap = prices?.prices && typeof prices.prices === 'object' ? prices.prices : prices;
-  const rawEntry = priceMap?.[norm] || priceMap?.[ticker] || prices?.benchmarks?.[norm];
-  const currentPrice =
-    typeof rawEntry === 'number'
-      ? Number.isFinite(rawEntry) && rawEntry > 0
-        ? rawEntry
-        : null
-      : rawEntry && Number.isFinite(Number(rawEntry.p)) && Number(rawEntry.p) > 0
-        ? Number(rawEntry.p)
-        : null;
-  if (!currentPrice) return null;
-
-  let repSum = 0;
-  let repCount = 0;
-  for (const h of data?.holdings || []) {
-    if (!isStock(h) || !(Number(h.weight) > 0)) continue;
-    if (normalizeTicker(h.ticker) !== norm) continue;
-    if (data.gurusById?.[h.guruId]?.isStale) continue; // 지난 분기 말 가격은 평균에 섞지 않는다
-    const rep =
-      Number(h.reportedPrice) > 0
-        ? Number(h.reportedPrice)
-        : Number(h.valueUsd) > 0 && Number(h.sharesHeld) > 0
-          ? Number(h.valueUsd) / Number(h.sharesHeld)
-          : null;
-    if (rep && Number.isFinite(rep) && rep > 0) {
-      repSum += rep;
-      repCount += 1;
-    }
-  }
-  const avgReported = repCount > 0 ? repSum / repCount : null;
-  const rawDiff = avgReported ? Math.round(((currentPrice - avgReported) / avgReported) * 1000) / 10 : null;
-  const diffPct = rawDiff !== null && rawDiff >= -75 && rawDiff <= 300 ? rawDiff : null;
-  const r1y = rawEntry && typeof rawEntry === 'object' && Number.isFinite(Number(rawEntry.r1y)) ? Number(rawEntry.r1y) : null;
-
-  return { currentPrice, asOf: priceAsOf(prices), avgReported: avgReported ? Math.round(avgReported * 100) / 100 : null, diffPct, r1y };
-}
 
 function StockDetail({ stock: s, data, prices = null, signals = null }) {
   const meta = getStockMeta(s.ticker);
@@ -85,10 +48,13 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
       <section className="arcade-card overflow-hidden">
         <div className="arcade-subbar">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-arcade text-[11px] text-zinc-700">STOCK · {tickerText(s.ticker)}</span>
+            <span className="font-arcade text-[11px] text-zinc-700"><span className="hidden sm:inline">STOCK · </span>{tickerText(s.ticker)}</span>
             <SectorBadge sector={s.sector} />
           </div>
-          <WatchlistButton kind="ticker" id={s.ticker} label={stockTitle(s)} />
+          <div className="flex items-center gap-2 shrink-0">
+            <ShareChip title={`${stockTitle(s)} 보유 거장 ${s.holderCount}곳`} text={`${stockTitle(s)}, 어떤 거장이 들고 있을까? ${s.holderCount}곳 보기`} path={buildPath('stock', [s.ticker])} campaign="stock_share" />
+            <WatchlistButton kind="ticker" id={s.ticker} label={stockTitle(s)} />
+          </div>
         </div>
         <div className="p-5 md:p-7 space-y-5">
           <div className="flex items-start gap-4">
@@ -129,8 +95,8 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
                   <span
                     className={`font-stat text-[12px] font-black px-2.5 py-1 rounded-md border-2 whitespace-nowrap ${
                       priceInfo.diffPct < 0
-                        ? 'bg-arcade-green-soft text-arcade-green border-arcade-green'
-                        : 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
+                        ? 'bg-arcade-green-soft text-emerald-700 border-arcade-green'
+                        : 'bg-arcade-rose-soft text-rose-700 border-arcade-rose'
                     }`}
                   >
                     {priceInfo.diffPct < 0
@@ -203,6 +169,9 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
         })}
       </section>
 
+      {/* v27: 분기마다 몇 곳이 들고 있었는지 */}
+      <StockTrendCard ticker={normTicker} label={stockTitle(s)} data={data} />
+
       {pastHolders.length > 0 && (
         <section className="arcade-card overflow-hidden" data-testid="stock-past-holders">
           <header className="arcade-subbar !block space-y-0.5">
@@ -265,7 +234,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
             <span className="font-arcade text-[11px] tracking-wider text-zinc-500">EXPLORE</span>
             <span>함께 보면 좋은 테마 · 동일 섹터</span>
           </h3>
-          <a href="/radar" className="text-[12px] font-bold text-arcade-green hover:underline shrink-0 whitespace-nowrap">
+          <a href="/radar" className="text-[12px] font-bold text-emerald-700 hover:underline shrink-0 whitespace-nowrap">
             할인주·옵션 레이더 →
           </a>
         </div>
@@ -342,11 +311,20 @@ export function StockSearchView({ data, prices = null, signals = null, query = '
       <PageHeader
         eyebrow="REVERSE SEARCH"
         title={
-          <>
-            이 종목, <span className="text-zinc-900">어떤 구루가</span> 갖고 있을까?
-          </>
+          // v27: 종목 화면은 그 종목이 큰 제목 (전에는 종목 495쪽의 큰 제목이 모두 같았다)
+          selected ? (
+            `${stockTitle(selected)} 주식 보유 거장 ${selected.holderCount}곳`
+          ) : (
+            <>
+              이 종목, <span className="text-zinc-900">어떤 구루가</span> 갖고 있을까?
+            </>
+          )
         }
-        desc="티커(NVDA) 또는 한글 종목명(엔비디아, 애플)으로 검색하면 보유 구루와 포트폴리오 비중, 이번 분기 변동을 보여줍니다."
+        desc={
+          selected
+            ? `${quarterLabelKr(data.quarter)} SEC 13F 공시 기준입니다. 아래 칸에서 다른 종목도 바로 찾을 수 있습니다.`
+            : '티커(NVDA) 또는 한글 종목명(엔비디아, 애플)으로 검색하면 보유 구루와 포트폴리오 비중, 이번 분기 변동을 보여줍니다.'
+        }
       />
 
       <div className="sticky top-[112px] md:top-[72px] z-20 -mx-1 px-1 py-1 bg-[#F6F2E9]/95 backdrop-blur">

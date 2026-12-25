@@ -37,7 +37,7 @@ describe('빌드 때 만드는 페이지', () => {
     expect(canonicalOf(wb)).toBe('https://13farcade.com/guru/warren-buffett');
     expect(wb).toContain('<meta property="og:url" content="https://13farcade.com/guru/warren-buffett" />');
     expect(wb).toMatch(/<meta name="description" content="워런 버핏\(워렌 버핏·버크셔 해서웨이·Warren Buffett\)의 2026년 3분기 SEC 13F 공시 미국주식 보유 종목 5개: 애플 22%, 코카콜라 9%, 버크셔 해서웨이 B 1\.2%, 엔비디아 1%, Asml Hldg Nv 0\.5%\./);
-    expect(wb).toContain('<meta name="robots" content="index,follow" />');
+    expect(wb).toContain('<meta name="robots" content="index,follow,max-image-preview:large" />');
     // 본문: 제목·보유 종목 표·다른 구루 링크가 JS 없이 읽힌다 (기본 5곳 미만 종목은 링크 없이 한글명만 표시)
     expect(wb).toContain('<h1 style="font-size:26px">워런 버핏 포트폴리오 <small>(워렌 버핏 · Warren Buffett)</small>');
     expect(wb).toContain('애플 (AAPL)');
@@ -130,7 +130,7 @@ describe('빌드 때 만드는 페이지', () => {
     const empty = { status: 'ready', gurus: [], gurusById: {}, holdingsByGuru: {}, stocks: [], quarter: null };
     const { files, urls } = buildSeoPages(empty, template, { siteUrl: SITE });
     expect(files.map((f) => f.file)).toEqual(expect.arrayContaining(['index.html', 'app.html', 'gurus.html', 'guide.html']));
-    expect(urls.length).toBe(19 + 16 + 1 + 1 + 20 + 6 + 1); // 안내 19 (v16 radar·vs·themes·quiz, v23 duo·predict·timemachine, v24 newyear 포함) + 투자 MBTI 유형 16 (v13) + 국민연금·KIC 1 (v14) + 서학개미 1 (v19) + VS 20 + 테마 6 (v16) + 홈 1
+    expect(urls.length).toBe(20 + 16 + 1 + 1 + 20 + 6 + 1); // 안내 20 (v16 radar·vs·themes·quiz, v23 duo·predict·timemachine, v24 newyear, v27 quarters 포함) + 투자 MBTI 유형 16 (v13) + 국민연금·KIC 1 (v14) + 서학개미 1 (v19) + VS 20 + 테마 6 (v16) + 홈 1
   });
 
   it('index.html 머리말 자리를 못 찾으면 조용히 넘어가지 않고 멈춘다', () => {
@@ -168,7 +168,7 @@ describe('화면에서 바뀌는 제목·대표 주소', () => {
       expect(document.title).toBe('T');
       expect(document.head.querySelector('meta[name="description"]').getAttribute('content')).toBe('D');
       expect(document.head.querySelector('link[rel="canonical"]').getAttribute('href')).toBe('https://13farcade.com/guru/a');
-      expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow');
+      expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('index,follow,max-image-preview:large');
     });
     it('색인 안 하는 화면은 canonical 을 지우고 noindex', () => {
       applyDocumentMeta({ title: 'T', description: 'D', path: null, index: false });

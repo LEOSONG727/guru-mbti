@@ -9,6 +9,9 @@ import { readJsonIfExists } from './jsonFile.js';
 export const BENCHMARKS = ['SPY', 'QQQ'];
 /** v25: 이번에 새로 받은 비율이 이보다 낮으면 저장하지 않는다 */
 export const MIN_FRESH_RATIO = 0.7;
+// v27: 종목 페이지(약 500쪽)가 모두 주가를 보여 줄 수 있게 넓혔다 (전에는 300·350)
+export const PRICE_RANKED = 520;
+export const PRICE_CAP = 600;
 export const SNAPSHOT_URL = 'https://13farcade.com/data/snapshot.json';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -85,7 +88,7 @@ export async function discoverTickers({
   fetchImpl = globalThis.fetch,
   snapshotUrl = SNAPSHOT_URL,
   localSnapshotPath = null,
-  cap = 350,
+  cap = PRICE_CAP,
   logger = console,
 } = {}) {
   let snapPayload = null;
@@ -150,7 +153,7 @@ export async function discoverTickers({
   };
 
   for (const b of BENCHMARKS) pushUnique(b);
-  for (const t of rankedSnapshot.slice(0, 300)) pushUnique(t);
+  for (const t of rankedSnapshot.slice(0, PRICE_RANKED)) pushUnique(t);
   for (const t of metaTickers) pushUnique(t);
 
   return list;
@@ -188,7 +191,7 @@ export async function syncPrices({
   snapshotUrl = SNAPSHOT_URL,
   localSnapshotPath = null,
   tickers = null,
-  cap = 350,
+  cap = PRICE_CAP,
   concurrency = 5,
   spacingMs = 150,
   retries = 1,

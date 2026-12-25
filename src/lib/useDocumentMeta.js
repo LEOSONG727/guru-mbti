@@ -1,7 +1,16 @@
 // v10: 화면이 바뀔 때마다 <title>·설명·대표 주소(canonical)·공유 카드 문구를 그 화면에 맞게 바꾼다.
 import { useEffect } from 'react';
-import { routeMeta } from './seo.js';
+import { robotsContent, routeMeta } from './seo.js';
 import { SITE_URL, OG_IMAGE_URL } from './site.js';
+
+/** 처음 받은 HTML 의 대표 주소와 공유 이미지 */
+function readFirstPage() {
+  if (typeof document === 'undefined') return {};
+  const url = document.head.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
+  const image = document.head.querySelector('meta[property="og:image"]')?.getAttribute('content') || null;
+  return { path: url.startsWith(SITE_URL) ? url.slice(SITE_URL.length) || '/' : null, image };
+}
+const firstPage = readFirstPage();
 
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -20,9 +29,10 @@ export function applyDocumentMeta(meta, doc = document) {
   setMeta('property', 'og:description', meta.description);
   setMeta('name', 'twitter:title', meta.title);
   setMeta('name', 'twitter:description', meta.description);
-  setMeta('name', 'robots', meta.index ? 'index,follow' : 'noindex,follow');
+  setMeta('name', 'robots', robotsContent(meta.index));
   // v13: 투자 MBTI 유형 페이지는 유형 카드 이미지, 나머지는 사이트 기본 이미지
-  const image = meta.image || OG_IMAGE_URL;
+  // v27: 처음 연 페이지에는 배포 때 그 페이지 숫자로 그린 카드가 이미 들어 있다 → 덮어쓰지 않는다
+  const image = meta.image || (meta.path && meta.path === firstPage.path && firstPage.image) || OG_IMAGE_URL;
   setMeta('property', 'og:image', image);
   setMeta('property', 'og:image:secure_url', image);
   setMeta('name', 'twitter:image', image);

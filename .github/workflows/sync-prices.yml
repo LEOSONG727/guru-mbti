@@ -7,11 +7,13 @@ on:
     - cron: '17 22 * * 1-5'
     - cron: '43 3 * * 2-6'
   workflow_dispatch:
-  # v23: 타임머신 계산 코드를 고치는 PR 은 실제 데이터로 계산만 해 보고 결과를 첨부한다 (커밋 없음)
+  # v23·v27: 타임머신·분기 기록 계산 코드를 고치는 PR 은 실제 데이터로 계산만 해 보고 결과를 첨부한다 (커밋 없음)
   pull_request:
     paths:
       - 'scripts/lib/timemachine.js'
       - 'scripts/sync_timemachine.js'
+      - 'scripts/lib/history.js'
+      - 'scripts/sync_history.js'
 
 permissions:
   contents: write
@@ -49,22 +51,44 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: node scripts/sync_timemachine.js
 
-      - name: Upload time machine preview
+      # v27: 분기 기록실·종목 추이. DB 는 최근 6개 분기만 남기므로 여기서 파일에 쌓는다
+      - name: Archive quarterly portfolios
+        id: history
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/sync_history.js
+
+      - name: Compare with the saved archive
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          git status --short public/data
+          git diff --stat -- public/data/quarters public/data/stock-history.json
+
+      - name: Upload previews
         if: ${{ github.event_name == 'pull_request' }}
         uses: actions/upload-artifact@v7
         with:
-          name: timemachine
-          path: public/data/timemachine.json
+          name: data-preview
+          path: |
+            public/data/timemachine.json
+            public/data/quarters/
+            public/data/stock-history.json
           retention-days: 7
 
       - name: Commit and push updated data
         if: ${{ github.event_name != 'pull_request' }}
         run: |
-          bash scripts/ci/push_data.sh "chore: sync market prices ($(date -u +%Y-%m-%d))" public/data/prices.json public/data/timemachine.json
+          bash scripts/ci/push_data.sh "chore: sync market prices ($(date -u +%Y-%m-%d))" public/data/prices.json public/data/timemachine.json public/data/stock-history.json public/data/quarters/*.json
 
-      # v25: 위에서 넘어간 실패를 여기서 드러낸다. 전에는 타임머신이 멈춰도 실행이 초록색이라 아무도 몰랐다
-      - name: Fail the run if the time machine step failed
-        if: ${{ !cancelled() && steps.timemachine.outcome == 'failure' && github.event_name != 'pull_request' }}
+      # v25·v27: 위에서 넘어간 실패를 여기서 드러낸다. 전에는 타임머신이 멈춰도 실행이 초록색이라 아무도 몰랐다
+      - name: Fail the run if a data step failed
+        if: ${{ !cancelled() && (steps.timemachine.outcome == 'failure' || steps.history.outcome == 'failure') && github.event_name != 'pull_request' }}
+        env:
+          TIMEMACHINE: ${{ steps.timemachine.outcome }}
+          HISTORY: ${{ steps.history.outcome }}
         run: |
-          echo "::error::따라사기 타임머신 계산이 실패했습니다. 주가는 올라갔고, 타임머신은 지난 결과가 그대로 보입니다."
+          if [ "$TIMEMACHINE" = "failure" ]; then echo "::error::따라사기 타임머신 계산이 실패했습니다. 주가는 올라갔고, 타임머신은 지난 결과가 그대로 보입니다."; fi
+          if [ "$HISTORY" = "failure" ]; then echo "::error::분기 기록 저장이 실패했습니다. 주가는 올라갔고, 분기 기록실과 종목 추이는 지난 결과가 그대로 보입니다."; fi
           exit 1

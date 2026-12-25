@@ -149,7 +149,7 @@ export function GuruAvatar({ guru, size = 48, className = '', fetchPhoto = true 
 // 한국식 매매 시맨틱: 매수 = 코랄 레드/연분홍, 매도 = 스카이 블루/연파랑
 const ACTIVITY_STYLE = {
   new: 'text-white bg-arcade-rose border-arcade-ink',
-  add: 'text-arcade-rose bg-arcade-rose-soft border-arcade-rose/50',
+  add: 'text-rose-700 bg-arcade-rose-soft border-arcade-rose/50',
   reduce: 'text-arcade-sky bg-arcade-sky-soft border-arcade-sky/50',
   sell: 'text-white bg-arcade-sky border-arcade-ink',
   hold: 'text-zinc-600 bg-arcade-cream border-zinc-300',
@@ -210,7 +210,7 @@ export function TickerBox({ ticker, size = 40 }) {
 // ── v3: 옵션 포지션 배지 · SEC 신뢰 배지 ─────────────────────
 const POSITION_STYLE = {
   PUT: { label: '풋옵션(하락 베팅)', cls: 'text-arcade-sky bg-arcade-sky-soft border-arcade-sky border-dashed' },
-  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-arcade-rose bg-arcade-rose-soft border-arcade-rose border-dashed' },
+  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-rose-700 bg-arcade-rose-soft border-arcade-rose border-dashed' },
 };
 
 export function PositionTypeBadge({ type }) {
@@ -226,7 +226,7 @@ export function SecTrustBadge({ periodOfReport, filingUrl, filingDate, compact =
   const [open, setOpen] = useState(false);
   return (
     <span className="relative inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px] font-semibold text-zinc-600">
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-arcade-green-soft text-arcade-green border border-arcade-green/40 font-extrabold">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-arcade-green-soft text-emerald-700 border border-arcade-green/40 font-extrabold">
         <Icon name="shield-check" size={12} /> SEC 공식 13F 기준
       </span>
       <span className="font-stat">
@@ -284,7 +284,7 @@ export function StaleBadge({ period }) {
 }
 
 const STREAK_STYLE = {
-  buying: 'text-arcade-rose bg-arcade-rose-soft border-arcade-rose/50',
+  buying: 'text-rose-700 bg-arcade-rose-soft border-arcade-rose/50',
   selling: 'text-arcade-sky bg-arcade-sky-soft border-arcade-sky/50',
   holding: 'text-zinc-800 bg-arcade-cream border-zinc-300',
 };

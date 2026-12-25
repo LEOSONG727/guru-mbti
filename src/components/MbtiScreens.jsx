@@ -396,14 +396,14 @@ export function AuthScreen({ onLogin, onBack, result }) {
             </div>
 
             {errorMsg && (
-              <div className="text-[12px] font-bold text-arcade-rose bg-arcade-rose-soft border-2 border-arcade-rose p-3.5 rounded-lg flex items-center gap-2">
+              <div className="text-[12px] font-bold text-rose-700 bg-arcade-rose-soft border-2 border-arcade-rose p-3.5 rounded-lg flex items-center gap-2">
                 <Icon name="alert-triangle" size={14} />
                 <span>{errorMsg}</span>
               </div>
             )}
 
             {infoMsg && (
-              <div role="status" className="text-[12.5px] font-bold text-arcade-green bg-arcade-green-soft border-2 border-arcade-green p-3.5 rounded-lg flex items-center gap-2">
+              <div role="status" className="text-[12.5px] font-bold text-emerald-700 bg-arcade-green-soft border-2 border-arcade-green p-3.5 rounded-lg flex items-center gap-2">
                 <Icon name="mail" size={14} />
                 <span>{infoMsg}</span>
               </div>

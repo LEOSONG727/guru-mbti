@@ -13,7 +13,7 @@ const NAV = [
   { key: 'predict', label: '예측', icon: 'crown', match: ['predict'] },
   { key: 'radar', label: '레이더', icon: 'crosshair', match: ['radar'] },
   { key: 'ranking', label: '순위', icon: 'trophy', match: ['ranking'] },
-  { key: 'consensus', label: '컨센서스', icon: 'bar-chart', match: ['consensus', 'themes', 'season', 'feed'] },
+  { key: 'consensus', label: '컨센서스', icon: 'bar-chart', match: ['consensus', 'themes', 'season', 'feed', 'quarters'] },
   { key: 'vs', label: 'VS 대결', icon: 'scale', match: ['vs'] },
   { key: 'match', label: '내 종목', icon: 'target', match: ['match', 'search', 'stock'] },
 ];
@@ -147,6 +147,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
                   <li><a href="/themes" className="hover:text-zinc-900 hover:underline">테마별 월가 픽</a></li>
                   <li><a href="/season" className="hover:text-zinc-900 hover:underline">공시 시즌 캘린더</a></li>
                   <li><a href="/feed" className="hover:text-zinc-900 hover:underline">13F 매매 피드</a></li>
+                  <li><a href="/quarters" className="hover:text-zinc-900 hover:underline">분기 기록실</a></li>
                 </ul>
               </div>
 

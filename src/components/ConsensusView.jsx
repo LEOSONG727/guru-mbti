@@ -142,7 +142,7 @@ const NPS_FILTERS = [
 
 function NpsComparisonCard({ rows, gurusCount }) {
   const ALIGN = {
-    same: ['같은 방향', 'text-arcade-rose bg-arcade-rose-soft border border-arcade-rose/40'],
+    same: ['같은 방향', 'text-rose-700 bg-arcade-rose-soft border border-arcade-rose/40'],
     opposite: ['반대 방향', 'text-arcade-sky bg-arcade-sky-soft border border-arcade-sky/40'],
     neutral: ['-', 'text-zinc-600 bg-arcade-cream border border-zinc-300'],
   };
@@ -251,6 +251,9 @@ export function ConsensusView({ data, savedMbti, initialNps = 'all' }) {
         </a>
         <a href="/season" className="arcade-btn h-8 px-3 bg-white text-zinc-800 text-[12px]">
           <Icon name="calendar" size={13} /> 공시 시즌
+        </a>
+        <a href="/quarters" className="arcade-btn h-8 px-3 bg-white text-zinc-800 text-[12px]">
+          <Icon name="clock" size={13} /> 지난 분기 기록실
         </a>
       </div>
 

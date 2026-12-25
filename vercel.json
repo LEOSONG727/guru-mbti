@@ -2,10 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [{ "source": "/stock/BAMAA", "destination": "/stock/BN", "permanent": true }],
   "rewrites": [
     { "source": "/guru/:id", "destination": "/guru/:id.html" },
     { "source": "/stock/:ticker", "destination": "/stock/:ticker.html" },
-    { "source": "/:page(gurus|consensus|ranking|feed|guide|about|privacy|styles|mbti|match|radar|vs|themes|quiz|season|duo|predict|timemachine|newyear)", "destination": "/:page.html" },
+    { "source": "/:page(gurus|consensus|ranking|feed|guide|about|privacy|styles|mbti|match|radar|vs|themes|quiz|season|duo|predict|timemachine|newyear|quarters)", "destination": "/:page.html" },
+    { "source": "/guru/:id/:quarter(\\d{4}q[1-4])", "destination": "/guru/:id/:quarter.html" },
+    { "source": "/quarters/:quarter(\\d{4}q[1-4])", "destination": "/quarters/:quarter.html" },
     { "source": "/korea-funds", "destination": "/korea-funds.html" },
     { "source": "/seohak", "destination": "/seohak.html" },
     { "source": "/mbti/:code([MF][TC][GV][SA])", "destination": "/mbti/:code.html" },
@@ -27,7 +30,7 @@
       ]
     },
     {
-      "source": "/(guru|stock)/(.*)",
+      "source": "/(guru|stock|quarters)/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {

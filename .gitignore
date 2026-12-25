@@ -35,3 +35,6 @@ scripts/out
 
 # Python 캐시
 __pycache__/
+
+# v27 IndexNow 기억 파일 (Actions 캐시)
+.indexnow/

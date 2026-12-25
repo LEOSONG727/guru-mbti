@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderHook } from '@testing-library/react';
 import { datasetFromPayload } from '../scripts/prerender_seo.js';
-import { buildSeoPages, buildSitemap, buildRobots, buildRss, rssDate } from '../scripts/lib/seo/render.js';
+import { REVISED, buildSeoPages, buildSitemap, buildRobots, buildRss, rssDate } from '../scripts/lib/seo/render.js';
 import { seoTitle, searchName, searchAliases, nameWithAliases, fmtWeight, featuredHolders, staticPageMeta, routeMeta, STATIC_PAGES } from '../src/lib/seo.js';
 import { parseRoute } from '../src/lib/router.js';
 import { useDocumentMeta } from '../src/lib/useDocumentMeta.js';
@@ -97,13 +97,13 @@ describe('robots · sitemap · RSS', () => {
     expect(txt).toContain('User-agent: Yeti\nAllow: /\nDisallow: /search\nDisallow: /unsubscribe\n');
     expect(txt.trim().endsWith('Sitemap: https://13farcade.com/sitemap.xml')).toBe(true);
   });
-  it('sitemap: 구루 페이지 날짜는 그 구루의 13F 제출일', () => {
+  it('sitemap: 구루 페이지 날짜는 그 구루의 13F 제출일 (v27: 페이지 틀을 고친 날보다 이르면 틀을 고친 날)', () => {
     const { urls } = build((d) => {
-      d.gurusById['warren-buffett'].filingDate = '2026-11-14';
+      d.gurusById['warren-buffett'].filingDate = '2027-02-14';
     });
     const xml = buildSitemap(urls, SITE);
-    expect(xml).toContain('<loc>https://13farcade.com/guru/warren-buffett</loc><lastmod>2026-11-14</lastmod>');
-    expect(xml).toContain('<loc>https://13farcade.com/guru/cathie-wood</loc><lastmod>2026-12-15</lastmod>');
+    expect(xml).toContain('<loc>https://13farcade.com/guru/warren-buffett</loc><lastmod>2027-02-14</lastmod>');
+    expect(xml).toContain(`<loc>https://13farcade.com/guru/cathie-wood</loc><lastmod>${REVISED.guru}</lastmod>`);
   });
   it('rss.xml: 구루별 최신 공시, 제출일 최신순, 올바른 날짜 형식', () => {
     const { rssItems, lastmod } = build((d) => {

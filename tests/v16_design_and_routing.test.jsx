@@ -313,13 +313,13 @@ describe('홈 쇼케이스 & 허브 연동 (HomeView · StockSearchView · Conse
     expect(screen.getByTestId('alert-signup').textContent).toContain('TICKER ALERT');
   });
 
-  it('ConsensusView 는 .arcade-subbar 와 /themes·/radar·/feed·/season 퀵바를 렌더링한다', () => {
+  it('ConsensusView 는 .arcade-subbar 와 /themes·/radar·/feed·/season·/quarters 퀵바를 렌더링한다', () => {
     const data = buildFixtureDataset();
     const { container } = render(<ConsensusView data={data} savedMbti="FCVS" />);
     expect(container.querySelector('.arcade-subbar')).toBeTruthy();
     const quickBar = screen.getByTestId('consensus-quick-bar');
     const hrefs = within(quickBar).getAllByRole('link').map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/themes', '/radar', '/feed', '/season']);
+    expect(hrefs).toEqual(['/themes', '/radar', '/feed', '/season', '/quarters']);
   });
 });
 

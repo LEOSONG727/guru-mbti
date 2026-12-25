@@ -1,0 +1,66 @@
+name: Notify search engines
+
+# v27: 새로 생기거나 바뀐 페이지를 네이버·빙에 알린다 (IndexNow). 구글은 이 방식을 받지 않아 sitemap 으로 읽는다.
+#   어디까지 알렸는지는 Actions 캐시에 기억한다. 바뀐 것이 없으면 아무것도 보내지 않는다.
+on:
+  schedule:
+    - cron: '23 7 * * *' # 16:23 KST (새벽 동기화와 배포가 모두 끝난 뒤)
+  workflow_dispatch:
+  # 처음 켤 때, 또는 알림 코드를 고쳤을 때 바로 한 번
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ping_indexnow.js'
+      - 'scripts/lib/indexnow.js'
+      - '.github/workflows/indexnow.yml'
+  # 코드를 고치는 PR 은 몇 개를 알릴지 세어 보기만 한다
+  pull_request:
+    paths:
+      - 'scripts/ping_indexnow.js'
+      - 'scripts/lib/indexnow.js'
+      - '.github/workflows/indexnow.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Preview
+        if: ${{ github.event_name == 'pull_request' }}
+        run: node scripts/ping_indexnow.js --dry-run
+
+      - name: Restore what was already sent
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/cache/restore@v6
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+
+      - name: Notify Naver and Bing
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          IS_PUSH: ${{ github.event_name == 'push' }}
+        run: |
+          if [ "$IS_PUSH" = "true" ]; then node scripts/ping_indexnow.js --wait; else node scripts/ping_indexnow.js; fi
+
+      # 한쪽만 받았어도 받은 쪽은 기억한다
+      - name: Remember what was sent
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/cache/save@v6
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}

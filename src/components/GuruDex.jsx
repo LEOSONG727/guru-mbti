@@ -313,7 +313,7 @@ export function GuruDexCard({ guru, holdings, actionFilter = 'all', matched = nu
         ) : (
         <div className="grid grid-cols-2 gap-2" role="tablist">
           {[
-            ['buys', '매수', moves.buyCount, 'bg-arcade-rose-soft text-arcade-rose'],
+            ['buys', '매수', moves.buyCount, 'bg-arcade-rose-soft text-rose-700'],
             ['sells', '매도', moves.sellCount, 'bg-arcade-sky-soft text-arcade-sky'],
           ].map(([k, kindLabel, cnt, on]) => (
             <button
@@ -501,7 +501,7 @@ function TodayArcadeRadar({ data, prices }) {
                       주가 ${p.currentPrice.toFixed(2)} · 보고 ${p.reportedPrice.toFixed(2)}
                     </div>
                   </div>
-                  <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded bg-arcade-green-soft text-arcade-green border border-arcade-green/40 shrink-0">
+                  <span className="font-stat text-[12px] font-black px-2 py-0.5 rounded bg-arcade-green-soft text-emerald-700 border border-arcade-green/40 shrink-0">
                     {p.discountPct.toFixed(1)}%
                   </span>
                 </a>
@@ -542,7 +542,7 @@ function TodayArcadeRadar({ data, prices }) {
                       구루 {s.guruCount}곳 연속 매집 · 평균 {s.avgWeight.toFixed(1)}%
                     </div>
                   </div>
-                  <span className="font-stat text-[11.5px] font-black px-2 py-0.5 rounded bg-arcade-rose-soft text-arcade-rose border border-arcade-rose/40 shrink-0">
+                  <span className="font-stat text-[11.5px] font-black px-2 py-0.5 rounded bg-arcade-rose-soft text-rose-700 border border-arcade-rose/40 shrink-0">
                     {s.maxStreak}Q COMBO
                   </span>
                 </a>
@@ -582,7 +582,7 @@ function TodayArcadeRadar({ data, prices }) {
                       className={`font-arcade text-[10.5px] px-2 py-0.5 rounded border shrink-0 ${
                         isPut
                           ? 'bg-arcade-sky-soft text-arcade-sky border-arcade-sky'
-                          : 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose'
+                          : 'bg-arcade-rose-soft text-rose-700 border-arcade-rose'
                       }`}
                     >
                       {o.positionType}

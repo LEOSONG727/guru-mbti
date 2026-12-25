@@ -229,8 +229,8 @@ export function ArcadeQuizView({ data, initialSeed = null }) {
 
                   let btnCls = 'bg-white text-zinc-900 hover:bg-arcade-cream';
                   if (isAnswered) {
-                    if (isCorrect) btnCls = 'bg-arcade-green-soft text-arcade-green border-arcade-green';
-                    else if (isChosen) btnCls = 'bg-arcade-rose-soft text-arcade-rose border-arcade-rose';
+                    if (isCorrect) btnCls = 'bg-arcade-green-soft text-emerald-700 border-arcade-green';
+                    else if (isChosen) btnCls = 'bg-arcade-rose-soft text-rose-700 border-arcade-rose';
                     else btnCls = 'bg-zinc-100 text-zinc-500';
                   }
 
