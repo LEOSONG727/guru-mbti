@@ -78,6 +78,8 @@ describe('분기 기록 만들기', () => {
   it('같은 자료로 다시 만들면 결과가 같다 (필요 없는 커밋이 생기지 않는다)', () => {
     const a = buildHistory({ rows: allRows(), gurus: GURUS });
     expect(JSON.stringify(buildHistory({ rows: allRows(), gurus: GURUS, existing: a }))).toBe(JSON.stringify(a));
+    // DB 에서 온 순서가 달라도 같다
+    expect(JSON.stringify(buildHistory({ rows: allRows().reverse(), gurus: [...GURUS].reverse() }))).toBe(JSON.stringify(a));
   });
   it('합칠 때: 새 기록이 온전하면 정정 공시를 반영하고 제출일은 잃지 않는다', () => {
     const old = { [P[1]]: { filed: '2026-05-15', counts: { new: 1 }, rows: [1] } };

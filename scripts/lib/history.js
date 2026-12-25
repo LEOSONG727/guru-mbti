@@ -43,7 +43,8 @@ export function groupRows(rawRows) {
       same.weight += r.weight;
     } else q.stocks.set(r.ticker, { ...r });
   }
-  return out;
+  // DB 행 순서는 동기화할 때마다 달라진다 → 거장 순서를 고정해야 같은 자료에서 늘 같은 파일이 나온다
+  return new Map([...out].sort(([x], [y]) => x.localeCompare(y)));
 }
 
 export const periodsOf = (byPeriod) => [...byPeriod.keys()].sort();
