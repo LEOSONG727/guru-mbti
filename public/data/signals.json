@@ -1,29 +1,145 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25T02:59:26.862Z",
+  "updatedAt": "2026-12-25T18:38:57.783Z",
   "stats": {
     "secFetched": 16,
-    "newsFetched": 29,
-    "processed": 6,
+    "newsFetched": 28,
+    "processed": 13,
     "newsSources": {
-      "bing": 9,
-      "google": 20
+      "google": 22,
+      "bing": 6
     },
     "googleLinks": {
-      "resolved": 1,
+      "resolved": 7,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 60,
     "ai": {
-      "asked": 9,
+      "asked": 14,
       "failed": 0,
       "models": {
-        "gemini-2.5-flash": 9
+        "gemini-2.5-flash": 14
       }
     }
   },
   "signals": [
+    {
+      "id": "news:cathie-wood:a1eb0ade1604",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드, 아처 에비에이션 연속 매수",
+      "summaryKr": "캐시 우드가 아처 에비에이션 주식을 4거래일 연속으로 매입했습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/25/cathie-wood-bought-archer-aviation-four-sessions-in-a-row-heres-what-it-means-for-a-65-year-old-with-100000-in-achr/",
+      "publishedAt": "2026-12-25T16:07:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:9143d7bf2e37",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "워런 버핏의 버크셔 해서웨이, 2027년 매수 유망할까",
+      "summaryKr": "버크셔 해서웨이의 향후 주가 전망과 투자 매력도를 분석하는 시장 평가가 나왔습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/25/is-berkshire-hathaway-stock-a-buy-heading-into-2027/",
+      "publishedAt": "2026-12-25T14:26:01.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:3ed8aa0c2519",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "마이클 버리가 바라보는 향후 AI 모델의 시장 전망",
+      "summaryKr": "마이클 버리는 향후 5년간 생성형 AI 모델이 시장에서 차지할 비중이 제한적일 것으로 전망했습니다.",
+      "tickers": [],
+      "sourceName": "Nasdaq",
+      "url": "https://www.nasdaq.com/articles/does-big-shorts-michael-burry-know-something-wall-street-doesnt-esteemed-investor-sees",
+      "publishedAt": "2026-12-25T11:42:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:100b0fbe3d9d",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "마이클 버리, 브로드컴 신규 매수하고 엔비디아 매각",
+      "summaryKr": "마이클 버리가 엔비디아 지분을 처분하고 브로드컴 주식을 새로 매입한 것으로 나타났습니다.",
+      "tickers": [
+        "NVDA",
+        "AVGO"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/25/michael-burry-just-bought-broadcom-stock-and-got-out-of-nvidia-here-s-what-i-think-about-broadcom/",
+      "publishedAt": "2026-12-25T06:11:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:seth-klarman:6868bd6f0f57",
+      "guruId": "seth-klarman",
+      "guruNameKr": "세스 클라만",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "세스 클라만 보우포스트 그룹, 아마존 최대 보유",
+      "summaryKr": "보우포스트 그룹의 13F 공시에 따르면 아마존이 전체 주식 포트폴리오의 18%를 차지하는 최대 보유 종목으로 나타났습니다.",
+      "tickers": [
+        "AMZN"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/amazon-seth-klarman-biggest-position-120752031.html",
+      "publishedAt": "2026-12-25T04:06:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:749fb8f294ac",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "interview",
+      "stance": "neutral",
+      "titleKr": "영국 자본의 버크셔 해서웨이 지분 보유가 주는 의미",
+      "summaryKr": "영국 자본이 보유한 버크셔 해서웨이 클래스 B 지분의 의미를 조명했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/why-english-capital-682-689-034309476.html",
+      "publishedAt": "2026-12-25T03:43:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:bf79af40b247",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "캐시 우드, TSMC 매수하고 앤트로픽 지분 축소",
+      "summaryKr": "캐시 우드가 운용하는 아크 인베스트먼트가 TSMC 주식을 대거 매입하고 앤트로픽 지분을 줄였습니다.",
+      "tickers": [
+        "TSM"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-loads-tsmc-stock-221006381.html",
+      "publishedAt": "2026-12-24T22:10:06.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:cathie-wood:b5820c8cbc3b",
       "guruId": "cathie-wood",
@@ -217,6 +333,24 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/brad-gerstner-buying-nvidia-coreweave-125223032.html",
       "publishedAt": "2026-12-24T04:52:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:brad-gerstner:c26840d13f89",
+      "guruId": "brad-gerstner",
+      "guruNameKr": "브래드 거스트너",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "브래드 거스트너, 엔비디아와 코어위브 지분 매입",
+      "summaryKr": "알티미터 캐피털의 브래드 거스트너가 급락세 이후 엔비디아와 코어위브 주식을 매입하며 저가 매력에 대해 언급했습니다.",
+      "tickers": [
+        "NVDA",
+        "CRWV"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/altimeter-brad-gerstner-scoops-nvidia-000319079.html",
+      "publishedAt": "2026-12-24T00:03:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -857,139 +991,6 @@
       "sourceName": "Hedge Fund Alpha",
       "url": "https://hedgefundalpha.com/education/what-a-funds-top-ten-holdings-can-hide/",
       "publishedAt": "2026-12-21T21:30:21.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:howard-marks:4b2196d01d88",
-      "guruId": "howard-marks",
-      "guruNameKr": "하워드 막스",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "하워드 막스 오크트리, 사모신용 펀드 환매 제한 방어",
-      "summaryKr": "오크트리 캐피털의 사모신용 펀드가 3분기 연속 환매 제한 위기를 안정적으로 넘겼습니다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/oaktree-private-credit-fund-avoids-211835932.html",
-      "publishedAt": "2026-12-21T21:18:35.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:howard-marks:6427b23ce0b2",
-      "guruId": "howard-marks",
-      "guruNameKr": "하워드 막스",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "오크트리, 저니 메디컬에 대규모 신용 한도 제공",
-      "summaryKr": "하워드 막스의 오크트리 Capital Management가 제약사 저니 메디컬에 시니어 담보 신용 한도를 제공했습니다.",
-      "tickers": [],
-      "sourceName": "abfjournal",
-      "url": "https://www.abfjournal.com/journey-medical-secures-up-to-65mm-senior-secured-credit-facility-from-oaktree/",
-      "publishedAt": "2026-12-21T20:45:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:brad-gerstner:2ff324c7cacf",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "브래드 거스트너, 스페이스X 주식 포함된 트럼프 계좌 셋업 평가",
-      "summaryKr": "알티미터 캐피털의 CEO 브래드 거스트너가 약 70만 개의 트럼프 계좌와 스페이스X 투자를 자본주의 2.0으로 평가했다.",
-      "tickers": [
-        "SPCX"
-      ],
-      "sourceName": "Fox News on MSN",
-      "url": "https://www.msn.com/en-us/money/economy/ceo-touts-spacex-shares-landing-in-kids-trump-accounts-as-capitalism-2-0/ar-AA2k5Nrr",
-      "publishedAt": "2026-12-21T19:24:31.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:brad-gerstner:fe27c6d0ffdc",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "브래드 거스트너, 스페이스X 투자 등 자본주의 2.0 언급",
-      "summaryKr": "알티미터 캐피털의 브래드 거스트너가 스페이스X 투자와 트럼프 계좌 설정을 높이 평가했습니다.",
-      "tickers": [
-        "SPCX"
-      ],
-      "sourceName": "Yahoo",
-      "url": "https://www.yahoo.com/news/politics/articles/ceo-touts-spacex-shares-landing-032431513.html",
-      "publishedAt": "2026-12-21T19:24:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:carl-icahn:a1f24e4012da",
-      "guruId": "carl-icahn",
-      "guruNameKr": "칼 아이칸",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "아이칸 엔터프라이즈 배당 및 자산 변동",
-      "summaryKr": "아이칸 엔터프라이즈가 칼 아이칸에게 대규모 배당을 지급한 가운데 관련 자산 변동 내역이 공개되었습니다.",
-      "tickers": [
-        "IEP"
-      ],
-      "sourceName": "24/7 Wall St. on MSN",
-      "url": "https://www.msn.com/en-us/news/other/carl-icahn-s-net-worth-fell-below-1-billion-in-a-year-his-own-company-declared-more-than-1-billion-in-payouts-to-him-here-s-what-a-72-year-old-who-bought-1000-units-for-income-got/ar-AA2k5AxL",
-      "publishedAt": "2026-12-21T18:47:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:carl-icahn:0ec594071772",
-      "guruId": "carl-icahn",
-      "guruNameKr": "칼 아이칸",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "칼 아이칸, 아이칸 엔터프라이즈 배당 및 순자산 변동",
-      "summaryKr": "아이칸 엔터프라이즈가 12억 달러 이상의 배당을 실시한 가운데 칼 아이칸의 자산 상황이 주목받고 있습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/21/carl-icahns-net-worth-fell-below-1-billion-in-a-year-his-own-company-declared-more-than-1-billion-in-payouts-to-him-heres-what-a-72-year-old-who-bought-1000-units-for-income-got/",
-      "publishedAt": "2026-12-21T18:47:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:25c2a9da1830",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드 아크인베스트, AMD 지분 14% 추가 확대",
-      "summaryKr": "캐시 우드의 ARK 펀드가 최근 2주간 AMD 주식을 14% 매수하며 지분을 늘렸습니다.",
-      "tickers": [
-        "AMD"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/21/cathie-woods-ark-boosted-its-amd-stake-by-14-in-two-weeks-the-chip-stock-just-fell-3-today-after-an-18-weekly-surge/",
-      "publishedAt": "2026-12-21T17:58:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:bbac0f8f82a2",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "캐시 우드, 아처 에비에이션 매수 및 빅테크 축소",
-      "summaryKr": "캐시 우드가 아처 에비에이션 주식을 매수하고 엔비디아, 아마존, 메타 등 주요 기술주 비중을 줄였습니다.",
-      "tickers": [
-        "ACHR",
-        "AMZN",
-        "NVDA",
-        "META"
-      ],
-      "sourceName": "Benzinga on MSN",
-      "url": "https://www.msn.com/en-us/news/other/cathie-wood-adds-archer-after-air-taxi-stock-s-brutal-year-trims-nvidia-amazon-palantir-and-meta/ar-AA2k5qyR",
-      "publishedAt": "2026-12-21T17:40:05.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
