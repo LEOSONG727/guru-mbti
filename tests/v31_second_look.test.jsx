@@ -13,6 +13,9 @@ import { syncPrices, parseYahooChart } from '../scripts/lib/prices.js';
 import { buildTimeMachine, groupHoldings } from '../scripts/lib/timemachine.js';
 import { GURU_NAMES_KR, guruNameKr } from '../src/lib/guruNames.js';
 import { mapGuruRow } from '../src/lib/consensus.js';
+import { splitFactor } from '../src/lib/splitAdjust.js';
+import { resolvePriceSummary } from '../src/lib/stockPrice.js';
+import { buildDiscountPicks } from '../src/lib/radar.js';
 import { filingNote } from '../src/data/filingNotes.js';
 import { ServiceAboutPage, GuidePage } from '../src/components/InfoPages.jsx';
 
@@ -36,6 +39,7 @@ describe('자료 수집: 원문 대조로 찾은 것', () => {
     expect(tickerForCusip('881624209', null)).toBe('TEVA');
     expect(tickerForCusip('26614N102', 'DWDP')).toBe('DD');
     expect(tickerForCusip('037833100', 'AAPL')).toBe('AAPL');
+    expect(tickerForCusip('G9460G101', 'VALN')).toBe('VAL'); // 발라리스. OpenFIGI 가 다른 나라 티커를 준다
     expect(tickerForCusip('999999999', null)).toBeNull();
   });
   it('보통주로 오해할 증권에는 표시를 붙인다', () => {
@@ -95,6 +99,27 @@ describe('주가: 거래가 끝난 종목과 새로 상장한 종목', () => {
   it('상장한 지 1년이 안 된 종목에는 1년 수익률이 없다', () => {
     expect(parseYahooChart(chart(60, { first: T - 100 * 86400 }))).toMatchObject({ p: 60, p1y: null, r1y: null });
     expect(parseYahooChart(chart(60, { first: T - 900 * 86400 })).r1y).toBe(20);
+  });
+});
+
+describe('분기 말 뒤의 주식 분할', () => {
+  const data = {
+    status: 'ready', latestPeriod: '2026-09-30',
+    gurusById: { g: { id: 'g', nameKr: '거장', category: 'guru' } },
+    holdings: [{ guruId: 'g', ticker: 'SNDK', companyName: 'Sandisk', weight: 5, valueUsd: 1739.89 * 1000, sharesHeld: 1000, positionType: 'STOCK', kind: 'add' }],
+  };
+  const prices = { status: 'ready', prices: { SNDK: { p: 87.46, p1y: 30, r1y: 191.5, d1: 0, s: [['2026-11-20', 8]] } } };
+  it('보고가를 나눈 뒤의 단위로 바꿔 견준다 (샌디스크 8:1)', () => {
+    expect(splitFactor(prices.prices.SNDK, '2026-09-30')).toBe(8);
+    expect(splitFactor(prices.prices.SNDK, '2026-12-31')).toBe(1); // 다음 분기 공시부터는 이미 새 단위
+    expect(splitFactor(prices.prices.SNDK, null)).toBe(1);
+    expect(resolvePriceSummary('SNDK', data, prices)).toMatchObject({ avgReported: 217.49, diffPct: -59.8, split: 8 });
+    expect(buildDiscountPicks(data, prices)[0]).toMatchObject({ ticker: 'SNDK', reportedPrice: 217.49, discountPct: -59.8 });
+  });
+  it('야후 응답에서 분할을 읽고, 1년 수익률은 하루 단위 첫 값에서 센다', () => {
+    const q = parseYahooChart({ chart: { result: [{ meta: { regularMarketPrice: 20 }, events: { splits: { 1: { date: Date.parse('2026-11-20T14:30:00Z') / 1000, numerator: 8, denominator: 1 }, 2: { date: Date.parse('2026-06-24T13:30:00Z') / 1000, numerator: 1, denominator: 3 } } }, indicators: { quote: [{ close: [16, 30, 20] }] } }] } });
+    expect(q).toMatchObject({ p1y: 16, r1y: 25, s: [['2026-06-24', 1 / 3], ['2026-11-20', 8]] });
+    expect(read('scripts/lib/prices.js')).toContain('range=1y&interval=1d&events=split');
   });
 });
 

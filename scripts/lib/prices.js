@@ -39,7 +39,7 @@ export function isValidStockTicker(ticker) {
 }
 
 /**
- * Yahoo Finance v8 chart 응답 JSON → { p, p1y, r1y, d1 }
+ * Yahoo Finance v8 chart 응답 JSON → { p, p1y, r1y, d1, s? } (s = 지난 1년의 분할·병합 [[날짜, 비율]])
  * @returns {{ p: number, p1y: number|null, r1y: number|null, d1: number|null } | null}
  */
 export function parseYahooChart(payload) {
@@ -84,6 +84,11 @@ export function parseYahooChart(payload) {
   }
 
   const quote = { p, p1y, r1y, d1 };
+  const splits = Object.values(result.events?.splits || {})
+    .map((x) => [new Date(Number(x.date) * 1000).toISOString().slice(0, 10), Number(x.numerator) / Number(x.denominator)])
+    .filter(([, r]) => Number.isFinite(r) && r > 0 && r !== 1)
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  if (splits.length) quote.s = splits;
   // v31: 마지막으로 거래된 날. 파일에는 넣지 않으려고 열거되지 않는 속성으로 둔다 (JSON 에 안 나온다)
   const traded = Number(meta.regularMarketTime);
   if (traded > 0) Object.defineProperty(quote, 'traded', { value: traded * 1000 });
@@ -174,7 +179,7 @@ export async function discoverTickers({
 
 export async function fetchYahooChart(ticker, { fetchImpl = globalThis.fetch, timeoutMs = 10000 } = {}) {
   const sym = toYahooSymbol(ticker);
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1y&interval=1mo`;
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1y&interval=1d&events=split`; // v31: 월봉은 첫 값이 11개월 전 월말이라 '1년 수익률'이 1년이 아니었다
   const res = await fetchImpl(url, {
     headers: { 'User-Agent': UA, Accept: 'application/json' },
     signal: AbortSignal.timeout(timeoutMs),

@@ -211,7 +211,7 @@ function stockTrendHtml(trend, gurusById, label) {
 function stockPriceHtml(info) {
   if (!info) return '';
   const parts = [`${info.asOf ? `${info.asOf.label} ` : ''}주가는 ${info.currentPrice.toFixed(2)}달러입니다.`];
-  if (info.avgReported) parts.push(`거장들이 분기 말에 신고한 평균 단가는 ${info.avgReported.toFixed(2)}달러${info.diffPct === null ? '' : `로, 지금 주가가 ${Math.abs(info.diffPct).toFixed(1)}% ${info.diffPct < 0 ? '낮습니다' : '높습니다'}`}${info.diffPct === null ? '입니다' : ''}.`);
+  if (info.avgReported) parts.push(`거장들이 분기 말에 신고한 평균 단가는 ${info.split !== 1 ? `그 뒤의 주식 ${info.split > 1 ? '분할' : '병합'}을 반영해 ` : ''}${info.avgReported.toFixed(2)}달러${info.diffPct === null ? '' : `로, 지금 주가가 ${Math.abs(info.diffPct).toFixed(1)}% ${info.diffPct < 0 ? '낮습니다' : '높습니다'}`}${info.diffPct === null ? '입니다' : ''}.`);
   if (info.r1y !== null) parts.push(`최근 1년 수익률은 ${signedPct(info.r1y)}입니다.`);
   return `<h2 style="font-size:18px">주가와 거장 보고가</h2><p>${esc(parts.join(' '))}</p><p style="font-size:13px;color:#52525b">보고가는 분기 말 평가액을 주식 수로 나눈 값으로, 거장이 실제로 산 가격이 아닙니다. 투자 권유가 아닙니다.</p>`;
 }

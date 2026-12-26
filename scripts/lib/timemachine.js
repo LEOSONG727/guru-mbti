@@ -232,7 +232,8 @@ export function buildTimeMachine({ holdings, filings = {}, extras = {}, quotes, 
         const q = quotes.get(x.ticker);
         const k = q ? indexOnOrBefore(q.dates, period) : -1;
         const ok = k >= 0 && priceMatches(x.price, q.close[k]);
-        if (!ok && x.weight >= BIG_MISSING) missing.push({ guruId, period, ticker: x.ticker, weight: x.weight, why: k < 0 ? '가격 없음' : `단가 ${r2(x.price)} ≠ 종가 ${r2(q.close[k])}` });
+        // 단가가 맞지 않으면 다른 회사의 티커일 수 있으므로 작은 종목도 적는다
+        if (!ok && x.weight >= (k < 0 ? BIG_MISSING : 0.05)) missing.push({ guruId, period, ticker: x.ticker, weight: x.weight, why: k < 0 ? '가격 없음' : `단가 ${r2(x.price)} ≠ 종가 ${r2(q.close[k])}` });
         return ok;
       });
       const cov = total > 0 ? (usable.reduce((s, x) => s + x.weight, 0) / total) * 100 : 0;

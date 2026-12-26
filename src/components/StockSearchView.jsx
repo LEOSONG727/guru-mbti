@@ -84,6 +84,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
                 {priceInfo.avgReported && (
                   <span className="text-zinc-600">
                     거장 추정 보고가 <b className="text-zinc-900">${priceInfo.avgReported.toFixed(2)}</b>
+                    {priceInfo.split !== 1 && <span className="text-[11.5px]"> (분기 말 뒤 주식 {priceInfo.split > 1 ? '분할' : '병합'} 반영)</span>}
                   </span>
                 )}
                 {priceInfo.r1y !== null && (

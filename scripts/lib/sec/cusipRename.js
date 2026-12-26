@@ -52,8 +52,32 @@ export const LAST_TICKERS = Object.freeze({
   N3144W105: 'XPRO', '881624209': 'TEVA',
 });
 
-/** CUSIP 의 티커: OpenFIGI → 마지막 티커. 없으면 null */
-export const tickerForCusip = (cusip, figiTicker) => currentTicker(figiTicker || LAST_TICKERS[cusip] || null);
+/**
+ * v31: OpenFIGI 가 다른 나라 거래소의 티커를 준 CUSIP. 신고 단가와 그 티커의 주가가 맞지 않아 드러났다
+ * (모니시 파브라이의 29% 종목 발라리스가 VAL 이 아니라 프랑스 백신 회사와 같은 VALN 으로 나왔다).
+ * 대부분 미국 상장이 끝났거나 이름을 바꾼 회사다. 미국에서 쓰던(쓰는) 티커를 적는다.
+ */
+export const US_TICKERS = Object.freeze({
+  G9460G101: 'VAL', // 발라리스 (2026-12-01 트랜스오션에 합병)
+  '68634K106': 'ORLA', // 올라 마이닝 (OLA 는 토론토)
+  '15677J108': 'DAY', // 데이포스
+  G05320109: 'SUNB', // 애쉬테드 → 선벨트 렌탈스. 새 CUSIP 과 이어져야 '모두 팔고 새로 샀다'가 되지 않는다
+  '62482R107': 'COOP', // 미스터 쿠퍼
+  '12740C103': 'CADE', // 케이던스 뱅크
+  G13311116: 'SLMT', // 브레라 → 솔메이트
+  '586001109': 'SHCO', // 소호하우스
+  '138103106': 'CTLP', // 캔털루프
+  '71377E105': 'PHLT', // 퍼포먼트
+  '23255M303': 'KRSA', // 코르사나
+  '04635X102': 'ATXS', // 애스트리아
+  '80013R206': 'SAND', // 샌드스톰 골드
+  '66987E206': 'NG', // 노바골드
+  '516806205': 'VTLE', // 바이털 에너지
+  '15872M104': 'CHX', // 챔피언엑스
+});
+
+/** CUSIP 의 티커: 확인한 미국 티커 → OpenFIGI → 마지막 티커. 없으면 null */
+export const tickerForCusip = (cusip, figiTicker) => currentTicker(US_TICKERS[cusip] || figiTicker || LAST_TICKERS[cusip] || null);
 
 /** 13F 발행사명 → 비교용 키. 'TEVA PHARMACEUTICAL INDS LTD' 와 'Teva Pharmaceutical Industries' 가 같아진다 */
 export function normalizeIssuerName(name) {

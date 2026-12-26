@@ -3,6 +3,7 @@
 import { normalizeTicker } from '../data/koreanStockMeta.js';
 import { isStock } from './consensus.js';
 import { priceAsOf } from './priceDate.js';
+import { splitFactor } from './splitAdjust.js';
 
 const cache = new WeakMap();
 /** 데이터셋 전체의 종목별 평균 보고가 { ticker: { sum, n } } — 한 번만 계산한다 */
@@ -34,9 +35,10 @@ export function resolvePriceSummary(ticker, data, prices) {
   const currentPrice = Number.isFinite(p) && p > 0 ? p : null;
   if (!currentPrice) return null;
   const rep = reportedAverages(data).get(norm);
-  const avgReported = rep ? rep.sum / rep.n : null;
+  const split = splitFactor(rawEntry, data?.latestPeriod);
+  const avgReported = rep ? rep.sum / rep.n / split : null;
   const rawDiff = avgReported ? Math.round(((currentPrice - avgReported) / avgReported) * 1000) / 10 : null;
   const diffPct = rawDiff !== null && rawDiff >= -75 && rawDiff <= 300 ? rawDiff : null;
   const r1y = rawEntry && typeof rawEntry === 'object' && Number.isFinite(Number(rawEntry.r1y)) ? Number(rawEntry.r1y) : null;
-  return { currentPrice, asOf: priceAsOf(prices), avgReported: avgReported ? Math.round(avgReported * 100) / 100 : null, diffPct, r1y };
+  return { currentPrice, asOf: priceAsOf(prices), avgReported: avgReported ? Math.round(avgReported * 100) / 100 : null, diffPct, r1y, split };
 }

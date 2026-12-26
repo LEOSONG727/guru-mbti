@@ -12,12 +12,17 @@ import { isStock } from './consensus.js';
 import { guruWeights, matchKey, pickLabel, portfolioOverlap, userWeights } from './guruMatch.js';
 import { isUnmappedCusip } from './krFormat.js';
 import { round1, round2 } from './numberFormat.js';
+import { splitFactor } from './splitAdjust.js';
 
 
-function resolvePrice(priceMap, ticker) {
+function priceEntry(priceMap, ticker) {
   if (!priceMap || !ticker) return null;
   const map = priceMap.prices && typeof priceMap.prices === 'object' ? priceMap.prices : priceMap;
-  const entry = map[ticker] ?? map[matchKey(ticker)];
+  return map[ticker] ?? map[matchKey(ticker)] ?? null;
+}
+
+function resolvePrice(priceMap, ticker) {
+  const entry = priceEntry(priceMap, ticker);
   if (typeof entry === 'number') return Number.isFinite(entry) && entry > 0 ? entry : null;
   const p = Number(entry?.p ?? entry?.price ?? entry?.currentPrice);
   return Number.isFinite(p) && p > 0 ? p : null;
@@ -230,7 +235,8 @@ export function analyzePortfolioHealth(data, picks, priceMap = null) {
     const stats = consensusByKey.get(key) || { holderCount: 0, buyCount: 0, sellCount: 0, reportedPrice: null };
     const status = classifyThermometer(stats);
     const currentPrice = resolvePrice(priceMap, ticker) ?? resolvePrice(priceMap, key);
-    const reportedPrice = stats.reportedPrice ? round2(stats.reportedPrice) : null;
+    const split = splitFactor(priceEntry(priceMap, ticker) ?? priceEntry(priceMap, key), data?.latestPeriod);
+    const reportedPrice = stats.reportedPrice ? round2(stats.reportedPrice / split) : null;
 
     let discountPct = null;
     if (currentPrice && reportedPrice) {
