@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // v30: 광고 코드는 본문 페이지에만 · 없는 주소는 404 · 심사 동안 검색에 내놓을 페이지 · 읽을거리 11~20편의 숫자
 import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -17,7 +18,7 @@ import { parseInline } from '../src/lib/articles.js';
 import { NotFoundView } from '../src/components/NotFoundView.jsx';
 import { buildSeoPages } from '../scripts/lib/seo/render.js';
 import { MOVES, reactionStats } from '../scripts/lib/articleStatsMore.js';
-import { MIN_SITEMAP_URLS } from '../scripts/lib/ops/health.js';
+import { MIN_SITEMAP_URLS } from '../scripts/lib/indexnow.js';
 
 const SITE = 'https://13farcade.com';
 const template = readFileSync('index.html', 'utf8');
@@ -71,6 +72,25 @@ describe('광고 코드와 검색 공개', () => {
   it('점검 도구의 사이트맵 하한은 글·안내·거장 수보다 낮다', () => {
     expect(MIN_SITEMAP_URLS).toBeLessThan(ARTICLES.length + 13 + 47 + 20);
     expect(readFileSync('scripts/ping_indexnow.js', 'utf8')).toContain('MIN_URLS = MIN_SITEMAP_URLS');
+  });
+});
+
+describe('패키지를 설치하지 않는 작업', () => {
+  it('검색엔진 알림은 노드 기본 기능과 저장소 파일만 쓴다 (indexnow.yml 에는 npm ci 가 없다)', () => {
+    expect(readFileSync('.github/workflows/indexnow.yml', 'utf8')).not.toContain('npm ci');
+    const seen = new Set();
+    const outside = [];
+    const walk = (file) => {
+      if (seen.has(file)) return;
+      seen.add(file);
+      for (const [, spec] of readFileSync(file, 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
+        if (spec.startsWith('.')) walk(path.join(path.dirname(file), spec));
+        else if (!spec.startsWith('node:')) outside.push(`${file}: ${spec}`);
+      }
+    };
+    walk('scripts/ping_indexnow.js');
+    expect(seen.size).toBeGreaterThan(2);
+    expect(outside).toEqual([]);
   });
 });
 

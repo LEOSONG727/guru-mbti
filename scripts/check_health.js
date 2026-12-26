@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { SITE_URL } from '../src/lib/site.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
 import { createIssueClient, syncIssue } from './lib/ops/issues.js';
-import { LIVE_PAGES, MIN_SITEMAP_URLS, deliveryProblems, freshnessProblems, healthReport, pageProblems, predictProblems, signalProblems } from './lib/ops/health.js';
+import { MIN_SITEMAP_URLS } from './lib/indexnow.js';
+import { LIVE_PAGES, deliveryProblems, freshnessProblems, healthReport, pageProblems, predictProblems, signalProblems } from './lib/ops/health.js';
 import { getSupabaseFromEnv, loadEnv, parseArgs } from './lib/runtime.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

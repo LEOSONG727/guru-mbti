@@ -9,9 +9,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_URL } from '../src/lib/site.js';
-import { INDEXNOW_KEY, notifyAll, parseSitemap } from './lib/indexnow.js';
+import { INDEXNOW_KEY, MIN_SITEMAP_URLS, notifyAll, parseSitemap } from './lib/indexnow.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
-import { MIN_SITEMAP_URLS } from './lib/ops/health.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_FILE = process.env.INDEXNOW_STATE || path.join(ROOT, '.indexnow', 'state.json');
