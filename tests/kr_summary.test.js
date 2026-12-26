@@ -33,7 +33,11 @@ describe('조사 처리', () => {
     expect(euroRo('65.0%')).toBe('65.0%로');
     expect(euroRo('서울')).toBe('서울로'); // ㄹ 받침
     expect(euroRo('부산')).toBe('부산으로');
-    expect(eunNeun('ARK')).toBe('ARK은(는)'); // 영문은 판단 불가 → 병기
+    expect(eunNeun('ARK')).toBe('ARK는'); // v31: 대문자는 글자 이름으로 읽는다 (케이)
+    expect(eulReul('스페이스X')).toBe('스페이스X를');
+    expect(eulReul('GM')).toBe('GM을');
+    expect(euroRo('BHC')).toBe('BHC로');
+    expect(eunNeun('Fundsmith')).toBe('Fundsmith은(는)'); // 소문자 낱말은 판단 불가 → 병기
     expect(finalConsonant('3').has).toBe(true);
   });
 });

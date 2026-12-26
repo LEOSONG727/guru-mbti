@@ -30,10 +30,10 @@ describe('제목 도우미', () => {
     expect(seoTitle('워런 버핏 포트폴리오', '2026년 3분기')).toBe('워런 버핏 포트폴리오 (2026년 3분기 13F) | 13F ARCADE');
     expect(seoTitle('투자 MBTI')).toBe('투자 MBTI | 13F ARCADE');
   });
-  it('검색 표기: 워런 버핏 · 칼 아이칸 · 세스 클라먼 (DB 표기는 별칭으로)', () => {
+  it('검색 표기: 워런 버핏 · 칼 아이칸 · 세스 클라만 (DB 표기는 별칭으로)', () => {
     expect(searchName({ id: 'warren-buffett', nameKr: '워렌 버핏' })).toBe('워런 버핏');
     expect(searchName({ id: 'carl-icahn', nameKr: '카를 아이칸' })).toBe('칼 아이칸');
-    expect(searchName({ id: 'seth-klarman', nameKr: '세스 클라르만' })).toBe('세스 클라먼');
+    expect(searchName({ id: 'seth-klarman', nameKr: '세스 클라르만' })).toBe('세스 클라만');
     expect(searchName({ id: 'bill-ackman', nameKr: '빌 애크먼' })).toBe('빌 애크먼');
     expect(searchAliases({ id: 'warren-buffett', nameKr: '워렌 버핏', nameEn: 'Warren Buffett', firmName: 'Berkshire Hathaway' })).toEqual(['워렌 버핏', '버크셔 해서웨이', 'Warren Buffett']);
     // 별칭이 없으면 운용사 이름까지

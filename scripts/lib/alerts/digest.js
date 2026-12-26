@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import { TICKER_ALIASES, getStockMeta } from '../../../src/data/koreanStockMeta.js';
 import { GURUS_LIST } from '../../../src/data/gurusList.js';
+import { guruNameKr } from '../../../src/lib/guruNames.js';
 
 // 메일에 싣는 순서: 사이트 구루 도감 순서(버핏 → 리 루 → …)가 곧 '독자에게 익숙한 순서'
 const FAMILIAR = new Map(GURUS_LIST.map((g, i) => [g.id, i]));
@@ -140,7 +141,7 @@ function guruMoves(guru, rows, siteUrl) {
     newBuys.reduce((s, x) => s + x.weight, 0) + soldOut.reduce((s, x) => s + x.prevWeight, 0) + added.reduce((s, x) => s + x.addedWeight, 0);
   return {
     id: guru.id,
-    name: guru.name_kr || guru.name_en || guru.id,
+    name: guruNameKr(guru.id, guru.name_kr || guru.name_en || guru.id),
     category: guru.category,
     url: `${siteUrl}/guru/${encodeURIComponent(guru.id)}`,
     newBuys: newBuys.slice(0, n),
@@ -162,7 +163,7 @@ export function buildDigest({ quarter, gurus, holdings, siteUrl }) {
   const rows = mergeCusipChanges(holdings);
   const byGuru = new Map(gurus.map((g) => [g.id, []]));
   for (const h of rows) byGuru.get(h.guru_id)?.push(h);
-  const nameOf = new Map(gurus.map((g) => [g.id, g.name_kr || g.name_en || g.id]));
+  const nameOf = new Map(gurus.map((g) => [g.id, guruNameKr(g.id, g.name_kr || g.name_en || g.id)]));
 
   const moves = gurus.map((g) => guruMoves(g, byGuru.get(g.id) || [], siteUrl));
   // 구루(개인 투자자) 먼저, 그 안에서는 익숙한 이름 순(도감 순서) → 움직임이 큰 순 → 운용 규모 순.
@@ -253,7 +254,7 @@ export function buildWatchSection({ tickers, gurus, holdings, siteUrl, limits = 
   const list = [...new Set((Array.isArray(tickers) ? tickers : []).map((t) => String(t || '').trim().toUpperCase()).filter(Boolean))];
   if (!list.length) return null;
   const rows = mergeCusipChanges(holdings || []).filter((h) => isStock(h) && cleanTicker(h.ticker));
-  const nameOf = new Map((gurus || []).map((g) => [g.id, g.name_kr || g.name_en || g.id]));
+  const nameOf = new Map((gurus || []).map((g) => [g.id, guruNameKr(g.id, g.name_kr || g.name_en || g.id)]));
   const items = [];
   for (const t of list) {
     const mine = rows.filter((h) => String(cleanTicker(h.ticker)).toUpperCase() === (TICKER_ALIASES[t] || t));
@@ -287,7 +288,7 @@ export function withWatchSection(digest, watch) {
 export function buildGuruSection({ guruId, gurus, holdings, siteUrl }) {
   if (!guruId) return null;
   const row = (gurus || []).find((g) => g.id === guruId);
-  const name = row?.name_kr || KR_NAME.get(guruId);
+  const name = guruNameKr(guruId, row?.name_kr || KR_NAME.get(guruId));
   if (!name) return null;
   const url = `${siteUrl}/guru/${encodeURIComponent(guruId)}`;
   if (!row) return { id: guruId, name, url, filed: false, move: null };

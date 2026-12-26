@@ -31,8 +31,29 @@ const NAME_ALIASES = { INDS: 'INDUSTRIES', INTL: 'INTERNATIONAL', PHARMACEUTICAL
 
 // OpenFIGI 가 옛 CUSIP 에 아직 예전 티커를 주는 경우. 루시드(549498103)는 상장 전 스팩 티커 CCIV 로 나와
 // 1:10 병합 뒤의 새 CUSIP(LCID)과 이어지지 않고 '전량 매도 + 신규 매수'로 보였다
-const OLD_TICKERS = { CCIV: 'LCID' };
+// v31: SEC 원문과 한 줄씩 대조하다 더 찾은 것. 같은 회사인데 티커가 달라 '모두 팔고 새로 샀다'로 세고 있었다
+//   듀폰 DWDP→DD (2026-06-24 1:3 병합), 토탈에너지스 ADR TTEN→보통주 TTE, 파이퍼 샌들러 PJC→PIPR,
+//   인디비어 INDV→SUPN (2026-11-03 수퍼너스와 합병하며 티커 변경), 브룩필드 BAMAA→BN
+const OLD_TICKERS = { CCIV: 'LCID', DWDP: 'DD', TTEN: 'TTE', PJC: 'PIPR', INDV: 'SUPN', BAMAA: 'BN' };
 export const currentTicker = (ticker) => OLD_TICKERS[ticker] || ticker;
+
+/**
+ * v31: OpenFIGI 가 티커를 주지 않는 CUSIP 의 마지막 티커. 대부분 인수·상장폐지된 회사다.
+ * 비워 두면 화면에 'G4474Y214' 같은 코드가 이름 자리에 나온다 (넬슨 펠츠의 야누스 헨더슨은 비중이 42% 였다).
+ * 발행사명으로 확인한 보통주만 적는다. 우선주·유닛·워런트는 코드를 그대로 두고 이름 뒤에 표시를 붙인다 (securityLabel).
+ */
+export const LAST_TICKERS = Object.freeze({
+  G4474Y214: 'JHG', '82983N108': 'STR', '530307305': 'LBRDK', '87161C501': 'SNV', '03770N101': 'APGE', '25401T603': 'DBRG',
+  '71535D106': 'PSNL', '00091G104': 'ACVA', '09073M104': 'TECH', '670703107': 'NUVL', '487836108': 'K', '37890B100': 'GBTG',
+  '126349109': 'CSGS', '554489104': 'VRE', '45826H109': 'ITGR', '567908108': 'HZO', G48833118: 'WFRD', '34385P108': 'LAB',
+  '59267L107': 'MTSR', G5S37H101: 'MRX', '81761L102': 'SVC', '668074305': 'NWE', '773122106': 'RKLB', '25862V105': 'DV',
+  '75120L209': 'RLYB', '53815P108': 'RAMP', G39108108: 'GTES', '11276H106': 'BIPC', '83089J108': 'SKYT', '89269P103': 'COOK',
+  '60646V105': 'MCW', '004397105': 'ARAY', '124805102': 'CBZ', '695127100': 'PCRX', '918090101': 'UTZ', '75340L104': 'RPID',
+  N3144W105: 'XPRO', '881624209': 'TEVA',
+});
+
+/** CUSIP 의 티커: OpenFIGI → 마지막 티커. 없으면 null */
+export const tickerForCusip = (cusip, figiTicker) => currentTicker(figiTicker || LAST_TICKERS[cusip] || null);
 
 /** 13F 발행사명 → 비교용 키. 'TEVA PHARMACEUTICAL INDS LTD' 와 'Teva Pharmaceutical Industries' 가 같아진다 */
 export function normalizeIssuerName(name) {
@@ -52,6 +73,18 @@ export const isPreferredTitle = (title) => PREFERRED_RE.test(String(title || '')
 
 /** 종목명 뒤에 붙이는 구분 표시. 우선주면 ' (우선주)', 아니면 '' */
 export const preferredLabel = (title) => (isPreferredTitle(title) ? ' (우선주)' : '');
+
+/**
+ * v31: 이름만 보면 보통주로 오해할 증권의 표시. 알파벳 의무전환 우선주(DEP SHS RP1/20 A)가 '알파벳'으로만 나왔다.
+ *   UNIT 은 만기 날짜가 붙은 것(지분 전환 유닛)만 본다. 'UNIT SER 1'(QQQ), 'COM UNIT'(파트너십)은 보통 지분이다
+ */
+export function securityLabel(title) {
+  const t = String(title || '').toUpperCase();
+  if (isPreferredTitle(t) || /\bDEP(?:OSITARY)?\b.*\b(?:RP|REP)?\s?1\/\d+/.test(t) || /\bDEP CM SR\b/.test(t)) return ' (우선주)';
+  if (/^UNIT (?:0\d|1[0-2])\/\d{2}\/\d{4}/.test(t)) return ' (전환 유닛)';
+  if (/\bWARRANTS?\b|\bWTS?\b|\*W\b|\bW EXP\b/.test(t)) return ' (워런트)';
+  return '';
+}
 
 /** 주식 종류: 'PREF[:시리즈]' / 'COMMON[:클래스]' / null(워런트·펀드 등은 이름으로 묶지 않음) */
 export function shareClassOf(title, name) {
@@ -159,6 +192,44 @@ export function findCusipRenames(loaded, tickerOf) {
   for (const [from, to] of byTicker) renames.set(from, byIssuer.get(to) || to);
   for (const [from, to] of byIssuer) if (!renames.has(from)) renames.set(from, to);
   return renames;
+}
+
+/**
+ * v31: 한 거장에게서 확인된 CUSIP 변경을, 바뀌기 전에 이미 판 다른 거장에게도 적용한다.
+ *   그래야 같은 종목이 기관마다 다른 티커·다른 주식 단위(병합 전/후)로 남지 않는다.
+ *   새 CUSIP 도 함께 가진 거장은 건드리지 않는다 (서로 다른 증권일 수 있어 findCusipRenames 가 이미 판단했다).
+ * @param perGuru  [{ loaded, renames }]
+ * @returns Map[] perGuru 와 같은 순서
+ */
+export function shareRenames(perGuru) {
+  const all = new Map();
+  const conflict = new Set();
+  for (const { renames } of perGuru) {
+    for (const [from, to] of renames) {
+      if (all.has(from) && all.get(from) !== to) conflict.add(from);
+      all.set(from, to);
+    }
+  }
+  // a→b, b→c 처럼 이어지면 끝까지 따라간다
+  const resolve = (key) => {
+    const seen = new Set([key]);
+    let k = key;
+    while (all.has(k) && !conflict.has(k) && !seen.has(all.get(k))) {
+      k = all.get(k);
+      seen.add(k);
+    }
+    return k;
+  };
+  return perGuru.map(({ loaded, renames }) => {
+    const keys = new Set(loaded.flatMap((l) => (l.positions || []).map((p) => p.key)));
+    const out = new Map(renames);
+    for (const from of all.keys()) {
+      if (out.has(from) || !keys.has(from) || conflict.has(from)) continue;
+      const to = resolve(from);
+      if (to !== from && !keys.has(to)) out.set(from, to);
+    }
+    return out;
+  });
 }
 
 /** loaded 의 포지션 CUSIP·key 를 대표 CUSIP 으로 바꾼 새 배열 (원본은 그대로) */

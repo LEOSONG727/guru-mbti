@@ -52,6 +52,8 @@ export function finalConsonant(word) {
     const inner = s.replace(/\([^()]*\)$/, '');
     return inner !== s ? finalConsonant(inner) : { has: null, rieul: false };
   }
+  // v31: 대문자로 끝나는 이름은 글자 이름으로 읽는다 (스페이스X=엑스, GM=지엠). 소문자로 끝나는 낱말은 알 수 없다
+  if (/[A-Z]/.test(ch)) return { has: 'LMNR'.includes(ch), rieul: 'LR'.includes(ch) };
   return { has: null, rieul: false };
 }
 

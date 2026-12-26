@@ -65,6 +65,11 @@ export function parseYahooChart(payload) {
     rawP1y = validCloses[0];
   }
 
+  // v31: 상장한 지 1년이 안 된 종목에는 '1년 수익률'이 없다 (스페이스X 가 상장 뒤 수익률을 1Y 로 보여 주고 있었다)
+  const first = Number(meta.firstTradeDate);
+  const lastTime = Number(meta.regularMarketTime);
+  if (first > 0 && lastTime > 0 && lastTime - first < 350 * 86400) rawP1y = null;
+
   const p = roundPrice(rawP);
   const p1y = rawP1y && rawP1y > 0 ? roundPrice(rawP1y) : null;
   const r1y = rawP1y && rawP1y > 0 ? round(((rawP - rawP1y) / rawP1y) * 100, 1) : null;
@@ -78,8 +83,16 @@ export function parseYahooChart(payload) {
     d1 = round(((rawP - prev) / prev) * 100, 2);
   }
 
-  return { p, p1y, r1y, d1 };
+  const quote = { p, p1y, r1y, d1 };
+  // v31: 마지막으로 거래된 날. 파일에는 넣지 않으려고 열거되지 않는 속성으로 둔다 (JSON 에 안 나온다)
+  const traded = Number(meta.regularMarketTime);
+  if (traded > 0) Object.defineProperty(quote, 'traded', { value: traded * 1000 });
+  return quote;
 }
+
+/** v31: 이 날수보다 오래 거래가 없거나 가격을 못 받은 종목은 '지금 주가'로 보여 주지 않는다 */
+export const MAX_QUIET_DAYS = 7;
+const DAY_MS = 86400000;
 
 /**
  * 스냅샷(온라인 우선, 오프라인 시 로컬 파일/메타 사전 폴백) + koreanStockMeta.js 로 조회 티커 목록 생성
@@ -207,6 +220,7 @@ export async function syncPrices({
   const prevBenchmarks = existingData?.benchmarks || {};
   const results = new Map();
   const staleTickers = new Set(); // 이번에 못 받아 예전 값을 그대로 쓴 종목
+  const endedTickers = new Set(); // v31: 거래가 끝난 것으로 보고 뺀 종목
   let nextSlotAt = 0;
   let slotChain = Promise.resolve();
   let idx = 0;
@@ -258,18 +272,31 @@ export async function syncPrices({
           fetchedCount += 1;
         } catch (err) {
           const fallback = prevPrices[ticker] || prevBenchmarks[ticker];
-          if (fallback && Number(fallback.p) > 0) {
-            results.set(ticker, fallback);
+          // v31: 예전 값은 일주일까지만 쓴다. 상장폐지된 종목(EA 등)은 계속 실패하는데 옛 가격이 '어제 종가'로 남아 있었다
+          const since = fallback?.since || now.toISOString().slice(0, 10);
+          const expired = (now.getTime() - Date.parse(since)) / DAY_MS > MAX_QUIET_DAYS;
+          if (expired) endedTickers.add(ticker);
+          if (fallback && Number(fallback.p) > 0 && !expired) {
+            results.set(ticker, { ...fallback, since });
             staleTickers.add(ticker);
             cachedCount += 1;
           } else {
             failedCount += 1;
           }
-          logger.warn?.(`[prices] ${ticker} 실패 (${err.message})${fallback ? ' — 캐시 유지' : ''}`);
+          logger.warn?.(`[prices] ${ticker} 실패 (${err.message})${fallback ? (expired ? ` — ${since}부터 못 받아 뺌` : ' — 캐시 유지') : ''}`);
         }
       }
     }),
   );
+
+  // v31: 야후는 상장폐지된 종목도 마지막 가격을 돌려준다. 지수가 거래된 날보다 일주일 넘게 뒤처졌으면 뺀다
+  const latest = Math.max(0, ...BENCHMARKS.map((b) => results.get(b)?.traded || 0));
+  for (const [ticker, q] of [...results]) {
+    if (!latest || !q?.traded || BENCHMARKS.includes(ticker) || (latest - q.traded) / DAY_MS <= MAX_QUIET_DAYS) continue;
+    results.delete(ticker);
+    endedTickers.add(ticker);
+    logger.warn?.(`[prices] ${ticker} 마지막 거래 ${new Date(q.traded).toISOString().slice(0, 10)} — 거래가 끝난 종목으로 보고 뺌`);
+  }
 
   const benchmarks = {};
   for (const b of BENCHMARKS) {
@@ -298,6 +325,7 @@ export async function syncPrices({
       failed: failedCount,
       total: Object.keys(prices).length,
       freshBenchmarks,
+      ended: [...endedTickers].sort(),
     },
   };
 }

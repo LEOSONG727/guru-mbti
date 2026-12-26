@@ -1,10 +1,9 @@
 // ─────────────────────────────────────────────────────────────
-// v6 RANKING (전체 순위) — SEC 13F 공식 데이터 (+ v16 return1y 주가 비교)
+// v6 RANKING (전체 순위) — SEC 13F 공식 데이터 (+ return1y 는 따라사기 타임머신 계산)
 // ─────────────────────────────────────────────────────────────
 import { matchesStyle, sortGurus } from './filters.js';
 import { portfolioChangePct } from './dex.js';
-import { normalizeTicker } from '../data/koreanStockMeta.js';
-import { isUnmappedCusip } from './krFormat.js';
+import { timeMachineRanking } from './timeMachine.js';
 import { round1 } from './numberFormat.js';
 
 export const RANKING_TABS = [
@@ -18,58 +17,6 @@ export const RANKING_TABS = [
 
 const isStock = (h) => (h.positionType || 'STOCK') === 'STOCK';
 
-function resolvePriceLookup(priceSource) {
-  if (!priceSource || typeof priceSource !== 'object') return { map: {}, benchmarks: {} };
-  if (priceSource.prices && typeof priceSource.prices === 'object') {
-    return { map: priceSource.prices, benchmarks: priceSource.benchmarks || {} };
-  }
-  return { map: priceSource, benchmarks: {} };
-}
-
-/**
- * 구루 보유 현물 상위 종목의 최근 1년 주가 수익률 가중 평균 추정치
- * (가격 커버리지가 minCoveragePct(기본 45%) 미만이면 null 반환)
- */
-export function estimateGuruReturn1y(holdings, priceMap, { minCoveragePct = 45 } = {}) {
-  const { map, benchmarks } = resolvePriceLookup(priceMap);
-  const activeStocks = (holdings || []).filter(
-    (h) => isStock(h) && Number(h.weight) > 0 && !isUnmappedCusip(normalizeTicker(h.ticker)),
-  );
-  const totalWeight = activeStocks.reduce((s, h) => s + Number(h.weight || 0), 0);
-  if (!(totalWeight > 0)) return null;
-
-  let coveredWeight = 0;
-  let weightedReturnSum = 0;
-  let coveredCount = 0;
-
-  for (const h of activeStocks) {
-    const t = normalizeTicker(h.ticker);
-    const quote = map[t] || benchmarks[t];
-    const r1y = quote?.r1y;
-    if (r1y === null || r1y === undefined || !Number.isFinite(Number(r1y))) continue;
-    const w = Number(h.weight);
-    coveredWeight += w;
-    weightedReturnSum += w * Number(r1y);
-    coveredCount += 1;
-  }
-
-  const coveragePct = round1((coveredWeight / totalWeight) * 100);
-  if (coveredWeight <= 0 || coveragePct < minCoveragePct) return null;
-
-  const return1y = round1(weightedReturnSum / coveredWeight);
-  const spyR1y = benchmarks?.SPY?.r1y ?? map?.SPY?.r1y;
-  const qqqR1y = benchmarks?.QQQ?.r1y ?? map?.QQQ?.r1y;
-
-  return {
-    return1y,
-    coveragePct,
-    coveredCount,
-    totalCount: activeStocks.length,
-    vsSpy: spyR1y !== null && spyR1y !== undefined && Number.isFinite(Number(spyR1y)) ? round1(return1y - Number(spyR1y)) : null,
-    vsQqq: qqqR1y !== null && qqqR1y !== undefined && Number.isFinite(Number(qqqR1y)) ? round1(return1y - Number(qqqR1y)) : null,
-  };
-}
-
 /** 구루별 신규 매수 수와 대표 신규 티커(비중 큰 순 2개) */
 export function newBuySummary(holdings) {
   const news = (holdings || []).filter((h) => isStock(h) && h.kind === 'new').sort((a, b) => (b.weight || 0) - (a.weight || 0));
@@ -79,7 +26,7 @@ export function newBuySummary(holdings) {
 /**
  * @returns [{ rank, guru, value, qoq, newBuys }] — value 는 탭의 정렬 기준값
  */
-export function buildRanking(data, tab = 'latest', { style = 'all', limit = 50, prices = null } = {}) {
+export function buildRanking(data, tab = 'latest', { style = 'all', limit = 50, timeMachine = null } = {}) {
   const pool = data.gurus.filter((g) => !g.isLegacy && matchesStyle(g, style, { latestPeriod: data.latestPeriod }));
   const enrich = (g) => ({
     guru: g,
@@ -104,23 +51,15 @@ export function buildRanking(data, tab = 'latest', { style = 'all', limit = 50, 
       rows = pool.filter((g) => !g.isStale).map(enrich).filter((r) => r.newBuys.count > 0).map((r) => ({ ...r, value: r.newBuys.count }));
       rows.sort((a, b) => b.value - a.value || String(b.guru.filingDate || '').localeCompare(String(a.guru.filingDate || '')));
       break;
-    case 'return1y':
-      rows = pool
-        .map((g) => {
-          const est = estimateGuruReturn1y(data.holdingsByGuru[g.id], prices);
-          if (!est) return null;
-          return {
-            ...enrich(g),
-            value: est.return1y,
-            coveragePct: est.coveragePct,
-            coveredCount: est.coveredCount,
-            vsSpy: est.vsSpy,
-            vsQqq: est.vsQqq,
-          };
-        })
-        .filter(Boolean);
-      rows.sort((a, b) => b.value - a.value || b.coveragePct - a.coveragePct || (b.guru.portfolioValueUsd || 0) - (a.guru.portfolioValueUsd || 0));
+    case 'return1y': {
+      // v31: 타임머신과 같은 값을 쓴다. 전에는 '지금 보유 종목의 지난 1년 상승률'을 '따라 샀다면'이라고 보여 줘 두 화면의 답이 달랐다
+      const byId = new Map(pool.map((g) => [g.id, g]));
+      const spy = timeMachine?.status === 'ready' ? round1((timeMachine.spy.at(-1) / timeMachine.spy[0] - 1) * 100) : null;
+      rows = timeMachineRanking(timeMachine)
+        .filter((r) => byId.has(r.id))
+        .map((r) => ({ ...enrich(byId.get(r.id)), value: r.ret, coveragePct: r.coverage, vsSpy: round1(r.ret - spy) }));
       break;
+    }
     case 'latest':
     default:
       rows = sortGurus(pool.filter((g) => g.filingDate), 'latest').map(enrich).map((r) => ({ ...r, value: r.guru.filingDate }));

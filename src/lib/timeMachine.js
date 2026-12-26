@@ -52,17 +52,21 @@ export async function loadTimeMachine(fetchImpl = globalThis.fetch) {
     return { status: 'unavailable' };
   }
 }
-export function useTimeMachine() {
+export function useTimeMachine(enabled = true) {
   const [state, setState] = useState(resolved || { status: 'loading' });
   useEffect(() => {
-    if (resolved) return undefined;
+    if (!enabled) return undefined;
+    if (resolved) {
+      setState(resolved);
+      return undefined;
+    }
     let alive = true;
     promise ||= loadTimeMachine().then((d) => (resolved = d));
     promise.then((d) => alive && setState(d));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [enabled]);
   return state;
 }
 

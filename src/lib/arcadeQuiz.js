@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { buildStockIndex, isStock } from './consensus.js';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
-import { isUnmappedCusip } from './krFormat.js';
+import { eulReul, eunNeun, isUnmappedCusip } from './krFormat.js';
 import { round1OrZero as round1 } from './numberFormat.js';
 
 const guruName = (g) => g?.nameKr || g?.nameEn || g?.id || '';
@@ -139,7 +139,7 @@ function buildMostBoughtQuestion(data, rng) {
       clue: 'SEC 13F 공시 기준 신규 매수 + 비중 확대 구루 수 비교',
       choices: packed.choices,
       answerIndex: packed.answerIndex,
-      explanation: `${stockLabel(winner)}는 이번 분기 ${winner.buyCount}곳의 구루가 매수해 후보(${compareText})보다 앞섰습니다.`,
+      explanation: `${eunNeun(stockLabel(winner))} 이번 분기 ${winner.buyCount}곳의 구루가 매수해 후보(${compareText})보다 앞섰습니다.`,
     };
   }
   return null;
@@ -224,7 +224,7 @@ function buildBiggestBelieverQuestion(data, rng) {
       clue: `${s.ticker} · 총 ${s.holderCount}곳 보유 중 (최대 비중 비교)`,
       choices: packed.choices,
       answerIndex: packed.answerIndex,
-      explanation: `${guruName(winner)}는 ${stockLabel(s)}을(를) 포트폴리오의 ${round1(top.weight)}% 비중으로 담아 후보 중 가장 높았습니다.`,
+      explanation: `${eunNeun(guruName(winner))} ${eulReul(stockLabel(s))} 포트폴리오의 ${round1(top.weight)}% 비중으로 담아 후보 중 가장 높았습니다.`,
     };
   }
   return null;
@@ -259,7 +259,7 @@ function buildConsensusDirectionQuestion(data, rng) {
       clue: `${stockLabel(s)} · 현재 ${s.holderCount}곳 보유 (신규·추가 vs 축소·청산 비교)`,
       choices: packed.choices,
       answerIndex: packed.answerIndex,
-      explanation: `이번 분기 ${stockLabel(s)}는 매수 ${s.buyCount}곳 vs 매도 ${s.sellCount}곳으로 "${correct.split(' (')[0]}" 흐름이었습니다.`,
+      explanation: `이번 분기 ${eunNeun(stockLabel(s))} 매수 ${s.buyCount}곳 vs 매도 ${s.sellCount}곳으로 "${correct.split(' (')[0]}" 흐름이었습니다.`,
     };
   }
   return null;

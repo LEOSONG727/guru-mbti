@@ -7,6 +7,7 @@ import { SegmentGauge } from './GuruDex.jsx';
 import { StyleChips } from './ArcadeFilters.jsx';
 import { RANKING_TABS, buildRanking } from '../lib/rankings.js';
 import { styleDef } from '../lib/filters.js';
+import { useTimeMachine } from '../lib/timeMachine.js';
 import { guruFamily } from '../lib/guruFamily.js';
 import { formatUsdKr, shortDateKr } from '../lib/krFormat.js';
 import { quarterLabelKr, periodQuarter } from '../lib/consensus.js';
@@ -96,7 +97,7 @@ function Metric({ tab, row, amount }) {
                 SPY 대비 {spyDiff > 0 ? '+' : ''}{spyDiff.toFixed(1)}%p
               </span>
             )}
-            <span className="text-zinc-500">· 커버리지 {row.coveragePct?.toFixed(0)}%</span>
+            <span className="text-zinc-500">· 담은 비중 {row.coveragePct?.toFixed(0)}%</span>
           </span>
         </span>
       );
@@ -112,7 +113,7 @@ function Metric({ tab, row, amount }) {
   }
 }
 
-export function RankingView({ data, prices = null, initialTab = 'aum', initialStyle = 'all' }) {
+export function RankingView({ data, initialTab = 'aum', initialStyle = 'all' }) {
   const validTab = (k) => (RANKING_TABS.some((t) => t.key === k) ? k : 'aum');
   const [tab, setTab] = useState(() => validTab(initialTab));
   const [style, setStyle] = useState(initialStyle);
@@ -122,14 +123,14 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
     setTab(validTab(initialTab));
   }, [initialTab]);
 
+  const timeMachine = useTimeMachine(tab === 'return1y');
   const rows = useMemo(
-    () => (data.status === 'ready' ? buildRanking(data, tab, { style, limit: 50, prices }) : []),
-    [data, tab, style, prices],
+    () => (data.status === 'ready' ? buildRanking(data, tab, { style, limit: 50, timeMachine }) : []),
+    [data, tab, style, timeMachine],
   );
   if (data.status !== 'ready') return <LoadingBlock />;
   const tabDef = RANKING_TABS.find((t) => t.key === tab);
-  const spy = prices?.benchmarks?.SPY || prices?.prices?.SPY || null;
-  const qqq = prices?.benchmarks?.QQQ || prices?.prices?.QQQ || null;
+  const yearGain = (curve) => (Array.isArray(curve) && curve.length ? Math.round((curve[curve.length - 1] / curve[0] - 1) * 1000) / 10 : null);
 
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-5">
@@ -153,8 +154,8 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
         <h1 className="font-arcade text-[30px] md:text-[44px] leading-none text-zinc-900">RANKING</h1>
         <p className="text-[14px] font-bold text-zinc-700 break-keep">
           {tab === 'return1y'
-            ? 'SEC 13F 최신 공시 보유 비중 + 일일 종가 스냅샷 기반 1년 수익률 추정 비교'
-            : 'SEC 13F 공식 공시만으로 매긴 전체 순위 · 외부 주가 데이터 없음'}
+            ? '공시가 나올 때마다 그대로 따라 샀을 때의 1년 결과 · 따라사기 타임머신과 같은 계산'
+            : 'SEC 13F 공식 공시만으로 매긴 전체 순위'}
         </p>
       </header>
 
@@ -196,18 +197,18 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { sym: 'SPY', name: 'S&P500 (SPY)', quote: spy },
-                { sym: 'QQQ', name: '나스닥100 (QQQ)', quote: qqq },
+                { sym: 'SPY', name: 'S&P500 (SPY)', ret: yearGain(timeMachine.spy) },
+                { sym: 'QQQ', name: '나스닥100 (QQQ)', ret: yearGain(timeMachine.qqq) },
               ].map((b) => (
                 <div key={b.sym} className="arcade-inset px-4 py-3 flex items-center justify-between gap-2">
                   <div>
                     <div className="font-arcade text-[10px] text-zinc-500">BENCHMARK · {b.sym}</div>
                     <div className="text-[13.5px] font-extrabold text-zinc-900">{b.name}</div>
                   </div>
-                  {b.quote && Number.isFinite(Number(b.quote.r1y)) ? (
+                  {b.ret !== null ? (
                     <div className="text-right">
-                      <div className={`font-stat text-[15px] font-black ${pctCls(b.quote.r1y)}`}>{pct(b.quote.r1y)}</div>
-                      <div className="font-stat text-[12.5px] font-bold text-zinc-800">{formatKrwSim(amount, b.quote.r1y)}</div>
+                      <div className={`font-stat text-[15px] font-black ${pctCls(b.ret)}`}>{pct(b.ret)}</div>
+                      <div className="font-stat text-[12.5px] font-bold text-zinc-800">{formatKrwSim(amount, b.ret)}</div>
                     </div>
                   ) : (
                     <span className="font-stat text-[12px] font-bold text-zinc-500">벤치마크 없음</span>
@@ -217,7 +218,7 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
             </div>
 
             <p className="text-[11.5px] font-semibold text-zinc-600 break-keep">
-              ※ 최신 공시된 현물 상위 종목의 최근 1년 주가 변동률 가중 평균 추정치입니다. 거장의 실제 매입 시점·현금·배당·보수를 반영한 공식 펀드 성과가 아닙니다.
+              ※ 1년 전부터 13F가 공개된 다음 거래일마다 비중 그대로 갈아탔다고 친 결과입니다(배당 포함, 세금·수수료·환율 제외). 옵션과 주가를 구하지 못한 종목은 빼고 계산했고, 13F 비중 가운데 몇 퍼센트를 담았는지를 &lsquo;담은 비중&rsquo;으로 적었습니다. 거장의 실제 수익률이 아닙니다. 자세한 계산은 <a href={buildPath('timemachine')} className="font-bold underline underline-offset-2">따라사기 타임머신</a>에 있습니다.
             </p>
           </div>
         </section>
@@ -232,8 +233,10 @@ export function RankingView({ data, prices = null, initialTab = 'aum', initialSt
         </div>
         {rows.length === 0 && (
           <p className="px-5 py-10 text-center text-[13.5px] font-semibold text-zinc-600 break-keep">
-            {tab === 'return1y' && (!prices || prices.status === 'unavailable' || !Object.keys(prices.prices || {}).length)
-              ? '주가 스냅샷을 불러오지 못해 수익률 순위를 계산할 수 없습니다.'
+            {tab === 'return1y' && timeMachine.status === 'loading'
+              ? '1년치 계산을 불러오고 있어요.'
+              : tab === 'return1y' && timeMachine.status !== 'ready'
+              ? '1년치 계산을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'
               : '이 성향에는 순위를 매길 데이터가 없어요.'}
           </p>
         )}

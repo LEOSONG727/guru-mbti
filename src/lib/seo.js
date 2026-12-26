@@ -17,6 +17,7 @@ import { NEWYEAR_PAGE_META, newYearMeta } from './newYear.js';
 import { PREDICT_PAGE_META, TIMEMACHINE_PAGE_META } from './gamesMeta.js';
 import { READ_PATH, articlePath, articlesForStock, findArticle } from '../data/articles/index.js';
 import { STOCK_INDEX_HOLDERS } from './indexing.js';
+import { GURU_NAMES_KR } from './guruNames.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -46,13 +47,13 @@ export function seoTitle(main, quarterLabel = null) {
  * 제목에서 이름 뒤에 붙는 말(topic: 기본 '포트폴리오' — 국민연금은 '국민연금 미국주식'으로 많이 찾는다)
  */
 export const SEARCH_NAMES = {
-  'warren-buffett': { name: '워런 버핏', aliases: ['워렌 버핏', '버크셔 해서웨이'] },
+  'warren-buffett': { name: GURU_NAMES_KR['warren-buffett'], aliases: ['워렌 버핏', '버크셔 해서웨이'] },
   nps: { aliases: ['국민연금공단', 'NPS'], topic: '미국주식 포트폴리오' },
   kic: { aliases: ['한국투자공사', 'KIC'], topic: '미국주식 포트폴리오' },
   'cathie-wood': { aliases: ['돈나무 언니', '아크 인베스트'] },
   'michael-burry': { aliases: ['빅쇼트', '사이온'] },
-  'carl-icahn': { name: '칼 아이칸', aliases: ['카를 아이칸'] },
-  'seth-klarman': { name: '세스 클라먼', aliases: ['세스 클라르만', '바우포스트'] },
+  'carl-icahn': { name: GURU_NAMES_KR['carl-icahn'], aliases: ['카를 아이칸'] },
+  'seth-klarman': { name: GURU_NAMES_KR['seth-klarman'], aliases: ['세스 클라르만', '바우포스트'] },
   'ray-dalio': { aliases: ['브리지워터'] },
   'george-soros': { aliases: ['소로스 펀드'] },
   'bill-gates': { aliases: ['게이츠 재단'] },

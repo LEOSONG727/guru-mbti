@@ -22,7 +22,7 @@ function axisLabel(axis) {
 // ─────────────────────────────────────────
 export function LandingScreen({ onStart }) {
   const data = useGuruDataset();
-  const total = data.status === "ready" ? data.gurus.length : 46;
+  const total = data.status === "ready" ? data.gurus.length : 47;
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-8">
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

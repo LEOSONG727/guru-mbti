@@ -7,6 +7,7 @@
 // ─────────────────────────────────────────────────────────────
 import { buildGuruSection, mergeCusipChanges, pct, stockLabel, isFundLike } from '../alerts/digest.js';
 import { GURUS_LIST } from '../../../src/data/gurusList.js';
+import { GURU_NAMES_KR } from '../../../src/lib/guruNames.js';
 import { guruFamily } from '../../../src/lib/guruFamily.js';
 import { buildStockIndex, consensusHoldings, periodQuarter, quarterLabelKr, rankDisputed } from '../../../src/lib/consensus.js';
 import { buildDuo, duoPath } from '../../../src/lib/duo.js';
@@ -27,7 +28,7 @@ export const MIN_ROUNDUP = 3;
 export const PRIORITY = ['warren-buffett', 'nps', 'michael-burry', 'cathie-wood', 'stanley-druckenmiller', 'bill-ackman', 'ray-dalio', 'situational-awareness', 'kic', 'george-soros', 'david-tepper', 'li-lu', 'howard-marks'];
 
 const META = new Map(GURUS_LIST.map((g) => [g.id, g]));
-const nameOf = (g) => g.name_kr || META.get(g.id)?.nameKr || g.name_en || g.id;
+const nameOf = (g) => GURU_NAMES_KR[g.id] || g.name_kr || META.get(g.id)?.nameKr || g.name_en || g.id;
 const NOTE = '투자 권유 아님';
 const INK = '#18181B';
 const ROSE = '#E11D48';

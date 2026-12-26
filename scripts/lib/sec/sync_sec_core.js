@@ -20,7 +20,8 @@ import {
 import { diffQuarters, top5Weight, CHANGE_KR } from './diff.js';
 import { createCusipResolver } from './openfigi.js';
 import { computePositionHistory } from './history.js';
-import { findCusipRenames, applyCusipRenames, currentTicker, preferredLabel } from './cusipRename.js';
+import { findCusipRenames, applyCusipRenames, securityLabel, shareRenames, tickerForCusip } from './cusipRename.js';
+import { applyFilingFix, findPriceOutliers } from './filingFixes.js';
 import { applySplits, buildSplitTable, fetchSplits, findSuspects, priceSteps, splitCandidates } from './splits.js';
 import { verifySecName } from '../../sec_gurus_cik.js';
 
@@ -62,7 +63,12 @@ async function loadFilerPeriod(sec, guru, group, logger) {
     // 2023년 이후에도 천 달러 단위로 낸 공시 보정 (주당 환산가 중앙값 < $1)
     const scale = f.filingDate >= '2023-01-03' ? detectThousandsScale(parsed) : 1;
     if (scale !== 1) logger.warn(`[SCALE] ${label} ${f.accessionNumber}: value 가 천 달러 단위로 보여 ×${scale} 보정`);
-    const rows = scale === 1 ? parsed : parsed.map((r) => ({ ...r, value: r.value * scale }));
+    const scaled = scale === 1 ? parsed : parsed.map((r) => ({ ...r, value: r.value * scale }));
+    const rows = scaled.map((r) => {
+      const fixed = applyFilingFix(f.accessionNumber, r); // v31: 신고한 쪽이 잘못 적은 줄 (확인한 것만)
+      if (fixed !== r) logger.log(`[FIX] ${label} ${f.accessionNumber} ${r.nameOfIssuer} ${r.cusip}: ${r.shares}주 ${r.value}달러 → ${fixed.shares}주 ${fixed.value}달러`);
+      return fixed;
+    });
     allRows.push(...rows);
     filingRecords.push({
       cik,
@@ -216,10 +222,12 @@ export async function runSecSync(deps, opts) {
 
   // CUSIP 만 바뀐 종목(같은 티커 예: 엑슨모빌 재편, 같은 발행사·같은 주식 종류 예: 테바 ADR→보통주)은
   // 한 포지션으로 묶어 '전량 매도 + 신규 매수' 로 두 번 잡히지 않게 한다. 보통주↔우선주는 별개 증권이라 묶지 않는다.
-  const tickerOf = (c) => currentTicker(figi.map.get(c)?.ticker || null);
+  const tickerOf = (c) => tickerForCusip(c, figi.map.get(c)?.ticker || null);
+  // v31: 바뀌기 전에 이미 판 거장에게도 같은 변경을 적용한다 (같은 종목이 기관마다 다른 티커·단위로 남지 않게)
+  const shared = shareRenames(snapshots.map((s) => ({ loaded: s.loaded, renames: findCusipRenames(s.loaded, tickerOf) })));
   for (let k = 0; k < snapshots.length; k += 1) {
     const s = snapshots[k];
-    const renames = findCusipRenames(s.loaded, tickerOf);
+    const renames = shared[k];
     if (!renames.size) continue;
     snapshots[k] = rebuildSnapshot(s, applyCusipRenames(s.loaded, renames));
     const cusipOf = (key) => key.split('|')[0];
@@ -253,6 +261,11 @@ export async function runSecSync(deps, opts) {
   // 보정 뒤에도 분할처럼 보이는 것: 고치지 않고 알리기만 한다. 확인되면 splits.js 의 KNOWN_SPLITS 에 적는다
   for (const x of findSuspects(priceSteps(snapshots).filter((st) => !table.has(st.cusip)))) {
     logger.warn(`::warning::[SPLIT?] ${nameOf(x.cusip)} ${x.period}: 분할·병합으로 보이지만 기록이 없음 (보유 ${x.holders}곳, 주식 수 ×${x.shareRatio.toFixed(3)}, 단가 ×${x.priceRatio.toFixed(3)})`);
+  }
+
+  // v31: 다른 기관의 단가와 크게 다른 줄 (신고 실수 의심). 고치지 않고 알리기만 한다. 확인되면 filingFixes.js 에 적는다
+  for (const x of findPriceOutliers(snapshots.flatMap((s) => s.loaded.map((l) => ({ guruId: s.guru.id, period: l.period, positions: l.positions }))))) {
+    logger.warn(`::warning::[PRICE?] ${x.guruId} ${x.period} ${x.name} ${x.cusip}: 주당 ${x.price.toFixed(4)}달러, 다른 기관은 ${x.median.toFixed(2)}달러${x.swapped ? ' (주식 수와 금액이 뒤바뀐 것으로 보임)' : ''}`);
   }
 
   let existing = { guruIds: [], cikToId: {}, secGurusWithHoldings: 0 };
@@ -408,8 +421,8 @@ export function toQuarterlyRows(snapshot, figiMap, { runId, syncedAt }) {
       period_of_report: r.period,
       quarter: periodToQuarter(r.period),
       cusip: r.cusip,
-      ticker: m?.ticker || r.cusip,
-      company_name: `${titleCase(r.nameOfIssuer || m?.name || r.cusip)}${preferredLabel(r.titleOfClass)}`.slice(0, 200),
+      ticker: tickerForCusip(r.cusip, m?.ticker) || r.cusip,
+      company_name: `${titleCase(r.nameOfIssuer || m?.name || r.cusip)}${securityLabel(r.titleOfClass)}`.slice(0, 200),
       position_type: r.positionType,
       shares: Math.round(r.shares),
       value_usd: Math.round(r.value),
@@ -429,13 +442,13 @@ export function toPortfolioRows(snapshot, figiMap, { runId, syncedAt }) {
   let teaserSet = false;
   return rows.map((r) => {
     const m = figiMap.get(r.cusip);
-    const ticker = m?.ticker || r.cusip;
+    const ticker = tickerForCusip(r.cusip, m?.ticker) || r.cusip;
     const isTeaser = !teaserSet && r.positionType === 'STOCK' && r.weight > 0;
     if (isTeaser) teaserSet = true;
     return {
       guru_id: guru.id,
       ticker,
-      company_name: `${titleCase(r.nameOfIssuer || m?.name || ticker)}${preferredLabel(r.titleOfClass)}`.slice(0, 200),
+      company_name: `${titleCase(r.nameOfIssuer || m?.name || ticker)}${securityLabel(r.titleOfClass)}`.slice(0, 200),
       weight: r.weight,
       shares_held: Math.round(r.shares),
       value_usd: Math.round(r.value),

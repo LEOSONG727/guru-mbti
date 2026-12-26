@@ -26,7 +26,7 @@ export const ROLE_MODEL = {
   FCVA: { id: 'donald-yacktman', nameKr: '도널드 잭트먼', firm: 'Yacktman Asset Management' },
   FCGS: { id: 'bill-ackman', nameKr: '빌 애크먼', firm: 'Pershing Square' },
   FCGA: { id: 'terry-smith', nameKr: '테리 스미스', firm: 'Fundsmith' },
-  FTVS: { id: 'joel-greenblatt', nameKr: '조엘 그린블랫', firm: 'Gotham Asset Management' },
+  FTVS: { id: 'joel-greenblatt', nameKr: '조엘 그린블라트', firm: 'Gotham Asset Management' },
   FTVA: { id: 'renaissance', nameKr: '르네상스 테크놀로지스', firm: 'Renaissance Technologies' },
   FTGS: { id: 'cathie-wood', nameKr: '캐시 우드', firm: 'ARK Investment Management' },
   FTGA: { id: 'ken-fisher', nameKr: '켄 피셔', firm: 'Fisher Asset Management' },

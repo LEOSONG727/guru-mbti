@@ -304,7 +304,7 @@ const GURUS = [
   { id: 'beta', cik: '0000000002', secNameIncludes: ['BETA PARTNERS'], nameEn: 'Beta', nameKr: '베타', firm: 'Beta Partners', category: 'guru', description: 'd' },
   { id: 'stale', cik: '0000000003', secNameIncludes: ['STALE FUND'], nameEn: 'Stale', nameKr: '스테일', firm: 'Stale Fund', category: 'guru', description: 'd' },
 ];
-const CUSIPS = { '03783NEW1': 'AAPL', '037833100': 'AAPL', '67066G104': 'NVDA', '025816109': 'AXP', '191216100': 'KO', '88160R101': 'TSLA' };
+const CUSIPS = { '037833209': 'AAPL', '037833100': 'AAPL', '67066G104': 'NVDA', '025816109': 'AXP', '191216100': 'KO', '88160R101': 'TSLA' };
 
 function fakeSec(overrides = {}) {
   const filers = {
@@ -479,7 +479,7 @@ describe('runSecSync', () => {
   });
 
   it('CUSIP 만 바뀐 종목(같은 티커)은 신규·전량 매도 두 줄이 아니라 한 종목의 증감으로 본다 (2026-Q3 엑슨모빌 실사례)', async () => {
-    const q3 = [['67066G104', 80, 1600], ['03783NEW1', 20, 400]];
+    const q3 = [['67066G104', 80, 1600], ['037833209', 20, 400]];
     const base = 'https://www.sec.gov/Archives/edgar/data/2/bq3';
     const sec = fakeSec({ [`${base}/b-q3.xml`]: xmlOf(q3), [`${base}/primary_doc.xml`]: primaryOf(q3) });
     const db = fakeDb();
@@ -487,11 +487,11 @@ describe('runSecSync', () => {
     const beta = db.insertHoldings.mock.calls.find((c) => c[0][0].guru_id === 'beta')[0];
     const aapl = beta.filter((r) => r.ticker === 'AAPL');
     expect(aapl).toHaveLength(1);
-    expect(aapl[0]).toMatchObject({ cusip: '03783NEW1', change_code: 'REDUCE', change_percent: 50, prev_shares: 40, shares_held: 20 });
+    expect(aapl[0]).toMatchObject({ cusip: '037833209', change_code: 'REDUCE', change_percent: 50, prev_shares: 40, shares_held: 20 });
     const quarterly = db.insertQuarterlyHoldings.mock.calls.flatMap((c) => c[0]).filter((r) => r.guru_id === 'beta' && r.ticker === 'AAPL');
     expect(quarterly.map((r) => [r.quarter, r.cusip, r.change_code]).sort()).toEqual([
-      ['2026-Q2', '03783NEW1', null],
-      ['2026-Q3', '03783NEW1', 'REDUCE'],
+      ['2026-Q2', '037833209', null],
+      ['2026-Q3', '037833209', 'REDUCE'],
     ]);
   });
 

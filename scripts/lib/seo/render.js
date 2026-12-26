@@ -29,6 +29,7 @@ import { FIRST_SEASON } from '../../../src/data/predictSeasons.js';
 import { MISSIONS, NEWYEAR, newYearCard, newYearMeta, newYearPath } from '../../../src/lib/newYear.js';
 import { seasonLabel, seasonPhase } from '../../../src/lib/predict.js';
 import { timeMachineRanking, signedPct } from '../../../src/lib/timeMachine.js';
+import { filingNote } from '../../../src/data/filingNotes.js';
 import { resolvePriceSummary } from '../../../src/lib/stockPrice.js';
 import {
   ARCHIVE_GURUS, QUARTERS_PATH, TREND_NOTE, guruQuarterMeta, guruQuarterPath, guruQuarterSentences, guruQuarterView, mainPeriod, marketQuarterMeta,
@@ -168,6 +169,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus, archiv
     .slice(0, 30)
     .map((h) => `<tr><td ${TD}>${stockCell(h)}</td><td ${TD}>${pct(h.weight)}</td><td ${TD}>${esc(formatUsdKr(h.valueUsd))}</td><td ${TD}>${esc(KIND_LABEL_KR[h.kind] || '')}${h.pct != null && (h.kind === 'add' || h.kind === 'reduce') ? ` ${pct(h.pct)}` : ''}</td></tr>`)
     .join('');
+  const note = guru.isStale ? filingNote(guru) : null;
   const moveHead = guru.isStale ? `${q} 변동` : '이번 분기';
   const others = (allGurus || []).filter((g) => g.id !== guru.id);
   const sname = searchName(guru);
@@ -179,6 +181,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus, archiv
       crumbs([{ href: '/', label: '홈' }, { href: '/gurus', label: '구루 도감' }, { label: sname }]),
       `<h1 style="font-size:26px">${esc(sname)} ${esc(searchTopic(guru))}${alts.length ? ` <small>(${esc(alts.join(' · '))})</small>` : ''}</h1>`,
       `<p>${esc(guru.firmName || '')} · ${esc(q)} SEC 13F 공시 기준 · 보유 ${count.total.toLocaleString('en-US')}종목${count.partial ? ` (여기에는 평가액 상위 ${live.length}종목)` : ''}${total > 0 ? ` · 현물 ${esc(formatUsdKr(total))}` : ''}</p>`,
+      note ? `<p>${esc(note)}</p>` : '',
       summary.length ? `<h2 style="font-size:18px">${esc(q)} 3줄 요약</h2><ul>${summary.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : '',
       commentary.intro.length ? `<h2 style="font-size:18px">${esc(commentary.introTitle)}</h2>${commentary.intro.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
       commentary.analysis.length ? `<h2 style="font-size:18px">${esc(commentary.analysisTitle)}</h2>${commentary.analysis.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
@@ -274,7 +277,7 @@ function homeBody(data, topStocks) {
 
 const ABOUT_LINEUP = [
   ['한국 투자자 관심 1순위', 7, '워런 버핏, 국민연금, 캐시 우드, 마이클 버리, 드러켄밀러, 빌 애크먼, 레이 달리오'],
-  ['가치·집중 투자', 12, '하워드 막스, 세스 클라만, 모니시 파브라이, 리 루, 테리 스미스, 조엘 그린블랫 등'],
+  ['가치·집중 투자', 12, '하워드 막스, 세스 클라만, 모니시 파브라이, 리 루, 테리 스미스, 조엘 그린블라트 등'],
   ['행동주의·이벤트', 5, '칼 아이칸, 넬슨 펠츠, 대니얼 로브, 폴 싱어, 크리스토퍼 혼'],
   ['성장·테크', 6, '타이거 글로벌, 론 파인, 코투, 바이킹 글로벌, 알티미터, 켄 피셔'],
   ['매크로', 3, '조지 소로스, 데이비드 테퍼, 빌 게이츠 재단'],
@@ -299,7 +302,7 @@ function guideStaticHtml() {
     `<ul><li>포함되는 자산: 미국 거래소 상장 주식, 일부 ETF, 상장 콜·풋 옵션, 일부 전환사채</li><li>제외되는 자산: 공매도(숏) 포지션, 해외 상장 주식, 대부분의 채권, 현금, 비상장 기업 지분, 원자재·선물</li><li>금액 단위: 2023년부터 달러 단위로 보고하며 13F ARCADE는 억·만 달러 단위로 환산해 표시합니다.</li></ul>`,
     `<h2 style="font-size:18px">2. 13F 공시 읽는 법과 핵심 지표</h2>`,
     `<p>13F 마감일은 분기 종료 후 45일입니다. 3월 말 보유분은 5월 중순, 6월 말은 8월 중순, 9월 말은 11월 중순, 12월 말은 다음 해 2월 중순까지 공개되므로 화면에 보이는 포트폴리오는 최대 4개월 반 전의 스냅샷일 수 있습니다. 분기 중간에 샀다가 판 종목은 흔적이 남지 않으며 정정 공시(13F-HR/A)가 올라오면 수치가 바뀔 수 있습니다.</p>`,
-    `<ul><li>콜·풋 옵션 해석 주의: 옵션 금액은 프리미엄이 아니라 기초자산 주식의 명목가치입니다. 풋옵션은 하락 베팅이 아니라 보유 주식을 방어하는 헤지 목적일 수 있습니다. 13F ARCADE는 비중·컨센서스·MBTI 집계를 현물 주식만으로 계산하고 옵션은 별도로 표시합니다.</li><li>상위 5종목 집중도: 현물 보유액 중 비중이 가장 큰 5종목의 합산 비율입니다. 집중 투자자는 60~90%대로 높고, 퀀트·연기금은 10%대 이하로 낮습니다.</li><li>연속 매수(Streaks): 최근 최대 6개 분기를 연결해 주식 수 기준으로 몇 분기 연속 늘렸는지, 줄였는지 계산합니다. 주가 상승만으로 평가액이 늘어난 경우는 매수로 세지 않습니다.</li></ul>`,
+    `<ul><li>콜·풋 옵션 해석 주의: 옵션 금액은 프리미엄이 아니라 기초자산 주식의 명목가치입니다. 풋옵션은 하락 베팅이 아니라 보유 주식을 방어하는 헤지 목적일 수 있습니다. 13F ARCADE는 비중·컨센서스·MBTI 집계를 현물 주식만으로 계산하고 옵션은 별도로 표시합니다.</li><li>상위 5종목 집중도: 현물 보유액 중 비중이 가장 큰 5종목의 합산 비율입니다. 집중 투자자는 60~90%대로 높고, 퀀트는 10% 안팎으로 낮습니다. 연기금은 초대형주 비중 때문에 20%대가 나옵니다.</li><li>연속 매수(Streaks): 최근 최대 6개 분기를 연결해 주식 수 기준으로 몇 분기 연속 늘렸는지, 줄였는지 계산합니다. 주가 상승만으로 평가액이 늘어난 경우는 매수로 세지 않습니다.</li></ul>`,
     `<h2 style="font-size:18px">3. 미국주식 투자자를 위한 세금·수수료 기초</h2>`,
     `<p>13F 공시를 참고해 미국주식을 직접 매매할 때는 세금과 부대비용 구조를 함께 이해해야 합니다. 아래 내용은 한국 거주 개인투자자 기준의 일반적인 개념 정리이며, 개별 과세 판단은 국세청 및 세무 전문가 안내를 확인하세요.</p>`,
     `<ul><li>해외주식 양도소득세: 연간(1월 1일~12월 31일 결제 기준) 해외주식 매매차익에서 매매차손을 상계한 뒤 연 250만 원 기본공제를 적용하고, 초과 금액에 대해 지방소득세 포함 22%를 다음 해 5월에 신고·납부합니다.</li><li>배당소득세: 미국 상장 주식의 현금 배당은 현지에서 15%가 원천징수된 뒤 입금됩니다. 한국 내 금융소득(이자+배당)이 연 2,000만 원을 초과하면 금융소득종합과세 대상이 됩니다.</li><li>환전 스프레드 및 거래수수료: 원화를 달러로 바꿀 때 발생하는 환율 우대율(스프레드)과 증권사별 해외주식 거래수수료, 매도 시 SEC 수수료(극소액) 등이 누적 수익률에 영향을 줍니다.</li></ul>`,
@@ -398,14 +401,14 @@ function radarStaticHtml(data, { prices = null, signals = null, stockPages = new
   ].join('');
 }
 
-function rankingStaticHtml(data, { prices = null } = {}) {
+function rankingStaticHtml(data, { timeMachine = null } = {}) {
   const ready = data?.status === 'ready' && data.gurus?.length > 0;
   const aum = ready ? buildRanking(data, 'aum', { limit: 15 }) : [];
   const focus = ready ? buildRanking(data, 'concentration', { limit: 10 }) : [];
-  const ret1y = ready && prices ? buildRanking(data, 'return1y', { limit: 10, prices }) : [];
+  const ret1y = ready && timeMachine ? buildRanking(data, 'return1y', { limit: 10, timeMachine: { status: 'ready', ...timeMachine } }) : [];
   const newbuys = ready ? buildRanking(data, 'newbuys', { limit: 10 }) : [];
   return [
-    `<p>13F 순위 페이지는 SEC 13F-HR 공식 공시를 제출한 월가 거장·헤지펀드·연기금·국부펀드 포트폴리오를 운용 규모(AUM), 상위 5종목 집중도, 분기 신규 매수 활동성, 최근 1년 주가 기반 시뮬레이션 수익률 등 여러 기준으로 정렬해 비교할 수 있는 랭킹 보드입니다.</p>`,
+    `<p>13F 순위 페이지는 SEC 13F-HR 공식 공시를 제출한 월가 거장·헤지펀드·연기금·국부펀드 포트폴리오를 운용 규모(AUM), 상위 5종목 집중도, 분기 신규 매수 활동성, 공시를 보고 1년 동안 따라 샀을 때의 결과 등 여러 기준으로 정렬해 비교할 수 있는 랭킹 보드입니다.</p>`,
     aum.length
       ? `<h2 style="font-size:18px">현물 운용 규모(AUM) TOP ${aum.length}</h2><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>현물 규모</th><th ${TD}>Top5 집중도</th><th ${TD}>공시 분기</th></tr></thead><tbody>${aum
           .map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a></td><td ${TD}>${esc(formatUsdKr(r.value))}</td><td ${TD}>${pct(r.guru.top5Weight)}</td><td ${TD}>${esc(guruQuarterLabel(r.guru))}</td></tr>`)
@@ -415,12 +418,12 @@ function rankingStaticHtml(data, { prices = null } = {}) {
       ? `<h2 style="font-size:18px">상위 5종목 초집중도 TOP ${focus.length}</h2><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>Top5 비중</th><th ${TD}>현물 규모</th></tr></thead><tbody>${focus
           .map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a></td><td ${TD}>${pct(r.value)}</td><td ${TD}>${esc(formatUsdKr(r.guru.portfolioValueUsd))}</td></tr>`)
           .join('')}</tbody></table>`
-      : `<h2 style="font-size:18px">상위 5종목 집중도(Focus) 읽는 법</h2><p>현물 보유액 중 비중이 큰 상위 5종목이 차지하는 비율입니다. 60~90%대 기관은 소수 핵심 아이디어에 강하게 베팅하는 스타일이고, 10%대 이하 기관은 퀀트 또는 광역 분산 운용을 뜻합니다.</p>`,
+      : `<h2 style="font-size:18px">상위 5종목 집중도(Focus) 읽는 법</h2><p>현물 보유액 중 비중이 큰 상위 5종목이 차지하는 비율입니다. 60~90%대 기관은 소수 종목에 몰아 담는 곳이고, 10% 안팎인 기관은 수천 종목에 나눠 담는 퀀트입니다.</p>`,
     ret1y.length
-      ? `<h2 style="font-size:18px">최근 1년 수익률 시뮬레이터 TOP ${ret1y.length} (참고 추정치)</h2><p>현재 공개된 포트폴리오의 현물 비중과 최근 1년 개별 종목 주가 수익률을 가중 평균한 추정치입니다(가격 커버리지 45% 이상 기관 대상, 벤치마크 SPY·QQQ 대비 비교 제공). 실제 펀드 수익률이 아니며 배당·거래비용·분기 리밸런싱은 반영되지 않습니다.</p><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>1Y 추정 수익률</th><th ${TD}>SPY 대비</th><th ${TD}>커버리지</th></tr></thead><tbody>${ret1y
+      ? `<h2 style="font-size:18px">공시를 보고 1년 동안 따라 샀다면 TOP ${ret1y.length}</h2><p>1년 전부터 13F가 공개된 다음 거래일마다 비중 그대로 갈아탔다고 친 결과입니다. 배당은 넣고 세금·수수료·환율은 뺐습니다. 옵션과 주가를 구하지 못한 종목은 빼고 계산해, 13F 비중 가운데 몇 퍼센트를 담았는지도 함께 적었습니다. 거장의 실제 수익률이 아닙니다. 자세한 계산은 <a href="/timemachine">따라사기 타임머신</a>에 있습니다.</p><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>1년 결과</th><th ${TD}>S&amp;P 500 ETF 대비</th><th ${TD}>담은 비중</th></tr></thead><tbody>${ret1y
           .map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a></td><td ${TD}>${r.value > 0 ? '+' : ''}${r.value}%</td><td ${TD}>${r.vsSpy !== null ? `${r.vsSpy > 0 ? '+' : ''}${r.vsSpy}%p` : '-'}</td><td ${TD}>${r.coveragePct}%</td></tr>`)
           .join('')}</tbody></table>`
-      : `<h2 style="font-size:18px">1년 수익률 시뮬레이터 산출 방식</h2><p>각 거장의 최신 13F 현물 보유 비중을 기준으로 최근 1년 주가 수익률이 확인되는 종목 비중이 45% 이상일 때 가중 평균 수익률을 계산합니다. 이는 백테스트·참고 지표이며 과거 펀드의 실제 운용 성과나 미래 수익을 보장하지 않습니다.</p>`,
+      : `<h2 style="font-size:18px">1년 따라 산 결과를 계산하는 방법</h2><p>1년 전부터 13F가 공개된 다음 거래일마다 비중 그대로 갈아탔다고 치고 계산합니다. 과거의 결과이며 거장의 실제 수익률이나 미래 수익을 뜻하지 않습니다.</p>`,
     newbuys.length
       ? `<h2 style="font-size:18px">이번 분기 신규 매수 활발 TOP ${newbuys.length}</h2><ul>${newbuys
           .map((r) => `<li>${r.rank}위 <a href="${esc(guruPath(r.guru.id))}">${esc(guruLabel(r.guru))}</a> · 신규 ${r.value}종목${r.newBuys.tickers.length ? ` (${esc(r.newBuys.tickers.join(', '))})` : ''}</li>`)
@@ -584,13 +587,13 @@ function timeMachineStaticHtml(data, tm) {
   const ready = tm && data?.gurusById ? { status: 'ready', ...tm } : null;
   const rank = ready ? timeMachineRanking(ready).filter((r) => data.gurusById[r.id]) : [];
   const spy = ready ? tm.spy[tm.spy.length - 1] - 100 : null;
-  const rows = rank.map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.id))}">${esc(searchName(data.gurusById[r.id]))}</a></td><td ${TD}>${signedPct(r.ret)}</td><td ${TD}>${signedPct(r.instant)}</td></tr>`).join('');
+  const rows = rank.map((r) => `<tr><td ${TD}>${r.rank}</td><td ${TD}><a href="${esc(guruPath(r.id))}">${esc(searchName(data.gurusById[r.id]))}</a></td><td ${TD}>${signedPct(r.ret)}</td><td ${TD}>${signedPct(r.instant)}</td><td ${TD}>${r.coverage}%</td></tr>`).join('');
   return [
     rows
-      ? `<h2 style="font-size:18px">거장 13F를 1년 동안 따라 샀다면 (${esc(tm.dates[0])} ~ ${esc(tm.dates[tm.dates.length - 1])})</h2><p>같은 기간 S&amp;P500(SPY)은 ${signedPct(spy)}입니다. 배당을 반영한 달러 기준 수익률입니다.</p><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>공시 보고 따라 샀을 때</th><th ${TD}>분기 말에 바로 샀을 때</th></tr></thead><tbody>${rows}</tbody></table>`
+      ? `<h2 style="font-size:18px">거장 13F를 1년 동안 따라 샀다면 (${esc(tm.dates[0])} ~ ${esc(tm.dates[tm.dates.length - 1])})</h2><p>같은 기간 S&amp;P500(SPY)은 ${signedPct(spy)}입니다. 배당을 반영한 달러 기준 수익률입니다.</p><table ${TABLE}><thead><tr><th ${TD}>순위</th><th ${TD}>거장·기관</th><th ${TD}>공시 보고 따라 샀을 때</th><th ${TD}>분기 말에 바로 샀을 때</th><th ${TD}>담은 비중</th></tr></thead><tbody>${rows}</tbody></table>`
       : '',
     `<h2 style="font-size:18px">계산 방법</h2>`,
-    `<ul><li>지난 1년 동안 실제로 공시된 분기별 13F 보유 내역을 순서대로 따라 삽니다. 지금 보유 종목의 과거 수익률이 아닙니다.</li><li>공시가 나온 다음 거래일 종가에 비중대로 사고, 다음 공시까지 그대로 보유합니다.</li><li>환율·세금·수수료는 넣지 않았고, 13F에 나오지 않는 현금·채권·해외 주식·공매도는 빠져 있습니다.</li><li>과거 수익률은 미래를 보장하지 않으며 투자 권유가 아닙니다.</li></ul>`,
+    `<ul><li>지난 1년 동안 실제로 공시된 분기별 13F 보유 내역을 순서대로 따라 삽니다. 지금 보유 종목의 과거 수익률이 아닙니다.</li><li>공시가 나온 다음 거래일 종가에 비중대로 사고, 다음 공시까지 그대로 보유합니다.</li><li>콜·풋 옵션, 인수·상장폐지로 가격을 구하지 못한 종목, 비중이 아주 작은 종목은 빼고 계산합니다. 13F 비중의 몇 퍼센트를 담았는지를 '담은 비중'으로 적었고, 70%보다 적으면 싣지 않습니다.</li><li>환율·세금·수수료는 넣지 않았고, 13F에 나오지 않는 현금·채권·해외 주식·공매도는 빠져 있습니다.</li><li>과거 수익률은 미래를 보장하지 않으며 투자 권유가 아닙니다.</li></ul>`,
   ].join('');
 }
 
@@ -614,7 +617,7 @@ function staticBody(key, data, topStocks, { prices = null, signals = null, stock
   } else if (key === 'radar') {
     extra = radarStaticHtml(data, { prices, signals, stockPages });
   } else if (key === 'ranking') {
-    extra = rankingStaticHtml(data, { prices });
+    extra = rankingStaticHtml(data, { timeMachine });
   } else if (key === 'feed') {
     extra = feedStaticHtml(data);
   } else if (key === 'styles') {

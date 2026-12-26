@@ -31,6 +31,7 @@ import { signalsForGuru } from '../lib/signalSource.js';
 import { pctText as pct } from '../lib/numberFormat.js';
 import { buildGuruCommentary } from '../lib/guruCommentary.js';
 import { GURUS_LIST } from '../data/gurusList.js';
+import { filingNote } from '../data/filingNotes.js';
 
 const PROFILES = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
 
@@ -332,7 +333,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
               </li>
             ))}
           </ol>
-          {guru.isStale && <p className="text-[12px] text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-lg px-3 py-2 break-keep">이번 분기 13F가 확인되지 않아 {quarterLabelKr(periodQuarter(guru.periodOfReport) || guru.quarter)} 자료를 보여 드려요. 이번 분기 집계에는 넣지 않아요.</p>}
+          {guru.isStale && <p className="text-[12px] text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-lg px-3 py-2 break-keep">이번 분기 13F가 확인되지 않아 {quarterLabelKr(periodQuarter(guru.periodOfReport) || guru.quarter)} 자료를 보여 드려요. 이번 분기 집계에는 넣지 않아요.{filingNote(guru) && <span className="block mt-1">{filingNote(guru)}</span>}</p>}
         </section>
         <section className={`${CARD} lg:col-span-5 p-5 md:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between gap-2">

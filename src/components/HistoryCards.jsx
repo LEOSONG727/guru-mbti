@@ -56,7 +56,7 @@ export function StockTrendCard({ ticker, label, data }) {
                 {q.entered.length > 0 && q.left.length > 0 && ' · '}
                 {q.left.length > 0 && (
                   <>
-                    <b className="text-arcade-sky">모두 팖</b> <GuruLinks ids={q.left} gurusById={data.gurusById} />
+                    <b className="text-arcade-sky">모두 매도</b> <GuruLinks ids={q.left} gurusById={data.gurusById} />
                   </>
                 )}
               </p>

@@ -5,6 +5,7 @@ import { isBroadQuantOrIndex } from '../data/guruStyles.js';
 import { normalizeChange, KIND, isBuyKind, isSellKind } from './activity.js';
 import { KOREAN_STOCK_META, getStockMeta, normalizeTicker, sectorOf } from '../data/koreanStockMeta.js';
 import { round1, round2 } from './numberFormat.js';
+import { guruNameKr } from './guruNames.js';
 
 const num = (v) => {
   const n = Number(v);
@@ -17,7 +18,7 @@ export function mapGuruRow(g) {
   return {
     id: g.id,
     nameEn: g.name_en,
-    nameKr: g.name_kr || g.name_en,
+    nameKr: guruNameKr(g.id, g.name_kr || g.name_en),
     firmName: g.firm_name,
     mbtiType: g.mbti_type,
     description: g.description,
