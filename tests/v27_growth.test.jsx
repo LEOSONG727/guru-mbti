@@ -339,8 +339,9 @@ describe('화면', () => {
     await screen.findByTestId('quarter-holdings');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('2026년 2분기 포트폴리오');
     expect(screen.getByTestId('quarter-later').textContent).toContain('→');
-    expect(document.title).toContain('워런 버핏 2026년 2분기 포트폴리오');
-    expect(document.head.querySelector('meta[name="robots"]').content).toContain('index,follow');
+    // 제목은 화면을 그린 바로 뒤에 바뀐다. 기다리지 않고 읽으면 가끔 실패한다
+    await waitFor(() => expect(document.title).toContain('워런 버핏 2026년 2분기 포트폴리오'));
+    expect(document.head.querySelector('meta[name="robots"]').content).toBe('noindex,follow'); // v30: 심사 동안 지난 분기표는 내려 둔다
   });
   it('없는 분기는 안내를 보여 주고 검색에 내놓지 않는다', async () => {
     render(<GuruQuarterView data={dataset()} guruId="warren-buffett" slug="2020q1" />);
