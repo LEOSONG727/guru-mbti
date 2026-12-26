@@ -306,7 +306,7 @@ function App() {
       );
       break;
     case "ranking":
-      page = <RankingView key={JSON.stringify(route.query)} data={data} prices={prices} initialTab={route.query.tab || "aum"} initialStyle={route.query.style || "all"} />;
+      page = <RankingView key={JSON.stringify(route.query)} data={data} initialTab={route.query.tab || "aum"} initialStyle={route.query.style || "all"} />;
       break;
     case "season":
       page = <SeasonView data={data} />;

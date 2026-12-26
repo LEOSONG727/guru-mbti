@@ -450,7 +450,7 @@ export function TimeMachineView({ data, query = {}, tm: injected = null }) {
                 <PortraitFrame guru={data.gurusById[r.id]} size={38} bounce={false} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[14px] font-extrabold text-zinc-900 truncate">{searchName(data.gurusById[r.id])}</span>
-                  <span className="block text-[11.5px] font-semibold text-zinc-700 truncate">분기 말에 샀다면 {signedPct(r.instant)}</span>
+                  <span className="block text-[11.5px] font-semibold text-zinc-700 truncate">분기 말에 샀다면 {signedPct(r.instant)}{r.coverage < 95 && ` · 13F의 ${r.coverage}% 반영`}</span>
                 </span>
                 <span className="font-stat text-[16px] font-black text-zinc-900 shrink-0">{signedPct(r.ret)}</span>
               </button>
@@ -468,7 +468,7 @@ export function TimeMachineView({ data, query = {}, tm: injected = null }) {
             {switches.length > 0 && ` ${josa(searchName(data.gurusById[team[0].id]), '은', '는')} ${switches.map((s) => dateKr(s.traded)).join(', ')}에 갈아탔어요.`}
           </li>
           <li>주가는 배당과 주식 분할을 반영한 종가예요. 달러 기준 수익률을 원화 금액에 그대로 곱했고, 환율·세금·수수료는 넣지 않았어요.</li>
-          <li>13F의 주식만 따라 샀어요. 콜·풋 옵션과 가격을 구하지 못한 종목은 뺐고, 현금·채권·해외 주식·공매도는 13F에 나오지 않아 거장의 실제 수익률과 달라요. 옵션이 절반을 넘는 곳은 싣지 않아요.</li>
+          <li>13F의 주식만 따라 샀어요. 콜·풋 옵션, 인수·상장폐지로 가격을 구하지 못한 종목, 비중이 아주 작은 종목은 뺐어요. 13F 비중의 95%보다 적게 담은 곳은 순위에 몇 %를 반영했는지 적었고, 70%보다 적으면 싣지 않아요. 현금·채권·해외 주식·공매도는 13F에 나오지 않아 거장의 실제 수익률과 달라요. 옵션이 절반을 넘는 곳은 싣지 않아요.</li>
           <li>{dateKr(last, { withYear: true })} 종가 기준이에요. 과거 수익률은 미래를 보장하지 않고, 특정 종목이나 기관을 따라 사라는 권유가 아니에요.</li>
         </ul>
       </section>

@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { SyncGuardError } from '../dataroma_parser.js';
+import { isEquityCusip } from './cusipRename.js';
 
 const parser = new XMLParser({
   removeNSPrefix: true,
@@ -100,7 +101,8 @@ export function aggregatePositions(rows) {
   let totalValue = 0;
   for (const r of rows) {
     totalValue += r.value;
-    if (r.sharesType === 'PRN') {
+    // v31: 전환사채를 PRN(원금) 대신 SH(주식)로 적는 곳이 있다. CUSIP 7~8번째 자리에 문자가 있으면 부채 증권이다
+    if (r.sharesType === 'PRN' || (/^[0-9A-Z]{9}$/.test(r.cusip) && !isEquityCusip(r.cusip))) {
       prnCount += 1;
       continue;
     }

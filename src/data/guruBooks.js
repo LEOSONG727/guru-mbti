@@ -85,15 +85,15 @@ export const GURU_BOOKS = {
     {
       title: '주식시장을 이기는 작은 책',
       originalTitle: 'The Little Book That Beats the Market',
-      author: '조엘 그린블랫',
+      author: '조엘 그린블라트',
       reason: '자본수익률과 이익수익률 두 가지로 종목을 고르는 "마법 공식". 고담의 수백 종목 분산 포트폴리오가 이해돼요.',
       affiliateUrl: '',
     },
     {
       title: 'You Can Be a Stock Market Genius',
       originalTitle: 'You Can Be a Stock Market Genius',
-      author: '조엘 그린블랫',
-      reason: '분사·구조조정·합병 같은 특수 상황 투자 교과서. 그린블랫 초기 고수익의 비밀이에요.',
+      author: '조엘 그린블라트',
+      reason: '분사·구조조정·합병 같은 특수 상황 투자 교과서. 그린블라트 초기 고수익의 비밀이에요.',
       affiliateUrl: '',
     },
   ],

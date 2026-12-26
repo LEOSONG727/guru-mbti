@@ -8,6 +8,7 @@ import { AlertSignup } from './AlertSignup.jsx';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { isStock, periodQuarter, quarterLabelKr } from '../lib/consensus.js';
 import { priceAsOf } from '../lib/priceDate.js';
+import { splitFactor } from '../lib/splitAdjust.js';
 import { navigate } from '../lib/router.js';
 import { useWatchlist } from '../lib/watchlist.js';
 
@@ -137,7 +138,8 @@ export function WatchlistStrip({ data, prices = null }) {
               const meta = getStockMeta(ticker);
               const title = s?.nameKr || meta?.nameKr || s?.companyName || ticker;
               const priceEntry = resolvePriceEntry(prices, ticker);
-              const avgReported = reportedPriceMap.get(ticker);
+              const reported = reportedPriceMap.get(ticker);
+              const avgReported = reported ? reported / splitFactor(priceEntry, data?.latestPeriod) : null;
               const currentPrice = priceEntry ? Number(priceEntry.p) : null;
               const rawDiff =
                 currentPrice && avgReported

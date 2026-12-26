@@ -33,7 +33,11 @@ describe('조사 처리', () => {
     expect(euroRo('65.0%')).toBe('65.0%로');
     expect(euroRo('서울')).toBe('서울로'); // ㄹ 받침
     expect(euroRo('부산')).toBe('부산으로');
-    expect(eunNeun('ARK')).toBe('ARK은(는)'); // 영문은 판단 불가 → 병기
+    expect(eunNeun('ARK')).toBe('ARK는'); // v31: 대문자는 글자 이름으로 읽는다 (케이)
+    expect(eulReul('스페이스X')).toBe('스페이스X를');
+    expect(eulReul('GM')).toBe('GM을');
+    expect(euroRo('BHC')).toBe('BHC로');
+    expect(eunNeun('Fundsmith')).toBe('Fundsmith은(는)'); // 소문자 낱말은 판단 불가 → 병기
     expect(finalConsonant('3').has).toBe(true);
   });
 });
@@ -57,7 +61,7 @@ describe('buildGuruSummary — 한국어 3줄 요약', () => {
     const [l1, l2, l3] = buildGuruSummary({ nameKr: '워런 버핏', top5Weight: 83, prevTop5Weight: 82.6 }, holdings);
     expect(l1).toBe('워런 버핏은 이번 분기 7개 종목(현물 900억 달러)을 보고했으며, 상위 5종목 집중도 83.0%를 유지했습니다.');
     expect(l2).toBe('가장 크게 늘린 종목은 옥시덴탈 페트롤리엄(OXY, +12.4%), 가장 크게 줄인 종목은 애플(AAPL, -15.0%)입니다.');
-    expect(l3).toBe('신규 편입은 2종목(유나이티드헬스, 도미노피자)이고, 전량 매도는 1종목(버라이즌)입니다. 옵션은 풋옵션(하락 베팅) 1건을 보고했습니다.');
+    expect(l3).toBe('신규 편입은 2종목(유나이티드헬스, 도미노피자)이고, 전량 매도는 1종목(버라이즌)입니다. 옵션은 풋옵션 1건을 보고했습니다.');
   });
 
   it('집중도 상승/하락, 직전 분기 없음', () => {

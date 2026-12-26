@@ -17,7 +17,8 @@ import { filingDeadline } from '../../src/lib/season.js';
 export const TM_VERSION = 1;
 export const MIN_COVERAGE = 70;
 export const CUM_WEIGHT_TARGET = 90; // 비중 합이 이만큼 되면 아주 작은 종목은 넣지 않는다 (국민연금 500여 종목)
-export const MAX_NAMES = 150;
+export const MAX_NAMES = 700; // v31: 150 이면 그린블라트(1,170종목)는 절반만 담고도 '77% 반영'으로 적혔다
+export const BIG_MISSING = 3; // 이 비중(%)이 넘는데 가격이 없으면 로그에 적는다
 export const MAX_OPTION_SHARE = 50; // 옵션이 보고액의 절반을 넘는 분기가 있으면 주식만 따라 사는 계산이 그 기관을 대표하지 못한다
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -198,6 +199,38 @@ export function weeklyIndexes(calendar) {
   return [...new Set(out)];
 }
 
+/** Map(ticker → Map(period → 신고 단가 ÷ 종가 의 가운데 값)) */
+export function priceRatios(holdings, quotes) {
+  const all = new Map();
+  for (const periods of Object.values(holdings)) {
+    for (const [period, { rows }] of Object.entries(periods)) {
+      for (const x of rows) {
+        const q = quotes.get(x.ticker);
+        const k = q ? indexOnOrBefore(q.dates, period) : -1;
+        if (k < 0 || !(x.price > 0) || !(q.close[k] > 0)) continue;
+        if (!all.has(x.ticker)) all.set(x.ticker, new Map());
+        const m = all.get(x.ticker);
+        if (!m.has(period)) m.set(period, []);
+        m.get(period).push(x.price / q.close[k]);
+      }
+    }
+  }
+  for (const m of all.values()) {
+    for (const [p, list] of m) {
+      list.sort((a, b) => a - b);
+      m.set(p, list[list.length >> 1]);
+    }
+  }
+  return all;
+}
+
+/** 야후가 옛 종가를 고쳐 둔 종목(분사·합병)인가. 티커가 다른 회사로 이어진 것이면 배수가 분기마다 제멋대로다 */
+export function adjustedHistory(byPeriod, period, ratio) {
+  const mine = byPeriod?.get(period);
+  if (!mine || Math.abs(ratio / mine - 1) > 0.05 || ratio > 10 || ratio < 0.1) return false; // 이 신고만 다른 곳과 다르면 신고 실수
+  return [...byPeriod].some(([p, r]) => p !== period && (Math.abs(r - 1) < 0.05 || Math.abs(r / mine - 1) < 0.02));
+}
+
 /**
  * @param holdings  groupHoldings() 결과
  * @param filings   { guruId: { period: 'YYYY-MM-DD' } } 첫 공시일 (없으면 13F 마감일로 본다)
@@ -216,8 +249,12 @@ export function buildTimeMachine({ holdings, filings = {}, extras = {}, quotes, 
   const rebase = (arr) => weekly.map((i) => r2((arr[i] / arr[0]) * 100));
   const bench = (q) => rebase(calendar.map((d) => q.adj[indexOnOrBefore(q.dates, d)]));
 
+  // v31: 종목마다 '신고 단가 ÷ 야후 종가'의 분기별 가운데 값. 분사한 회사(페덱스·허니웰)는 야후가 옛 종가를 통째로 깎아 두므로
+  //   단가가 어긋나도 티커는 맞다. 다른 분기에는 맞거나, 어긋난 배수가 분기마다 같으면 같은 회사로 본다
+  const ratios = priceRatios(holdings, quotes);
   const out = {};
   const skipped = [];
+  const missing = []; // v31: 비중이 큰데 가격이 없어 빠진 종목 (로그로 남긴다)
   const audit = {}; // 분기 말마다의 가치 (로그로 남겨 검산한다. 파일에는 넣지 않는다)
   for (const [guruId, periods] of Object.entries(holdings)) {
     if (gurus && !gurus.has(guruId)) continue;
@@ -228,9 +265,11 @@ export function buildTimeMachine({ holdings, filings = {}, extras = {}, quotes, 
       const { rows, total } = periods[period];
       const usable = rows.filter((x) => {
         const q = quotes.get(x.ticker);
-        if (!q) return false;
-        const k = indexOnOrBefore(q.dates, period);
-        return k >= 0 && priceMatches(x.price, q.close[k]);
+        const k = q ? indexOnOrBefore(q.dates, period) : -1;
+        const ok = k >= 0 && (priceMatches(x.price, q.close[k]) || adjustedHistory(ratios.get(x.ticker), period, x.price / q.close[k]));
+        // 단가가 맞지 않으면 다른 회사의 티커일 수 있으므로 작은 종목도 적는다
+        if (!ok && x.weight >= (k < 0 ? BIG_MISSING : 0.05)) missing.push({ guruId, period, ticker: x.ticker, weight: x.weight, why: k < 0 ? '가격 없음' : `단가 ${r2(x.price)} ≠ 종가 ${r2(q.close[k])}` });
+        return ok;
       });
       const cov = total > 0 ? (usable.reduce((s, x) => s + x.weight, 0) / total) * 100 : 0;
       const weights = usable.map((x) => [x.ticker, x.weight]);
@@ -282,6 +321,7 @@ export function buildTimeMachine({ holdings, filings = {}, extras = {}, quotes, 
     payload: { version: TM_VERSION, updatedAt: now.toISOString(), source: 'sec-13f + yahoo-finance-v8', dates: weekly.map((i) => calendar[i]), spy: bench(spy), qqq: bench(qqq), gurus: out },
     skipped,
     audit,
+    missing,
   };
 }
 

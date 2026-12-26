@@ -18,11 +18,14 @@ on:
         description: '특정 구루 id만 (비우면 전체, 예: warren-buffett)'
         type: string
         default: ''
-  # v9: 티커 매핑 규칙(openfigi.js)이 main 에 바뀌면 바로 실동기화해 기존 행에도 반영
+  # v9·v31: 티커 매핑·코드 변경·분할·신고 실수 규칙이 main 에 바뀌면 바로 실동기화해 기존 행에도 반영
   push:
     branches: [main]
     paths:
       - 'scripts/lib/sec/openfigi.js'
+      - 'scripts/lib/sec/cusipRename.js'
+      - 'scripts/lib/sec/splits.js'
+      - 'scripts/lib/sec/filingFixes.js'
   # v9: 동기화 코드를 고치는 PR 은 실제 SEC·OpenFIGI 로 수집·검증만 해 본다 (DB 쓰기 없음)
   pull_request:
     paths:

@@ -52,6 +52,8 @@ export function finalConsonant(word) {
     const inner = s.replace(/\([^()]*\)$/, '');
     return inner !== s ? finalConsonant(inner) : { has: null, rieul: false };
   }
+  // v31: 대문자로 끝나는 이름은 글자 이름으로 읽는다 (스페이스X=엑스, GM=지엠). 소문자로 끝나는 낱말은 알 수 없다
+  if (/[A-Z]/.test(ch)) return { has: 'LMNR'.includes(ch), rieul: 'LR'.includes(ch) };
   return { has: null, rieul: false };
 }
 
@@ -137,7 +139,7 @@ export function buildGuruSummary(guru, holdings, { periodLabel = null } = {}) {
   const soldPart = solds.length ? `전량 매도는 ${solds.length}종목(${names(solds)})입니다.` : '전량 매도한 종목은 없습니다.';
   const puts = holdings.filter((h) => h.positionType === 'PUT' && h.weight > 0).length;
   const calls = holdings.filter((h) => h.positionType === 'CALL' && h.weight > 0).length;
-  const opt = puts || calls ? ` 옵션은 ${[puts && `풋옵션(하락 베팅) ${puts}건`, calls && `콜옵션(상승 베팅) ${calls}건`].filter(Boolean).join(', ')}을 보고했습니다.` : '';
+  const opt = puts || calls ? ` 옵션은 ${[puts && `풋옵션 ${puts}건`, calls && `콜옵션 ${calls}건`].filter(Boolean).join(', ')}을 보고했습니다.` : '';
   const line3 = `${news.length ? `${newPart}이고, ` : `${newPart}, `}${soldPart}${opt}`;
 
   return [line1, line2, line3];

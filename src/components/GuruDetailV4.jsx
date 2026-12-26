@@ -31,6 +31,7 @@ import { signalsForGuru } from '../lib/signalSource.js';
 import { pctText as pct } from '../lib/numberFormat.js';
 import { buildGuruCommentary } from '../lib/guruCommentary.js';
 import { GURUS_LIST } from '../data/gurusList.js';
+import { filingNote } from '../data/filingNotes.js';
 
 const PROFILES = Object.fromEntries(GURUS_LIST.map((g) => [g.id, g]));
 
@@ -332,7 +333,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
               </li>
             ))}
           </ol>
-          {guru.isStale && <p className="text-[12px] text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-lg px-3 py-2 break-keep">이번 분기 13F가 확인되지 않아 {quarterLabelKr(periodQuarter(guru.periodOfReport) || guru.quarter)} 자료를 보여 드려요. 이번 분기 집계에는 넣지 않아요.</p>}
+          {guru.isStale && <p className="text-[12px] text-amber-800 bg-amber-50 border-2 border-amber-300 rounded-lg px-3 py-2 break-keep">이번 분기 13F가 확인되지 않아 {quarterLabelKr(periodQuarter(guru.periodOfReport) || guru.quarter)} 자료를 보여 드려요. 이번 분기 집계에는 넣지 않아요.{filingNote(guru) && <span className="block mt-1">{filingNote(guru)}</span>}</p>}
         </section>
         <section className={`${CARD} lg:col-span-5 p-5 md:p-6 space-y-4`}>
           <div className="flex items-baseline justify-between gap-2">
@@ -473,17 +474,19 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
             <div className="border-t-2 border-arcade-ink">
               <div className="px-5 py-3 bg-arcade-cream">
                 <h3 className="text-[14px] font-black text-zinc-900">옵션 포지션 {options.length}건 (현물과 별도)</h3>
-                <p className="text-[11.5px] text-zinc-500">금액은 기초자산 명목가치예요. 콜옵션은 상승, 풋옵션은 하락에 베팅하는 포지션이에요.</p>
+                <p className="text-[11.5px] text-zinc-500">금액은 낸 돈이 아니라 기초자산의 가치예요. 콜옵션은 주가가 오르면, 풋옵션은 내리면 이익이 나요. 갖고 있는 주식을 지키려고 풋옵션을 사기도 해요.</p>
               </div>
               {options.map((h) => (
-                <a key={`${h.ticker}-${h.positionType}`} href={buildPath('guru', [guru.id, 'stock', h.ticker])} className="w-full flex items-center gap-3 px-5 py-3 border-t border-dashed border-zinc-300 hover:bg-arcade-paper text-left">
+                <a key={`${h.ticker}-${h.positionType}`} href={buildPath('guru', [guru.id, 'stock', h.ticker])} className="w-full flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 px-5 py-3 border-t border-dashed border-zinc-300 hover:bg-arcade-paper text-left">
                   <TickerBox ticker={tickerText(h.ticker)} size={34} />
-                  <span className="flex-1 min-w-0">
+                  <span className="flex-1 min-w-0 basis-[calc(100%-46px)] sm:basis-0">
                     <span className="block text-[13.5px] font-extrabold text-zinc-900 truncate">{nameOf(h)}</span>
                     <span className="block text-[11px] text-zinc-500">명목 {formatUsdKr(h.valueUsd)} · 전체 보고액 대비 {pct(h.weight, 2)}</span>
                   </span>
-                  <PositionTypeBadge type={h.positionType} />
-                  <ActivityBadge kind={h.kind} pct={h.pct} />
+                  <span className="flex items-center gap-2 pl-[46px] sm:pl-0">
+                    <PositionTypeBadge type={h.positionType} />
+                    <ActivityBadge kind={h.kind} pct={h.pct} />
+                  </span>
                 </a>
               ))}
             </div>

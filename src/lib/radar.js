@@ -6,6 +6,7 @@ import { isBuyKind, isSellKind } from './activity.js';
 import { getStockMeta, normalizeTicker, sectorColor } from '../data/koreanStockMeta.js';
 import { isUnmappedCusip } from './krFormat.js';
 import { round1, round2 } from './numberFormat.js';
+import { splitFactor } from './splitAdjust.js';
 
 
 function resolvePriceSource(priceSource) {
@@ -73,10 +74,10 @@ export function buildDiscountPicks(data, priceMap, { includeBroad = false, limit
     entry.seenHolders.add(h.guruId);
     if (isBuyKind(h.kind)) entry.seenBuyers.add(h.guruId);
 
-    const rep = holdingReportedPrice(h);
+    const rep = holdingReportedPrice(h) / splitFactor(quote, data?.latestPeriod);
     if (!rep || rep <= 0) continue;
     const rawDiscount = ((currentPrice - rep) / rep) * 100;
-    // 비현실적 이상치(액면분할 미반영 등 -75% 초과 할인 또는 +300% 이상 괴리) 제외
+    // 비현실적 이상치(-75% 초과 할인 또는 +300% 이상 괴리) 제외
     if (rawDiscount < -75 || rawDiscount > 300) continue;
 
     const g = gurusById[h.guruId];

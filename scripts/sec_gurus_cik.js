@@ -55,7 +55,7 @@ export const SEC_GURUS = [
     description: '글로벌 소비재 브랜드 기업을 수십 년 단위로 보유하는 장기 가치투자자입니다.' },
   { id: 'donald-yacktman', cik: '0000905567', secNameIncludes: ['YACKTMAN'], nameEn: 'Donald Yacktman', nameKr: '도널드 잭트먼', firm: 'Yacktman Asset Management', category: 'guru',
     description: '방어적인 우량 소비재 기업을 저평가 구간에서 매수하는 가치투자자입니다.' },
-  { id: 'joel-greenblatt', cik: '0001510387', secNameIncludes: ['GOTHAM ASSET'], nameEn: 'Joel Greenblatt', nameKr: '조엘 그린블랫', firm: 'Gotham Asset Management', category: 'guru',
+  { id: 'joel-greenblatt', cik: '0001510387', secNameIncludes: ['GOTHAM ASSET'], nameEn: 'Joel Greenblatt', nameKr: '조엘 그린블라트', firm: 'Gotham Asset Management', category: 'guru',
     description: '"마법공식"(자본수익률 높고 싼 기업)으로 유명한 계량 가치투자자입니다.' },
 
   // ── 행동주의 · 이벤트 ──

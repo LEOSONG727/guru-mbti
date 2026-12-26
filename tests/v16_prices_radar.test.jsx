@@ -5,11 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { toYahooSymbol, isValidStockTicker, parseYahooChart, syncPrices } from '../scripts/lib/prices.js';
 import { loadMarketPrices, useMarketPrices, resetMarketPricesCache } from '../src/lib/priceSource.js';
 import { buildDiscountPicks, buildStreakRadar, buildOptionRadar, buildSectorMoneyMove } from '../src/lib/radar.js';
-import { estimateGuruReturn1y, buildRanking, RANKING_TABS } from '../src/lib/rankings.js';
+import { buildRanking, RANKING_TABS } from '../src/lib/rankings.js';
 import { finalizeDataset } from '../src/lib/dataSource.js';
 import { RadarView } from '../src/components/RadarView.jsx';
 import { RankingView } from '../src/components/RankingView.jsx';
@@ -129,6 +129,12 @@ function radarFixture() {
   return finalizeDataset({ gurus, holdings }, 'live');
 }
 
+const YEAR_COPY = {
+  status: 'ready', version: 1, updatedAt: '2026-12-24T00:00:00Z',
+  dates: ['2025-12-24', '2026-03-24', '2026-06-24', '2026-09-24', '2026-12-24'],
+  spy: [100, 103, 106, 109, 112], qqq: [100, 104, 109, 114, 118.2],
+  gurus: { 'stanley-druckenmiller': { filed: [100, 105, 110, 115, 119.2], instant: [100, 106, 112, 117, 121], coverage: 77, steps: [] } },
+};
 const SAMPLE_PRICES = {
   status: 'ready',
   updatedAt: '2026-12-18T15:56:00.000Z',
@@ -316,34 +322,12 @@ describe('ARCADE RADAR 엔진 (src/lib/radar.js)', () => {
 
 // ── 4. 수익률 비교 + UI 컴포넌트 ─────────────────────────────
 describe('따라 샀다면? 1년 수익률 & RadarView / RankingView UI', () => {
-  it('estimateGuruReturn1y & buildRanking return1y (커버리지 45% 기준)', () => {
-    const est = estimateGuruReturn1y(
-      [
-        H('g', 'NVDA', 'hold', { weight: 60 }),
-        H('g', 'AAPL', 'hold', { weight: 40 }),
-      ],
-      SAMPLE_PRICES,
-    );
-    // (60 * 33.3 + 40 * 13.3) / 100 = 25.3
-    expect(est.return1y).toBe(25.3);
-    expect(est.coveragePct).toBe(100);
-    expect(est.vsSpy).toBe(13.3);
-    expect(est.vsQqq).toBe(7.1);
-
-    // 커버리지 45% 미만이면 null
-    const lowCov = estimateGuruReturn1y(
-      [
-        H('g', 'NVDA', 'hold', { weight: 30 }),
-        H('g', 'UNKNOWN', 'hold', { weight: 70 }),
-      ],
-      SAMPLE_PRICES,
-    );
-    expect(lowCov).toBeNull();
-
+  it('buildRanking return1y: 타임머신과 같은 값·순서를 쓴다 (v31)', () => {
     const data = radarFixture();
-    const ranking = buildRanking(data, 'return1y', { prices: SAMPLE_PRICES });
+    const ranking = buildRanking(data, 'return1y', { timeMachine: YEAR_COPY });
     expect(ranking[0].guru.id).toBe('stanley-druckenmiller');
-    expect(ranking[0].value).toBe(19.2);
+    expect(ranking[0]).toMatchObject({ value: 19.2, vsSpy: 7.2, coveragePct: 77 });
+    expect(buildRanking(data, 'return1y', {})).toEqual([]);
     expect(RANKING_TABS.some((t) => t.key === 'return1y')).toBe(true);
   });
 
@@ -374,12 +358,15 @@ describe('따라 샀다면? 1년 수익률 & RadarView / RankingView UI', () => 
     expect(secPanel.textContent).toContain('정보기술');
   });
 
-  it('RankingView: return1y 탭 전환 및 투자금 시뮬레이터', () => {
+  it('RankingView: return1y 탭 전환 및 투자금 시뮬레이터', async () => {
     const data = radarFixture();
-    render(<RankingView data={data} prices={SAMPLE_PRICES} />);
+    const old = globalThis.fetch;
+    globalThis.fetch = async () => ({ ok: true, json: async () => YEAR_COPY });
+    render(<RankingView data={data} />);
     fireEvent.click(screen.getByRole('tab', { name: /따라 샀다면/ }));
     expect(screen.getByTestId('return1y-simulator')).toBeTruthy();
-    expect(screen.getByText('1,120만 원')).toBeTruthy(); // SPY +12% on 1,000만 원
+    await waitFor(() => expect(screen.getByText('1,120만 원')).toBeTruthy());
+    globalThis.fetch = old; // SPY +12% on 1,000만 원
     fireEvent.click(screen.getByRole('button', { name: '1억 원' }));
     expect(screen.getByText('1억 1,200만 원')).toBeTruthy();
     expect(screen.getAllByTestId('ranking-row')[0].textContent).toContain('드러켄밀러');

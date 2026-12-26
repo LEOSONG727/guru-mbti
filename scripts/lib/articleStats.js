@@ -64,8 +64,8 @@ export function copyStats(tm, grouped) {
       const [a, b] = [weights(grouped.get(id).get(periods[i])), weights(grouped.get(id).get(p))];
       return [...new Set([...a.keys(), ...b.keys()])].reduce((s, t) => s + Math.abs((a.get(t) || 0) - (b.get(t) || 0)), 0) / 2;
     });
-    // 집중도: 이 계산에 쓰인 네 분기 (작년 9월 말 ~ 올해 6월 말 보유분) 평균
-    const top5 = mean(periods.slice(0, 4).map((p) => topShare(grouped.get(id).get(p), 5)));
+    // 집중도: 이 계산에 쓰인 다섯 분기 (작년 9월 말 ~ 올해 9월 말 보유분) 평균. v31: 마지막 분기도 공시 뒤 한 달 남짓 들고 있었다
+    const top5 = mean(periods.map((p) => topShare(grouped.get(id).get(p), 5)));
     return { id, filed: change(g.filed), instant: change(g.instant), drop: maxDrop(g.filed), turnover: mean(turnover), top5 };
   });
   const spy = change(tm.spy);
@@ -152,7 +152,7 @@ export function fundStats(byPeriod, periods, tickers = []) {
 /**
  * 분사로 생긴 회사: '신규'로 잡힌 기관 가운데 직전 분기에 모회사 주주였던 곳(heldParent)과,
  * 새 회사 주식이 받을 수 있는 최대치를 넘지 않는 곳(received).
- * ratio 는 모회사 1주당 받는 새 회사 주식 (모회사 주식 수는 병합을 보정한 단위라 허니웰은 발표 비율의 두 배)
+ * ratio 는 모회사 1주당 받는 새 회사 주식 (모회사 주식 수는 병합을 보정한 단위라, 분사 뒤 1:2 로 합친 허니웰은 발표 비율의 두 배, 1:3 으로 합친 듀폰은 세 배)
  */
 export function spinoffStats(grouped, periods, pairs) {
   return pairs.map(([child, parent, ratio]) => {
@@ -188,7 +188,7 @@ export function buildArticleStats({ rows, gurus, filings, tm, index }) {
       return { id, lines: f.entry_count, reportedUsd: f.total_value_usd, stockUsd: g.portfolio_value_usd, stockPct: Math.round((g.portfolio_value_usd / f.total_value_usd) * 100), stockCount: g.holdings_count };
     }),
     burry: { stockUsd: total(burry), options: burry.options.map((r) => [r.ticker, r.positionType, r.shares, r.valueUsd]).sort((a, b) => b[3] - a[3]) },
-    spinoffs: spinoffStats(grouped, periods, [['FDXF', 'FDX', 1 / 2], ['HONA', 'HON', 1], ['Q', 'DWDP', 1 / 2], ['SOLS', 'HON', 1 / 2], ['VSNT', 'CMCSA', 1 / 25]]),
+    spinoffs: spinoffStats(grouped, periods, [['FDXF', 'FDX', 1 / 2], ['HONA', 'HON', 1], ['Q', 'DD', 3 / 2], ['SOLS', 'HON', 1 / 2], ['VSNT', 'CMCSA', 1 / 25]]),
     more: buildMoreStats({ grouped, gurusById, filings, periods, price: impliedPrices(grouped) }), // v30: 11~20편
   };
 }

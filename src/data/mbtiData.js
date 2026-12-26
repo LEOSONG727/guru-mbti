@@ -243,7 +243,7 @@ export const TYPES = {
     strengths: ["타이밍", "안전마진", "압축 포트"],
     weakness: "유동성 리스크",
     guru: "Seth Klarman",
-    guruKr: "세스 클라르만",
+    guruKr: "세스 클라만",
     guruFirm: "Baupost Group",
     guruCount: 1
   },

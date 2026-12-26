@@ -435,7 +435,7 @@ export const GURUS_LIST = [
   {
     "id": "seth-klarman",
     "nameEn": "Seth Klarman",
-    "nameKr": "세스 클라르만",
+    "nameKr": "세스 클라만",
     "firmName": "Baupost Group",
     "cik": "0001061768",
     "mbtiType": "MTVS",
@@ -489,7 +489,7 @@ export const GURUS_LIST = [
   {
     "id": "carl-icahn",
     "nameEn": "Carl Icahn",
-    "nameKr": "카를 아이칸",
+    "nameKr": "칼 아이칸",
     "firmName": "Icahn Enterprises",
     "cik": "0000813762",
     "mbtiType": "FCGS",
