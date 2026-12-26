@@ -47,6 +47,8 @@ const ArcadeQuizView = lazy(() => import("./components/ArcadeQuizView").then((m)
 // v8: 안내 페이지(텍스트 위주)는 처음 열 때만 불러온다 — 메인 번들 크기 유지
 const GuidePage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.GuidePage })));
 const PrivacyPage = lazy(() => import("./components/InfoPages").then((m) => ({ default: m.PrivacyPage })));
+const ReadIndex = lazy(() => import("./components/ReadViews").then((m) => ({ default: m.ReadIndex })));
+const ReadArticle = lazy(() => import("./components/ReadViews").then((m) => ({ default: m.ReadArticle })));
 const UnsubscribePage = lazy(() => import("./components/UnsubscribePage").then((m) => ({ default: m.UnsubscribePage })));
 const KoreaFundsView = lazy(() => import("./components/KoreaFundsView").then((m) => ({ default: m.KoreaFundsView })));
 const SeohakView = lazy(() => import("./components/SeohakView").then((m) => ({ default: m.SeohakView })));
@@ -321,6 +323,9 @@ function App() {
       break;
     case "quarters": // v27: 분기 기록실
       page = <QuartersView key={route.path} data={data} slug={route.params[0] || null} />;
+      break;
+    case "read": // v28: 읽을거리
+      page = route.params[0] ? <ReadArticle key={route.path} slug={route.params[0]} /> : <ReadIndex />;
       break;
     case "feed":
       page = <Live13fScreen theme={BRAND_THEME} />;

@@ -150,8 +150,9 @@ describe('v17 종목 인덱스 압축 · 관련 종목 개인화 · 메타 문�
       lastmod,
       prices: { updatedAt: '2026-12-18T12:00:00Z', prices: {} },
     });
-    expect(rssItems[0].path).toBe('/radar');
-    expect(rssItems[0].title).toContain('13F 아케이드 레이더 브리핑');
+    const feed = rssItems.filter((r) => !r.path.startsWith('/read/')); // v28 읽을거리는 올린 날짜 순서대로 끼어든다
+    expect(feed[0].path).toBe('/radar');
+    expect(feed[0].title).toContain('13F 아케이드 레이더 브리핑');
     expect(rssItems.at(-1).path).toBe('/guru/warren-buffett');
     const xml = buildRss(rssItems, SITE, { buildDate: '2026-12-18T12:00:00Z' });
     expect(xml).toContain('13F 아케이드 레이더 브리핑');

@@ -9,6 +9,7 @@ import { todayKst } from '../lib/season.js';
 const NAV = [
   { key: 'home', label: '홈', icon: 'home', match: ['home'] },
   { key: 'gurus', label: '구루 도감', icon: 'users', match: ['gurus', 'guru'] },
+  { key: 'read', label: '읽을거리', icon: 'book-open', match: ['read'] },
   { key: 'timemachine', label: '타임머신', icon: 'clock', match: ['timemachine'] },
   { key: 'predict', label: '예측', icon: 'crown', match: ['predict'] },
   { key: 'radar', label: '레이더', icon: 'crosshair', match: ['radar'] },
@@ -171,6 +172,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
               <div className="space-y-2">
                 <div className="font-arcade text-[10px] text-zinc-500">GUIDE &amp; POLICY</div>
                 <ul className="space-y-1.5 font-bold text-zinc-700">
+                  <li><a href="/read" className="hover:text-zinc-900 hover:underline">읽을거리</a></li>
                   <li><a href="/guide" className="hover:text-zinc-900 hover:underline">13F 공시 가이드</a></li>
                   <li><a href="/about" className="hover:text-zinc-900 hover:underline">서비스 소개</a></li>
                   <li><a href="/privacy" className="text-zinc-900 hover:underline">개인정보처리방침 · 면책 조항</a></li>

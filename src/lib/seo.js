@@ -15,6 +15,7 @@ import { THEMES, getThemeDef } from './themes.js';
 import { DUO_PAGE_META, duoMeta } from './duo.js';
 import { NEWYEAR_PAGE_META, newYearMeta } from './newYear.js';
 import { PREDICT_PAGE_META, TIMEMACHINE_PAGE_META } from './gamesMeta.js';
+import { READ_PATH, articlePath, findArticle } from '../data/articles/index.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -214,11 +215,23 @@ export const STATIC_PAGES = {
     description: '워런 버핏, 국민연금, 캐시 우드 등 거장 10곳의 지난 분기 SEC 13F 포트폴리오와, 분기마다 월가 거장들이 가장 많이 사고판 미국주식을 모았습니다.',
     index: true,
   },
+  // v28: 읽을거리 (/read · /read/<slug>). 글 목록은 src/data/articles/index.js
+  read: {
+    path: READ_PATH,
+    title: '읽을거리 · 13F 공시로 직접 확인한 투자 이야기 | 13F ARCADE',
+    description: '거장을 따라 사면 정말 벌었을까, 국민연금이 샀다는 뉴스는 무슨 뜻일까. SEC 13F 원문의 숫자를 직접 세어 확인한 글 모음입니다.',
+    index: true,
+  },
   unsubscribe: { path: '/unsubscribe', title: '알림 수신 거부 | 13F ARCADE', description: DEFAULT_DESCRIPTION, index: false },
 };
 
 // 이번 분기 데이터로 바뀌는 안내 페이지: 제목에 공시 분기를 붙인다
 export const QUARTER_STATIC_PAGES = ['consensus', 'ranking', 'feed', 'match'];
+
+/** v28: 읽을거리 글 하나의 메타 */
+export function articleMeta(article) {
+  return { title: `${article.title} | ${SITE_NAME}`, description: article.desc, path: articlePath(article.slug), index: true };
+}
 
 /** 안내 페이지 메타 (빌드·화면 공용). data.quarter 가 있으면 분기 표기 */
 export function staticPageMeta(key, data = null) {
@@ -451,6 +464,10 @@ export function routeMeta(route, data) {
     return params[1] ? { ...STATIC_PAGES.themes, path: null, index: false } : themeMeta(params[0], data);
   }
   if (name === 'quarters' && params[0]) return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, path: null, index: true, pending: true };
+  if (name === 'read' && params[0]) {
+    const a = params[1] ? null : findArticle(params[0]);
+    return a ? articleMeta(a) : { title: `글을 찾을 수 없어요 | ${SITE_NAME}`, description: DEFAULT_DESCRIPTION, path: null, index: false };
+  }
   if (['radar', 'quiz', 'predict', 'timemachine'].includes(name) && params.length) {
     return { ...STATIC_PAGES[name], path: null, index: false };
   }

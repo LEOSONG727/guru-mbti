@@ -130,7 +130,7 @@ describe('빌드 때 만드는 페이지', () => {
     const empty = { status: 'ready', gurus: [], gurusById: {}, holdingsByGuru: {}, stocks: [], quarter: null };
     const { files, urls } = buildSeoPages(empty, template, { siteUrl: SITE });
     expect(files.map((f) => f.file)).toEqual(expect.arrayContaining(['index.html', 'app.html', 'gurus.html', 'guide.html']));
-    expect(urls.length).toBe(20 + 16 + 1 + 1 + 20 + 6 + 1); // 안내 20 (v16 radar·vs·themes·quiz, v23 duo·predict·timemachine, v24 newyear, v27 quarters 포함) + 투자 MBTI 유형 16 (v13) + 국민연금·KIC 1 (v14) + 서학개미 1 (v19) + VS 20 + 테마 6 (v16) + 홈 1
+    expect(urls.length).toBe(21 + 16 + 1 + 1 + 20 + 6 + 1 + 10); // 읽을거리 10 (v28) + 안내 21 (v28 read, v16 radar·vs·themes·quiz, v23 duo·predict·timemachine, v24 newyear, v27 quarters 포함) + 투자 MBTI 유형 16 (v13) + 국민연금·KIC 1 (v14) + 서학개미 1 (v19) + VS 20 + 테마 6 (v16) + 홈 1
   });
 
   it('index.html 머리말 자리를 못 찾으면 조용히 넘어가지 않고 멈춘다', () => {

@@ -32,6 +32,7 @@ export function analyticsRoute(route) {
   if (name === 'match') return params[0] ? '/match/[id]' : '/match';
   // v23: 궁합 초대장·결과 주소는 묶어서 본다
   if (name === 'duo') return !params[0] ? '/duo' : params[0].includes('-') ? '/duo/[pair]' : '/duo/[type]';
+  if (name === 'read') return params[0] ? '/read/[slug]' : '/read';
   if (name === 'quarters') return params[0] ? '/quarters/[quarter]' : '/quarters';
   if (name === 'vs') return params[0] ? '/vs/[pair]' : '/vs';
   if (name === 'themes') return params[0] ? '/themes/[slug]' : '/themes';

@@ -163,6 +163,7 @@ async function main() {
   await rm(path.join(DIST, 'vs'), { recursive: true, force: true });
   await rm(path.join(DIST, 'themes'), { recursive: true, force: true });
   await rm(path.join(DIST, 'quarters'), { recursive: true, force: true });
+  await rm(path.join(DIST, 'read'), { recursive: true, force: true });
   await rm(path.join(DIST, 'data', 'snapshot.json'), { force: true }); // public/data/prices.json 은 유지
   for (const f of files) {
     const out = path.join(DIST, f.file);
@@ -197,7 +198,8 @@ async function main() {
   const matches = files.filter((f) => f.file.startsWith('match/')).length;
   const vsPages = files.filter((f) => f.file.startsWith('vs/')).length;
   const themePages = files.filter((f) => f.file.startsWith('themes/')).length;
-  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks} · 투자 MBTI 유형 ${types} · 닮은 구루 공유 ${matches} · VS ${vsPages} · 테마 ${themePages} · 분기 기록 ${quarterPages}) · sitemap 주소 ${urls.length}개 · RSS ${Math.min(rssItems.length, 50)}개`);
+  const reads = files.filter((f) => f.file.startsWith('read/')).length;
+  console.log(`[seo] 페이지 ${files.length}개 (구루 ${gurus} · 종목 ${stocks} · 투자 MBTI 유형 ${types} · 닮은 구루 공유 ${matches} · VS ${vsPages} · 테마 ${themePages} · 분기 기록 ${quarterPages} · 읽을거리 ${reads}) · sitemap 주소 ${urls.length}개 · RSS ${Math.min(rssItems.length, 50)}개`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

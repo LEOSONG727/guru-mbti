@@ -7,7 +7,7 @@
 //   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
-import { CONTACT_EMAIL, PRIVACY_GAMES, SITE_HOST, privacyTimeline } from '../../../src/lib/site.js';
+import { ABOUT_OPERATOR, CONTACT_EMAIL, PRIVACY_GAMES, SITE_HOST, privacyTimeline } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr, periodQuarter } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr, reportedCount } from '../../../src/lib/krFormat.js';
 import { buildGuruCommentary } from '../../../src/lib/guruCommentary.js';
@@ -15,7 +15,7 @@ import { ROLE_MODEL } from '../../../src/lib/mbtiReport.js';
 import { shareTypeInfo, typeShareMeta, typeSharePath } from '../../../src/lib/mbtiShare.js';
 import { matchPath } from '../../../src/lib/matchShare.js';
 import { KOREA_FUNDS, KOREA_FUNDS_FAQ, KOREA_FUNDS_PATH, KOREA_FUNDS_TITLE, koreaFundsMeta, fundSummary, sharedHoldings, stockNameKr, displayTicker, dotDate } from '../../../src/lib/koreaFunds.js';
-import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, robotsContent, searchName, searchTopic, SEARCH_NAMES, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
+import { STATIC_PAGES, SITE_NAME, FEATURED_GURU_ORDER, articleMeta, guruMeta, stockMeta, guruPath, stockPath, isIndexableTicker, guruQuarterLabel, guruLabel, staticPageMeta, robotsContent, searchName, searchTopic, SEARCH_NAMES, matchMeta, vsMeta, themeMeta } from '../../../src/lib/seo.js';
 import { buildSeason, seasonMeta, dateKr, dDayLabel, moverNames, filingDeadline, quarterEndAfter } from '../../../src/lib/season.js';
 import { SEOHAK_PATH, SEOHAK_FAQ, SEOHAK_ORIGIN, buildSeohak, seohakMeta, dotDateKr, rankText, stockLabel } from '../../../src/lib/seohak.js';
 import { POPULAR_MATCHUPS, compareGurus } from '../../../src/lib/guruVs.js';
@@ -34,15 +34,18 @@ import {
   ARCHIVE_GURUS, QUARTERS_PATH, TREND_NOTE, guruQuarterMeta, guruQuarterPath, guruQuarterSentences, guruQuarterView, mainPeriod, marketQuarterMeta,
   OPTION_LABEL, marketQuarterPath, marketQuarterSentences, marketQuarterView, pastPeriods, periodLabel, periodToSlug, stockTrend, stockTrendSentences, tickerLabel, weightText,
 } from '../../../src/lib/quarters.js';
-import { guruCard, guruQuarterCard, marketQuarterCard, stockCard, themeCard, vsCard } from './cards.js';
+import { ARTICLES, READ_PATH, articlePath, articlesForGuru, articlesForStock } from '../../../src/data/articles/index.js';
+import { ARTICLE_BODIES } from '../../../src/data/articles/bodies.js';
+import { ARTICLE_BYLINE, ARTICLE_NOTE, articleDate, isExternal, nextArticles, parseInline } from '../../../src/lib/articles.js';
+import { articleCard, guruCard, guruQuarterCard, marketQuarterCard, stockCard, themeCard, vsCard } from './cards.js';
 
-export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear', 'quarters'];
+export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear', 'quarters', 'read'];
 // 종목 페이지: 5곳 이상 보유한 종목만 만들어 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
 //   v27: 그중 한글 이름·설명이 없는 종목은 검색에서 뺀다 (stockMeta 의 index). 이름을 채우면 다음 배포에서 저절로 들어간다.
 export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
 /** 페이지 틀을 크게 고친 날. sitemap 의 고친 날짜는 이 날짜와 데이터가 바뀐 날짜 중 늦은 쪽 (틀을 고치면 여기도 올린다) */
-export const REVISED = { all: '2026-12-13', guru: '2026-12-25', stock: '2026-12-25', quarters: '2026-12-25' };
+export const REVISED = { all: '2026-12-13', guru: '2026-12-25', stock: '2026-12-25', quarters: '2026-12-25', about: '2026-12-26', guide: '2026-12-26' };
 
 export function esc(s) {
   return String(s ?? '')
@@ -182,6 +185,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus, archiv
       `<h2 style="font-size:18px">${esc(commentary.readingTitle)}</h2><ul>${commentary.reading.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><p style="font-size:13px;color:#52525b">${esc(commentary.note)} 13F를 처음 보신다면 <a href="/guide">13F 공시 가이드</a>를 먼저 읽어 보세요.</p>`,
       guru.filingUrl ? `<p><a href="${esc(guru.filingUrl)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
       pastQuarterLinks(guru, archive),
+      readsHtml(articlesForGuru(guru.id)),
       others.length ? `<h2 style="font-size:18px">다른 거장 포트폴리오</h2>${guruLinks(others)}` : '',
     ].join(''),
   );
@@ -236,6 +240,7 @@ export function stockBody(stock, { gurusById, quarter, related, trend = null, pr
             .join(', ')}</p>`
         : '',
       stockTrendHtml(trend, gurusById, stock.nameKr || stock.ticker),
+      readsHtml(articlesForStock(stock.ticker)),
       stockPriceHtml(price),
       past.length
         ? `<h2 style="font-size:18px">지난 분기 자료 기준 보유</h2><p>이번 분기 13F가 확인되지 않아 위 집계에서 뺀 곳입니다.</p><ul>${past
@@ -253,6 +258,7 @@ function homeBody(data, topStocks) {
       `<h1 style="font-size:26px">월가 거장들의 13F 포트폴리오</h1>`,
       `<p>${esc(STATIC_PAGES.home.description)}</p>`,
       `<p><a href="${KOREA_FUNDS_PATH}">국민연금·한국투자공사 미국주식 보유 종목 보기</a></p>`,
+      `${h2('읽을거리')}${articleList(ARTICLES)}`,
       data.gurus.length ? `<h2 style="font-size:18px">구루 도감 · ${data.gurus.length}곳</h2>${guruLinks(data.gurus)}` : '',
       topStocks.length ? `<h2 style="font-size:18px">거장들이 가장 많이 보유한 종목</h2><ul>${topStocks.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
     ].join(''),
@@ -280,6 +286,7 @@ const GUIDE_FAQ = [
 
 function guideStaticHtml() {
   return [
+    `<p>실제 공시로 확인한 사례는 <a href="${READ_PATH}">읽을거리</a>에 모았습니다.</p>`,
     `<h2 style="font-size:18px">1. Form 13F-HR 공시란 무엇인가요?</h2>`,
     `<p>Form 13F는 미국 증권거래법 13(f)조에 따라 운용 재량이 있는 13(f) 증권을 1억 달러 이상 운용하는 기관투자자가 매 분기 미국 증권거래위원회(SEC)에 제출하는 보유 내역 보고서입니다. 헤지펀드, 자산운용사, 연기금, 보험사, 국부펀드 등이 제출 대상이며 누구나 SEC EDGAR에서 원문을 무료로 열람할 수 있습니다.</p>`,
     `<ul><li>포함되는 자산: 미국 거래소 상장 주식, 일부 ETF, 상장 콜·풋 옵션, 일부 전환사채</li><li>제외되는 자산: 공매도(숏) 포지션, 해외 상장 주식, 대부분의 채권, 현금, 비상장 기업 지분, 원자재·선물</li><li>금액 단위: 2023년부터 달러 단위로 보고하며 13F ARCADE는 억·만 달러 단위로 환산해 표시합니다.</li></ul>`,
@@ -330,6 +337,7 @@ function aboutStaticHtml(data) {
     `<h2 style="font-size:18px">기획 의도</h2>`,
     `<p>"버핏이 애플을 줄였다", "버리가 풋옵션을 매수했다" 같은 헤드라인은 매 분기 쏟아지지만, 원문인 SEC 13F는 영어로 된 방대한 XML 표여서 일반 투자자가 직접 검증하기 어렵습니다. 그 과정에서 옵션의 명목가치를 실제 베팅 금액처럼 과장하거나 분기 시차를 놓치는 오해가 반복됩니다.</p>`,
     `<p>13F ARCADE는 SEC EDGAR 원문 공시를 그대로 수집해 한국어로 오해 없이 정리하는 것을 목표로 합니다. 개별 기관의 포트폴리오뿐만 아니라 여러 거장이 동시에 사거나 판 종목(컨센서스), 여러 분기 연속으로 수량을 늘린 종목(연속 매수), 섹터 자금 흐름, 투자 성향 비교를 한곳에서 제공합니다.</p>`,
+    ...ABOUT_OPERATOR.map((s) => `<h2 id="${s.id}" style="font-size:18px">${esc(s.title)}</h2>${(s.paras || []).map((t) => `<p>${esc(t)}</p>`).join('')}${s.items ? `<ul>${s.items.map((t) => `<li>${inlineHtml(t)}</li>`).join('')}</ul>` : ''}`),
     `<h2 style="font-size:18px">기관 선정 기준 및 라인업 요약 (현재 활성 ${liveCount}곳 · 전체 후보군 ${lineupTotal}곳)</h2>`,
     `<ul><li>한국 투자자가 자주 찾는 대표 거장과 투자 철학이 뚜렷한 운용사를 우선 선정했으며, 비교 기준이 되는 연기금·국부펀드·중앙은행·대학기금·퀀트도 함께 포함합니다.</li><li>모든 기관은 SEC EDGAR 고유번호(CIK)와 실제 기관명을 대조해 검증하고 실제 13F-HR 제출 이력이 확인된 곳만 수록합니다.</li><li>국민연금·국부펀드·중앙은행·대학기금·재단 등 광범위 분산 기관은 거장 컨센서스 왜곡을 막기 위해 별도 비교하며, 초대형 퀀트·인덱스형 기관 역시 기본 컨센서스에서 분리합니다.</li></ul>`,
     `<table ${TABLE}><thead><tr><th ${TD}>분야</th><th ${TD}>기관 수</th><th ${TD}>대표 기관</th></tr></thead><tbody>${rows}</tbody></table>`,
@@ -917,6 +925,69 @@ export function quartersBody(index, { gurusById = {}, archives = {}, main = null
   );
 }
 
+// ── v28 읽을거리 ─────────────────────────────────────────────
+function inlineHtml(text) {
+  return parseInline(text)
+    .map((t) => (t.bold ? `<strong>${esc(t.bold)}</strong>` : t.href ? `<a href="${esc(t.href)}"${isExternal(t.href) ? ' rel="noopener noreferrer"' : ''}>${esc(t.label)}</a>` : esc(t.text)))
+    .join('');
+}
+
+function blockHtml([type, v]) {
+  const small = (t) => (t ? `<p style="font-size:13px;color:#52525b">${inlineHtml(t)}</p>` : '');
+  if (type === 'h2') return h2(v);
+  if (type === 'list') return `<ul>${v.map((t) => `<li>${inlineHtml(t)}</li>`).join('')}</ul>`;
+  if (type === 'table') {
+    return `<table ${TABLE}><thead><tr>${v.head.map((x) => `<th ${TD}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${v.rows.map((r) => `<tr>${r.map((c) => `<td ${TD}>${c ? inlineHtml(c) : '-'}</td>`).join('')}</tr>`).join('')}</tbody></table>${small(v.note)}`;
+  }
+  if (type === 'bars') {
+    return `<table ${TABLE}><caption style="text-align:left;font-weight:700;padding:6px 0">${esc(v.title)}</caption><tbody>${v.rows.map(([n, x]) => `<tr><td ${TD}>${esc(n)}</td><td ${TD}>${x.toLocaleString('en-US')}${esc(v.unit)}</td></tr>`).join('')}</tbody></table>${small(v.note)}`;
+  }
+  if (type === 'box') return `${h2(v.title)}<p>${inlineHtml(v.text)}</p>`;
+  return `<p>${inlineHtml(v)}</p>`;
+}
+
+const articleList = (list) => `<ul>${list.map((a) => `<li><a href="${esc(articlePath(a.slug))}">${esc(a.title)}</a><br>${esc(a.desc)}</li>`).join('')}</ul>`;
+/** 거장·종목 페이지 아래에 붙이는 글 목록 */
+const readsHtml = (list) => (list.length ? `${h2('함께 읽을 글')}${articleList(list)}` : '');
+
+/** /read */
+export function readBody() {
+  return page(`${crumbs([{ href: '/', label: '홈' }, { label: '읽을거리' }])}<h1 style="font-size:26px">읽을거리</h1><p>${esc(STATIC_PAGES.read.description)}</p>${articleList(ARTICLES)}`);
+}
+
+/** /read/<slug> */
+export function articleBody(a) {
+  const dates = `<time datetime="${a.date}">${articleDate(a.date)}</time>${a.updated ? ` · <time datetime="${a.updated}">${articleDate(a.updated)}</time> 고침` : ''}`;
+  return page(
+    [
+      crumbs([{ href: '/', label: '홈' }, { href: READ_PATH, label: '읽을거리' }, { label: a.tag }]),
+      `<article><h1 style="font-size:26px">${esc(a.title)}</h1><p style="font-size:13px;color:#52525b"><a href="/about">${esc(ARTICLE_BYLINE)}</a> · ${dates}</p>`,
+      ARTICLE_BODIES[a.slug].map(blockHtml).join(''),
+      a.fixes?.length ? `<p><strong>고친 내용</strong> ${esc(a.fixes.join(' '))}</p>` : '',
+      `<p style="font-size:13px;color:#52525b">${esc(ARTICLE_NOTE)}</p></article>`,
+      `<p>${a.more.map((m) => `<a href="${esc(m.href)}">${esc(m.label)}</a>`).join(' · ')}</p>`,
+      `${h2('이어서 읽기')}${articleList(nextArticles(a.slug))}`,
+    ].join(''),
+  );
+}
+
+function articleLd(a, meta, siteUrl) {
+  const org = { '@type': 'Organization', name: SITE_NAME, url: `${siteUrl}/about` };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: a.title,
+    description: a.desc,
+    datePublished: a.date,
+    dateModified: a.updated || a.date,
+    inLanguage: 'ko-KR',
+    mainEntityOfPage: `${siteUrl}${meta.path}`,
+    ...(meta.image ? { image: meta.image } : {}),
+    author: org,
+    publisher: org,
+  };
+}
+
 /** 종목 페이지를 만들 종목 목록 */
 export function pickStockPages(stocks, { minHolders = STOCK_MIN_HOLDERS, limit = STOCK_PAGE_LIMIT } = {}) {
   return (stocks || [])
@@ -977,6 +1048,7 @@ export function collectCards(data, { history = {}, minHolders = STOCK_MIN_HOLDER
   const cards = data.gurus.map((g) => guruCard(g, data.holdingsByGuru?.[g.id] || []));
   for (const m of POPULAR_MATCHUPS) cards.push(vsCard(m, data));
   for (const t of THEMES) cards.push(themeCard(t, buildThemeReport(data, t.slug), data));
+  for (const a of ARTICLES) cards.push(articleCard(a));
   for (const p of main ? pastPeriods(history.index, main) : []) cards.push(marketQuarterCard(marketQuarterView(history.index, p, main)));
   for (const id of ARCHIVE_GURUS) {
     const g = gurusById[id];
@@ -1027,6 +1099,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   const since = (key, ...dates) => latest(REVISED[key] || REVISED.all, ...dates);
   const STATIC_LASTMOD = {
     consensus: since('all', lastFiled), ranking: since('all', lastFiled), feed: since('all', lastFiled), gurus: since('all', lastFiled), vs: since('all', lastFiled), themes: since('all', lastFiled),
+    about: REVISED.about, guide: REVISED.guide,
     quarters: since('quarters', lastFiled), radar: since('all', prices?.updatedAt, signals?.updatedAt), timemachine: since('all', timeMachine?.updatedAt),
   };
 
@@ -1043,9 +1116,22 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   }, since('all', lastFiled, signals?.updatedAt));
 
   for (const key of STATIC_PAGE_KEYS) {
-    if (key === 'season' || key === 'quarters') continue;
+    if (key === 'season' || key === 'quarters' || key === 'read') continue;
     const p = staticPageMeta(key, data);
     add(`${key}.html`, p, staticBody(key, data, topStocks, { prices, signals, stockPages: stockMap, timeMachine, season: predictSeason, now }), breadcrumb([{ name: '홈', path: '/' }, { name: p.title.split(' · ')[0], path: p.path }]), STATIC_LASTMOD[key]);
+  }
+
+  // v28: 읽을거리 — 목록 · 글
+  {
+    const home = { name: '홈', path: '/' };
+    const hub = { name: '읽을거리', path: READ_PATH };
+    const changed = (a) => a.updated || a.date;
+    add('read.html', STATIC_PAGES.read, readBody(), breadcrumb([home, hub]), latest(ARTICLES.map(changed)));
+    for (const a of ARTICLES) {
+      const meta = withCard(articleMeta(a), articleCard(a));
+      add(`read/${a.slug}.html`, meta, articleBody(a), [breadcrumb([home, hub, { name: a.title, path: meta.path }]), articleLd(a, meta, siteUrl)], changed(a));
+      rssItems.push({ title: a.title, path: meta.path, description: a.desc, date: a.date, guid: `read:${a.slug}`, isStale: false });
+    }
   }
 
   // v27: 분기 기록실 — 목록 · 분기 결산 · 거장 10곳의 지난 분기
