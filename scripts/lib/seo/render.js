@@ -41,7 +41,7 @@ import { articleCard, guruCard, guruQuarterCard, marketQuarterCard, stockCard, t
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear', 'quarters', 'read'];
 // 종목 페이지: 5곳 이상 보유한 종목만 만들어 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
-//   v27: 그중 한글 이름·설명이 없는 종목은 검색에서 뺀다 (stockMeta 의 index). 이름을 채우면 다음 배포에서 저절로 들어간다.
+//   v29: 그중 검색에 내놓을 것은 seo.js 의 isStockIndexed 가 정한다 (8곳 이상 또는 읽을거리에서 다룬 종목).
 export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
 /** 페이지 틀을 크게 고친 날. sitemap 의 고친 날짜는 이 날짜와 데이터가 바뀐 날짜 중 늦은 쪽 (틀을 고치면 여기도 올린다) */

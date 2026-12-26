@@ -181,7 +181,7 @@ describe('주소와 이름', () => {
     expect(out.items[0]).toMatchObject({ ticker: 'BN', url: `${SITE}/stock/BN` });
   });
   it('한글 이름·설명이 있는 종목만 검색에 내놓는다. 이름은 서로 다르다', () => {
-    const stock = { ticker: 'CLS', companyName: 'Celestica', holders: [] };
+    const stock = { ticker: 'CLS', companyName: 'Celestica', holders: [], holderCount: 8 };
     expect(stockMeta({ ...stock, nameKr: '셀레스티카' }).index).toBe(true);
     expect(stockMeta(stock).index).toBe(false);
     expect(getStockMeta('CLS')).toMatchObject({ nameKr: '셀레스티카', sector: '정보기술' });

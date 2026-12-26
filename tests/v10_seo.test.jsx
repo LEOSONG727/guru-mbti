@@ -111,7 +111,7 @@ describe('빌드 때 만드는 페이지', () => {
     expect(evil).toContain('이블 &quot;따옴표&quot;');
   });
 
-  it('sitemap 에 홈·안내·구루·종목 주소가 들어가고, 검색 화면과 5곳 미만 종목은 빠진다', () => {
+  it('sitemap 에 홈·안내·구루·종목 주소가 들어가고, 검색 화면과 8곳 미만 종목은 빠진다', () => {
     const { urls } = build();
     const xml = buildSitemap(urls, SITE);
     expect(xml).toContain('<loc>https://13farcade.com/</loc><lastmod>2026-12-15</lastmod>');
@@ -121,8 +121,7 @@ describe('빌드 때 만드는 페이지', () => {
     expect(xml).not.toContain('/search');
     expect(xml).not.toContain('/stock/ZZZQ');
     const relaxedXml = buildSitemap(build({ minHolders: 1 }).urls, SITE);
-    expect(relaxedXml).toContain('<loc>https://13farcade.com/stock/NVDA</loc>');
-    expect(relaxedXml).toContain('<loc>https://13farcade.com/stock/BRK.B</loc>');
+    expect(relaxedXml).not.toContain('/stock/'); // v29: 페이지를 만들어도 보유 거장이 8곳이 안 되면 검색에는 내놓지 않는다
     expect(buildRobots(SITE)).toContain('Disallow: /unsubscribe');
   });
 

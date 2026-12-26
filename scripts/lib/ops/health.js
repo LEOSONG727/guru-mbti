@@ -18,7 +18,7 @@ export const LIVE_PAGES = [
   { path: '/privacy', must: ['개인정보'] },
   { path: '/robots.txt', must: ['Sitemap:'] },
 ];
-export const MIN_SITEMAP_URLS = 300;
+export const MIN_SITEMAP_URLS = 200; // v29: 종목을 줄여 약 360개
 
 /** 데이터 파일이 이보다 오래되면 문제. 주말(약 72시간)과 GitHub 예약 지연(반나절)을 넉넉히 뺀 값 */
 export const MAX_AGE_HOURS = { prices: 100, timemachine: 100, signals: 100, snapshot: 9 * 24 };

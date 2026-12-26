@@ -14,7 +14,7 @@ import { readJsonIfExists } from './lib/jsonFile.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATE_FILE = process.env.INDEXNOW_STATE || path.join(ROOT, '.indexnow', 'state.json');
-const MIN_URLS = 300; // 반쯤 된 배포의 sitemap 으로 '사라진 주소'를 잘못 알리지 않게
+const MIN_URLS = 200; // 반쯤 된 배포의 sitemap 으로 '사라진 주소'를 잘못 알리지 않게
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const get = async (url) => {
   try {
