@@ -115,8 +115,7 @@ describe('주소 · 공유', () => {
     expect(pair).toContain(`<meta property="og:url" content="${SITE}/duo/FCVS-FTGS" />`);
     expect(pair).toContain('투자 궁합 45%');
     const sitemap = buildSitemap(urls, SITE);
-    expect(sitemap).toContain(`${SITE}/duo</loc>`);
-    expect(sitemap).not.toContain('/duo/');
+    expect(sitemap).not.toContain('/duo'); // v30: 심사 동안에는 /duo 도 내려 둔다
   });
 
   it('vercel.json 이 궁합 주소를 미리 만든 파일로 보낸다', () => {

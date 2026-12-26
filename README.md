@@ -77,14 +77,24 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v30: 애드센스 재검토 준비
+
+- **광고 코드는 본문 페이지에만** 넣습니다. `index.html` 틀에서 빼고, 검색에 내놓는 페이지를 만들 때만 넣습니다(`render.js` 의 `applyHead`). 화면 안에서 옮겨 다닐 때는 `ensureAdsenseScript()` 가 한 번만 불러옵니다. 404·검색 화면·게임·개인정보 페이지에는 들어가지 않습니다.
+- **없는 주소는 진짜 404** (`404.html`) 를 돌려줍니다. 전에는 아무 주소나 200 으로 홈 화면이 나왔습니다. 앱이 직접 그리는 주소(`/search`, 티커가 작은 `/stock/…` 등)는 `vercel.json` 맨 아래에 하나씩 적었습니다. **새 화면 주소를 만들면 여기에도 적어야 합니다.**
+- **검색 공개 범위는 `src/lib/indexing.js` 한 곳**에서 정합니다. 심사 동안 `REVIEW_MODE = true` 로 게임(`/mbti` `/match` `/quiz` `/duo` `/newyear` `/predict`), 비교표(`/vs`), 지난 분기 기록(`/quarters`, `/guru/<id>/2026q2`)을 검색에서 내리고, 종목은 보유 거장 15곳 이상(또는 글에서 다룬 종목)만 남깁니다. 사이트맵이 약 360개에서 약 120개로 줄었습니다. **페이지는 모두 그대로 열립니다.**
+- **승인 뒤**: 한꺼번에 풀지 말고 `PAUSED` 에서 한 갈래씩 지우며 검색 반응을 봅니다. 모두 되돌리려면 `REVIEW_MODE = false`.
+- **읽을거리 10편 추가** (모두 20편). 숫자는 `docs/articles/2026q3.json` 의 `more` 에 있고 `tests/v30_adsense_ready.test.jsx` 가 본문과 대조합니다. 다시 계산: `node scripts/article_stats.js <자료 폴더>` (따라 산 수익 부분까지 새로 내려면 `--copy`).
+- **홈 첫 화면은 글이 먼저**입니다(`HOME_PICKS` 6편). 새해 카드와 게임은 아래로 내렸습니다.
+- **휴장일 종가 날짜**: 성탄절처럼 뉴욕 증시가 쉬는 날에 받은 주가는 그 전 거래일 종가로 적습니다. 휴장일은 `priceDate.js` 의 `NYSE_HOLIDAYS` 에 2027년까지 있습니다. **2028년 분은 2027년 말에 더해 주세요.**
+
 ## v29: 내용이 얇은 종목 페이지를 검색에서 빼기
 
 보유 거장이 5~7곳인 종목 페이지는 숫자 몇 줄 말고는 서로 비슷해서 검색에서 뺐습니다. **페이지는 그대로 열리고** 사이트 안 링크도 그대로입니다. 검색용 표시(noindex)와 사이트맵만 바뀝니다.
 
-- 기준은 `src/lib/seo.js` 의 `isStockIndexed` 하나입니다: 한글 이름이 있고, **보유 거장 8곳 이상(`STOCK_INDEX_HOLDERS`)이거나 읽을거리에서 다룬 종목**. 화면, 검색용 HTML, 사이트맵이 모두 이 함수를 씁니다.
-- 새 분기에 8곳이 되거나 그 종목을 다룬 글을 쓰면(`articles/index.js` 의 `stocks`) 다음 배포에서 저절로 들어갑니다. 5~7곳 종목의 한글 이름을 더 채워도 검색에는 들어가지 않습니다.
+- 기준은 `src/lib/seo.js` 의 `isStockIndexed` 하나입니다: 한글 이름이 있고, **보유 거장이 `STOCK_INDEX_HOLDERS` 곳 이상(v29 에서 8곳, v30 심사 동안 15곳. `src/lib/indexing.js`)이거나 읽을거리에서 다룬 종목**. 화면, 검색용 HTML, 사이트맵이 모두 이 함수를 씁니다.
+- 새 분기에 그 수가 되거나 그 종목을 다룬 글을 쓰면(`articles/index.js` 의 `stocks`) 다음 배포에서 저절로 들어갑니다. 5~7곳 종목의 한글 이름을 더 채워도 검색에는 들어가지 않습니다.
 - 빠진 주소는 `indexnow.yml` 이 다음 실행 때 네이버·빙에 알립니다. 구글은 다시 방문했을 때 알아챕니다.
-- 되돌리려면 `STOCK_INDEX_HOLDERS` 를 5로 바꾸면 됩니다.
+- 되돌리려면 `src/lib/indexing.js` 의 `STOCK_INDEX_HOLDERS` 를 5로 바꾸면 됩니다.
 
 ## v28: 읽을거리와 운영자 소개
 

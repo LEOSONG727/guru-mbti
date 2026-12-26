@@ -1,6 +1,8 @@
 // v10: 화면이 바뀔 때마다 <title>·설명·대표 주소(canonical)·공유 카드 문구를 그 화면에 맞게 바꾼다.
 import { useEffect } from 'react';
 import { robotsContent, routeMeta } from './seo.js';
+import { adsAllowed, isSearchable } from './indexing.js';
+import { ensureAdsenseScript } from './ads.js';
 import { SITE_URL, OG_IMAGE_URL } from './site.js';
 
 /** 처음 받은 HTML 의 대표 주소와 공유 이미지 */
@@ -29,7 +31,7 @@ export function applyDocumentMeta(meta, doc = document) {
   setMeta('property', 'og:description', meta.description);
   setMeta('name', 'twitter:title', meta.title);
   setMeta('name', 'twitter:description', meta.description);
-  setMeta('name', 'robots', robotsContent(meta.index));
+  setMeta('name', 'robots', robotsContent(isSearchable(meta)));
   // v13: 투자 MBTI 유형 페이지는 유형 카드 이미지, 나머지는 사이트 기본 이미지
   // v27: 처음 연 페이지에는 배포 때 그 페이지 숫자로 그린 카드가 이미 들어 있다 → 덮어쓰지 않는다
   const image = meta.image || (meta.path && meta.path === firstPage.path && firstPage.image) || OG_IMAGE_URL;
@@ -60,6 +62,7 @@ export function useDocumentMeta(route, data) {
     // (검색 로봇이 JS 를 돌려도 기본 제목으로 덮이지 않게)
     if (meta.pending) return;
     applyDocumentMeta(meta);
+    if (adsAllowed(meta)) ensureAdsenseScript(); // v30: 광고 코드가 없는 화면에서 본문 페이지로 넘어온 경우
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }

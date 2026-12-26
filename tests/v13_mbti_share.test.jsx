@@ -114,7 +114,7 @@ describe('공유 페이지 메타 (검색·X 카드)', () => {
     expect(html.match(/og:image" content/g)).toHaveLength(1);
     // 다른 페이지는 사이트 기본 이미지 그대로
     expect(byFile['index.html']).toContain('<meta property="og:image" content="https://13farcade.com/og-image.png" />');
-    expect(buildSitemap(urls, SITE)).toContain('<loc>https://13farcade.com/mbti/FTGS</loc>');
+    expect(buildSitemap(urls, SITE)).not.toContain('/mbti'); // v30: 심사 동안 검색에는 내놓지 않는다 (공유 링크는 그대로)
   });
 
   it('이미지 주소의 특수문자는 이스케이프된다', () => {

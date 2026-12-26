@@ -1,7 +1,8 @@
 // v29: 보유 거장이 적은 종목은 페이지는 남기고 검색에서만 뺀다
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { STOCK_INDEX_HOLDERS, isStockIndexed, routeMeta, stockMeta } from '../src/lib/seo.js';
+import { isStockIndexed, routeMeta, stockMeta } from '../src/lib/seo.js';
+import { STOCK_INDEX_HOLDERS } from '../src/lib/indexing.js';
 import { parseRoute } from '../src/lib/router.js';
 import { ARTICLES } from '../src/data/articles/index.js';
 import { STOCK_MIN_HOLDERS, buildSeoPages, buildSitemap } from '../scripts/lib/seo/render.js';
@@ -10,12 +11,11 @@ import { changedUrls, parseSitemap } from '../scripts/lib/indexnow.js';
 const SITE = 'https://13farcade.com';
 const template = readFileSync('index.html', 'utf8');
 const stock = (ticker, holderCount, nameKr = `이름 ${ticker}`) => ({ ticker, nameKr, companyName: ticker, holderCount, holders: Array.from({ length: holderCount }, (_, i) => ({ guruId: `g${i}`, weight: 1, kind: 'hold' })), newCount: 0, addCount: 0, reduceCount: 0, exitCount: 0 });
-const stocks = [stock('AAA', 8), stock('BBB', 7), stock('CCC', 5), stock('FDXF', 5), stock('DDD', 12, null), stock('EEE', 4)];
+const stocks = [stock('AAA', STOCK_INDEX_HOLDERS), stock('BBB', STOCK_INDEX_HOLDERS - 1), stock('CCC', 5), stock('FDXF', 5), stock('DDD', 20, null), stock('EEE', 4)];
 const data = { status: 'ready', gurus: [], allGurus: [], gurusById: {}, holdingsByGuru: {}, stocks, quarter: '2026-Q3' };
 
 describe('종목 페이지를 검색에 내놓는 기준', () => {
-  it('8곳 이상 · 글에서 다룬 종목만, 한글 이름은 꼭 있어야 한다', () => {
-    expect(STOCK_INDEX_HOLDERS).toBe(8);
+  it('기준 수 이상 · 글에서 다룬 종목만, 한글 이름은 꼭 있어야 한다', () => {
     expect(STOCK_INDEX_HOLDERS).toBeGreaterThan(STOCK_MIN_HOLDERS);
     expect(Object.fromEntries(stocks.map((s) => [s.ticker, isStockIndexed(s)]))).toEqual({ AAA: true, BBB: false, CCC: false, FDXF: true, DDD: false, EEE: false });
     expect(isStockIndexed(null)).toBe(false);

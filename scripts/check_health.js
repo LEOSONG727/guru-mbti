@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { SITE_URL } from '../src/lib/site.js';
 import { readJsonIfExists } from './lib/jsonFile.js';
 import { createIssueClient, syncIssue } from './lib/ops/issues.js';
-import { LIVE_PAGES, MIN_SITEMAP_URLS, deliveryProblems, freshnessProblems, healthReport, pageProblems, predictProblems, signalProblems } from './lib/ops/health.js';
+import { MIN_SITEMAP_URLS } from './lib/indexnow.js';
+import { LIVE_PAGES, deliveryProblems, freshnessProblems, healthReport, pageProblems, predictProblems, signalProblems } from './lib/ops/health.js';
 import { getSupabaseFromEnv, loadEnv, parseArgs } from './lib/runtime.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,6 +53,9 @@ async function checkPages(base) {
   const map = await get(`${base}/sitemap.xml`);
   const urls = (map.text.match(/<loc>/g) || []).length;
   pages.push({ path: '/sitemap.xml', status: map.status, error: map.error, missing: urls < MIN_SITEMAP_URLS ? [`주소 ${urls}개`] : [] });
+  // v30: 없는 주소가 홈 화면으로 200 을 돌려주면 검색 로봇이 빈 페이지로 본다
+  const none = await get(`${base}/no-such-page-health-check`);
+  pages.push({ path: '없는 주소', status: none.status === 404 ? 200 : none.status || 0, error: none.status === 404 ? null : `404 대신 HTTP ${none.status}` });
   return pages;
 }
 

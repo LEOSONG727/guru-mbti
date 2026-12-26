@@ -34,4 +34,4 @@ export function nextArticles(slug, limit = 3) {
 
 export const ARTICLE_BYLINE = '13F ARCADE 운영자';
 /** 글 아래 안내 (화면·검색용 HTML 공용) */
-export const ARTICLE_NOTE = '이 글은 공개된 공시를 설명하는 글이며, 특정 종목을 사거나 팔라고 권하지 않습니다. 숫자는 SEC 13F 원문과 주가 자료로 계산했고, 계산 코드와 초안을 만드는 데 AI 도구를 썼습니다.';
+export const ARTICLE_NOTE = '이 글은 공개된 공시를 설명하는 글이며, 특정 종목을 사거나 팔라고 권하지 않습니다. 숫자는 SEC 13F 원문과 주가 자료를 집계해 대조했고, 초안을 쓸 때 AI 도구의 도움을 받았습니다.';

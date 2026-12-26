@@ -16,6 +16,7 @@ import { DUO_PAGE_META, duoMeta } from './duo.js';
 import { NEWYEAR_PAGE_META, newYearMeta } from './newYear.js';
 import { PREDICT_PAGE_META, TIMEMACHINE_PAGE_META } from './gamesMeta.js';
 import { READ_PATH, articlePath, articlesForStock, findArticle } from '../data/articles/index.js';
+import { STOCK_INDEX_HOLDERS } from './indexing.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -323,12 +324,11 @@ export function featuredHolders(stock) {
 
 /** 종목 상세 페이지 — 예) 애플(AAPL) 주식 보유 거장 31곳 · 워런 버핏·국민연금 (2026년 3분기 13F) | 13F ARCADE */
 /**
- * 종목 페이지를 검색에 내놓는 기준 (v29). 페이지는 5곳부터 만들지만 (render.js STOCK_MIN_HOLDERS)
- *   - 보유 거장이 8곳 이상이거나, 읽을거리에서 다룬 종목만 검색에 내놓는다
+ * 종목 페이지를 검색에 내놓는 기준 (v29, 숫자는 indexing.js). 페이지는 5곳부터 만들지만 (render.js STOCK_MIN_HOLDERS)
+ *   - 보유 거장이 STOCK_INDEX_HOLDERS 곳 이상이거나, 읽을거리에서 다룬 종목만 검색에 내놓는다
  *   - 한글 이름·설명이 없으면 내놓지 않는다 (v27)
- * 새 분기에 보유 거장이 8곳이 되면 다음 배포에서 저절로 들어간다.
+ * 새 분기에 기준을 넘으면 다음 배포에서 저절로 들어간다.
  */
-export const STOCK_INDEX_HOLDERS = 8;
 export const isStockIndexed = (stock) => Boolean(stock?.nameKr) && ((stock.holderCount || 0) >= STOCK_INDEX_HOLDERS || articlesForStock(stock.ticker).length > 0);
 
 export function stockMeta(stock, gurusById = {}, { quarter = null } = {}) {

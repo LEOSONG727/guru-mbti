@@ -646,17 +646,11 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
   return (
     <div className="w-full max-w-[1150px] mx-auto px-4 py-8 md:py-10 space-y-8 md:space-y-10">
       <HeroSearch data={data} />
-      {/* v23: 게임 네 가지를 첫 화면 바로 아래로 (투자 MBTI · 예측 · 타임머신 · 팩폭 심사) */}
-      {/* v24: 새해 카드 띠는 설 다음 주까지만 보인다 */}
-      <div className="space-y-4">
-        <NewYearBanner />
-        <GamesDeck savedMbti={savedMbti} />
-      </div>
-      <WatchlistStrip data={data} prices={prices} />
+      {/* v30: 첫 화면은 글과 공시 자료로 시작한다 (게임은 아래로) */}
+      <HomeReads />
       <TodayArcadeRadar data={data} prices={prices} />
       <LiveSignalStrip data={data} signals={signals} />
-      {/* v28: 숫자만 있던 첫 화면에 읽을 글을 붙인다 */}
-      <HomeReads />
+      <WatchlistStrip data={data} prices={prices} />
       <LatestTimeline data={data} />
       <div className="flex justify-center">
         {data.isSec ? (
@@ -695,6 +689,11 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
             </a>
           </div>
         </aside>
+      </div>
+      {/* v23: 게임 네 가지 (투자 MBTI · 예측 · 타임머신 · 팩폭 심사) · v24: 새해 카드 띠는 설 다음 주까지만 보인다 */}
+      <div className="space-y-4">
+        <NewYearBanner />
+        <GamesDeck savedMbti={savedMbti} />
       </div>
       {/* v8: 13F 알림 신청 — v19: 긴 구루 도감 뒤(맨 아래)에서 도감 앞으로 올림 */}
       <div className="max-w-[760px] mx-auto w-full">

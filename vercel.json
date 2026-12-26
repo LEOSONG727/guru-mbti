@@ -18,7 +18,13 @@
     { "source": "/match/:id([a-z0-9][a-z0-9-]*)", "destination": "/match/:id.html" },
     { "source": "/vs/:pair", "destination": "/vs/:pair.html" },
     { "source": "/themes/:slug", "destination": "/themes/:slug.html" },
-    { "source": "/((?!assets/|data/).*)", "destination": "/app.html" }
+    { "source": "/search", "destination": "/app.html" },
+    { "source": "/unsubscribe", "destination": "/app.html" },
+    { "source": "/stock/:ticker", "destination": "/app.html" },
+    { "source": "/guru/:id/stock/:ticker", "destination": "/app.html" },
+    { "source": "/mbti/:step", "destination": "/app.html" },
+    { "source": "/duo/:slug", "destination": "/app.html" },
+    { "source": "/vs/:pair", "destination": "/app.html" }
   ],
   "headers": [
     {

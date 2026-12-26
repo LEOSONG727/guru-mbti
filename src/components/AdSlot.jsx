@@ -2,19 +2,7 @@
 // 그것도 비어 있으면 아무것도 그리지 않는다.
 // SPA 라서 페이지를 옮길 때마다 광고 요소를 새로 만들고 스크립트를 다시 불러 광고를 채운다.
 import React, { useEffect, useRef } from 'react';
-import { AD_CONFIG, ADFIT_SCRIPT_SRC, ADSENSE_SCRIPT_BASE, PROMO_CONFIG, pickAd, pickPromo } from '../lib/ads.js';
-
-function ensureAdsenseScript(client) {
-  if (typeof document === 'undefined') return;
-  // index.html 머리에 애드센스 코드가 이미 있으면 다시 불러오지 않는다 (자동 광고용)
-  if (document.querySelector('script[data-ad-loader="adsense"], script[src*="adsbygoogle.js"]')) return;
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = `${ADSENSE_SCRIPT_BASE}?client=${encodeURIComponent(client)}`;
-  s.crossOrigin = 'anonymous';
-  s.dataset.adLoader = 'adsense';
-  document.head.appendChild(s);
-}
+import { AD_CONFIG, ADFIT_SCRIPT_SRC, PROMO_CONFIG, ensureAdsenseScript, pickAd, pickPromo } from '../lib/ads.js';
 
 export function AdSlot({ placement, pageKey = '', config = AD_CONFIG, promo = PROMO_CONFIG }) {
   const ad = pickAd(placement, config);

@@ -296,10 +296,10 @@ describe('애드센스 심사용 안내 페이지', () => {
     expect(html).toContain('naver-site-verification');
     expect(html).toContain('google-adsense-account');
     expect(html).not.toContain('ca-pub-0000000000000000');
-    // 애드센스 사이트 연결: 메타태그와 코드가 표시 구간 안에 있고, ads.txt 와 같은 게시자 ID 다
+    // 애드센스 사이트 연결: 메타태그가 표시 구간 안에 있고, ads.txt 와 같은 게시자 ID 다. 광고 코드는 본문 페이지에만 넣는다 (v30)
     const block = html.split('<!-- SITE-VERIFICATION:START -->')[1].split('<!-- SITE-VERIFICATION:END -->')[0];
     expect(block).toContain('<meta name="google-adsense-account" content="ca-pub-7363278953620379" />');
-    expect(block).toContain('adsbygoogle.js?client=ca-pub-7363278953620379');
+    expect(html).not.toContain('adsbygoogle.js');
   });
 });
 

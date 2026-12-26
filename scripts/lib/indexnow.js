@@ -4,6 +4,9 @@
 //   규칙: https://www.indexnow.org/documentation — 열쇠 파일 /<key>.txt, 한 번에 주소 1만 개까지, 200·202 가 접수
 //   접수는 "받았다"는 뜻일 뿐 검색 노출을 약속하지 않는다.
 // ─────────────────────────────────────────────────────────────
+/** 사이트맵 주소가 이보다 적으면 반쯤 된 배포로 본다. 심사 동안 약 120개 (indexing.js). 상태 점검(check_health.js)도 같은 값을 쓴다 */
+export const MIN_SITEMAP_URLS = 80;
+
 /** 공개해도 되는 값이다 (같은 이름의 파일이 사이트에 있어야 주인으로 인정된다: public/<key>.txt) */
 export const INDEXNOW_KEY = '6b0084cb90740734dbf97f5ac784269e';
 export const ENDPOINTS = [

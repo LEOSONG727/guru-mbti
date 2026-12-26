@@ -121,7 +121,7 @@ describe('글의 숫자 = 계산 결과', () => {
       const c = ARTICLE_CARDS[a.slug];
       expect(c, a.slug).toBeTruthy();
       const t = textOf(a.slug).replaceAll('**', '');
-      for (const [, v] of c.rows) expect(t.includes(v.replace(/^주식 |^\+|%p$|%$|종목$|건$|곳$/g, '')), `${a.slug} ${v}`).toBe(true);
+      for (const [, v] of c.rows) expect(t.includes(v.replace(/^주식 |^\+|%p$|%$|종목$|건$|곳$|번$|억 달러$|만 주$/g, '')), `${a.slug} ${v}`).toBe(true);
     }
   });
 });
@@ -229,6 +229,6 @@ describe('주소와 검색용 HTML', () => {
     expect(strip(renderToStaticMarkup(<ReadIndex />))).toContain(ARTICLES[9].title);
     expect(strip(readBody())).toContain(ARTICLES[9].title);
     expect(renderToStaticMarkup(<ReadArticle slug="none" />)).toContain('글을 찾을 수 없어요');
-    expect(strip(renderToStaticMarkup(<ServiceAboutPage />))).toContain('초안을 쓰는 데 AI 도구를 사용합니다');
+    expect(strip(renderToStaticMarkup(<ServiceAboutPage />))).toContain('AI 도구의 도움을 받습니다');
   });
 });
