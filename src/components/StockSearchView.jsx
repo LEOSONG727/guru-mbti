@@ -19,6 +19,8 @@ import { THEMES } from '../lib/themes.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { pctText as pct } from '../lib/numberFormat.js';
 import { StockTrendCard } from './HistoryCards.jsx';
+import { ReadCards } from './ReadCards.jsx';
+import { articlesForStock } from '../data/articles/index.js';
 import { ShareChip } from './ShareBar.jsx';
 
 const stockTitle = (s) => s.nameKr || getStockMeta(s.ticker)?.nameKr || s.companyName;
@@ -171,6 +173,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
 
       {/* v27: 분기마다 몇 곳이 들고 있었는지 */}
       <StockTrendCard ticker={normTicker} label={stockTitle(s)} data={data} />
+      <ReadCards list={articlesForStock(normTicker)} title="함께 읽을 글" />
 
       {pastHolders.length > 0 && (
         <section className="arcade-card overflow-hidden" data-testid="stock-past-holders">

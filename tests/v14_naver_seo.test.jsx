@@ -113,7 +113,7 @@ describe('robots · sitemap · RSS', () => {
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"')).toBe(true);
     expect(xml).toContain('<atom:link href="https://13farcade.com/rss.xml" rel="self" type="application/rss+xml" />');
     expect(xml).toContain('<language>ko</language>');
-    const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]);
+    const links = [...xml.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1]).filter((l) => !l.includes('/read/')); // v28 읽을거리는 올린 날짜 순서대로 끼어든다
     expect(links[0]).toBe('https://13farcade.com/');
     expect(links[1]).toBe('https://13farcade.com/guru/cathie-wood'); // 가장 최근 제출
     expect(xml).toContain('<pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>');

@@ -18,6 +18,8 @@ import { buildPath, navigate } from '../lib/router.js';
 import { POPULAR_MATCHUPS, buildVsSlug } from '../lib/guruVs.js';
 import { GuruBooks } from './GuruBooks.jsx';
 import { PastQuarters } from './HistoryCards.jsx';
+import { ReadCards } from './ReadCards.jsx';
+import { articlesForGuru } from '../data/articles/index.js';
 import { ShareChip } from './ShareBar.jsx';
 import { guruPath, guruQuarterLabel, searchName } from '../lib/seo.js';
 import { AdSlot } from './AdSlot.jsx';
@@ -506,6 +508,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
 
       {/* v27: 지난 분기 기록 */}
       <PastQuarters guru={guru} />
+      <ReadCards list={articlesForGuru(guru.id)} title="함께 읽을 글" />
 
       {/* 맥락형 크로스셀: 유사 MBTI/투자스타일 구루 + 대표 VS 맞대결 */}
       {(similarGurus.length > 0 || featuredVs) && (

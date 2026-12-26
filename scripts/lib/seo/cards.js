@@ -111,3 +111,33 @@ export function marketQuarterCard(v) {
     rows: list.slice(0, 3).map((h) => ({ label: short(h), value: `${h.n}곳` })),
   });
 }
+
+/** v28 읽을거리 공유 카드: 짧은 제목과 본문에 나오는 숫자 세 개 */
+export const ARTICLE_CARDS = {
+  'copy-13f-one-year': { title: '거장 35곳을 1년 따라 샀다면', rows: [['S&P 500을 이긴 곳', '11곳'], ['가운데 수익률', '+5.6%'], ['원금을 잃은 곳', '12곳']] },
+  '13f-45-days-late': { title: '45일 늦은 공시의 값은 얼마였을까', sub: '늦게 따라 사서 생긴 차이의 크기', rows: [['거의 안 바꾸는 12곳', '0.8%p'], ['중간 11곳', '2.4%p'], ['자주 바꾸는 12곳', '5.6%p']] },
+  'burry-put-options-notional': { title: '버리의 9억 달러 풋옵션, 진짜 지출은', sub: '13F 금액과 본인이 밝힌 금액 비교', rows: [['13F에 적힌 금액', '9억 1,210만 달러'], ['버리가 밝힌 지출', '920만 달러']] },
+  'national-pension-us-stocks': { title: '"국민연금이 샀다"는 뉴스의 함정', sub: '2025년 3분기 13F 기준', rows: [['한 분기에 늘린 종목', '495종목'], ['늘린 폭 가운데 값', '3.1%'], ['줄인 종목', '6종목']] },
+  'berkshire-after-buffett': { title: '버핏이 물러난 뒤, 버크셔가 판 16종목', rows: [['2025년 12월', '42종목'], ['2026년 3월', '29종목'], ['상위 10종목 비중', '90.7%']] },
+  'most-bought-stocks-after-filing': { title: '거장들이 많이 산 종목, 그 뒤 석 달', sub: '2025년 3분기 공시, 2026년 1~3월 수익률', rows: [['많이 산 10종목', '-13.4%'], ['많이 판 10종목', '-13.8%'], ['S&P 500', '-4.6%']] },
+  'how-long-new-buys-last': { title: '거장의 신규 매수는 얼마나 오래 갈까', rows: [['1분기 뒤', '61%'], ['2분기 뒤', '45%'], ['4분기 뒤', '26%']] },
+  'concentrated-vs-diversified': { title: '집중 투자가 정말 더 벌었을까', sub: '공시대로 1년 따라 산 결과 (가운데 값)', rows: [['집중 투자 13곳', '+1.1%'], ['분산 투자 15곳', '+6.1%'], ['S&P 500 ETF', '+8.4%']] },
+  'hedge-funds-you-should-not-copy': { title: '시타델 공시의 80%는 주식이 아니다', sub: '신고 금액에서 주식이 차지하는 몫', rows: [['시타델', '주식 20%'], ['밀레니엄', '주식 44%'], ['포인트72', '주식 67%']] },
+  'spinoff-looks-like-new-buy': { title: "산 적 없는 '신규 매수'의 정체", sub: '최근 분사 5건의 주식 수를 대조한 결과', rows: [['신규로 잡힌 건수', '23건'], ['받은 만큼 이하', '18건'], ['더 산 것으로 보임', '5건']] },
+};
+
+export function articleCard(article) {
+  const c = ARTICLE_CARDS[article.slug];
+  return make({
+    kind: 'read',
+    slug: article.slug,
+    accent: null,
+    kicker: 'READ',
+    code: '13F',
+    faces: article.gurus.slice(0, 1),
+    label: article.tag,
+    title: c.title,
+    sub: c.sub || 'SEC 13F 원문으로 직접 계산',
+    rows: c.rows.map(([label, value]) => ({ label, value })),
+  });
+}

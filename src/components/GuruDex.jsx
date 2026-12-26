@@ -18,6 +18,7 @@ import { priceAsOf } from '../lib/priceDate.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { GamesDeck } from './GamesDeck.jsx';
+import { HomeReads } from './ReadCards.jsx';
 import { NewYearBanner } from './NewYearBanner.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
 import { AlertStickyBar } from './AlertCta.jsx';
@@ -654,6 +655,8 @@ export function HomeView({ data, savedMbti, prices = null, signals = null }) {
       <WatchlistStrip data={data} prices={prices} />
       <TodayArcadeRadar data={data} prices={prices} />
       <LiveSignalStrip data={data} signals={signals} />
+      {/* v28: 숫자만 있던 첫 화면에 읽을 글을 붙인다 */}
+      <HomeReads />
       <LatestTimeline data={data} />
       <div className="flex justify-center">
         {data.isSec ? (

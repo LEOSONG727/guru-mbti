@@ -224,10 +224,11 @@ describe('빌드', () => {
     const at = Object.fromEntries(urls.map((u) => [u.path, u.lastmod]));
     expect(at['/guru/warren-buffett']).toBe('2027-02-16');
     expect(at['/guru/warren-buffett/2026q2']).toBe('2027-02-16'); // '그 뒤'가 새 공시와 비교하므로 같이 바뀐다
-    expect(at['/guide']).toBeNull();
+    expect(at['/guide']).toBe(REVISED.guide); // v28: 고친 날이 적힌 안내 페이지
+    expect(at['/styles']).toBeNull();
     expect(at['/radar']).toBe('2026-12-25');
     expect(at['/quarters/2026q2']).toBe(REVISED.quarters); // 2026년 3분기 마감(11월 16일)보다 틀을 고친 날이 늦다
-    expect(buildSitemap(urls, SITE)).toContain('<url><loc>https://13farcade.com/guide</loc></url>');
+    expect(buildSitemap(urls, SITE)).toContain('<url><loc>https://13farcade.com/styles</loc></url>');
   });
   it('robots 태그는 한 쪽에 하나다', () => {
     const { byFile } = build();

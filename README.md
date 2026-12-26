@@ -77,6 +77,16 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v28: 읽을거리와 운영자 소개
+
+애드센스에서 "가치가 별로 없는 콘텐츠"로 거절된 뒤 만든 판입니다. 숫자 표뿐이던 사이트에 **이 사이트 자료로만 쓸 수 있는 글**을 붙였습니다.
+
+- **읽을거리** (`/read`, `/read/<slug>`): 13F 원문을 세어 쓴 글 10편. 목록은 `src/data/articles/index.js`, 본문은 `src/data/articles/bodies.js` (글을 열 때만 받습니다). 화면(`ReadViews.jsx`)과 검색용 HTML(`render.js`)이 같은 블록을 그립니다. 홈, 거장 화면, 종목 화면, 메뉴, RSS, 사이트맵에 저절로 걸립니다.
+- **글의 숫자는 다시 계산할 수 있습니다**: `node scripts/article_stats.js` 가 `docs/articles/2026q3.json` 을 만들고, `tests/v28_articles.test.jsx` 가 본문의 표와 막대를 이 파일과 대조합니다. 글만 고치거나 숫자만 고치면 테스트가 실패합니다.
+- **새 글 쓰기**: `index.js` 에 한 줄(주소·제목·설명·날짜·관련 거장과 종목), `bodies.js` 에 본문, `cards.js` 의 `ARTICLE_CARDS` 에 공유 카드 숫자. 공시에 없는 사실은 출처 링크를 답니다.
+- **글 고치기**: `updated: '날짜'` 와 `fixes: ['무엇을 고쳤나']` 를 더하면 글 아래에 그대로 보입니다.
+- **서비스 소개**에 누가 만드는지, 글과 숫자를 어떻게 확인하는지 적었습니다 (`src/lib/site.js` 의 `ABOUT_OPERATOR`). AI 도구를 쓴다는 점도 밝힙니다.
+
 ## v27: 저절로 자라는 페이지와 검색 노출
 
 기능보다 **사람들이 들어오는 길**을 넓힌 판입니다. 아래는 모두 사람이 손대지 않아도 돌아갑니다.

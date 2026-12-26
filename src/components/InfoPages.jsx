@@ -8,7 +8,8 @@ import React from 'react';
 import { Icon } from './ui.jsx';
 import { AdSlot } from './AdSlot.jsx';
 import { navigate } from '../lib/router.js';
-import { CONTACT_EMAIL, PRIVACY_GAMES, SITE_HOST, privacyTimeline } from '../lib/site.js';
+import { parseInline } from '../lib/articles.js';
+import { ABOUT_OPERATOR, CONTACT_EMAIL, PRIVACY_GAMES, SITE_HOST, privacyTimeline } from '../lib/site.js';
 
 function PageShell({ badge, title, lead, children }) {
   return (
@@ -274,7 +275,7 @@ export function GuidePage() {
         13F ARCADE의 모든 정보는 SEC 공식 공시를 정리한 참고 자료이며, 특정 종목의 매수·매도를 권유하는 투자 조언이 아닙니다.{' '}
         <button onClick={() => navigate('privacy')} className="underline font-bold">면책 조항 보기</button>
       </Callout>
-      <NextLinks links={[['gurus', '구루 도감 보러 가기'], ['about', '서비스 소개']]} />
+      <NextLinks links={[['read', '읽을거리'], ['gurus', '구루 도감 보러 가기'], ['about', '서비스 소개']]} />
     </PageShell>
   );
 }
@@ -453,6 +454,19 @@ export function ServiceAboutPage() {
         </p>
       </Section>
 
+      {/* v28: 운영자와 검수 방법 (문장은 site.js — 검색용 HTML 과 같은 내용) */}
+      {ABOUT_OPERATOR.map((s) => (
+        <Section key={s.id} id={s.id} stage={s.stage} title={s.title}>
+          {s.paras?.map((t) => <p key={t}>{t}</p>)}
+          {s.items && <Bullets items={s.items.map((t) => parseInline(t).map((x, i) => (x.href ? <a key={i} href={x.href} className="underline font-bold text-zinc-900">{x.label}</a> : <React.Fragment key={i}>{x.text}</React.Fragment>)))} />}
+          {s.id === 'editorial' && CONTACT_EMAIL && (
+            <p>
+              틀린 내용이나 궁금한 점은 <a href={`mailto:${CONTACT_EMAIL}`} className="underline font-bold text-zinc-900">{CONTACT_EMAIL}</a>으로 보내 주세요.
+            </p>
+          )}
+        </Section>
+      ))}
+
       <Section id="lineup" stage="SELECT" title={`${total}개 기관 선정 기준`}>
         <Bullets
           items={[
@@ -517,7 +531,7 @@ export function ServiceAboutPage() {
         </Callout>
       </Section>
 
-      <NextLinks links={[['gurus', '구루 도감 보러 가기'], ['mbti', '내 구루 찾기 (MBTI)']]} />
+      <NextLinks links={[['read', '읽을거리'], ['gurus', '구루 도감 보러 가기'], ['mbti', '내 구루 찾기 (MBTI)']]} />
     </PageShell>
   );
 }
