@@ -1849,5 +1849,1351 @@
     }
    ]
   }
- ]
+ ],
+ "more": {
+  "panel": 32,
+  "gates": {
+   "count": [
+    25,
+    23,
+    23,
+    22,
+    24,
+    25
+   ],
+   "totalUsd": [
+    47780360264,
+    36583755044,
+    35360093535,
+    31665505891,
+    34424791932,
+    29893737492
+   ],
+   "brk": [
+    24123684,
+    21765224,
+    19406764,
+    17048304,
+    14689844,
+    12449307
+   ],
+   "msft": [
+    26191207,
+    9191207,
+    7691207,
+    0,
+    0,
+    0
+   ],
+   "brkPrice": [
+    486,
+    503,
+    503,
+    479,
+    500,
+    498
+   ],
+   "msftWeight": 27.3,
+   "brkWeight": 20.7,
+   "adds": 0,
+   "news": [
+    "HD",
+    "FDXF",
+    "DLTR"
+   ],
+   "untouched": 13,
+   "firstCount": 25
+  },
+  "druckenmiller": {
+   "count": [
+    65,
+    62,
+    58,
+    65,
+    86,
+    60
+   ],
+   "ever": 182,
+   "allSix": 12,
+   "kept": [
+    33,
+    27,
+    25,
+    27,
+    16
+   ],
+   "isNew": [
+    29,
+    26,
+    30,
+    44,
+    16
+   ],
+   "sold": [
+    32,
+    30,
+    23,
+    23,
+    42
+   ],
+   "ntra": [
+    {
+     "shares": 3085190,
+     "weight": 13.3,
+     "price": 169
+    },
+    {
+     "shares": 3214532,
+     "weight": 13.2,
+     "price": 161
+    },
+    {
+     "shares": 2511357,
+     "weight": 13.6,
+     "price": 229
+    },
+    {
+     "shares": 3063606,
+     "weight": 20.9,
+     "price": 200
+    },
+    {
+     "shares": 3186306,
+     "weight": 19.9,
+     "price": 271
+    },
+    {
+     "shares": 3160666,
+     "weight": 31.5,
+     "price": 413
+    }
+   ],
+   "turnover": 39.4
+  },
+  "ackman": {
+   "firstTotal": 19465692772,
+   "amended": "2026-11-16",
+   "total": [
+    14336620533,
+    15382823767,
+    16244667802,
+    14283639861,
+    25521452281,
+    30796550126
+   ],
+   "without": [
+    14336620533,
+    15382823767,
+    16244667802,
+    14283639861,
+    19316172772,
+    20338984364
+   ],
+   "count": [
+    11,
+    11,
+    11,
+    11,
+    15,
+    16
+   ],
+   "ps": [
+    {
+     "shares": 0,
+     "weight": 0
+    },
+    {
+     "shares": 0,
+     "weight": 0
+    },
+    {
+     "shares": 0,
+     "weight": 0
+    },
+    {
+     "shares": 0,
+     "weight": 0
+    },
+    {
+     "shares": 184289699,
+     "weight": 23.7
+    },
+    {
+     "shares": 184289699,
+     "weight": 33.5
+    }
+   ],
+   "first": 11,
+   "kept": [
+    "UBER",
+    "BN",
+    "HHH",
+    "QSR",
+    "AMZN",
+    "SEG"
+   ],
+   "moves": [
+    {
+     "isNew": [],
+     "sold": []
+    },
+    {
+     "isNew": [
+      "META"
+     ],
+     "sold": [
+      "CMG"
+     ]
+    },
+    {
+     "isNew": [
+      "MSFT"
+     ],
+     "sold": [
+      "HLT"
+     ]
+    },
+    {
+     "isNew": [
+      "PS",
+      "V",
+      "MA",
+      "SPGI",
+      "NFLX",
+      "PSUS"
+     ],
+     "sold": [
+      "GOOG",
+      "GOOGL"
+     ]
+    },
+    {
+     "isNew": [
+      "ICE",
+      "ALC"
+     ],
+     "sold": [
+      "HTZ"
+     ]
+    }
+   ],
+   "msft": [
+    0,
+    0,
+    0,
+    5654078,
+    6206730,
+    4064779
+   ],
+   "uber": [
+    7.6,
+    11.5
+   ]
+  },
+  "bridgewater": {
+   "count": [
+    585,
+    1014,
+    1040,
+    993,
+    997,
+    974
+   ],
+   "index": [
+    12.3,
+    17.3,
+    21.6,
+    20.9,
+    26.8,
+    16.5
+   ],
+   "tiny": [
+    431,
+    847,
+    886,
+    851,
+    827,
+    769
+   ],
+   "medianWeight": 0.028,
+   "addMedian": [
+    88,
+    64,
+    74.3,
+    77.4,
+    68.1
+   ],
+   "npsAddMedian": [
+    3.1,
+    10.5,
+    7.2,
+    3.6,
+    1
+   ],
+   "turnover": 27.4,
+   "isNew": [
+    493,
+    191,
+    215,
+    213,
+    163
+   ],
+   "sold": [
+    64,
+    165,
+    262,
+    209,
+    186
+   ]
+  },
+  "ark": {
+   "count": [
+    190,
+    196,
+    196,
+    180,
+    189,
+    181
+   ],
+   "reaction": [
+    {
+     "label": "30% 넘게 오름",
+     "n": 45,
+     "add": 13,
+     "keep": 0,
+     "cut": 32,
+     "sold": 0,
+     "addPct": 29,
+     "keepPct": 0,
+     "cutPct": 71,
+     "soldPct": 0,
+     "medianChange": -14.6
+    },
+    {
+     "label": "10~30% 오름",
+     "n": 38,
+     "add": 20,
+     "keep": 2,
+     "cut": 16,
+     "sold": 0,
+     "addPct": 53,
+     "keepPct": 5,
+     "cutPct": 42,
+     "soldPct": 0,
+     "medianChange": 3.6
+    },
+    {
+     "label": "-10~+10%",
+     "n": 57,
+     "add": 31,
+     "keep": 1,
+     "cut": 25,
+     "sold": 0,
+     "addPct": 54,
+     "keepPct": 2,
+     "cutPct": 44,
+     "soldPct": 0,
+     "medianChange": 1.7
+    },
+    {
+     "label": "10~30% 내림",
+     "n": 59,
+     "add": 35,
+     "keep": 2,
+     "cut": 22,
+     "sold": 0,
+     "addPct": 59,
+     "keepPct": 3,
+     "cutPct": 37,
+     "soldPct": 0,
+     "medianChange": 5.1
+    },
+    {
+     "label": "30% 넘게 내림",
+     "n": 20,
+     "add": 15,
+     "keep": 0,
+     "cut": 4,
+     "sold": 1,
+     "addPct": 75,
+     "keepPct": 0,
+     "cutPct": 20,
+     "soldPct": 5,
+     "medianChange": 20.4
+    }
+   ],
+   "tsla": [
+    {
+     "shares": 3077464,
+     "price": 318,
+     "weight": 7.2
+    },
+    {
+     "shares": 3589622,
+     "price": 445,
+     "weight": 9.5
+    },
+    {
+     "shares": 2914492,
+     "price": 450,
+     "weight": 8.7
+    },
+    {
+     "shares": 2831329,
+     "price": 372,
+     "weight": 8.2
+    },
+    {
+     "shares": 2759800,
+     "price": 421,
+     "weight": 7.5
+    },
+    {
+     "shares": 3371681,
+     "price": 355,
+     "weight": 6.9
+    }
+   ]
+  },
+  "reaction": [
+   {
+    "label": "30% 넘게 오름",
+    "n": 358,
+    "add": 83,
+    "keep": 60,
+    "cut": 174,
+    "sold": 41,
+    "addPct": 23,
+    "keepPct": 17,
+    "cutPct": 49,
+    "soldPct": 11,
+    "medianChange": -7.8
+   },
+   {
+    "label": "10~30% 오름",
+    "n": 803,
+    "add": 258,
+    "keep": 179,
+    "cut": 310,
+    "sold": 56,
+    "addPct": 32,
+    "keepPct": 22,
+    "cutPct": 39,
+    "soldPct": 7,
+    "medianChange": 0
+   },
+   {
+    "label": "-10~+10%",
+    "n": 1826,
+    "add": 559,
+    "keep": 405,
+    "cut": 701,
+    "sold": 161,
+    "addPct": 31,
+    "keepPct": 22,
+    "cutPct": 38,
+    "soldPct": 9,
+    "medianChange": 0
+   },
+   {
+    "label": "10~30% 내림",
+    "n": 863,
+    "add": 267,
+    "keep": 162,
+    "cut": 312,
+    "sold": 122,
+    "addPct": 31,
+    "keepPct": 19,
+    "cutPct": 36,
+    "soldPct": 14,
+    "medianChange": -0.6
+   },
+   {
+    "label": "30% 넘게 내림",
+    "n": 177,
+    "add": 59,
+    "keep": 20,
+    "cut": 50,
+    "sold": 48,
+    "addPct": 33,
+    "keepPct": 11,
+    "cutPct": 28,
+    "soldPct": 27,
+    "medianChange": -7.2
+   }
+  ],
+  "institutions": [
+   {
+    "id": "nps",
+    "partial": false,
+    "count": 553,
+    "totalUsd": 158738850567,
+    "top5": 25.1,
+    "first": [
+     "NVDA",
+     7.3
+    ],
+    "turnover": 7
+   },
+   {
+    "id": "kic",
+    "partial": false,
+    "count": 659,
+    "totalUsd": 53001793674,
+    "top5": 28.4,
+    "first": [
+     "IVV",
+     7.1
+    ],
+    "turnover": 10.8
+   },
+   {
+    "id": "saudi-pif",
+    "partial": false,
+    "count": 4,
+    "totalUsd": 28992772744,
+    "top5": 100,
+    "first": [
+     "SPCX",
+     80.2
+    ],
+    "turnover": 22.8
+   },
+   {
+    "id": "temasek",
+    "partial": false,
+    "count": 179,
+    "totalUsd": 36397341872,
+    "top5": 37.3,
+    "first": [
+     "BLK",
+     14.8
+    ],
+    "turnover": 12
+   },
+   {
+    "id": "swiss-national-bank",
+    "partial": true,
+    "count": 2300,
+    "totalUsd": 188787661689,
+    "top5": 26.4,
+    "first": [
+     "NVDA",
+     7.6
+    ],
+    "turnover": null
+   },
+   {
+    "id": "harvard-management",
+    "partial": false,
+    "count": 18,
+    "totalUsd": 3952871429,
+    "top5": 71.6,
+    "first": [
+     "SPCX",
+     32.7
+    ],
+    "turnover": 31.9
+   },
+   {
+    "id": "bill-gates",
+    "partial": false,
+    "count": 25,
+    "totalUsd": 29893737492,
+    "top5": 80.6,
+    "first": [
+     "BRK.B",
+     20.7
+    ],
+    "turnover": 9.5
+   },
+   {
+    "id": "dell-foundation",
+    "partial": false,
+    "count": 6,
+    "totalUsd": 2799261755,
+    "top5": 100,
+    "first": [
+     "IVV",
+     89
+    ],
+    "turnover": 12.1
+   }
+  ],
+  "institutionsWith": {
+   "SPCX": [
+    "nps",
+    "kic",
+    "saudi-pif",
+    "temasek",
+    "swiss-national-bank",
+    "harvard-management",
+    "dell-foundation"
+   ],
+   "NVDA": [
+    "nps",
+    "kic",
+    "temasek",
+    "swiss-national-bank",
+    "harvard-management"
+   ],
+   "AAPL": [
+    "nps",
+    "kic",
+    "temasek",
+    "swiss-national-bank"
+   ],
+   "MSFT": [
+    "nps",
+    "kic",
+    "temasek",
+    "swiss-national-bank",
+    "harvard-management"
+   ]
+  },
+  "m7": [
+   {
+    "ticker": "AAPL",
+    "up": 4,
+    "down": 3,
+    "mover": {
+     "id": "warren-buffett",
+     "from": 280000000,
+     "to": 227917808
+    },
+    "exMover": [
+     56888924,
+     58619386,
+     59420974,
+     65999406,
+     64467601,
+     65086857
+    ],
+    "holders": [
+     9,
+     9,
+     9,
+     10,
+     9,
+     9
+    ],
+    "shares": [
+     336888924,
+     296832150,
+     287338782,
+     293917214,
+     292385409,
+     293004665
+    ],
+    "exBerkshire": [
+     56888924,
+     58619386,
+     59420974,
+     65999406,
+     64467601,
+     65086857
+    ]
+   },
+   {
+    "ticker": "MSFT",
+    "up": 10,
+    "down": 10,
+    "mover": {
+     "id": "christopher-hohn",
+     "from": 17565231,
+     "to": 0
+    },
+    "exMover": [
+     53405578,
+     53894701,
+     53772752,
+     49261846,
+     47854365,
+     47119172
+    ],
+    "holders": [
+     19,
+     19,
+     19,
+     18,
+     16,
+     16
+    ],
+    "shares": [
+     70970809,
+     70486905,
+     70554705,
+     51990258,
+     47854365,
+     47119172
+    ],
+    "exBerkshire": [
+     70970809,
+     70486905,
+     70554705,
+     51990258,
+     47854365,
+     47119172
+    ]
+   },
+   {
+    "ticker": "NVDA",
+    "up": 8,
+    "down": 6,
+    "mover": {
+     "id": "ken-fisher",
+     "from": 82511422,
+     "to": 92832145
+    },
+    "exMover": [
+     102986497,
+     89689300,
+     88219569,
+     84755326,
+     80412409,
+     84561127
+    ],
+    "holders": [
+     13,
+     12,
+     12,
+     13,
+     10,
+     12
+    ],
+    "shares": [
+     185497919,
+     174252875,
+     174277106,
+     173314896,
+     171348356,
+     177393272
+    ],
+    "exBerkshire": [
+     185497919,
+     174252875,
+     174277106,
+     173314896,
+     171348356,
+     177393272
+    ]
+   },
+   {
+    "ticker": "AMZN",
+    "up": 14,
+    "down": 6,
+    "mover": {
+     "id": "warren-buffett",
+     "from": 10000000,
+     "to": 0
+    },
+    "exMover": [
+     113766247,
+     108680006,
+     116039645,
+     114882759,
+     118084724,
+     117526872
+    ],
+    "holders": [
+     17,
+     17,
+     20,
+     18,
+     19,
+     19
+    ],
+    "shares": [
+     123766247,
+     118680006,
+     118315645,
+     114882759,
+     118084724,
+     117526872
+    ],
+    "exBerkshire": [
+     113766247,
+     108680006,
+     116039645,
+     114882759,
+     118084724,
+     117526872
+    ]
+   },
+   {
+    "ticker": "GOOGL",
+    "up": 10,
+    "down": 8,
+    "mover": {
+     "id": "warren-buffett",
+     "from": 0,
+     "to": 78791167
+    },
+    "exMover": [
+     74659484,
+     74607494,
+     71135105,
+     70414272,
+     65202518,
+     63508374
+    ],
+    "holders": [
+     14,
+     16,
+     17,
+     18,
+     19,
+     18
+    ],
+    "shares": [
+     74659484,
+     92453636,
+     88981247,
+     124664070,
+     143993685,
+     142299541
+    ],
+    "exBerkshire": [
+     74659484,
+     74607494,
+     71135105,
+     70414272,
+     65202518,
+     63508374
+    ]
+   },
+   {
+    "ticker": "GOOG",
+    "up": 6,
+    "down": 8,
+    "mover": {
+     "id": "warren-buffett",
+     "from": 0,
+     "to": 27188433
+    },
+    "exMover": [
+     39949198,
+     35417600,
+     35114950,
+     29392826,
+     29535856,
+     27996630
+    ],
+    "holders": [
+     13,
+     14,
+     14,
+     16,
+     15,
+     16
+    ],
+    "shares": [
+     39949198,
+     35417600,
+     35114950,
+     32978041,
+     56724289,
+     55185063
+    ],
+    "exBerkshire": [
+     39949198,
+     35417600,
+     35114950,
+     29392826,
+     29535856,
+     27996630
+    ]
+   },
+   {
+    "ticker": "META",
+    "up": 11,
+    "down": 7,
+    "mover": {
+     "id": "chase-coleman",
+     "from": 7533525,
+     "to": 2248337
+    },
+    "exMover": [
+     24893570,
+     23272033,
+     22176355,
+     22703966,
+     21414837,
+     24117887
+    ],
+    "holders": [
+     15,
+     16,
+     13,
+     17,
+     15,
+     18
+    ],
+    "shares": [
+     32427095,
+     26091034,
+     24926970,
+     25790830,
+     24238017,
+     26366224
+    ],
+    "exBerkshire": [
+     32427095,
+     26091034,
+     24926970,
+     25790830,
+     24238017,
+     26366224
+    ]
+   },
+   {
+    "ticker": "TSLA",
+    "up": 6,
+    "down": 3,
+    "mover": {
+     "id": "brad-gerstner",
+     "from": 0,
+     "to": 1915440
+    },
+    "exMover": [
+     8078604,
+     8774418,
+     7854977,
+     6980529,
+     4443516,
+     6892392
+    ],
+    "holders": [
+     8,
+     6,
+     7,
+     8,
+     7,
+     9
+    ],
+    "shares": [
+     8078604,
+     8774418,
+     7854977,
+     6980529,
+     4443516,
+     8807832
+    ],
+    "exBerkshire": [
+     8078604,
+     8774418,
+     7854977,
+     6980529,
+     4443516,
+     8807832
+    ]
+   }
+  ],
+  "m7Median": [
+   11.6,
+   13.2,
+   14,
+   14,
+   11.4,
+   13.2
+  ],
+  "m7Never": [
+   "carl-icahn",
+   "chuck-akre",
+   "mohnish-pabrai",
+   "nelson-peltz",
+   "paul-singer",
+   "prem-watsa"
+  ],
+  "contested": [
+   {
+    "period": "2025-09-30",
+    "busy": 23,
+    "split": 19,
+    "oneSided": [
+     [
+      "UBER",
+      1,
+      8
+     ]
+    ],
+    "top": [
+     [
+      "MSFT",
+      9,
+      9
+     ],
+     [
+      "META",
+      7,
+      7
+     ],
+     [
+      "AMZN",
+      8,
+      6
+     ],
+     [
+      "GOOGL",
+      7,
+      6
+     ],
+     [
+      "NVDA",
+      6,
+      6
+     ]
+    ]
+   },
+   {
+    "period": "2025-12-31",
+    "busy": 25,
+    "split": 18,
+    "oneSided": [
+     [
+      "INTU",
+      1,
+      8
+     ],
+     [
+      "APP",
+      1,
+      7
+     ]
+    ],
+    "top": [
+     [
+      "AMZN",
+      11,
+      7
+     ],
+     [
+      "MSFT",
+      12,
+      6
+     ],
+     [
+      "GOOGL",
+      6,
+      7
+     ],
+     [
+      "META",
+      5,
+      11
+     ],
+     [
+      "GOOG",
+      5,
+      5
+     ]
+    ]
+   },
+   {
+    "period": "2026-03-31",
+    "busy": 26,
+    "split": 20,
+    "oneSided": [
+     [
+      "BN",
+      0,
+      8
+     ],
+     [
+      "ASML",
+      7,
+      1
+     ],
+     [
+      "MU",
+      7,
+      1
+     ]
+    ],
+    "top": [
+     [
+      "GOOGL",
+      8,
+      8
+     ],
+     [
+      "MSFT",
+      7,
+      13
+     ],
+     [
+      "AMZN",
+      6,
+      11
+     ],
+     [
+      "META",
+      10,
+      6
+     ],
+     [
+      "TSM",
+      9,
+      6
+     ]
+    ]
+   },
+   {
+    "period": "2026-06-30",
+    "busy": 29,
+    "split": 24,
+    "oneSided": [
+     [
+      "SPCX",
+      11,
+      0
+     ],
+     [
+      "XYZ",
+      7,
+      1
+     ],
+     [
+      "CBRS",
+      8,
+      0
+     ]
+    ],
+    "top": [
+     [
+      "MSFT",
+      8,
+      9
+     ],
+     [
+      "AMZN",
+      11,
+      7
+     ],
+     [
+      "TSM",
+      7,
+      8
+     ],
+     [
+      "GOOGL",
+      11,
+      6
+     ],
+     [
+      "META",
+      6,
+      10
+     ]
+    ]
+   },
+   {
+    "period": "2026-09-30",
+    "busy": 29,
+    "split": 22,
+    "oneSided": [
+     [
+      "INTC",
+      8,
+      1
+     ],
+     [
+      "MU",
+      8,
+      1
+     ]
+    ],
+    "top": [
+     [
+      "META",
+      10,
+      8
+     ],
+     [
+      "AMZN",
+      8,
+      9
+     ],
+     [
+      "TSM",
+      9,
+      7
+     ],
+     [
+      "GOOGL",
+      6,
+      11
+     ],
+     [
+      "MSFT",
+      6,
+      9
+     ]
+    ]
+   }
+  ],
+  "filings": [
+   {
+    "period": "2026-06-30",
+    "deadline": "2026-08-14",
+    "n": 45,
+    "lastDay": 32,
+    "lastDayTurnover": 20.8,
+    "earlyTurnover": 9.6,
+    "early": [
+     [
+      "tom-gayner",
+      "2026-07-31",
+      4.8
+     ],
+     [
+      "ken-fisher",
+      "2026-08-04",
+      7.9
+     ],
+     [
+      "baillie-gifford",
+      "2026-08-06",
+      11.2
+     ],
+     [
+      "temasek",
+      "2026-08-07",
+      12
+     ]
+    ],
+    "lastDayIds": [
+     "andreas-halvorsen",
+     "bill-ackman",
+     "bill-gates",
+     "brad-gerstner",
+     "carl-icahn",
+     "cathie-wood",
+     "chase-coleman",
+     "christopher-hohn",
+     "chuck-akre",
+     "daniel-loeb",
+     "david-tepper",
+     "dell-foundation",
+     "dragoneer",
+     "george-soros",
+     "glenn-greenberg",
+     "harvard-management",
+     "howard-marks",
+     "joel-greenblatt",
+     "li-lu",
+     "millennium",
+     "paul-singer",
+     "philippe-laffont",
+     "point72",
+     "prem-watsa",
+     "ray-dalio",
+     "saudi-pif",
+     "situational-awareness",
+     "stanley-druckenmiller",
+     "stephen-mandel",
+     "terry-smith",
+     "two-sigma",
+     "warren-buffett"
+    ]
+   },
+   {
+    "period": "2026-09-30",
+    "deadline": "2026-11-16",
+    "n": 45,
+    "lastDay": 28,
+    "lastDayTurnover": 21.5,
+    "earlyTurnover": 7.9,
+    "early": [
+     [
+      "temasek",
+      "2026-10-28",
+      12
+     ],
+     [
+      "tom-gayner",
+      "2026-10-30",
+      4.8
+     ],
+     [
+      "donald-yacktman",
+      "2026-11-02",
+      7.6
+     ],
+     [
+      "ken-fisher",
+      "2026-11-06",
+      7.9
+     ],
+     [
+      "baillie-gifford",
+      "2026-11-09",
+      11.2
+     ]
+    ],
+    "lastDayIds": [
+     "andreas-halvorsen",
+     "bill-ackman",
+     "bill-gates",
+     "brad-gerstner",
+     "chase-coleman",
+     "christopher-hohn",
+     "citadel",
+     "daniel-loeb",
+     "david-tepper",
+     "dell-foundation",
+     "dragoneer",
+     "glenn-greenberg",
+     "joel-greenblatt",
+     "li-lu",
+     "millennium",
+     "nelson-peltz",
+     "paul-singer",
+     "philippe-laffont",
+     "point72",
+     "prem-watsa",
+     "ray-dalio",
+     "saudi-pif",
+     "situational-awareness",
+     "stanley-druckenmiller",
+     "stephen-mandel",
+     "terry-smith",
+     "two-sigma",
+     "warren-buffett"
+    ]
+   }
+  ],
+  "price": {
+   "still": 149,
+   "stillGurus": 19,
+   "medianRange": 41,
+   "over50": 62,
+   "berkshire": {
+    "AXP": [
+     318.98,
+     332.16,
+     369.95,
+     302.48,
+     338.25,
+     304.1
+    ],
+    "KO": [
+     70.75,
+     66.32,
+     69.91,
+     76.05,
+     81.27,
+     86.08
+    ],
+    "OXY": [
+     42.01,
+     47.25,
+     41.12,
+     65,
+     48.57,
+     55.32
+    ]
+   }
+  }
+ }
 }

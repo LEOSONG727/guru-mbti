@@ -181,7 +181,7 @@ describe('주소와 이름', () => {
     expect(out.items[0]).toMatchObject({ ticker: 'BN', url: `${SITE}/stock/BN` });
   });
   it('한글 이름·설명이 있는 종목만 검색에 내놓는다. 이름은 서로 다르다', () => {
-    const stock = { ticker: 'CLS', companyName: 'Celestica', holders: [], holderCount: 8 };
+    const stock = { ticker: 'CLS', companyName: 'Celestica', holders: [], holderCount: 15 };
     expect(stockMeta({ ...stock, nameKr: '셀레스티카' }).index).toBe(true);
     expect(stockMeta(stock).index).toBe(false);
     expect(getStockMeta('CLS')).toMatchObject({ nameKr: '셀레스티카', sector: '정보기술' });
@@ -209,7 +209,9 @@ describe('빌드', () => {
     expect(byFile['guru/warren-buffett.html']).toContain('href="/guru/warren-buffett/2026q1"');
     expect(byFile['quarters.html']).toContain('href="/quarters/2025q4"');
     expect(byFile['stock/AAPL.html']).toContain('분기별 보유 거장 추이');
-    expect(urls.map((u) => u.path)).toEqual(expect.arrayContaining(['/quarters', '/quarters/2026q2', '/guru/nps/2025q4']));
+    // v30: 페이지는 만들지만 심사 동안 사이트맵에서는 뺀다
+    expect(urls.map((u) => u.path).filter((p) => /^\/quarters|^\/guru\/.+\//.test(p))).toEqual([]);
+    expect(byFile['quarters/2026q2.html']).toContain('noindex,follow');
     expect(rssItems.some((x) => x.guid === 'quarter:2026-06-30')).toBe(true);
   });
   it('기록 파일이 없어도 나머지는 그대로 만든다', () => {
@@ -223,11 +225,9 @@ describe('빌드', () => {
     const { urls } = build({ history: history(), now, prices: { updatedAt: '2026-12-25T22:00:00Z', prices: {} } });
     const at = Object.fromEntries(urls.map((u) => [u.path, u.lastmod]));
     expect(at['/guru/warren-buffett']).toBe('2027-02-16');
-    expect(at['/guru/warren-buffett/2026q2']).toBe('2027-02-16'); // '그 뒤'가 새 공시와 비교하므로 같이 바뀐다
     expect(at['/guide']).toBe(REVISED.guide); // v28: 고친 날이 적힌 안내 페이지
     expect(at['/styles']).toBeNull();
     expect(at['/radar']).toBe('2026-12-25');
-    expect(at['/quarters/2026q2']).toBe(REVISED.quarters); // 2026년 3분기 마감(11월 16일)보다 틀을 고친 날이 늦다
     expect(buildSitemap(urls, SITE)).toContain('<url><loc>https://13farcade.com/styles</loc></url>');
   });
   it('robots 태그는 한 쪽에 하나다', () => {

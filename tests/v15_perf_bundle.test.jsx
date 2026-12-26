@@ -285,11 +285,8 @@ describe('useDocumentMeta 이미지 변경 감지', () => {
 describe('vercel.json 보안 헤더 및 /data/ 라우팅', () => {
   const vercel = JSON.parse(read('vercel.json'));
 
-  it('SPA fallback rewrite 에서 assets/ 와 data/ 를 제외한다', () => {
-    expect(vercel.rewrites.at(-1)).toEqual({
-      source: '/((?!assets/|data/).*)',
-      destination: '/app.html',
-    });
+  it('assets/ 와 data/ 를 앱 화면으로 돌려보내는 규칙이 없다', () => {
+    for (const r of vercel.rewrites) expect(r.source, r.source).not.toMatch(/^\/(\(|assets|data|:path)/);
   });
 
   it('전역 보안 헤더와 /data/ 캐시 헤더를 포함한다', () => {

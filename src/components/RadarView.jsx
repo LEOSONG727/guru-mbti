@@ -145,6 +145,10 @@ function DiscountTab({ picks, prices, sort, onSortChange }) {
         <div>
           <h2 className="text-[16px] font-black text-zinc-900 break-keep">13F 공시 추정 보고가보다 지금 더 싼 종목</h2>
           <p className="text-[12px] text-zinc-600 break-keep">거장들의 분기 말 보고가 평균보다 현재 주가가 낮은 종목만 추렸습니다 (이상치 -75% 초과 제외).</p>
+          <p className="text-[12px] text-zinc-600 break-keep">
+            보고가는 거장이 산 가격이 아니라 분기 마지막 날의 주가입니다.{' '}
+            <a href={buildPath('read', ['cheaper-than-guru-price-trap'])} className="font-bold text-zinc-900 underline underline-offset-2 py-1">거장들은 실제로 더 샀을까? →</a>
+          </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {[

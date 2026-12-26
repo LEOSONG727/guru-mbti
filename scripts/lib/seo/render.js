@@ -37,11 +37,13 @@ import {
 import { ARTICLES, READ_PATH, articlePath, articlesForGuru, articlesForStock } from '../../../src/data/articles/index.js';
 import { ARTICLE_BODIES } from '../../../src/data/articles/bodies.js';
 import { ARTICLE_BYLINE, ARTICLE_NOTE, articleDate, isExternal, nextArticles, parseInline } from '../../../src/lib/articles.js';
+import { ADSENSE_HEAD_TAG } from '../../../src/lib/ads.js';
+import { adsAllowed, isSearchable } from '../../../src/lib/indexing.js';
 import { articleCard, guruCard, guruQuarterCard, marketQuarterCard, stockCard, themeCard, vsCard } from './cards.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear', 'quarters', 'read'];
 // 종목 페이지: 5곳 이상 보유한 종목만 만들어 내용이 얇은(thin) 종목 페이지로 인한 인덱스 비대화를 막는다.
-//   v29: 그중 검색에 내놓을 것은 seo.js 의 isStockIndexed 가 정한다 (8곳 이상 또는 읽을거리에서 다룬 종목).
+//   v29: 그중 검색에 내놓을 것은 seo.js 의 isStockIndexed 가 정한다 (보유 거장 수 또는 읽을거리에서 다룬 종목).
 export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
 /** 페이지 틀을 크게 고친 날. sitemap 의 고친 날짜는 이 날짜와 데이터가 바뀐 날짜 중 늦은 쪽 (틀을 고치면 여기도 올린다) */
@@ -96,8 +98,8 @@ export function applyHead(template, meta, siteUrl, extraHead = '') {
   }
   // v27: 틀에 있는 robots 태그를 빼고 하나만 둔다 (둘이면 화면이 뜬 뒤 한쪽만 바뀌어 서로 달라진다)
   html = html.replace(/\s*<meta name="robots" content="[^"]*"\s*\/?>/g, '');
-  const robots = `<meta name="robots" content="${robotsContent(meta.index)}" />`;
-  html = html.replace('</head>', `    ${robots}\n${extraHead ? `    ${extraHead}\n` : ''}  </head>`);
+  const robots = `<meta name="robots" content="${robotsContent(isSearchable(meta))}" />`;
+  html = html.replace('</head>', `    ${robots}\n${adsAllowed(meta) ? `    ${ADSENSE_HEAD_TAG}\n` : ''}${extraHead ? `    ${extraHead}\n` : ''}  </head>`);
   return html;
 }
 
@@ -250,6 +252,11 @@ export function stockBody(stock, { gurusById, quarter, related, trend = null, pr
       related?.length ? `<h2 style="font-size:18px">함께 보유하거나 같은 섹터의 다른 종목</h2><ul>${related.map((s) => `<li><a href="${esc(stockPath(s.ticker))}">${esc(s.nameKr ? `${s.nameKr} (${s.ticker})` : `${s.companyName} (${s.ticker})`)}</a> · ${s.holderCount}곳</li>`).join('')}</ul>` : '',
     ].join(''),
   );
+}
+
+const NOT_FOUND_META = { ...STATIC_PAGES.home, title: `페이지를 찾을 수 없어요 | ${SITE_NAME}`, path: null, index: false };
+function notFoundBody() {
+  return page(`<h1 style="font-size:26px">찾으시는 페이지가 없어요</h1><p>주소가 바뀌었거나 잘못 입력된 것 같아요.</p><p><a href="/">홈으로</a> · <a href="/gurus">구루 도감</a> · <a href="${READ_PATH}">읽을거리</a></p>`);
 }
 
 function homeBody(data, topStocks) {
@@ -1079,7 +1086,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
     let html = applyHead(template, meta, siteUrl, [...[].concat(ld || []).map(jsonLd), rssHead].join('\n    '));
     if (body) html = withBody(html, body);
     files.push({ file, html });
-    if (meta.index && meta.path) urls.push({ path: meta.path, lastmod: pageLastmod || null });
+    if (isSearchable(meta) && meta.path) urls.push({ path: meta.path, lastmod: pageLastmod || null });
   };
   const breadcrumb = (items) => ({
     '@context': 'https://schema.org',
@@ -1106,6 +1113,9 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   // 앱 전용 대체 파일 (색인 안 하는 화면·알 수 없는 주소): canonical 없음 + noindex.
   // 색인할 주소는 모두 위에서 HTML 을 미리 만들므로, 여기로 오는 주소는 검색에 넣지 않는다.
   files.push({ file: 'app.html', html: applyHead(template, { ...STATIC_PAGES.home, path: null, index: false }, siteUrl) });
+
+  // v30: 없는 주소 — Vercel 이 이 파일을 HTTP 404 로 내보낸다
+  files.push({ file: '404.html', html: withBody(applyHead(template, NOT_FOUND_META, siteUrl), notFoundBody()) });
 
   add('index.html', STATIC_PAGES.home, homeBody(data, topStocks), {
     '@context': 'https://schema.org',

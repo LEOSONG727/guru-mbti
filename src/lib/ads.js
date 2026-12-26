@@ -48,6 +48,21 @@ export const AD_PLACEMENTS = ['guru', 'stock', 'guide', 'korea-funds', 'theme', 
 
 export const ADFIT_SCRIPT_SRC = 'https://t1.daumcdn.net/kas/static/ba.min.js';
 export const ADSENSE_SCRIPT_BASE = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
+/** 애드센스 게시자 번호 (ads.txt · index.html 의 google-adsense-account 와 같은 값) */
+export const ADSENSE_ACCOUNT = 'ca-pub-7363278953620379';
+/** v30: 본문이 있는 검색 공개 페이지에만 넣는다 (indexing.js adsAllowed). 전에는 모든 화면에 들어 있었다 */
+export const ADSENSE_HEAD_TAG = `<script async src="${ADSENSE_SCRIPT_BASE}?client=${ADSENSE_ACCOUNT}" crossorigin="anonymous"></script>`;
+
+/** 화면에서 애드센스 코드를 한 번만 불러온다 */
+export function ensureAdsenseScript(client = ADSENSE_ACCOUNT) {
+  if (typeof document === 'undefined' || document.querySelector('script[src*="adsbygoogle.js"]')) return;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = `${ADSENSE_SCRIPT_BASE}?client=${encodeURIComponent(client)}`;
+  s.crossOrigin = 'anonymous';
+  s.dataset.adLoader = 'adsense';
+  document.head.appendChild(s);
+}
 
 export function isValidAdfitUnit(id) {
   return typeof id === 'string' && /^DAN-[A-Za-z0-9]{6,40}$/.test(id.trim());

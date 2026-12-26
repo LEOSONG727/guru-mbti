@@ -1,6 +1,6 @@
 // v28 읽을거리로 가는 카드 (홈·거장·종목 화면)
 import React from 'react';
-import { ARTICLES, articlePath, READ_PATH } from '../data/articles/index.js';
+import { ARTICLES, HOME_PICKS, READ_PATH, articlePath, findArticle } from '../data/articles/index.js';
 
 export function ArticleRow({ article, level = 'h3' }) {
   return (
@@ -30,4 +30,4 @@ export function ReadCards({ list, title, testId = 'read-cards' }) {
   );
 }
 
-export const HomeReads = () => <ReadCards list={ARTICLES.slice(0, 3)} title="공시로 확인한 이야기" testId="home-reads" />;
+export const HomeReads = () => <ReadCards list={HOME_PICKS.map(findArticle)} title="공시로 확인한 이야기" testId="home-reads" />;

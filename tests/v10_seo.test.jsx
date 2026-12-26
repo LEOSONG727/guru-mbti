@@ -10,6 +10,7 @@ import { routeMeta, isIndexableTicker, STATIC_PAGES } from '../src/lib/seo.js';
 import { parseRoute, isInternalNavClick } from '../src/lib/router.js';
 import { applyDocumentMeta } from '../src/lib/useDocumentMeta.js';
 import { GURUS_LIST } from '../src/data/gurusList.js';
+import { ARTICLES } from '../src/data/articles/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -111,7 +112,7 @@ describe('빌드 때 만드는 페이지', () => {
     expect(evil).toContain('이블 &quot;따옴표&quot;');
   });
 
-  it('sitemap 에 홈·안내·구루·종목 주소가 들어가고, 검색 화면과 8곳 미만 종목은 빠진다', () => {
+  it('sitemap 에 홈·안내·구루·종목 주소가 들어가고, 검색 화면과 보유 거장이 적은 종목은 빠진다', () => {
     const { urls } = build();
     const xml = buildSitemap(urls, SITE);
     expect(xml).toContain('<loc>https://13farcade.com/</loc><lastmod>2026-12-15</lastmod>');
@@ -121,7 +122,9 @@ describe('빌드 때 만드는 페이지', () => {
     expect(xml).not.toContain('/search');
     expect(xml).not.toContain('/stock/ZZZQ');
     const relaxedXml = buildSitemap(build({ minHolders: 1 }).urls, SITE);
-    expect(relaxedXml).not.toContain('/stock/'); // v29: 페이지를 만들어도 보유 거장이 8곳이 안 되면 검색에는 내놓지 않는다
+    // v29: 페이지를 만들어도 보유 거장이 적으면 검색에는 내놓지 않는다. 글에서 다룬 종목만 들어간다
+    const covered = new Set(ARTICLES.flatMap((a) => a.stocks));
+    for (const [, t] of relaxedXml.matchAll(/\/stock\/([^<]+)</g)) expect(covered.has(t), t).toBe(true);
     expect(buildRobots(SITE)).toContain('Disallow: /unsubscribe');
   });
 
@@ -129,7 +132,8 @@ describe('빌드 때 만드는 페이지', () => {
     const empty = { status: 'ready', gurus: [], gurusById: {}, holdingsByGuru: {}, stocks: [], quarter: null };
     const { files, urls } = buildSeoPages(empty, template, { siteUrl: SITE });
     expect(files.map((f) => f.file)).toEqual(expect.arrayContaining(['index.html', 'app.html', 'gurus.html', 'guide.html']));
-    expect(urls.length).toBe(21 + 16 + 1 + 1 + 20 + 6 + 1 + 10); // 읽을거리 10 (v28) + 안내 21 (v28 read, v16 radar·vs·themes·quiz, v23 duo·predict·timemachine, v24 newyear, v27 quarters 포함) + 투자 MBTI 유형 16 (v13) + 국민연금·KIC 1 (v14) + 서학개미 1 (v19) + VS 20 + 테마 6 (v16) + 홈 1
+    // 안내 21 에서 내려 둔 8 (mbti·match·vs·quiz·duo·predict·newyear·quarters, v30) 을 뺀 13 + 국민연금·KIC 1 (v14) + 서학개미 1 (v19) + 테마 6 (v16) + 홈 1 + 읽을거리
+    expect(urls.length).toBe(13 + 1 + 1 + 6 + 1 + ARTICLES.length);
   });
 
   it('index.html 머리말 자리를 못 찾으면 조용히 넘어가지 않고 멈춘다', () => {
@@ -198,12 +202,13 @@ describe('사이트 안 링크 처리', () => {
 
 describe('Vercel 설정', () => {
   const v = JSON.parse(read('vercel.json'));
-  it('확장자 없는 주소로 미리 만든 HTML 을 주고, 나머지는 앱 대체 파일로 보낸다', () => {
+  it('확장자 없는 주소로 미리 만든 HTML 을 주고, 앱이 그리는 주소만 앱 대체 파일로 보낸다', () => {
     // cleanUrls 를 켜면 *.html 요청이 308 으로 넘어가 구글 소유 확인 파일이 실패할 수 있어 끈다
     expect(v.cleanUrls).toBe(false);
     expect(v.rewrites[0]).toEqual({ source: '/guru/:id', destination: '/guru/:id.html' });
     expect(v.rewrites[1]).toEqual({ source: '/stock/:ticker', destination: '/stock/:ticker.html' });
-    expect(v.rewrites.at(-1)).toEqual({ source: '/((?!assets/|data/).*)', destination: '/app.html' });
+    expect(v.rewrites.at(-1)).toEqual({ source: '/vs/:pair', destination: '/app.html' }); // v30: 앱이 그리는 주소만 받고, 나머지는 404.html
+    expect(v.rewrites.some((r) => r.source.startsWith('/(') || r.source.includes('(.*)'))).toBe(false);
     expect(JSON.parse(read('package.json')).scripts.build).toBe('vite build && node scripts/prerender_seo.js');
   });
   it('안내 페이지 목록이 빌드 때 만드는 파일과 같다', () => {

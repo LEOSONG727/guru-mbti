@@ -149,12 +149,12 @@ describe('공유 페이지 /match/<거장>', () => {
     expect(analyticsRoute(parseRoute('/match'))).toBe('/match');
   });
 
-  it('빌드: match.html + 거장마다 match/<id>.html (sitemap 에는 /match 만)', () => {
+  it('빌드: match.html + 거장마다 match/<id>.html (v30: sitemap 에는 넣지 않는다)', () => {
     const template = read('index.html');
     const { files, urls } = buildSeoPages(data, template, { siteUrl: 'https://13farcade.com' });
     const names = files.map((f) => f.file);
     expect(names).toEqual(expect.arrayContaining(['match.html', 'match/buffett.html', 'match/wood.html']));
-    expect(urls.filter((u) => u.path.startsWith('/match')).map((u) => u.path)).toEqual(['/match']);
+    expect(urls.filter((u) => u.path.startsWith('/match')).map((u) => u.path)).toEqual([]);
     const html = files.find((f) => f.file === 'match/buffett.html').html;
     expect(html).toContain('noindex');
     expect(html).toContain('href="/match"');

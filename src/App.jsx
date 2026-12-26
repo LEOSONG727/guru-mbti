@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { HomeView, GuruDexGrid } from "./components/GuruDex";
 import { AppShell } from "./components/AppShell";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { NotFoundView } from "./components/NotFoundView";
 import { calculateType, TYPES } from "./data/mbtiData";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "./utils/supabase";
 import { useGuruDataset } from "./lib/dataSource";
@@ -358,8 +359,11 @@ function App() {
     case "unsubscribe":
       page = <UnsubscribePage token={route.query.t || ""} />;
       break;
-    default:
+    case "home":
       page = <HomeView data={data} savedMbti={resultCode} prices={prices} signals={signals} />;
+      break;
+    default: // v30: 없는 주소에 홈을 보여 주지 않는다
+      page = <NotFoundView />;
   }
 
   return (

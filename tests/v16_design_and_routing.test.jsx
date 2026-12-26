@@ -336,9 +336,9 @@ describe('v16 라우팅 · Vercel rewrites · Analytics · SEO 메타 및 프리
     }
   });
 
-  it('vercel.json 은 radar|vs|themes|quiz 및 /vs/:pair, /themes/:slug rewrites 를 SPA fallback 앞에 둔다', () => {
+  it('vercel.json 은 radar|vs|themes|quiz 및 /vs/:pair, /themes/:slug rewrites 를 앱 대체 파일 앞에 둔다', () => {
     const vercel = JSON.parse(read('vercel.json'));
-    const fallbackIdx = vercel.rewrites.findIndex((r) => r.source === '/((?!assets/|data/).*)');
+    const fallbackIdx = vercel.rewrites.findIndex((r) => r.destination === '/app.html');
     const vsIdx = vercel.rewrites.findIndex((r) => r.source === '/vs/:pair' && r.destination === '/vs/:pair.html');
     const themesIdx = vercel.rewrites.findIndex((r) => r.source === '/themes/:slug' && r.destination === '/themes/:slug.html');
     expect(vsIdx).toBeGreaterThan(-1);

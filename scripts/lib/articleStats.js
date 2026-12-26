@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────
 import { isBroadQuantOrIndex } from '../../src/data/guruStyles.js';
 import { groupRows, periodsOf } from './history.js';
+import { buildMoreStats } from './articleStatsMore.js';
 
 const r1 = (n) => Math.round(n * 10) / 10;
 export const median = (a) => {
@@ -48,7 +49,7 @@ const topShare = (q, n) => [...weights(q).values()].sort((a, b) => b - a).slice(
 const byCode = (q, code) => [...(q?.stocks.values() || [])].filter((r) => r.changeCode === code);
 
 /** 그 분기 말의 주가: 여러 기관이 신고한 평가액 ÷ 주식 수의 가운데 값 */
-function impliedPrices(grouped) {
+export function impliedPrices(grouped) {
   const all = {};
   for (const byPeriod of grouped.values()) {
     for (const [p, q] of byPeriod) for (const r of held(q)) if (r.shares > 100) ((all[p] ||= {})[r.ticker] ||= []).push(r.valueUsd / r.shares);
@@ -188,5 +189,6 @@ export function buildArticleStats({ rows, gurus, filings, tm, index }) {
     }),
     burry: { stockUsd: total(burry), options: burry.options.map((r) => [r.ticker, r.positionType, r.shares, r.valueUsd]).sort((a, b) => b[3] - a[3]) },
     spinoffs: spinoffStats(grouped, periods, [['FDXF', 'FDX', 1 / 2], ['HONA', 'HON', 1], ['Q', 'DWDP', 1 / 2], ['SOLS', 'HON', 1 / 2], ['VSNT', 'CMCSA', 1 / 25]]),
+    more: buildMoreStats({ grouped, gurusById, filings, periods, price: impliedPrices(grouped) }), // v30: 11~20편
   };
 }
