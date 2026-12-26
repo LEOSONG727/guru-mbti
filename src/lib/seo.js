@@ -15,7 +15,7 @@ import { THEMES, getThemeDef } from './themes.js';
 import { DUO_PAGE_META, duoMeta } from './duo.js';
 import { NEWYEAR_PAGE_META, newYearMeta } from './newYear.js';
 import { PREDICT_PAGE_META, TIMEMACHINE_PAGE_META } from './gamesMeta.js';
-import { READ_PATH, articlePath, findArticle } from '../data/articles/index.js';
+import { READ_PATH, articlePath, articlesForStock, findArticle } from '../data/articles/index.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -322,6 +322,15 @@ export function featuredHolders(stock) {
 }
 
 /** 종목 상세 페이지 — 예) 애플(AAPL) 주식 보유 거장 31곳 · 워런 버핏·국민연금 (2026년 3분기 13F) | 13F ARCADE */
+/**
+ * 종목 페이지를 검색에 내놓는 기준 (v29). 페이지는 5곳부터 만들지만 (render.js STOCK_MIN_HOLDERS)
+ *   - 보유 거장이 8곳 이상이거나, 읽을거리에서 다룬 종목만 검색에 내놓는다
+ *   - 한글 이름·설명이 없으면 내놓지 않는다 (v27)
+ * 새 분기에 보유 거장이 8곳이 되면 다음 배포에서 저절로 들어간다.
+ */
+export const STOCK_INDEX_HOLDERS = 8;
+export const isStockIndexed = (stock) => Boolean(stock?.nameKr) && ((stock.holderCount || 0) >= STOCK_INDEX_HOLDERS || articlesForStock(stock.ticker).length > 0);
+
 export function stockMeta(stock, gurusById = {}, { quarter = null } = {}) {
   const label = stock.nameKr || stock.companyName || stock.ticker;
   const named = label === stock.ticker ? stock.ticker : `${label}(${stock.ticker})`;
@@ -339,8 +348,7 @@ export function stockMeta(stock, gurusById = {}, { quarter = null } = {}) {
   ].filter(Boolean);
   const moves = moveParts.length ? ` 이번 분기 변동(${moveParts.join('·')}).` : '';
   const description = `${named} 현재 보유 ${holders.length}곳: ${names}${holders.length > 4 ? ' 등' : ''} (${q || '최근 분기'} SEC 13F).${moves}${stock.desc ? ` ${stock.desc}.` : ''}`;
-  // v27: 한글 이름·설명이 없는 종목은 내용이 얇아 검색에 내놓지 않는다 (koreanStockMeta 에 이름을 넣으면 들어간다)
-  return { title, description: clip(description, 160), path: stockPath(stock.ticker), index: Boolean(stock.nameKr) };
+  return { title, description: clip(description, 160), path: stockPath(stock.ticker), index: isStockIndexed(stock) };
 }
 
 /** v16 구루 VS 대결 (/vs/<pair>) 메타 */
