@@ -242,11 +242,12 @@ export function RankingView({ data, initialTab = 'aum', initialStyle = 'all' }) 
                     <span className="block max-w-full text-[14.5px] font-extrabold text-zinc-900 truncate">{r.guru.nameKr}</span>
                     {r.guru.isStale && <StaleBadge period={r.guru.periodOfReport} />}
                   </span>
-                  <span className="block text-[11.5px] text-zinc-600 truncate">
+                  <span className={`block text-[11.5px] text-zinc-600 ${tab === 'return1y' ? '' : 'truncate'}`}>
                     {/* v31: 숫자를 오른쪽에 다 넣었더니 휴대폰에서 이름이 한 글자만 남았다 */}
                     {tab === 'return1y' ? (
-                      <span className="font-stat font-bold">
-                        <span className={r.vsSpy >= 0 ? 'text-emerald-700' : 'text-sky-700'}>SPY 대비 {pct(r.vsSpy)}p</span> · 담은 비중 {r.coveragePct}%
+                      <span className="flex flex-wrap gap-x-2 font-stat font-bold">
+                        <span className={r.vsSpy >= 0 ? 'text-emerald-700' : 'text-sky-700'}>SPY 대비 {pct(r.vsSpy)}p</span>
+                        <span>담은 비중 {r.coveragePct}%</span>
                       </span>
                     ) : (
                       r.guru.firmName

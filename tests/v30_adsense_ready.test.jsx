@@ -206,7 +206,7 @@ describe('새 글의 숫자 = 계산 결과', () => {
     expect([ark[4].add, ark[0].cut + ark[0].sold, ark[4].medianChange, ark[0].medianChange, M.panel]).toEqual([15, 32, 20.4, -14.6, 32]);
     expect(table('cathie-wood-buys-falling-stocks', 1).map((r) => r.slice(1))).toEqual(M.ark.tsla.map((x) => [comma(man(x.shares)), `${x.price}달러`, `${x.weight}%`]));
     expect(table('cheaper-than-guru-price-trap', 1)).toEqual(all.map((x) => [x.label, comma(x.n), `${x.addPct}%`, `${x.keepPct}%`, `${x.cutPct}%`, `${x.soldPct}%`]));
-    expect(S.copy.gurus['cathie-wood'].filed).toBe(-1.5);
+    expect(S.copy.gurus['cathie-wood'].filed).toBe(-1.3);
     const down = all[4];
     expect([Math.round(((down.cut + down.sold) / down.n) * 100), down.addPct, down.soldPct, all[2].soldPct]).toEqual([55, 33, 27, 9]);
   });

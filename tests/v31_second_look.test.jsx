@@ -171,3 +171,22 @@ describe('이름·문구', () => {
     expect(filingNote({ id: 'nps', periodOfReport: '2026-06-30' })).toBeNull();
   });
 });
+
+describe('글의 1년 따라 사기 숫자', () => {
+  it('같은 날짜의 타임머신 자료와 어긋나지 않는다 (v30 은 빠진 종목이 있는 옛 숫자를 묶어 두고 있었다)', () => {
+    const { copy } = JSON.parse(read('docs/articles/2026q3.json'));
+    const tm = JSON.parse(read('public/data/timemachine.json'));
+    if (tm.dates.at(-1) !== copy.to) return; // 타임머신은 날마다 새 주가로 바뀐다
+    for (const [id, g] of Object.entries(copy.gurus)) {
+      expect(Math.abs(tm.gurus[id].filed.at(-1) - 100 - g.filed), id).toBeLessThan(0.3);
+      expect(Math.abs(tm.gurus[id].instant.at(-1) - 100 - g.instant), id).toBeLessThan(0.3);
+    }
+  });
+  it('계산 방법 글에 담지 못한 비중을 적는다', async () => {
+    const { ARTICLE_BODIES } = await import('../src/data/articles/bodies.js');
+    const box = JSON.stringify(ARTICLE_BODIES['copy-13f-one-year']);
+    expect(box).toContain('전체의 90%를 채울 때까지만');
+    expect(box).toContain('인수되거나 상장 폐지돼 주가를 구할 수 없는 종목');
+    expect(box).not.toContain('0.1%도 안 되는');
+  });
+});
