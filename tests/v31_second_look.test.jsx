@@ -17,7 +17,7 @@ import { filingNote } from '../src/data/filingNotes.js';
 import { ServiceAboutPage, GuidePage } from '../src/components/InfoPages.jsx';
 
 afterEach(cleanup);
-const ROOT = process.cwd();
+const ROOT = path.resolve(import.meta.dirname, '..');
 const read = (f) => readFileSync(path.join(ROOT, f), 'utf8');
 const walk = (dir) => readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 
@@ -100,7 +100,7 @@ describe('주가: 거래가 끝난 종목과 새로 상장한 종목', () => {
 
 describe('따라사기 타임머신: 담은 비중', () => {
   it('전체 비중을 기준으로 세고, 비중이 큰데 빠진 종목을 알려 준다', () => {
-    const dates = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2025, 8, 1) + i * 86400000).toISOString().slice(0, 10));
+    const dates = Array.from({ length: 480 }, (_, i) => new Date(Date.UTC(2025, 5, 1) + i * 86400000).toISOString().slice(0, 10));
     const flat = { dates, close: dates.map(() => 10), adj: dates.map(() => 10) };
     const row = (ticker, weight, period) => ({ guru_id: 'g', period_of_report: period, ticker, position_type: 'STOCK', shares: weight, value_usd: weight * 10, weight });
     const rows = ['2025-06-30', '2026-06-30'].flatMap((p) => [row('AAA', 80, p), row('GONE', 15, p), ...Array.from({ length: 100 }, (_, i) => row(`T${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))}`, 0.05, p))]);
