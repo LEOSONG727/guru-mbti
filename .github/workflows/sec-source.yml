@@ -27,10 +27,27 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
+      # 하루에 한 번만 새로 받는다 (같은 날 다시 돌리면 받아 둔 것을 쓴다)
+      - name: 오늘 날짜
+        id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v5
+        id: cache
+        with:
+          path: sec-source.json.gz
+          key: sec-source-${{ steps.day.outputs.d }}-${{ hashFiles('scripts/verify/sec_source.js', 'scripts/sec_gurus_cik.js') }}
       - name: SEC 원문 받기
+        if: ${{ steps.cache.outputs.cache-hit != 'true' }}
         run: node scripts/verify/sec_source.js sec-source.json.gz
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      - name: 저장된 자료와 대조 (읽기만)
+        run: node scripts/verify/compare_db.js sec-source.json.gz
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
