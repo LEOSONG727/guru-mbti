@@ -9,11 +9,18 @@ export const KNOWN_FILING_FIXES = Object.freeze({
   // 오크트리 2025년 3분기: 인디비어의 주식 수와 금액 칸이 뒤바뀌었다 (257,785,398주 · 10,692,053달러 = 주당 0.04달러).
   // 바꿔 넣으면 주당 24.11달러로 같은 날 다른 기관 두 곳이 신고한 단가와 같다
   '0000949509-25-000007|G4766E116': 'swap',
+  // 분기 말과 제출일 사이에 분할·병합한 종목을, 주식 수는 옛 단위로 적고 금액은 새 주가로 곱한 신고. 금액을 바로잡는다
+  // 아크 2026년 2분기 크라우드스트라이크 (2026-07-02 4:1 분할): 주당 190.78달러로 적었지만 6월 30일 다른 기관의 단가는 네 배
+  '0001104659-26-096910|22788C105': { value: 4 },
+  // 국민연금 2025년 4분기 앰코어 (2026-01-15 5:1 병합): 주당 41.70달러로 적었지만 12월 31일 다른 기관의 단가는 5분의 1
+  '0001608046-26-000001|G0250X107': { value: 1 / 5 },
+  '0001608046-26-000001|G0250X149': { value: 1 / 5 },
 });
 
 export function applyFilingFix(accession, row, fixes = KNOWN_FILING_FIXES) {
-  if (fixes[`${accession}|${row.cusip}`] !== 'swap') return row;
-  return { ...row, shares: row.value, value: row.shares };
+  const fix = fixes[`${accession}|${row.cusip}`];
+  if (fix === 'swap') return { ...row, shares: row.value, value: row.shares };
+  return fix?.value ? { ...row, value: Math.round(row.value * fix.value) } : row;
 }
 
 /**

@@ -10,7 +10,7 @@ import { KNOWN_SPLITS } from '../scripts/lib/sec/splits.js';
 import { applyFilingFix, findPriceOutliers } from '../scripts/lib/sec/filingFixes.js';
 import { aggregatePositions } from '../scripts/lib/sec/infotable.js';
 import { syncPrices, parseYahooChart } from '../scripts/lib/prices.js';
-import { buildTimeMachine, groupHoldings } from '../scripts/lib/timemachine.js';
+import { adjustedHistory, buildTimeMachine, groupHoldings } from '../scripts/lib/timemachine.js';
 import { GURU_NAMES_KR, guruNameKr } from '../src/lib/guruNames.js';
 import { mapGuruRow } from '../src/lib/consensus.js';
 import { splitFactor } from '../src/lib/splitAdjust.js';
@@ -56,6 +56,7 @@ describe('자료 수집: 원문 대조로 찾은 것', () => {
     const row = { cusip: 'G4766E116', shares: 257785398, value: 10692053 };
     expect(applyFilingFix('0000949509-25-000007', row)).toMatchObject({ shares: 10692053, value: 257785398 });
     expect(applyFilingFix('0000000000-25-000001', row)).toBe(row);
+    expect(applyFilingFix('0001104659-26-096910', { cusip: '22788C105', shares: 94500, value: 18029183 })).toMatchObject({ shares: 94500, value: 72116732 }); // 아크의 크라우드스트라이크
     const p = (guruId, shares, value) => ({ guruId, period: 'q', positions: [{ cusip: 'X', positionType: 'STOCK', shares, value, nameOfIssuer: 'X' }] });
     const out = findPriceOutliers([p('a', 1e6, 24e6), p('b', 2e6, 48e6), p('c', 24e6, 1e6)]);
     expect(out).toHaveLength(1);
@@ -133,6 +134,19 @@ describe('따라사기 타임머신: 담은 비중', () => {
     const { payload, missing } = buildTimeMachine({ holdings: groupHoldings(rows), quotes });
     expect(payload.gurus.g.coverage).toBe(80);
     expect(missing.map((m) => m.ticker)).toEqual(['GONE', 'GONE']);
+  });
+});
+
+describe('따라사기 타임머신: 신고 단가와 종가가 다른 종목', () => {
+  const m = (o) => new Map(Object.entries(o));
+  it('분사로 옛 종가가 깎인 종목은 같은 회사로 본다', () => {
+    expect(adjustedHistory(m({ q1: 1.241, q2: 1.241, q3: 1 }), 'q1', 1.241)).toBe(true); // 페덱스
+    expect(adjustedHistory(m({ q1: 6.67, q2: 6.66, q3: 6.665 }), 'q3', 6.665)).toBe(true); // 코르테바: 공시 뒤에 분사
+  });
+  it('배수가 제멋대로이거나 이 신고만 다르면 뺀다', () => {
+    expect(adjustedHistory(m({ q1: 7.43, q2: 5.71, q3: 13.9 }), 'q1', 7.43)).toBe(false); // 다른 나라 회사의 티커
+    expect(adjustedHistory(m({ q1: 1, q2: 1 }), 'q1', 0.3)).toBe(false); // 신고 실수
+    expect(adjustedHistory(undefined, 'q1', 1)).toBe(false);
   });
 });
 
