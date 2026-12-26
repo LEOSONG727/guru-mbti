@@ -417,7 +417,7 @@ function OptionsTab({ optionData }) {
           totalValueUsd={optionData.totalPutValueUsd}
         />
         <OptionList
-          title="콜옵션(상승 베팅)"
+          title="콜옵션"
           type="CALL"
           items={optionData.calls}
           totalCount={optionData.totalCalls}

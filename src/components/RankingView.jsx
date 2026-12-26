@@ -72,9 +72,12 @@ function Metric({ tab, row, amount }) {
       );
     case 'concentration':
       return (
-        <span className="w-[150px] sm:w-[220px]">
-          <SegmentGauge value={row.value} color={guruFamily(g).color} showLabel={false} />
-        </span>
+        <>
+          <span className="sm:hidden shrink-0 font-stat text-[15px] font-black text-zinc-900">{Number(row.value).toFixed(1)}%</span>
+          <span className="hidden sm:block w-[220px]">
+            <SegmentGauge value={row.value} color={guruFamily(g).color} showLabel={false} />
+          </span>
+        </>
       );
     case 'newbuys':
       return (
@@ -83,25 +86,13 @@ function Metric({ tab, row, amount }) {
           <span className="block font-stat text-[11.5px] font-bold text-zinc-700">{row.newBuys.tickers.join(' · ')}</span>
         </span>
       );
-    case 'return1y': {
-      const spyDiff = row.vsSpy;
+    case 'return1y':
       return (
         <span className="text-right shrink-0">
-          <span className="flex items-center justify-end gap-2">
-            <span className={`font-stat text-[15px] font-black ${pctCls(row.value)}`}>{pct(row.value)}</span>
-            <span className="font-stat text-[13px] font-extrabold text-zinc-900">{formatKrwSim(amount, row.value)}</span>
-          </span>
-          <span className="flex items-center justify-end gap-1.5 text-[11px] font-bold font-stat">
-            {spyDiff !== null && spyDiff !== undefined && (
-              <span className={spyDiff >= 0 ? 'text-arcade-green' : 'text-arcade-sky'}>
-                SPY 대비 {spyDiff > 0 ? '+' : ''}{spyDiff.toFixed(1)}%p
-              </span>
-            )}
-            <span className="text-zinc-500">· 담은 비중 {row.coveragePct?.toFixed(0)}%</span>
-          </span>
+          <span className={`block font-stat text-[15px] font-black ${pctCls(row.value)}`}>{pct(row.value)}</span>
+          <span className="block font-stat text-[12px] font-bold text-zinc-700">{formatKrwSim(amount, row.value)}</span>
         </span>
       );
-    }
     case 'latest':
     default:
       return (
@@ -247,11 +238,20 @@ export function RankingView({ data, initialTab = 'aum', initialStyle = 'all' }) 
                 <RankBadge rank={r.rank} />
                 <PortraitFrame guru={r.guru} size={44} />
                 <span className="flex-1 min-w-0">
-                  <span className="flex items-center gap-1.5 min-w-0">
-                    <span className="block min-w-0 text-[14.5px] font-extrabold text-zinc-900 truncate">{r.guru.nameKr}</span>
+                  <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                    <span className="block max-w-full text-[14.5px] font-extrabold text-zinc-900 truncate">{r.guru.nameKr}</span>
                     {r.guru.isStale && <StaleBadge period={r.guru.periodOfReport} />}
                   </span>
-                  <span className="block text-[11.5px] text-zinc-600 truncate">{r.guru.firmName}</span>
+                  <span className="block text-[11.5px] text-zinc-600 truncate">
+                    {/* v31: 숫자를 오른쪽에 다 넣었더니 휴대폰에서 이름이 한 글자만 남았다 */}
+                    {tab === 'return1y' ? (
+                      <span className="font-stat font-bold">
+                        <span className={r.vsSpy >= 0 ? 'text-emerald-700' : 'text-sky-700'}>SPY 대비 {pct(r.vsSpy)}p</span> · 담은 비중 {r.coveragePct}%
+                      </span>
+                    ) : (
+                      r.guru.firmName
+                    )}
+                  </span>
                 </span>
                 <Metric tab={tab} row={r} amount={amount} />
               </a>

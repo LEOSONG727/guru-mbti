@@ -694,9 +694,11 @@ export function Live13fScreen() {
               </button>
               <button type="button" onClick={() => navigate("stock", [h.ticker])} className="flex items-center gap-2 flex-1 min-w-0 text-left">
                 <span className="font-stat font-black text-[12px] px-2 py-0.5 rounded bg-arcade-ink text-arcade-gold shrink-0">{h.ticker}</span>
-                <span className="text-[13px] font-bold text-zinc-800 truncate">{meta?.nameKr || h.companyName}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-bold text-zinc-800 truncate">{meta?.nameKr || h.companyName}</span>
+                  {(h.positionType || "STOCK") !== "STOCK" && <PositionTypeBadge type={h.positionType} />}
+                </span>
               </button>
-              {(h.positionType || "STOCK") !== "STOCK" && <PositionTypeBadge type={h.positionType} />}
               <ActivityBadge kind={h.kind} pct={h.pct} />
               <span className="hidden sm:block w-[64px] text-right font-stat text-[13px] font-black text-zinc-900">{h.weight.toFixed(2)}%</span>
             </div>

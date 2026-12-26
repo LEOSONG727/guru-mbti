@@ -139,7 +139,7 @@ export function buildGuruSummary(guru, holdings, { periodLabel = null } = {}) {
   const soldPart = solds.length ? `전량 매도는 ${solds.length}종목(${names(solds)})입니다.` : '전량 매도한 종목은 없습니다.';
   const puts = holdings.filter((h) => h.positionType === 'PUT' && h.weight > 0).length;
   const calls = holdings.filter((h) => h.positionType === 'CALL' && h.weight > 0).length;
-  const opt = puts || calls ? ` 옵션은 ${[puts && `풋옵션(하락 베팅) ${puts}건`, calls && `콜옵션(상승 베팅) ${calls}건`].filter(Boolean).join(', ')}을 보고했습니다.` : '';
+  const opt = puts || calls ? ` 옵션은 ${[puts && `풋옵션 ${puts}건`, calls && `콜옵션 ${calls}건`].filter(Boolean).join(', ')}을 보고했습니다.` : '';
   const line3 = `${news.length ? `${newPart}이고, ` : `${newPart}, `}${soldPart}${opt}`;
 
   return [line1, line2, line3];

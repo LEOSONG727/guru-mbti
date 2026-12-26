@@ -209,8 +209,8 @@ export function TickerBox({ ticker, size = 40 }) {
 
 // ── v3: 옵션 포지션 배지 · SEC 신뢰 배지 ─────────────────────
 const POSITION_STYLE = {
-  PUT: { label: '풋옵션(하락 베팅)', cls: 'text-arcade-sky bg-arcade-sky-soft border-arcade-sky border-dashed' },
-  CALL: { label: '콜옵션(상승 베팅)', cls: 'text-rose-700 bg-arcade-rose-soft border-arcade-rose border-dashed' },
+  PUT: { label: '풋옵션', cls: 'text-arcade-sky bg-arcade-sky-soft border-arcade-sky border-dashed' },
+  CALL: { label: '콜옵션', cls: 'text-rose-700 bg-arcade-rose-soft border-arcade-rose border-dashed' },
 };
 
 export function PositionTypeBadge({ type }) {
