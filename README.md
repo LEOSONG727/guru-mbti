@@ -77,6 +77,18 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v31: 두 번째 점검 (SEC 원문 대조와 전체 점검)
+
+사이트에 저장된 숫자를 **SEC 원문과 한 줄씩** 대조하고, 글 20편의 숫자를 다른 코드로 다시 셌습니다.
+
+- **원문 대조 도구** `sec-source.yml`: `scripts/verify/sec_source.js` 가 48개 신고자의 공시를 사이트 코드와 따로 내려받고, `compare_db.js` 가 저장된 행과 비교합니다(읽기만 함). 저장 결과는 작업 로그의 표로 봅니다.
+- **수집 규칙** (`scripts/lib/sec/`): 증권 코드가 바뀐 종목은 바뀌기 전에 판 거장에게도 같은 규칙을 적용합니다(`shareRenames`). 인수·상장폐지로 티커를 못 찾는 종목은 `LAST_TICKERS`, 신고한 쪽이 잘못 적은 줄은 `filingFixes.js` 의 `KNOWN_FILING_FIXES` 에 **확인한 것만** 적습니다. 의심스러운 줄은 로그에 `[PRICE?]` 로 나옵니다.
+- **1년 따라 산 결과는 한 가지 계산만** 씁니다. 순위의 '따라 샀다면?' 탭도 타임머신 파일을 읽습니다. 비중은 전체를 기준으로 세고, 담은 비중을 화면에 적습니다. 비중 3% 넘는 종목의 가격이 없으면 로그에 `빠진 큰 종목` 으로 나옵니다.
+- **13F 를 새로 받으면 타임머신도 바로 다시 계산**합니다(`sync-prices.yml` 의 `workflow_run`).
+- **주가**: 일주일 넘게 거래가 없거나 받지 못한 종목은 지금 주가로 보여 주지 않습니다. 상장한 지 1년이 안 된 종목에는 1년 수익률이 없습니다.
+- **거장 한글 이름은 `src/lib/guruNames.js` 한 곳**에서 정합니다. DB 표기보다 우선합니다.
+- 이번 분기 공시가 안 보이는 까닭을 원문으로 확인했으면 `src/data/filingNotes.js` 에 적습니다. 새 공시가 들어오면 저절로 사라집니다.
+
 ## v30: 애드센스 재검토 준비
 
 - **광고 코드는 본문 페이지에만** 넣습니다. `index.html` 틀에서 빼고, 검색에 내놓는 페이지를 만들 때만 넣습니다(`render.js` 의 `applyHead`). 화면 안에서 옮겨 다닐 때는 `ensureAdsenseScript()` 가 한 번만 불러옵니다. 404·검색 화면·게임·개인정보 페이지에는 들어가지 않습니다.
