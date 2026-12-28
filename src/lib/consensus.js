@@ -2,7 +2,7 @@
 // 컨센서스 · 역검색 · 구루 포트폴리오 통계 (순수 함수, 단위 테스트 대상)
 // ─────────────────────────────────────────────────────────────
 import { isBroadQuantOrIndex } from '../data/guruStyles.js';
-import { normalizeChange, KIND, isBuyKind, isSellKind } from './activity.js';
+import { normalizeChange, KIND, isBuyKind, isGoneKind, isSellKind } from './activity.js';
 import { KOREAN_STOCK_META, getStockMeta, normalizeTicker, sectorOf } from '../data/koreanStockMeta.js';
 import { round1, round2 } from './numberFormat.js';
 import { guruNameKr } from './guruNames.js';
@@ -98,6 +98,7 @@ export function mapQuarterRow(r) {
     period: r.period_of_report,
     quarter: r.quarter,
     ticker: normalizeTicker(r.ticker),
+    cusip: r.cusip || null,
     companyName: r.company_name,
     positionType: r.position_type || 'STOCK',
     shares: num(r.shares),
@@ -444,7 +445,7 @@ export function sortGuruHoldings(holdings, sort = 'weight', filter = 'all') {
   let rows = holdings.filter(isStock);
   if (filter === 'buy') rows = rows.filter((h) => isBuyKind(h.kind));
   if (filter === 'sell') rows = rows.filter((h) => isSellKind(h.kind));
-  if (filter === 'all') rows = rows.filter((h) => h.weight > 0 || h.kind === KIND.SELL);
+  if (filter === 'all') rows = rows.filter((h) => h.weight > 0 || isGoneKind(h.kind));
 
   const buyRank = { new: 0, add: 1 };
   const sellRank = { sell: 0, reduce: 1 };

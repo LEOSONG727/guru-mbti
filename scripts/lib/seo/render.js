@@ -7,6 +7,7 @@
 //   * sitemap.xml 에 만든 페이지 주소를 모두 적는다.
 // ─────────────────────────────────────────────────────────────
 import { KIND_LABEL_KR } from '../../../src/lib/activity.js';
+import { KIND_OF_CODE, eventNote } from '../../../src/lib/corporateEvents.js';
 import { ABOUT_OPERATOR, CONTACT_EMAIL, PRIVACY_GAMES, SITE_HOST, privacyTimeline } from '../../../src/lib/site.js';
 import { isStock, rankMostHeld, quarterLabelKr, periodQuarter } from '../../../src/lib/consensus.js';
 import { buildGuruSummary, formatUsdKr, reportedCount } from '../../../src/lib/krFormat.js';
@@ -155,6 +156,7 @@ function pastQuarterLinks(guru, archive) {
 export function guruBody(guru, holdings, { stockPages, profile, allGurus, archive = null }) {
   const live = (holdings || []).filter((h) => isStock(h) && h.weight > 0).sort((a, b) => b.weight - a.weight);
   const sold = (holdings || []).filter((h) => isStock(h) && h.kind === 'sell');
+  const merged = (holdings || []).filter((h) => isStock(h) && h.kind === 'merged').sort((a, b) => (b.prevValueUsd || 0) - (a.prevValueUsd || 0)).slice(0, 20);
   const q = guruQuarterLabel(guru);
   const count = reportedCount(guru, live.length);
   const total = count.partial ? guru.portfolioValueUsd || 0 : live.reduce((s, h) => s + (h.valueUsd || 0), 0);
@@ -187,6 +189,7 @@ export function guruBody(guru, holdings, { stockPages, profile, allGurus, archiv
       commentary.analysis.length ? `<h2 style="font-size:18px">${esc(commentary.analysisTitle)}</h2>${commentary.analysis.map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
       rows ? `<h2 style="font-size:18px">보유 종목 상위 ${Math.min(30, live.length)}개</h2><table ${TABLE}><thead><tr><th ${TD}>종목</th><th ${TD}>비중</th><th ${TD}>평가액</th><th ${TD}>${esc(moveHead)}</th></tr></thead><tbody>${rows}</tbody></table>` : '',
       sold.length ? `<h2 style="font-size:18px">전량 매도한 종목</h2><p>${sold.map((h) => stockCell(h)).join(', ')}</p>` : '',
+      merged.length ? `<h2 style="font-size:18px">인수·합병으로 사라진 종목</h2><ul>${merged.map((h) => `<li>${stockCell(h)}: ${esc(eventNote(h))}</li>`).join('')}</ul>` : '',
       `<h2 style="font-size:18px">${esc(commentary.readingTitle)}</h2><ul>${commentary.reading.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><p style="font-size:13px;color:#52525b">${esc(commentary.note)} 13F를 처음 보신다면 <a href="/guide">13F 공시 가이드</a>를 먼저 읽어 보세요.</p>`,
       guru.filingUrl ? `<p><a href="${esc(guru.filingUrl)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
       pastQuarterLinks(guru, archive),
@@ -854,7 +857,6 @@ export function matchBody(guru, holdings, { stockNames = {} } = {}) {
 }
 
 // ── v27 분기 기록실 ──────────────────────────────────────────
-const KIND_OF = { NEW: 'new', ADD: 'add', REDUCE: 'reduce', SOLD: 'sell', HOLD: 'hold' };
 const stockRef = (stockPages) => (h) => {
   const label = esc(tickerLabel(h.ticker, h.companyName));
   return stockPages.has(h.ticker) ? `<a href="${esc(stockPath(h.ticker))}">${label}</a>` : label;
@@ -874,12 +876,13 @@ export function guruQuarterBody(guru, v, { stockPages = new Map() } = {}) {
       `<p>${v.filed ? `SEC 제출 ${esc(v.filed)} · ` : ''}${esc(v.label)} 말 보유 기준${v.options ? ` · 옵션 ${v.options}건은 따로 셈` : ''}</p>`,
       guruQuarterSentences(v, guru).map((x) => `<p>${esc(x)}</p>`).join(''),
       h2(`${v.label} 보유 종목 ${v.count > v.rows.length ? `상위 ${v.rows.length}개` : `${v.rows.length}개`}`),
-      table(['종목', '비중', '평가액', '직전 분기 대비'], v.rows.map((h) => [ref(h), h.weight >= 0.005 ? pct(h.weight) : weightText(h.weight), esc(formatUsdKr(h.valueUsd)), h.code ? `${esc(KIND_LABEL_KR[KIND_OF[h.code]] || '')}${h.pct != null ? ` ${pct(h.pct)}` : ''}` : '-'])),
+      table(['종목', '비중', '평가액', '직전 분기 대비'], v.rows.map((h) => [ref(h), h.weight >= 0.005 ? pct(h.weight) : weightText(h.weight), esc(formatUsdKr(h.valueUsd)), h.code ? `${esc(KIND_LABEL_KR[KIND_OF_CODE[h.code]] || '')}${h.pct != null ? ` ${pct(h.pct)}` : ''}` : '-'])),
       v.opts.length ? `${h2(`옵션 ${v.options}건`)}<p>옵션 금액은 기초자산의 명목가치라 위 현물 금액과 더할 수 없습니다.</p><ul>${v.opts.map((h) => `<li>${ref(h)} · ${esc(OPTION_LABEL[h.type] || '옵션')} · 명목 ${esc(formatUsdKr(h.valueUsd))}</li>`).join('')}</ul>` : '',
       list('새로 산 종목', v.bought, (h) => ` · 비중 ${weightText(h.weight)}`),
       list('크게 늘린 종목', v.added, (h) => ` · 주식 수 +${pct(h.pct)}`),
       list('크게 줄인 종목', v.cut, (h) => ` · 주식 수 -${pct(h.pct)}`),
       list('모두 판 종목', v.sold),
+      list('인수·합병으로 사라진 종목', v.merged),
       v.later.length ? `${h2('그 뒤 어떻게 됐나')}${table(['종목', `${v.label} 비중`, `${periodLabel(v.currentPeriod)} 비중`], v.later.map((h) => [ref(h), pct(h.weight), h.nowWeight > 0 ? pct(h.nowWeight) : '보유 없음']))}` : '',
       v.url ? `<p><a href="${esc(v.url)}" rel="nofollow noopener">SEC 13F 공시 원문 보기</a></p>` : '',
       `<p>${[

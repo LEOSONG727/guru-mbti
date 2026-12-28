@@ -140,7 +140,11 @@ export function buildGuruSummary(guru, holdings, { periodLabel = null } = {}) {
   const puts = holdings.filter((h) => h.positionType === 'PUT' && h.weight > 0).length;
   const calls = holdings.filter((h) => h.positionType === 'CALL' && h.weight > 0).length;
   const opt = puts || calls ? ` 옵션은 ${[puts && `풋옵션 ${puts}건`, calls && `콜옵션 ${calls}건`].filter(Boolean).join(', ')}을 보고했습니다.` : '';
-  const line3 = `${news.length ? `${newPart}이고, ` : `${newPart}, `}${soldPart}${opt}`;
+  // v33: 인수·합병으로 사라진 종목과 분사로 받은 종목은 위 숫자에 없다. 빠진 까닭을 한 문장으로 밝힌다
+  const merged = stock.filter((h) => h.kind === 'merged').sort((a, b) => (b.prevValueUsd || 0) - (a.prevValueUsd || 0));
+  const spun = stock.filter((h) => h.kind === 'spunoff').sort((a, b) => b.weight - a.weight);
+  const notTrades = [merged.length && `인수·합병으로 사라진 ${merged.length}종목(${names(merged)})`, spun.length && `분사로 받은 ${spun.length}종목(${names(spun)})`].filter(Boolean).join('과 ');
+  const line3 = `${news.length ? `${newPart}이고, ` : `${newPart}, `}${soldPart}${notTrades ? ` ${notTrades}은 매매로 세지 않았습니다.` : ''}${opt}`;
 
   return [line1, line2, line3];
 }

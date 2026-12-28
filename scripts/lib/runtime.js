@@ -182,7 +182,7 @@ export function createSupabaseDb(supabase) {
       return selectAll(() =>
         supabase
           .from('guru_portfolios')
-          .select('guru_id, ticker, company_name, change_code, value_usd, prev_value_usd, weight, position_type, shares_held, prev_shares')
+          .select('guru_id, period_of_report, cusip, ticker, company_name, change_code, value_usd, prev_value_usd, weight, position_type, shares_held, prev_shares')
           .eq('source', 'sec')
           .in('guru_id', guruIds)
           .order('id'),

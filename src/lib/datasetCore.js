@@ -3,6 +3,7 @@
 // 브라우저(dataSource.js)와 빌드 때 검색용 페이지를 만드는 스크립트(scripts/prerender_seo.js)가 함께 쓴다.
 // ─────────────────────────────────────────────────────────────
 import { isBroadQuantOrIndex, styleTags } from '../data/guruStyles.js';
+import { applyCorporateEvents } from './corporateEvents.js';
 import { buildStockIndex, datasetQuarter, consensusHoldings, datasetLatestPeriod, datasetMainPeriod } from './consensus.js';
 
 const GURU_SHARED_FIELDS = ['filing_url', 'quarter', 'period_of_report', 'synced_at', 'source'];
@@ -136,7 +137,8 @@ export function finalizeDataset({ gurus: rawGurus, holdings: rawHoldings, lastSy
   // v7: SEC 공식 공시가 있으면 사이트 전체를 SEC 13F 기관만으로 구성한다.
   //   옛 Dataroma 행·구루(SEC 행 없음)는 데이터셋 단계에서 통째로 빼서 어떤 화면에도 나오지 않게 한다.
   const isSec = rawHoldings.some((h) => h.source === 'sec');
-  const holdings = isSec ? rawHoldings.filter((h) => h.source === 'sec') : rawHoldings;
+  // v33: 인수·합병·분사로 바뀐 종목은 매매와 떼어 놓는다. 모든 화면이 이 데이터셋을 쓰므로 여기서 한 번만 한다
+  const holdings = applyCorporateEvents(isSec ? rawHoldings.filter((h) => h.source === 'sec') : rawHoldings);
   const holdingsByGuru = {};
   for (const h of holdings) (holdingsByGuru[h.guruId] ||= []).push(h);
   // v22: 대부분이 신고한 분기보다 이전 자료에 멈춘 구루는 모두 isStale 로 본다 (DB 의 is_stale 은 2분기 이상 지난 경우만).

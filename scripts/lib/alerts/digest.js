@@ -4,11 +4,13 @@
 //   새 공시를 낸 기관들의 움직임 중 "읽을 가치가 있는 것"만 골라 아케이드 스타일 메일로 만든다.
 //   - 같은 종목의 CUSIP 이 바뀐 경우(예: 엑슨모빌 지주회사 전환)는 신규 매수 + 전량 매도가 아니라
 //     하나의 보유로 합친다.
+//   - v33: 인수·합병으로 사라진 종목과 분사로 받은 종목은 매도·매수로 싣지 않는다 (src/data/corporateEvents.js).
 //   - ETF·인덱스 펀드는 종목 움직임이 아니므로 뺀다.
 //   - 포트폴리오에서 차지하는 비중이 작은 움직임(0.2% 미만 등)은 빼고, 비중이 큰 순서로 보여 준다.
 // ─────────────────────────────────────────────────────────────
 import { TICKER_ALIASES, getStockMeta } from '../../../src/data/koreanStockMeta.js';
 import { GURUS_LIST } from '../../../src/data/gurusList.js';
+import { applyCorporateEventsToRows } from '../../../src/lib/corporateEvents.js';
 import { guruNameKr } from '../../../src/lib/guruNames.js';
 
 // 메일에 싣는 순서: 사이트 구루 도감 순서(버핏 → 리 루 → …)가 곧 '독자에게 익숙한 순서'
@@ -65,7 +67,8 @@ const num = (v) => (v == null || v === '' ? 0 : Number(v) || 0);
  * 한 기관의 같은 티커가 NEW 와 SOLD 로 동시에 잡히면 (발행사 CUSIP 변경·지주회사 전환)
  * 하나의 보유로 합친다. 주식 수가 2% 넘게 늘면 ADD, 줄면 REDUCE, 아니면 HOLD.
  */
-export function mergeCusipChanges(rows) {
+export function mergeCusipChanges(rawRows) {
+  const rows = applyCorporateEventsToRows(rawRows); // v33: 인수·합병·분사는 매매가 아니다
   const out = [];
   const groups = new Map();
   for (const h of rows) {
@@ -243,7 +246,7 @@ export function buildDigest({ quarter, gurus, holdings, siteUrl }) {
 }
 
 // ── v18.2 종목 맞춤 알림: 구독자가 고른 종목의 이번 공시 매매 ─────────────
-const WATCH_ACTION = { NEW: '신규 매수', ADD: '추가 매수', REDUCE: '비중 축소', SOLD: '전량 매도' };
+const WATCH_ACTION = { NEW: '신규 매수', ADD: '추가 매수', REDUCE: '비중 축소', SOLD: '전량 매도', MERGED: '인수·합병으로 사라짐(매도 아님)', SPUNOFF: '분사로 받음(매수 아님)' };
 export const WATCH_LIMITS = { tickers: 5, perTicker: 4 };
 
 /**
@@ -312,7 +315,7 @@ export function withGuruSection(digest, mine) {
 const mineNote = (m) =>
   m.filed ? '이번 공시에서 비중이 큰 매매는 없었어요.' : '이번 메일에는 새 공시가 없어요. 새 공시가 올라온 주에 맨 위에 실어 드릴게요.';
 
-const watchMove = (m) => `${m.guru} ${m.action}${m.code === 'SOLD' ? '' : ` (비중 ${pct(m.weight)})`}`;
+const watchMove = (m) => `${m.guru} ${m.action}${m.code === 'SOLD' || m.code === 'MERGED' ? '' : ` (비중 ${pct(m.weight)})`}`;
 
 // ── 표시 ─────────────────────────────────────────────────
 const esc = (s) =>

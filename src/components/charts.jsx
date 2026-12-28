@@ -117,6 +117,8 @@ export function WeightLineChart({ series, color = INK, height = 190 }) {
   );
 }
 
+const CODE_LABEL = { NEW: '신규', SOLD: '전량매도', MERGED: '합병', SPUNOFF: '분사' };
+
 /** 분기별 보유 주식 수 증감률(%) 막대 — 증가 코랄 레드 / 감소 스카이 블루 (0 기준선) */
 export function ShareChangeBars({ data, height = 210 }) {
   const [hover, setHover] = useState(null);
@@ -141,7 +143,7 @@ export function ShareChangeBars({ data, height = 210 }) {
         {data.map((d, i) => {
           const v = d.changePct;
           const cx = pad.l + band * i + band / 2;
-          const label = d.changeCode === 'NEW' ? '신규' : d.changeCode === 'SOLD' ? '전량매도' : v === null || v === undefined ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`;
+          const label = CODE_LABEL[d.changeCode] || (v === null || v === undefined ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`);
           const display = d.changeCode === 'NEW' ? lim * 0.9 : d.changeCode === 'SOLD' ? -lim * 0.9 : v ?? 0;
           const up = display > 0;
           const top = Math.min(y(display), zero);
@@ -184,7 +186,7 @@ export function ShareChangeBars({ data, height = 210 }) {
         columns={[
           { key: 'quarter', label: '분기' },
           { key: 'shares', label: '주식 수', format: (v) => Number(v || 0).toLocaleString('en-US') },
-          { key: 'changePct', label: '증감', format: (v, r) => (r.changeCode === 'NEW' ? '신규' : r.changeCode === 'SOLD' ? '전량매도' : v === null || v === undefined ? '-' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`) },
+          { key: 'changePct', label: '증감', format: (v, r) => CODE_LABEL[r.changeCode] || (v === null || v === undefined ? '-' : `${v > 0 ? '+' : ''}${v.toFixed(1)}%`) },
         ]}
       />
     </div>

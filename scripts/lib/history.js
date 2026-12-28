@@ -9,6 +9,7 @@
 //   DB 는 새 분기가 들어오면 가장 오래된 분기를 지운다. 그래서 파일에 이미 있는 기록은 지우지 않고,
 //   DB 쪽 기록이 더 부실해졌을 때(비교할 직전 분기가 사라짐 · 일부 거장이 빠짐)는 예전 기록을 그대로 둔다.
 // ─────────────────────────────────────────────────────────────
+import { applyCorporateEventsToQuarters } from '../../src/lib/corporateEvents.js';
 import { TINY_HELD_WEIGHT, buildStockIndex, consensusHoldings, isStock, mapQuarterRow, rankMostHeld, rankTopBuys, rankTopSells } from '../../src/lib/consensus.js';
 import { isUnmappedCusip } from '../../src/lib/krFormat.js';
 import { ARCHIVE_GURUS, ARCHIVE_VERSION, countsForTrend } from '../../src/lib/quarters.js';
@@ -21,8 +22,11 @@ export const TREND_QUARTERS = 6;
 export const TREND_MIN_HOLDERS = 3;
 const r2 = (n) => Math.round(Number(n || 0) * 100) / 100;
 
-/** 거장 → 분기 → 현물 보유 행 (같은 종목이 두 줄이면 합친다) */
-export function groupRows(rawRows) {
+/**
+ * 거장 → 분기 → 현물 보유 행 (같은 종목이 두 줄이면 합친다)
+ * v33: 인수·합병·분사는 매매와 떼어 놓는다. events: false 면 공시를 비교한 값 그대로 (읽을거리 통계용)
+ */
+export function groupRows(rawRows, { events = true } = {}) {
   const out = new Map();
   for (const raw of rawRows || []) {
     const r = mapQuarterRow(raw);
@@ -42,6 +46,12 @@ export function groupRows(rawRows) {
       same.valueUsd += r.valueUsd;
       same.weight += r.weight;
     } else q.stocks.set(r.ticker, { ...r });
+  }
+  if (events) {
+    for (const [id, periods] of out) {
+      const fixed = applyCorporateEventsToQuarters(new Map([...periods].map(([p, q]) => [p, [...q.stocks.values()]])), id);
+      for (const [p, rows] of fixed) periods.get(p).stocks = new Map(rows.map((r) => [r.ticker, r]));
+    }
   }
   // DB 행 순서는 동기화할 때마다 달라진다 → 거장 순서를 고정해야 같은 자료에서 늘 같은 파일이 나온다
   return new Map([...out].sort(([x], [y]) => x.localeCompare(y)));
@@ -80,6 +90,7 @@ export function guruQuarterRecord(q, prev, { filed = null } = {}) {
   const by = (code) => all.filter((r) => r.changeCode === code);
   const bought = by('NEW').filter((r) => r.shares > 0).sort((a, b) => b.valueUsd - a.valueUsd);
   const sold = by('SOLD').sort((a, b) => prevValue(b) - prevValue(a) || a.ticker.localeCompare(b.ticker));
+  const merged = by('MERGED').sort((a, b) => prevValue(b) - prevValue(a) || a.ticker.localeCompare(b.ticker));
   const added = by('ADD').filter((r) => r.pct > 0);
   const cut = by('REDUCE').filter((r) => r.pct > 0 && r.pct < 100);
   // 늘리고 줄인 크기: 그 분기 말 가격으로 친 금액 (주식 수 변화율에서 거꾸로 계산)
@@ -87,11 +98,12 @@ export function guruQuarterRecord(q, prev, { filed = null } = {}) {
   const cutValue = (r) => (r.valueUsd * r.pct) / (100 - r.pct);
   return {
     ...rec,
-    counts: { new: bought.length, add: added.length, reduce: cut.length, sold: sold.length },
+    counts: { new: bought.length, add: added.length, reduce: cut.length, sold: sold.length, ...(merged.length ? { merged: merged.length } : {}) },
     bought: bought.slice(0, TOP_MOVES).map((r) => [...cell(r), r2(r.weight)]),
     added: added.sort((a, b) => addValue(b) - addValue(a)).slice(0, TOP_CHANGES).map((r) => [...cell(r), r2(r.pct), r2(r.weight)]),
     cut: cut.sort((a, b) => cutValue(b) - cutValue(a)).slice(0, TOP_CHANGES).map((r) => [...cell(r), r2(r.pct), r2(r.weight)]),
     sold: sold.slice(0, TOP_MOVES).map(cell),
+    ...(merged.length ? { merged: merged.slice(0, TOP_MOVES).map(cell) } : {}),
   };
 }
 

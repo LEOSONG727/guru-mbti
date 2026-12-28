@@ -11,6 +11,9 @@ export const KIND = {
   REDUCE: 'reduce',
   SELL: 'sell', // 전량 매도(청산)
   HOLD: 'hold',
+  // v33: 매매가 아닌 변화 (src/lib/corporateEvents.js). 매수·매도 어느 쪽으로도 세지 않는다
+  MERGED: 'merged', // 인수·합병으로 주식이 현금이나 다른 주식으로 바뀜
+  SPUNOFF: 'spunoff', // 분사로 받은 주식
 };
 
 export const KIND_LABEL_KR = {
@@ -19,6 +22,8 @@ export const KIND_LABEL_KR = {
   reduce: '축소',
   sell: '청산',
   hold: '유지',
+  merged: '인수·합병',
+  spunoff: '분사로 받음',
 };
 
 const firstNumber = (s) => {
@@ -73,6 +78,8 @@ export function normalizeChange(changeType, changePercent) {
 
 export const isBuyKind = (k) => k === KIND.NEW || k === KIND.ADD;
 export const isSellKind = (k) => k === KIND.REDUCE || k === KIND.SELL;
+/** 분기 말에 남아 있지 않은 종목 (팔았거나, 인수·합병으로 사라졌거나) */
+export const isGoneKind = (k) => k === KIND.SELL || k === KIND.MERGED;
 
 /** 배지 표시용 한글 라벨: "추가 +12.3%" */
 export function activityLabel(kind, pct) {

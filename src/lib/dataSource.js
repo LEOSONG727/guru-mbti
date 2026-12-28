@@ -3,7 +3,8 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../utils/supabase';
-import { tickerVariants } from '../data/koreanStockMeta.js';
+import { normalizeTicker, tickerVariants } from '../data/koreanStockMeta.js';
+import { applyCorporateEventsToQuarters, relatedEventTickers } from './corporateEvents.js';
 import { mapGuruRow, mapHoldingRow, mapQuarterRow, latestSnapshotOnly } from './consensus.js';
 import { expandSnapshotRows, buildCompactSnapshot, expandCompactSnapshot, finalizeDataset } from './datasetCore.js';
 import { loadFallbackDataset } from './fallbackDataset.js';
@@ -135,14 +136,21 @@ export function useGuruDataset() {
 // ── v4: 구루 × 종목 분기 히스토리 (필요할 때만 조회) ──────────
 export async function fetchGuruTickerHistory(guruId, ticker, { client = supabase, configured = isSupabaseConfigured } = {}) {
   if (!configured || !client) return { status: 'unavailable', rows: [] };
+  // v33: 합병·분사로 바뀐 분기를 알아보려면 상대 종목의 행도 함께 있어야 한다
+  const wanted = normalizeTicker(ticker);
+  const related = relatedEventTickers(wanted);
   const { data, error } = await client
     .from('guru_quarterly_holdings')
     .select('*')
     .eq('guru_id', guruId)
-    .in('ticker', tickerVariants(ticker))
+    .in('ticker', [...tickerVariants(ticker), ...related])
     .order('period_of_report', { ascending: true });
   if (error) return { status: 'error', error: error.message, rows: [] };
-  return { status: 'ready', rows: data.map(mapQuarterRow) };
+  const rows = data.map(mapQuarterRow);
+  if (!related.length) return { status: 'ready', rows };
+  const byPeriod = new Map();
+  for (const r of rows) byPeriod.set(r.period, [...(byPeriod.get(r.period) || []), r]);
+  return { status: 'ready', rows: [...applyCorporateEventsToQuarters(byPeriod, guruId).values()].flat().filter((r) => r.ticker === wanted) };
 }
 
 export function useGuruTickerHistory(guruId, ticker) {

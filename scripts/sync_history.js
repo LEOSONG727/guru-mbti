@@ -64,7 +64,7 @@ export async function main() {
   const [gurus, rows, filings] = await Promise.all([
     selectAll(() => db.from('gurus').select('id, category').not('period_of_report', 'is', null).order('id'), 'gurus'),
     selectAll(
-      () => db.from('guru_quarterly_holdings').select('guru_id, period_of_report, ticker, company_name, position_type, shares, value_usd, weight, change_code, change_percent, filing_url').order('id'),
+      () => db.from('guru_quarterly_holdings').select('guru_id, period_of_report, cusip, ticker, company_name, position_type, shares, value_usd, weight, change_code, change_percent, filing_url').order('id'),
       'guru_quarterly_holdings',
     ),
     selectAll(() => db.from('sec_filings').select('guru_id, period_of_report, filing_date').order('accession_number'), 'sec_filings'),
