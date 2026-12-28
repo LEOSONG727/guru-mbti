@@ -77,6 +77,15 @@ Supabase 환경변수가 없거나 연결에 실패하면 화면 상단에 **"�
 - **필독서 제휴 슬롯** (`src/data/guruBooks.js`): `affiliateUrl` 에 https 쿠팡 파트너스 링크를 넣은 책만 구루 상세 하단 "이 거장의 필독서"에 보이고, 공정위 문구가 자동으로 붙는다. 쿠팡 이외 호스트·http 링크는 무시된다.
 - **알림 이메일 수집** (`alert_subscribers`, `supabase/migrations/20261215000000_alert_subscribers_v8.sql`): anon/authenticated 는 `email, source_page, guru_id` INSERT 만 가능(GRANT + RLS 이중 차단, SELECT/UPDATE/DELETE·RETURNING 불가). 목록은 Supabase 대시보드나 service_role 로만 본다. 홈·구루 상세 하단 폼(형식 검증, 필수 동의, 중복 신청 안내).
 
+## v32: 13F 피드에 거장별 실제 매매 싣기
+
+`/feed` 는 검색으로 사람이 들어오는 페이지인데, 검색용 HTML 에는 기관 이름과 제출일만 있고 매매가 하나도 없었습니다. 설명문은 "시간순"이라고 했지만 화면은 매매 종류·비중 순이었습니다.
+
+- **거장별로 늘린 종목·줄인 종목** (`src/lib/feed.js` 의 `buildGuruMoves`): 화면 맨 위(`GuruMoves.jsx`)와 검색용 HTML(`render.js` 의 `feedStaticHtml`)이 같은 계산을 씁니다. 고르는 기준은 도감 카드 TOP 3(`topMoves`)와 같고, 많이 찾는 거장(`FEATURED_GURU_ORDER`)부터 나옵니다. 앞 6곳만 펴 두고 나머지는 접습니다(접힌 줄도 문서에는 들어 있습니다).
+- **별표(\*)**: 들고 있던 곳(2곳 이상)이 모두 신고에서 뺀 종목입니다. 일렉트로닉 아츠처럼 인수돼 상장이 끝난 회사가 '모두 팔았다'로 읽히지 않게 붙입니다. 까닭은 단정하지 않습니다.
+- **검색 설명문**은 이번 분기 숫자로 저절로 바뀝니다(`feedDescription`). 제목은 그대로 두었습니다.
+- **'불러오는 중'에서 멈추던 문제**: `/feed` 처럼 화면 코드를 나중에 받는 페이지에서, 데이터가 첫 렌더와 effect 사이에 도착하면 화면이 영영 바뀌지 않았습니다. `useGuruDataset` 과 주가 훅을 고쳤습니다.
+
 ## v31: 두 번째 점검 (SEC 원문 대조와 전체 점검)
 
 사이트에 저장된 숫자를 **SEC 원문과 한 줄씩** 대조하고, 글 20편의 숫자를 다른 코드로 다시 셌습니다.

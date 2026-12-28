@@ -40,6 +40,7 @@ import { ARTICLE_BODIES } from '../../../src/data/articles/bodies.js';
 import { ARTICLE_BYLINE, ARTICLE_NOTE, articleDate, isExternal, nextArticles, parseInline } from '../../../src/lib/articles.js';
 import { ADSENSE_HEAD_TAG } from '../../../src/lib/ads.js';
 import { adsAllowed, isSearchable } from '../../../src/lib/indexing.js';
+import { FEED_NOTE, buildGuruMoves } from '../../../src/lib/feed.js';
 import { articleCard, guruCard, guruQuarterCard, marketQuarterCard, stockCard, themeCard, vsCard } from './cards.js';
 
 export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide', 'about', 'privacy', 'styles', 'mbti', 'season', 'match', 'radar', 'vs', 'themes', 'quiz', 'duo', 'predict', 'timemachine', 'newyear', 'quarters', 'read'];
@@ -48,7 +49,7 @@ export const STATIC_PAGE_KEYS = ['gurus', 'consensus', 'ranking', 'feed', 'guide
 export const STOCK_MIN_HOLDERS = 5;
 export const STOCK_PAGE_LIMIT = 1500;
 /** 페이지 틀을 크게 고친 날. sitemap 의 고친 날짜는 이 날짜와 데이터가 바뀐 날짜 중 늦은 쪽 (틀을 고치면 여기도 올린다) */
-export const REVISED = { all: '2026-12-13', guru: '2026-12-25', stock: '2026-12-25', quarters: '2026-12-25', about: '2026-12-26', guide: '2026-12-26' };
+export const REVISED = { all: '2026-12-13', guru: '2026-12-25', stock: '2026-12-25', quarters: '2026-12-25', about: '2026-12-26', guide: '2026-12-26', feed: '2026-12-28' };
 
 export function esc(s) {
   return String(s ?? '')
@@ -435,19 +436,22 @@ function rankingStaticHtml(data, { timeMachine = null } = {}) {
   ].join('');
 }
 
-function feedStaticHtml(data) {
-  const recent = [...(data?.gurus || [])]
-    .filter((g) => g.filingDate)
-    .sort((a, b) => Number(Boolean(a.isStale)) - Number(Boolean(b.isStale)) || String(b.filingDate || '').localeCompare(String(a.filingDate || '')))
-    .slice(0, 15);
+/** v32: 화면(GuruMoves.jsx)과 같은 계산. 전에는 기관 이름과 제출일만 있고 매매가 하나도 없었다 */
+function feedStaticHtml(data, { stockPages = new Map() } = {}) {
+  const { rows, late } = buildGuruMoves(data);
+  const cell = (moves) =>
+    moves.length
+      ? moves.map((m) => `${m.ticker && stockPages.has(m.ticker) ? `<a href="${esc(stockPath(m.ticker))}">${esc(m.label)}</a>` : esc(m.label)} ${esc(m.change)}${m.gone ? '*' : ''}`).join(', ')
+      : '없음';
+  const link = (r) => `<a href="${esc(guruPath(r.guru.id))}">${esc(r.name)}</a>`;
   return [
-    `<p>거장·기관이 최근 미국 SEC EDGAR에 제출한 Form 13F-HR 공시 내역을 제출일 최신순으로 모아 봅니다. 신규 매수, 비중 확대, 축소, 전량 매도 흐름을 확인하고 2분기 이상 지연된 기관은 별도로 구분합니다.</p>`,
-    recent.length
-      ? `<h2 style="font-size:18px">최근 SEC 13F 공시 제출 기관</h2><ul>${recent
-          .map((g) => `<li><a href="${esc(guruPath(g.id))}">${esc(guruLabel(g))}</a> · ${esc(guruQuarterLabel(g))} · 제출 ${esc(dotDate(g.filingDate) || g.filingDate)}${g.isStale ? ' (지연 공시)' : ''}</li>`)
-          .join('')}</ul>`
-      : '',
-    `<p>함께 보기: <a href="/season">13F 공시 시즌 TOP10</a> · <a href="/consensus">구루 컨센서스</a> · <a href="/radar">13F 레이더</a></p>`,
+    rows.length
+      ? `<h2 style="font-size:18px">거장별로 늘린 종목·줄인 종목</h2><p>${esc(FEED_NOTE)} <a href="/read/spinoff-looks-like-new-buy">분사와 신규 매수의 착시</a></p><table ${TABLE}><thead><tr><th ${TD}>거장·기관</th><th ${TD}>늘린 종목</th><th ${TD}>줄인 종목</th><th ${TD}>분기 · SEC 제출일</th></tr></thead><tbody>${rows
+          .map((r) => `<tr><td ${TD}>${link(r)}</td><td ${TD}>${cell(r.up)}</td><td ${TD}>${cell(r.down)}</td><td ${TD}>${esc(r.quarter)} · ${esc(dotDate(r.guru.filingDate) || '-')}</td></tr>`)
+          .join('')}</tbody></table>`
+      : `<p>신규 매수, 비중 확대, 축소, 전량 매도 흐름을 거장별로 정리합니다. 공시 데이터는 다음 SEC 동기화 뒤에 표시됩니다.</p>`,
+    late.length ? `<p>이번 분기 공시가 없는 곳: ${late.map((r) => `${link(r)}(${esc(r.quarter)})`).join(', ')}</p>` : '',
+    `<p>함께 보기: <a href="/korea-funds">국민연금·한국투자공사 미국주식</a> · <a href="/season">13F 공시 시즌 TOP10</a> · <a href="/consensus">구루 컨센서스</a> · <a href="/radar">13F 레이더</a></p>`,
   ].join('');
 }
 
@@ -619,7 +623,7 @@ function staticBody(key, data, topStocks, { prices = null, signals = null, stock
   } else if (key === 'ranking') {
     extra = rankingStaticHtml(data, { timeMachine });
   } else if (key === 'feed') {
-    extra = feedStaticHtml(data);
+    extra = feedStaticHtml(data, { stockPages });
   } else if (key === 'styles') {
     extra = stylesStaticHtml();
   } else if (key === 'mbti') {
@@ -1108,7 +1112,7 @@ export function buildSeoPages(data, template, { siteUrl, profiles = {}, lastmod 
   const lastFiled = latest(filedOf((data.gurus || []).map((g) => g.id))) || day(lastmod);
   const since = (key, ...dates) => latest(REVISED[key] || REVISED.all, ...dates);
   const STATIC_LASTMOD = {
-    consensus: since('all', lastFiled), ranking: since('all', lastFiled), feed: since('all', lastFiled), gurus: since('all', lastFiled), vs: since('all', lastFiled), themes: since('all', lastFiled),
+    consensus: since('all', lastFiled), ranking: since('all', lastFiled), feed: since('feed', lastFiled), gurus: since('all', lastFiled), vs: since('all', lastFiled), themes: since('all', lastFiled),
     about: REVISED.about, guide: REVISED.guide,
     quarters: since('quarters', lastFiled), radar: since('all', prices?.updatedAt, signals?.updatedAt), timemachine: since('all', timeMachine?.updatedAt),
   };

@@ -4,6 +4,7 @@ import { GROUP_CONSENSUS } from "../data/groupConsensus";
 import { supabase, isSupabaseConfigured, fallbackAuth } from "../utils/supabase";
 import { Icon, PositionTypeBadge, ActivityBadge } from "./ui.jsx";
 import { LoadingBlock, DataStatusBanner } from "./SharedViews.jsx";
+import { GuruMoves } from "./GuruMoves.jsx";
 import { ArcadeReport } from "./MbtiReport.jsx";
 import { ROLE_MODEL, similarGurus, typeFamily } from "../lib/mbtiReport.js";
 import { localPortraitUrl } from "../data/guruPortraits.js";
@@ -658,11 +659,12 @@ export function Live13fScreen() {
       <div className="space-y-2 pb-4 border-b-2 border-arcade-ink">
         <span className="inline-block font-arcade text-[11px] bg-arcade-ink text-arcade-gold px-2.5 py-0.5 rounded uppercase">13F ACTIVITY FEED</span>
         <h1 className="text-[26px] md:text-[32px] font-black text-zinc-900 leading-tight break-keep">
-          구루들의 <span className="text-arcade-rose">{quarterLabelKr(data.quarter)} 매매 내역</span>
+          월가 거장들의 <span className="text-arcade-rose">{quarterLabelKr(data.quarter)} 13F 매매 내역</span>
         </h1>
-        <p className="text-[13.5px] font-semibold text-zinc-600 break-keep">모든 구루의 신규 매수·비중 확대·축소·전량 매도를 한 화면에서 필터링합니다.</p>
+        <p className="text-[13.5px] font-semibold text-zinc-600 break-keep">많이 찾는 거장부터 이번 분기에 늘리고 줄인 종목을 모았습니다. 그 아래에서 전체 매매를 거장·종목 이름으로 찾을 수 있습니다.</p>
       </div>
       <DataStatusBanner data={data} />
+      <GuruMoves data={data} />
 
       <div className="arcade-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
         <div className="relative w-full md:w-[340px]">
