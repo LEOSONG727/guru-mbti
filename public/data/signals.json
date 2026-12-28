@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25T18:38:57.783Z",
+  "updatedAt": "2026-12-28T02:46:36.318Z",
   "stats": {
     "secFetched": 16,
-    "newsFetched": 28,
-    "processed": 13,
+    "newsFetched": 30,
+    "processed": 12,
     "newsSources": {
-      "google": 22,
+      "google": 24,
       "bing": 6
     },
     "googleLinks": {
-      "resolved": 7,
+      "resolved": 6,
       "left": 0
     },
     "total": 60,
@@ -24,6 +24,119 @@
     }
   },
   "signals": [
+    {
+      "id": "news:warren-buffett:118ab26be471",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "워런 버핏의 후계자 그렉 아벨과 소비재 주식 분석",
+      "summaryKr": "워런 버핏의 후계자 그렉 아벨이 보유한 코카콜라와 크래프트 하인즈 외에 주목할 만한 소비재 주식을 조명했습니다.",
+      "tickers": [
+        "KO"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/27/warren-buffetts-successor-greg-abel-is-holding-coca-cola-and-kraft-heinz-heres-a-consumer-stock-that-could-be-an-even-better-buy-in-2027/",
+      "publishedAt": "2026-12-28T00:00:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:74fa22cc1a56",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "버크셔 해서웨이, 유통주 매각 및 신규 매수 단행",
+      "summaryKr": "워런 버핏의 버크셔 해서웨이가 한 대형 유통주의 주식 400만 주를 매각하는 한편 다른 주식은 추가로 매입했습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-warren-buffett-berkshire-sold-194756593.html",
+      "publishedAt": "2026-12-27T19:47:56.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:seth-klarman:ee08d342dfb4",
+      "guruId": "seth-klarman",
+      "guruNameKr": "세스 클라만",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "세스 클라만, 대형 합병 앞두고 특정 주식 지분 대폭 확대",
+      "summaryKr": "세스 클라만이 이끄는 바우포스트 그룹이 대규모 합병을 앞두고 무명 종목의 지분을 거의 두 배로 늘렸습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/27/billionaire-seth-klarman-nearly-doubled-his-stake-in-a-little-known-stock-ahead-of-a-major-merger/",
+      "publishedAt": "2026-12-27T15:33:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:bill-ackman:1efb0f116a14",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼의 최대 외부 보유 종목 우버",
+      "summaryKr": "억만장자 빌 애크먼이 이끄는 퍼싱스퀘어의 최대 외부 투자 종목인 우버의 투자 배경을 다뤘습니다.",
+      "tickers": [
+        "UBER"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/27/billionaire-bill-ackman-s-largest-outside-holding-is-uber-stock-here-s-why/",
+      "publishedAt": "2026-12-27T13:30:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:carl-icahn:d6d8872479f9",
+      "guruId": "carl-icahn",
+      "guruNameKr": "칼 아이칸",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "칼 아이칸, 스페이스X 연관 기업 지분 64% 축소",
+      "summaryKr": "칼 아이칸이 대규모 스페이스X 계약과 연관된 기업의 지분을 64% 대폭 축소했습니다.",
+      "tickers": [
+        "SPCX"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/27/billionaire-carl-icahn-slashed-his-stake-in-a-company-with-a-20-billion-spacex-deal-by-64/",
+      "publishedAt": "2026-12-27T12:55:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:stanley-druckenmiller:708c55da2579",
+      "guruId": "stanley-druckenmiller",
+      "guruNameKr": "스탠리 드러켄밀러",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "스탠리 드러켄밀러의 포트폴리오와 성장주 비중",
+      "summaryKr": "스탠리 드러켄밀러는 손실 회피를 강조하면서도 포트폴리오의 상당 부분을 단일 성장주에 투자하고 있습니다.",
+      "tickers": [],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/26/billionaire-stanley-druckenmiller-trying-not-lose-money-portfolio-growth-stock-natera/",
+      "publishedAt": "2026-12-26T15:15:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:6bd4ac7bec0f",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "마이클 버리, 엔비디아 지분 전량 매각 후 신규 AI 칩주 매수",
+      "summaryKr": "마이클 버리가 엔비디아 지분을 일주일 만에 처분하고 다른 AI 반도체 종목으로 포트폴리오를 옮기고 있습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "The Motley Fool on MSN",
+      "url": "https://www.msn.com/en-us/news/other/michael-burry-sold-his-nvidia-stake-within-a-week-and-he-s-building-a-new-position-in-this-ai-chip-stock-instead/ar-AA2ko0p8",
+      "publishedAt": "2026-12-26T13:30:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:cathie-wood:a1eb0ade1604",
       "guruId": "cathie-wood",
@@ -68,6 +181,23 @@
       "sourceName": "Nasdaq",
       "url": "https://www.nasdaq.com/articles/does-big-shorts-michael-burry-know-something-wall-street-doesnt-esteemed-investor-sees",
       "publishedAt": "2026-12-25T11:42:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:adc5ce08d5d1",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "브로드컴 가치 평가와 마이클 버리의 투자 관점",
+      "summaryKr": "마이클 버리의 가치 투자 관점에서 브로드컴의 실적과 밸류에이션을 분석하는 기사입니다.",
+      "tickers": [
+        "AVGO"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/25/buy-broadcom-at-398-why-michael-burrys-value-math-matters-more-than-todays-multiple/",
+      "publishedAt": "2026-12-25T09:29:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -281,6 +411,23 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/economy/policy/articles/trump-wants-lowest-interest-rates-171347722.html",
       "publishedAt": "2026-12-24T09:12:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:bill-ackman:446136c2d7d3",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "퍼싱 스퀘어 주가 25% 상승세 기록",
+      "summaryKr": "빌 애크먼의 퍼싱 스퀘어 주식이 연속 상승세를 보이며 25% 올랐습니다.",
+      "tickers": [
+        "PS"
+      ],
+      "sourceName": "Trefis",
+      "url": "https://www.trefis.com/stock/ps/articles/638226/5-green-days-in-a-row-pershing-square-stock-is-up-25/2026-12-24",
+      "publishedAt": "2026-12-24T09:02:17.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -851,146 +998,6 @@
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/22/coatue-and-tiger-global-own-3-billion-of-broadcom-after-a-6-month-downturn-baird-says-76-returns-are-coming/",
       "publishedAt": "2026-12-22T12:19:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:chase-coleman:e5ccddf24571",
-      "guruId": "chase-coleman",
-      "guruNameKr": "체이스 콜먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "코투와 타이거글로벌, 브로드컴 주식 30억 달러 보유",
-      "summaryKr": "코투와 타이거글로벌이 총 30억 달러어치의 브로드컴 주식을 보유하고 있으며, 향후 주가 반등 전망이 제기됐다.",
-      "tickers": [
-        "AVGO"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/22/coatue-and-tiger-global-own-3-billion-of-broadcom-after-a-6-month-downturn-baird-says-76-returns-are-coming/",
-      "publishedAt": "2026-12-22T12:19:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:chase-coleman:5ee10a3ba6f7",
-      "guruId": "chase-coleman",
-      "guruNameKr": "체이스 콜먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "타이거글로벌, 헬스카트 지분 매각으로 차익 실현",
-      "summaryKr": "타이거글로벌과 블루메 벤처스가 헬스카트 지분 매각을 통해 수익을 실현할 예정입니다.",
-      "tickers": [],
-      "sourceName": "FlipItMoney",
-      "url": "https://flipit.money/flips/tiger-global-blume-ventures-to-book-gains-from-healthkart-stake-sale",
-      "publishedAt": "2026-12-22T12:10:38.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:chase-coleman:f72d225eb18e",
-      "guruId": "chase-coleman",
-      "guruNameKr": "체이스 콜먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "타이거글로벌 등, 포트폴리오 기업 IPO 앞두고 차익실현 대기",
-      "summaryKr": "타이거글로벌 등이 투자한 포트폴리오 기업의 상장으로 투자금 회수가 기대되고 있습니다.",
-      "tickers": [],
-      "sourceName": "VCCircle",
-      "url": "https://www.vccircle.com/tigerglobal-blume-set-to-book-gains-as-portfolio-company-files-for-ipo",
-      "publishedAt": "2026-12-22T11:37:15.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:38fd6ec1932b",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "캐시 우드, 주요 기술주 4개 종목 비중 축소",
-      "summaryKr": "아크 인베스트가 주요 대형 기술주 4개 종목의 보유 지분을 동시에 축소 조정했습니다.",
-      "tickers": [],
-      "sourceName": "The Motley Fool on MSN",
-      "url": "https://www.msn.com/en-us/money/top-stocks/4-megacaps-cathie-wood-just-sold-and-why-she-might-be-wrong/ar-AA2k9bMS",
-      "publishedAt": "2026-12-22T10:18:02.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:8023cc9cfdb1",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드가 최근 매수한 유일한 종목",
-      "summaryKr": "아크 인베스트가 에어택시 개발 업체의 주식을 추가 매입한 것으로 확인되었습니다.",
-      "tickers": [],
-      "sourceName": "The Motley Fool on MSN",
-      "url": "https://www.msn.com/en-us/money/top-stocks/this-is-the-only-stock-that-cathie-wood-bought-on-monday/ar-AA2k8nzv",
-      "publishedAt": "2026-12-22T09:12:01.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:daniel-loeb:fcbb01ad288c",
-      "guruId": "daniel-loeb",
-      "guruNameKr": "대니얼 로브",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "대니얼 로브의 써드포인트, 메타 신규 투자",
-      "summaryKr": "써드포인트가 워너 브라더스 디스커버리 전량 매각 후 메타 주식을 신규 매수했습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/22/billionaire-daniel-loebs-third-point-sold-all-20-million-warner-bros-discovery-shares-and-opened-a-475-million-meta-stake/",
-      "publishedAt": "2026-12-22T08:26:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:david-tepper:b262e42975db",
-      "guruId": "david-tepper",
-      "guruNameKr": "데이비드 테퍼",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "데이비드 테퍼, AI 지출 급증에 1929년 대공황 경고",
-      "summaryKr": "데이비드 테퍼는 AI 관련 지출 확대를 1929년에 비유하며 시장에 경고 메시지를 보냈습니다.",
-      "tickers": [
-        "NVDA",
-        "MU"
-      ],
-      "sourceName": "The Motley Fool on MSN",
-      "url": "https://www.msn.com/en-us/money/general/billionaire-david-tepper-is-invoking-1929-to-warn-about-ai-spending-should-you-sell-nvidia-and-micron-stock/ar-AA2k81Vy",
-      "publishedAt": "2026-12-22T06:39:37.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:paul-singer:951657d9a75a",
-      "guruId": "paul-singer",
-      "guruNameKr": "폴 싱어",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "엘리엇 매니지먼트, 암라이즈 관련 성명 발표",
-      "summaryKr": "폴 싱어의 엘리엇 매니지먼트가 암라이즈 주식회사에 대한 공식 성명을 발표했다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/news/elliott-management-statement-amrize-ltd-063000705.html",
-      "publishedAt": "2026-12-22T06:30:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:daniel-loeb:8dfb52202189",
-      "guruId": "daniel-loeb",
-      "guruNameKr": "대니얼 로브",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "헤지펀드 상위 10대 보유 종목의 숨겨진 의미",
-      "summaryKr": "펀드의 상위 10대 보유 종목 구성이 투자자에게 시사하는 바를 분석했습니다.",
-      "tickers": [],
-      "sourceName": "Hedge Fund Alpha",
-      "url": "https://hedgefundalpha.com/education/what-a-funds-top-ten-holdings-can-hide/",
-      "publishedAt": "2026-12-21T21:30:21.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
