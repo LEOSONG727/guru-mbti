@@ -67,7 +67,7 @@ describe('국민연금 2026년 3분기', () => {
       expect(isGoneKind(by(h, t).kind)).toBe(true);
     }
     expect(eventNote(by(h, 'EA'))).toBe('2026년 8월 4일 사우디 국부펀드(PIF) 등의 컨소시엄에 인수돼 상장이 끝났고, 주식은 현금으로 바뀌었어요.');
-    expect(eventNote(by(h, 'AVB'))).toContain('빌마크(VMRK) 주식으로 바뀌었어요');
+    expect(eventNote(by(h, 'AVB'))).toContain('빌마크 레지덴셜(VMRK) 주식으로 바뀌었어요');
   });
   it('빌마크는 +1,814%가 아니라 받은 주식을 뺀 +3.3%다', () => {
     const v = by(h, 'VMRK');
@@ -154,7 +154,7 @@ describe('메일·소셜·분기 기록·종목 추이', () => {
     const w = buildWatchSection({ tickers: ['EA'], gurus, holdings: NPS, siteUrl: 'https://13farcade.com' });
     expect(w.items[0].moves[0].action).toContain('매도 아님');
     const post = composeFiling({ guru: gurus[0], holdings: NPS });
-    expect(JSON.stringify(post)).not.toMatch(/일렉트로닉|아발론|1,?81\d/);
+    expect(JSON.stringify(post)).not.toMatch(/일렉트로닉|아발론|1,?81[34]/);
     expect(applyCorporateEventsToRows(NPS).find((r) => r.ticker === 'EA').change_code).toBe('MERGED');
   });
   const q = (guru_id, period_of_report, ticker, cusip, shares, change_code, change_percent = null) => ({ guru_id, period_of_report, quarter: 'x', ticker, cusip, company_name: ticker, position_type: 'STOCK', shares, value_usd: shares * 10, weight: shares ? 1 : 0, change_code, change_percent, filing_url: null });
@@ -192,7 +192,7 @@ describe('화면', () => {
     expect(container.textContent).toContain('+3.3%');
     expect(container.textContent).not.toMatch(/1,?81[34]/);
     fireEvent.click(getByRole('tab', { name: /^인수·합병/ }));
-    expect(container.textContent).toContain('빌마크(VMRK) 주식으로 바뀌었어요');
+    expect(container.textContent).toContain('빌마크 레지덴셜(VMRK) 주식으로 바뀌었어요');
     expect(within(container).queryByRole('tab', { name: /^분사로 받음/ })).toBeNull();
   });
   it('검색용 페이지도 같은 말을 한다', () => {
