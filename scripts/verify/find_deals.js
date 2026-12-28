@@ -108,7 +108,22 @@ async function main() {
       const subs = await sec.getJson(`https://data.sec.gov/submissions/CIK${d.cik.padStart(10, '0')}.json`);
       const r = subs.filings.recent;
       const near = r.form.map((form, i) => ({ form, i })).filter(({ form, i }) => form === '8-K' && /2\.01|5\.01|3\.01|3\.03/.test(r.items[i]) && Math.abs(new Date(r.filingDate[i]) - new Date(d.date)) <= 15 * DAY);
-      if (!near.length) console.log(`  8-K 없음. 가까운 공시: ${r.form.map((f, i) => ({ f, i })).filter(({ i }) => Math.abs(new Date(r.filingDate[i]) - new Date(d.date)) <= 10 * DAY).slice(0, 6).map(({ f, i }) => `${r.filingDate[i]} ${f}`).join(', ')}`);
+      if (!near.length) {
+        // 해외 회사는 8-K 대신 6-K·S-8 POS(남은 주식 등록 취소)에 합병 조건을 적는다
+        const other = r.form.map((form, i) => ({ form, i })).filter(({ i }) => Math.abs(new Date(r.filingDate[i]) - new Date(d.date)) <= 10 * DAY);
+        console.log(`  2.01 항목이 있는 8-K 없음. 가까운 공시: ${other.slice(0, 6).map(({ form, i }) => `${r.filingDate[i]} ${form}`).join(', ')}`);
+        const seen = new Set();
+        for (const { form, i } of other.filter((x) => /^(6-K|8-K|S-8 POS|POS AM|POSASR|F-3|F-10POS|SC 13E3|SCHEDULE 13E-3)/.test(x.form))) {
+          if (seen.size >= 3) break;
+          if (seen.has(form)) continue;
+          seen.add(form);
+          const url = `https://www.sec.gov/Archives/edgar/data/${d.cik}/${r.accessionNumber[i].replace(/-/g, '')}/${r.primaryDocument[i]}`;
+          const found = considerationSnippets(await sec.getText(url));
+          console.log(`  ${form} ${r.filingDate[i]} ${url}`);
+          for (const s of found) console.log(`    … ${s} …`);
+          if (found.length) break;
+        }
+      }
       for (const { i } of near.slice(0, 2)) {
         const url = `https://www.sec.gov/Archives/edgar/data/${d.cik}/${r.accessionNumber[i].replace(/-/g, '')}/${r.primaryDocument[i]}`;
         const found = considerationSnippets(await sec.getText(url));
