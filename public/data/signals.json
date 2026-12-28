@@ -1,29 +1,142 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T02:46:36.318Z",
+  "updatedAt": "2026-12-28T22:17:34.792Z",
   "stats": {
-    "secFetched": 16,
-    "newsFetched": 30,
-    "processed": 12,
+    "secFetched": 14,
+    "newsFetched": 29,
+    "processed": 11,
     "newsSources": {
-      "google": 24,
-      "bing": 6
+      "google": 18,
+      "bing": 11
     },
     "googleLinks": {
-      "resolved": 6,
+      "resolved": 4,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 60,
     "ai": {
-      "asked": 14,
+      "asked": 15,
       "failed": 0,
       "models": {
-        "gemini-2.5-flash": 14
+        "gemini-2.5-flash": 15
       }
     }
   },
   "signals": [
+    {
+      "id": "news:paul-singer:80a6d0aa8c99",
+      "guruId": "paul-singer",
+      "guruNameKr": "폴 싱어",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "폴 싱어의 엘리엇, 선물 관련 주식 2종목에 거액 투자",
+      "summaryKr": "폴 싱어가 미국인들의 선물 쇼핑을 돕는 2개 종목에 8억 8600만 달러를 투자했습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/28/billionaire-paul-singer-had-886-million-riding-on-2-stocks-that-help-americans-find-and-buy-the-perfect-gift/",
+      "publishedAt": "2026-12-28T20:34:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:13fbcbfa3c85",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "워런 버핏의 후계자, 2026년 버크셔에 신규 주식 5종목 편입",
+      "summaryKr": "워런 버핏의 후계자가 2026년 버크셔 해서웨이에 5개의 새로운 종목을 추가했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "Benzinga",
+      "url": "https://www.benzinga.com/trading-ideas/long-ideas/26/12/64463473/warren-buffetts-successor-added-5-new-stocks-to-berkshire-hathaway-in-2026-heres-how-they-performed",
+      "publishedAt": "2026-12-28T19:28:32.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:d0b76b5792ee",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "마이클 버리, 앤스로픽 주가 급등에 숏 포지션 시사",
+      "summaryKr": "마이클 버리가 최근 한 달간 급등한 앤스로픽에 대해 숏 포지션을 취할 가능성을 시사했습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/28/right-it-would-be-a-short-and-it-is-getting-close-says-michael-burry-about-anthropic-the-stock-has-soared-89-in-a-month/",
+      "publishedAt": "2026-12-28T16:48:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:9f4e06ddacf9",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "워런 버핏의 버크셔 해서웨이, 핵심 주식서 25억 달러 배당 수령",
+      "summaryKr": "버크셔 해서웨이가 보유한 핵심 주식 9종목으로부터 작년에 25억 달러의 배당금을 수령했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/28/berkshire-hathaway-s-9-core-stock-holdings-paid-it-usd2-5-billion-in-dividends-last-year-a-10-yield-on-what-it-bought-them-for/",
+      "publishedAt": "2026-12-28T11:42:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:seth-klarman:b680d4a90e9c",
+      "guruId": "seth-klarman",
+      "guruNameKr": "세스 클라만",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "세스 클라만의 바우포스트, 에너팩 툴 그룹 긍정적 전망",
+      "summaryKr": "바우포스트 그룹이 주목하는 에너팩 툴 그룹은 2027 회계연도 매출 8억 3,500만 달러와 조정 주당순이익을 전망했습니다.",
+      "tickers": [],
+      "sourceName": "Seeking Alpha",
+      "url": "https://seekingalpha.com/article/4980642-enerpac-a-more-constructive-setup",
+      "publishedAt": "2026-12-28T10:25:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:cf3d28d2095b",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드, ARK 펀드를 통해 대만반도체 지분 29% 확대",
+      "summaryKr": "캐시 우드의 ARK 펀드가 2주 동안 대만반도체 지분을 29% 늘렸습니다.",
+      "tickers": [
+        "TSM"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-flagship-ark-fund-175221184.html",
+      "publishedAt": "2026-12-28T09:52:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:25c3433733f4",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "캐시 우드, 엔비디아 수출 우려 속 지분 절반 매각",
+      "summaryKr": "캐시 우드의 대표 펀드가 칩 수출 제한 우려로 엔비디아 지분의 절반 가량을 매각했습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/28/cathie-woods-flagship-ark-fund-sold-about-half-its-nvidia-stake-in-two-weeks-the-stock-is-down-25-this-year-as-chip-export-fears-mount/",
+      "publishedAt": "2026-12-28T08:03:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:warren-buffett:118ab26be471",
       "guruId": "warren-buffett",
@@ -884,120 +997,6 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/berkshire-hathaway-stock-leads-large-161101340.html",
       "publishedAt": "2026-12-22T16:11:01.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:paul-singer:6babd49ff453",
-      "guruId": "paul-singer",
-      "guruNameKr": "폴 싱어",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "엘리엇 매니지먼트, 암라이즈 대규모 지분 공개",
-      "summaryKr": "엘리엇 매니지먼트가 암라이즈의 유의미한 지분을 공개하면서 주가가 상승세를 보였습니다.",
-      "tickers": [],
-      "sourceName": "Proactive financial news",
-      "url": "https://www.proactiveinvestors.com/companies/news/1103989/amrize-shares-climb-as-elliott-management-reveals-significant-stake-1103989.html",
-      "publishedAt": "2026-12-22T16:08:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:stanley-druckenmiller:757b4396eddc",
-      "guruId": "stanley-druckenmiller",
-      "guruNameKr": "스탠리 드러켄밀러",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "스탠리 드러켄밀러, 씨게이트 지분 7.1% 확보",
-      "summaryKr": "스탠리 드러켄밀러가 씨게이트 스토리지 지분을 7.1% 매수하며 아마존과의 차별점에 주목했습니다.",
-      "tickers": [
-        "AMZN"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/stanley-druckenmiller-just-built-7-152546425.html",
-      "publishedAt": "2026-12-22T15:25:46.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:stanley-druckenmiller:e86311e91630",
-      "guruId": "stanley-druckenmiller",
-      "guruNameKr": "스탠리 드러켄밀러",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "스탠리 드러켄밀러, 씨게이트 지분 확대",
-      "summaryKr": "스탠리 드러켄밀러가 씨게이트 스토리지 부문에 대규모 지분을 구축하며 아마존과의 경쟁 구도를 분석했다.",
-      "tickers": [
-        "AMZN"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/22/stanley-druckenmiller-just-built-a-7-1-storage-bet-on-seagate-heres-what-he-sees-coming-vs-amazon/",
-      "publishedAt": "2026-12-22T15:25:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:983c9a19a588",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "빌 애크먼 \"주식 시장은 터무니없이 저렴하다\"",
-      "summaryKr": "빌 애크먼이 현재 주식 시장이 매우 저렴한 상태라고 평가하며 인공지능(AI) 관련 주식 매수를 언급했습니다.",
-      "tickers": [],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/22/billionaire-bill-ackman-says-stocks-are-stupid-cheap-2-artificial-intelligence-ai-stocks-to-buy-hand-over-fist-before-2027/",
-      "publishedAt": "2026-12-22T14:00:02.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:david-tepper:e7503ea1ad58",
-      "guruId": "david-tepper",
-      "guruNameKr": "데이비드 테퍼",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "데이비드 테퍼, 1929년 언급하며 AI 지출 경고",
-      "summaryKr": "데이비드 테퍼가 AI 지출과 관련해 1929년을 언급하며 시장에 경고 메시지를 보냈습니다.",
-      "tickers": [
-        "NVDA",
-        "MU"
-      ],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/22/billionaire-david-tepper-is-invoking-1929-to-warn-about-ai-spending-should-you-sell-nvidia-and-micron-stock/",
-      "publishedAt": "2026-12-22T13:39:37.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:388f495d4304",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "빌 애크먼, 턴어라운드 종목 주식 1,500만 주 처분",
-      "summaryKr": "빌 애크먼이 한때 유망했던 턴어라운드 기업의 주식 약 1,500만 주를 대거 매각하며 지분을 정리했습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/22/billionaire-bill-ackman-just-walked-away-from-nearly-15-million-shares-of-this-once-promising-turnaround-stock/",
-      "publishedAt": "2026-12-22T13:04:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:philippe-laffont:e5ccddf24571",
-      "guruId": "philippe-laffont",
-      "guruNameKr": "필리프 라퐁",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "코투와 타이거글로벌, 브로드컴 30억 달러 보유",
-      "summaryKr": "코투와 타이거글로벌이 브로드컴 주식 30억 달러어치를 보유한 가운데, 반등 기대감이 제기되었습니다.",
-      "tickers": [
-        "AVGO"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/22/coatue-and-tiger-global-own-3-billion-of-broadcom-after-a-6-month-downturn-baird-says-76-returns-are-coming/",
-      "publishedAt": "2026-12-22T12:19:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
