@@ -122,7 +122,10 @@ export function getGuruDataset() {
 export function useGuruDataset() {
   const [data, setData] = useState(resolved || { status: 'loading' });
   useEffect(() => {
-    if (resolved) return undefined;
+    if (resolved) {
+      setData(resolved); // v32: 첫 렌더와 effect 사이에 도착한 데이터. 그냥 돌아가면 '불러오는 중'에서 영영 멈춘다
+      return undefined;
+    }
     let alive = true;
     getGuruDataset().then((d) => alive && setData(d));
     return () => {

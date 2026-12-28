@@ -83,7 +83,10 @@ export function useMarketPrices() {
   );
 
   useEffect(() => {
-    if (defaultResolved) return undefined;
+    if (defaultResolved) {
+      setState(defaultResolved); // v32: 첫 렌더와 effect 사이에 도착한 경우 (dataSource.js 와 같다)
+      return undefined;
+    }
     let alive = true;
     loadMarketPrices().then((d) => {
       if (alive) setState(d);
