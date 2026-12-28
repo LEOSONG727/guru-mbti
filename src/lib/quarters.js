@@ -106,6 +106,7 @@ export function guruQuarterView(archive, period, { guru, current = [] } = {}) {
     added: (q.added || []).map(([ticker, companyName, pct, weight]) => ({ ticker, companyName, pct, weight })),
     cut: (q.cut || []).map(([ticker, companyName, pct, weight]) => ({ ticker, companyName, pct, weight })),
     sold: (q.sold || []).map(([ticker, companyName]) => ({ ticker, companyName })),
+    merged: (q.merged || []).map(([ticker, companyName]) => ({ ticker, companyName })), // v33: 인수·합병으로 사라진 종목 (매도 아님)
     prev: i > 0 ? periods[i - 1] : null,
     next: i < periods.length - 1 && (!currentPeriod || periods[i + 1] < currentPeriod) ? periods[i + 1] : null,
     currentPeriod,
@@ -138,6 +139,7 @@ export function guruQuarterSentences(v, guru) {
     else if (v.counts.new) out.push(`이 분기에 ${v.counts.new}종목을 새로 샀고(${names(v.bought)}${v.counts.new > 3 ? ' 등' : ''}), 모두 판 종목은 없었습니다.`);
     else if (v.counts.sold) out.push(`이 분기에 새로 산 종목은 없었고, ${parts[0]}.`);
     else out.push('이 분기에 새로 사거나 모두 판 종목은 없었습니다.');
+    if (v.merged?.length) out.push(`인수·합병으로 사라진 ${v.counts.merged}종목(${names(v.merged)}${v.counts.merged > 3 ? ' 등' : ''})은 매도로 세지 않았습니다.`);
     if (v.added[0] || v.cut[0]) {
       const a = v.added[0] && `가장 크게 늘린 종목은 ${tickerLabel(v.added[0].ticker, v.added[0].companyName, { short: true })}(주식 수 +${fmtWeight(v.added[0].pct)})`;
       const c = v.cut[0] && `가장 크게 줄인 종목은 ${tickerLabel(v.cut[0].ticker, v.cut[0].companyName, { short: true })}(주식 수 -${fmtWeight(v.cut[0].pct)})`;

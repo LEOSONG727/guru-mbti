@@ -153,6 +153,8 @@ const ACTIVITY_STYLE = {
   reduce: 'text-arcade-sky bg-arcade-sky-soft border-arcade-sky/50',
   sell: 'text-white bg-arcade-sky border-arcade-ink',
   hold: 'text-zinc-600 bg-arcade-cream border-zinc-300',
+  merged: 'text-amber-900 bg-amber-50 border-amber-400',
+  spunoff: 'text-amber-900 bg-amber-50 border-amber-400',
 };
 
 export function ActivityBadge({ kind = 'hold', pct = null, size = 'sm' }) {

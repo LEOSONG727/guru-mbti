@@ -193,6 +193,11 @@ export function buildGuruCommentary(guru, holdings = [], { profile = null } = {}
     if (bigNew) parts.push(`새로 담은 종목 가운데 가장 큰 것은 ${euroRo(stockLabel(bigNew))}, 평가액 ${formatUsdKr(bigNew.valueUsd)}(비중 ${pct1(bigNew.weight)})입니다.`);
     const bigExit = stock.filter((h) => h.kind === 'sell' && h.prevValueUsd > 0).sort((a, b) => (b.prevValueUsd || 0) - (a.prevValueUsd || 0))[0];
     if (bigExit) parts.push(`전부 판 종목 가운데 직전 분기 규모가 가장 컸던 것은 ${euroRo(stockLabel(bigExit))}, 직전 평가액은 ${formatUsdKr(bigExit.prevValueUsd)}였습니다.`);
+    // v33: 회사가 인수·합병되거나 쪼개져 생긴 변화는 매매가 아니다
+    const merged = stock.filter((h) => h.kind === 'merged').sort((a, b) => (b.prevValueUsd || 0) - (a.prevValueUsd || 0));
+    if (merged.length) parts.push(`${merged.slice(0, 3).map(stockLabel).join(', ')}${merged.length > 3 ? ` 등 ${merged.length}종목` : ''}: 회사가 인수·합병되면서 목록에서 사라진 것이라 매도로 세지 않았습니다. 거래가 끝나기 전에 시장에서 먼저 팔았는지는 13F로 알 수 없습니다.`);
+    const spun = stock.filter((h) => h.kind === 'spunoff').sort((a, b) => b.weight - a.weight);
+    if (spun.length) parts.push(`${spun.slice(0, 3).map(stockLabel).join(', ')}${spun.length > 3 ? ` 등 ${spun.length}종목` : ''}: 원래 들고 있던 회사가 쪼개지면서 받은 주식이라 신규 매수로 세지 않았습니다.`);
     analysis.push(parts.join(' '));
 
     // 오래 보유한 핵심 종목 · 연속 매수

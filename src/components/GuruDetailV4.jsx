@@ -9,6 +9,8 @@ import { HoldingMixBars, WeightLineChart, ShareChangeBars } from './charts.jsx';
 import { shortQ } from '../lib/chartUtils.js';
 import { guruPortfolioStats, optionPositions, periodQuarter, quarterLabelKr, positionStreaks, buildTickerSeries } from '../lib/consensus.js';
 import { holdingCounts, portfolioChangePct } from '../lib/dex.js';
+import { isGoneKind } from '../lib/activity.js';
+import { eventNote } from '../lib/corporateEvents.js';
 import { guruFamily, guruClassTitle } from '../lib/guruFamily.js';
 import { SegmentGauge } from './GuruDex.jsx';
 import { formatUsdKr, buildGuruSummary, isUnmappedCusip, reportedCount, splitKoreanClauses } from '../lib/krFormat.js';
@@ -149,6 +151,8 @@ const TABLE_FILTERS = [
   ['add', '추가 매수'],
   ['reduce', '비중 축소'],
   ['sell', '전량 매도'],
+  ['merged', '인수·합병'],
+  ['spunoff', '분사로 받음'],
 ];
 const STREAK_TABS = [
   ['buying', '연속 매수'],
@@ -222,7 +226,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
   const hasHistory = holdings.some((h) => h.historyQuarters);
   const summary = buildGuruSummary({ ...guru, quarterLabel: quarterLabelKr(periodQuarter(guru.periodOfReport) || guru.quarter) }, holdings);
 
-  const stock = holdings.filter((h) => (h.positionType || 'STOCK') === 'STOCK' && (h.weight > 0 || h.kind === 'sell'));
+  const stock = holdings.filter((h) => (h.positionType || 'STOCK') === 'STOCK' && (h.weight > 0 || isGoneKind(h.kind)));
   const rows = stock
     .filter((h) => filter === 'all' || h.kind === filter)
     .sort((a, b) => b.weight - a.weight || (b.prevValueUsd || 0) - (a.prevValueUsd || 0));
@@ -402,6 +406,7 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
             <div className="flex gap-2 overflow-x-auto -mx-1 px-1 pb-1.5 pr-2" role="tablist">
               {TABLE_FILTERS.map(([k, label]) => {
                 const n = k === 'all' ? stock.length : stock.filter((h) => h.kind === k).length;
+                if (!n && (k === 'merged' || k === 'spunoff')) return null; // 없는 곳이 대부분이다
                 return (
                   <button
                     key={k}
@@ -442,10 +447,11 @@ export function GuruDetailV4({ data, guruId, signals = null }) {
                   </span>
                   <span className="w-[54px] text-right text-[13px] font-black font-stat text-zinc-900">{pct(h.weight, 2)}</span>
                 </span>
-                <span className="hidden md:block md:order-3 text-right text-[12px] font-bold text-zinc-500 font-stat">{formatUsdKr(h.kind === 'sell' ? h.prevValueUsd : h.valueUsd)}</span>
+                <span className="hidden md:block md:order-3 text-right text-[12px] font-bold text-zinc-500 font-stat">{formatUsdKr(isGoneKind(h.kind) ? h.prevValueUsd : h.valueUsd)}</span>
                 <a href={buildPath('guru', [guru.id, 'stock', h.ticker])} className="arcade-btn col-span-2 md:col-span-1 md:order-5 h-8 px-2.5 bg-white text-[12px] text-zinc-800 whitespace-nowrap">
                   <Icon name="line-chart" size={13} /> 추이 보기
                 </a>
+                {eventNote(h) && <span className="col-span-full md:order-6 text-[11.5px] leading-snug text-amber-900 break-keep">{eventNote(h)}</span>}
               </div>
             );
           })}
@@ -615,12 +621,13 @@ export function StockHistoryView({ data, guruId, ticker }) {
                   <PositionTypeBadge key={o.positionType} type={o.positionType} />
                 ))}
               </p>
+              {eventNote(current) && <p className="mt-1 text-[12px] leading-snug text-amber-900 break-keep">{eventNote(current)}</p>}
             </div>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
               ['현재 비중', current ? pct(current.weight, 2) : '-'],
-              ['평가액', current ? formatUsdKr(current.kind === 'sell' ? current.prevValueUsd : current.valueUsd) : '-'],
+              ['평가액', current ? formatUsdKr(isGoneKind(current.kind) ? current.prevValueUsd : current.valueUsd) : '-'],
               ['최초 보유 분기', first],
               ['역대 최고 비중', peak ? `${pct(peak, 2)}${peakQ ? ` · ${shortQ(peakQ)}` : ''}` : '-'],
             ].map(([label, value]) => (

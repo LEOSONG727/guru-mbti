@@ -18,6 +18,7 @@ import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
 import { THEMES } from '../lib/themes.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { pctText as pct } from '../lib/numberFormat.js';
+import { isGoneKind } from '../lib/activity.js';
 import { StockTrendCard } from './HistoryCards.jsx';
 import { ReadCards } from './ReadCards.jsx';
 import { articlesForStock } from '../data/articles/index.js';
@@ -30,7 +31,7 @@ const SEARCH_EXAMPLES = ['NVDA', '엔비디아', '애플', '마이크로소프�
 function StockDetail({ stock: s, data, prices = null, signals = null }) {
   const meta = getStockMeta(s.ticker);
   const normTicker = normalizeTicker(s.ticker);
-  const holders = [...s.holders].sort((a, b) => b.weight - a.weight || (a.kind === 'sell') - (b.kind === 'sell'));
+  const holders = [...s.holders].sort((a, b) => b.weight - a.weight || isGoneKind(a.kind) - isGoneKind(b.kind));
   const pastHolders = (s.pastHolders || []).map((x) => ({ ...x, guru: data.gurusById[x.guruId] })).filter((x) => x.guru);
   const priceInfo = useMemo(() => resolvePriceSummary(s.ticker, data, prices), [s.ticker, data, prices]);
   const matchingThemes = useMemo(
@@ -158,7 +159,7 @@ function StockDetail({ stock: s, data, prices = null, signals = null }) {
               </div>
               <div className="w-[26%] md:w-[30%] shrink-0 space-y-1">
                 <div className="flex items-center justify-end gap-2">
-                  <span className="text-[14px] font-black font-stat text-zinc-900">{h.kind === 'sell' && h.weight === 0 ? '0%' : pct(h.weight, 2)}</span>
+                  <span className="text-[14px] font-black font-stat text-zinc-900">{isGoneKind(h.kind) && h.weight === 0 ? '0%' : pct(h.weight, 2)}</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-zinc-200 overflow-hidden">
                   <div className="h-full rounded-full bg-arcade-ink" style={{ width: `${Math.min(100, (h.weight / Math.max(s.maxWeight, 1)) * 100)}%` }} />

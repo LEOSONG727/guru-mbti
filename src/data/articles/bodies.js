@@ -345,7 +345,7 @@ export const ARTICLE_BODIES = {
       '다음 분기를 봅니다. 더 늘렸다면 그때부터는 진짜 매수로 볼 수 있습니다.',
     ]],
     ['h2', '이 사이트의 숫자도 예외는 아니다'],
-    ['p', '13F ARCADE의 "신규"에도 이런 경우가 섞여 있습니다. 주식 분할과 병합은 보정하지만, 분사와 상장은 아직 신규로 표시됩니다. "가장 많이 산 종목"에서 낯선 이름을 보면 이 글을 떠올려 주세요.'],
+    ['p', '이 글을 처음 올릴 때는 13F ARCADE의 "신규"에도 이런 경우가 섞여 있었습니다. 지금은 회사 발표로 비율을 확인한 분사에 한해, 받을 수 있는 양을 넘지 않는 주식을 신규로 세지 않고 "분사로 받음"으로 따로 표시합니다. 인수·합병으로 사라진 종목도 매도로 세지 않습니다. 새로 상장한 종목은 아직 신규로 표시됩니다. "가장 많이 산 종목"에서 낯선 이름을 보면 이 글을 떠올려 주세요.'],
     ['box', { title: '어떻게 확인했나', text: '2025년 6월 말부터 2026년 9월 말까지 추적 기관 47곳의 13F에서, 분사한 회사가 처음 나타난 분기에 신규로 표시된 기관을 모두 찾아 원래 회사 주식 수와 대조했습니다. 받을 수 있는 양은 직전 분기 말과 그 분기 말의 원래 회사 주식 수 가운데 많은 쪽에 비율을 곱해 구했습니다. 분기 중간의 매매는 13F로 알 수 없어 실제와 조금 다를 수 있습니다. 비율은 회사 발표를 따랐습니다: [허니웰 에어로스페이스](https://www.honeywell.com/us/en/news/press-releases/2026/06/honeywell-board-of-directors-approves-spin-off-of-honeywell-aerospace), [솔스티스](https://www.honeywell.com/us/en/press/2025/10/honeywell-completes-spin-off-of-solstice-advanced-materials), [큐니티](https://www.sec.gov/Archives/edgar/data/2058873/000119312525240313/d21160dex992.htm), [버산트](https://www.nasdaq.com/press-release/comcast-announces-completion-separation-versant-media-group-inc-2026-01-05).' }],
   ],
 

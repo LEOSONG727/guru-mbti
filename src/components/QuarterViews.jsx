@@ -12,6 +12,7 @@ import { ShareChip } from './ShareBar.jsx';
 import { useGuruArchive, useQuarterIndex } from '../lib/historySource.js';
 import { applyDocumentMeta } from '../lib/useDocumentMeta.js';
 import { navigate } from '../lib/router.js';
+import { KIND_OF_CODE } from '../lib/corporateEvents.js';
 import { formatUsdKr, isUnmappedCusip } from '../lib/krFormat.js';
 import { fmtWeight, guruPath, searchName, stockPath } from '../lib/seo.js';
 import {
@@ -34,7 +35,6 @@ import {
   weightText,
 } from '../lib/quarters.js';
 
-const KIND = { NEW: 'new', ADD: 'add', REDUCE: 'reduce', SOLD: 'sell', HOLD: 'hold' };
 const WRAP = 'w-full max-w-[960px] mx-auto px-4 py-6 md:py-8 space-y-5';
 
 function useMeta(meta) {
@@ -116,6 +116,7 @@ function GuruQuarterBody({ guru, view: v }) {
     ['크게 늘린 종목', v.added, v.counts?.add, (h) => `주식 수 +${fmtWeight(h.pct)}`],
     ['크게 줄인 종목', v.cut, v.counts?.reduce, (h) => `주식 수 -${fmtWeight(h.pct)}`],
     ['모두 판 종목', v.sold, v.counts?.sold, () => '전량 매도'],
+    ['인수·합병으로 사라진 종목', v.merged, v.counts?.merged, () => '매도 아님'],
   ].filter(([, list]) => list.length);
   return (
     <div className={WRAP}>
@@ -160,7 +161,7 @@ function GuruQuarterBody({ guru, view: v }) {
             right={
               <span className="shrink-0 text-right space-y-0.5">
                 <span className="block text-[14px] font-black font-stat text-zinc-900">{weightText(h.weight)}</span>
-                {h.code && <ActivityBadge kind={KIND[h.code] || 'hold'} pct={h.pct} />}
+                {h.code && <ActivityBadge kind={KIND_OF_CODE[h.code] || 'hold'} pct={h.pct} />}
               </span>
             }
           />

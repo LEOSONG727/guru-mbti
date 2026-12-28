@@ -10,6 +10,7 @@
 import { datasetMainPeriod, isStock, periodQuarter, quarterLabelKr, rankTopBuys } from './consensus.js';
 import { getStockMeta } from '../data/koreanStockMeta.js';
 import { isUnmappedCusip, josa } from './krFormat.js';
+import { isGoneKind } from './activity.js';
 import { matchKey } from './guruMatch.js';
 import { addDays, filingDeadline, quarterEndAfter } from './season.js';
 import { buildShareUrl } from './share.js';
@@ -60,14 +61,14 @@ export function companyRows(holdings) {
   }
   return [...map.values()]
     .map((c) => {
-      const held = c.rows.filter((h) => h.kind !== 'sell');
+      const held = c.rows.filter((h) => !isGoneKind(h.kind));
       return { ...c, held: held.length > 0, isNew: held.length > 0 && c.rows.every((h) => h.kind === 'new'), action: actionOf(c.rows) };
     })
     .sort((a, b) => b.weight - a.weight);
 }
 
 function actionOf(rows) {
-  const held = rows.filter((h) => h.kind !== 'sell');
+  const held = rows.filter((h) => !isGoneKind(h.kind));
   if (!held.length) return 'exit';
   // 같은 회사 주식이 여러 종류면 비중이 가장 큰 쪽의 움직임을 본다
   const main = [...held].sort((a, b) => (b.weight || 0) - (a.weight || 0))[0];

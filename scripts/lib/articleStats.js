@@ -169,7 +169,7 @@ export function spinoffStats(grouped, periods, pairs) {
 
 export function buildArticleStats({ rows, gurus, filings, tm, index }) {
   const gurusById = Object.fromEntries(gurus.map((g) => [g.id, { id: g.id, category: g.category || 'guru' }]));
-  const grouped = groupRows(rows);
+  const grouped = groupRows(rows, { events: false }); // 발행한 글의 숫자는 공시를 비교한 값 그대로 다시 나와야 한다
   const periods = [...new Set([...grouped.values()].flatMap((b) => periodsOf(b)))].filter((p) => p >= '2025-06-30').sort().slice(0, 6);
   const last = periods[periods.length - 1];
   const optionIds = ['citadel', 'millennium', 'point72', 'two-sigma', 'renaissance'];

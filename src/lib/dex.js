@@ -19,7 +19,7 @@ export function topMoves(holdings, n = 3) {
   const sells = stock
     .filter((h) => h.kind === 'reduce' || h.kind === 'sell')
     .sort((a, b) => (b.kind === 'sell') - (a.kind === 'sell') || (b.weight || (b.prevValueUsd || 0) / 1e12) - (a.weight || (a.prevValueUsd || 0) / 1e12));
-  const optionMoves = holdings.filter((h) => !isStock(h) && h.kind && h.kind !== 'hold').length;
+  const optionMoves = holdings.filter((h) => !isStock(h) && h.kind && h.kind !== 'hold' && h.kind !== 'merged').length;
   return { buys: buys.slice(0, n), sells: sells.slice(0, n), buyCount: buys.length, sellCount: sells.length, optionMoves };
 }
 
@@ -44,6 +44,8 @@ export function holdingCounts(holdings) {
     reduceCount: c('reduce'),
     exitCount: c('sell'),
     hold: c('hold'),
+    mergedCount: c('merged'), // v33: 인수·합병으로 사라진 종목 (매도에 넣지 않는다)
+    spunoffCount: c('spunoff'), // v33: 분사로 받은 종목 (매수에 넣지 않는다)
   };
 }
 

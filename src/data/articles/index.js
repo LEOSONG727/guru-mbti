@@ -112,6 +112,8 @@ export const ARTICLES = [
     title: "산 적 없는 '신규 매수': 분사한 회사가 만드는 착시",
     desc: '회사가 쪼개지면 주주는 새 주식을 받기만 해도 13F에 신규 보유로 나타납니다. 최근 분사 5건에서 신규로 잡힌 23건을 주식 수까지 맞춰 봤습니다.',
     date: '2026-12-26',
+    updated: '2026-12-28',
+    fixes: ['사이트가 분사로 받은 주식과 인수·합병으로 사라진 종목을 매매와 따로 표시하게 되어 마지막 설명을 고쳤습니다. 글의 숫자는 공시를 비교한 값 그대로입니다.'],
     gurus: ['nps', 'kic', 'ken-fisher', 'joel-greenblatt'],
     stocks: ['FDXF', 'HONA', 'SPCX', 'SOLS', 'Q'],
     more: [{ href: '/stock/FDXF', label: '페덱스 프레이트를 가진 거장' }],
