@@ -1,29 +1,47 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T22:17:34.792Z",
+  "updatedAt": "2026-12-29T04:37:22.092Z",
   "stats": {
     "secFetched": 14,
-    "newsFetched": 29,
-    "processed": 11,
+    "newsFetched": 32,
+    "processed": 12,
     "newsSources": {
-      "google": 18,
-      "bing": 11
+      "google": 28,
+      "bing": 4
     },
     "googleLinks": {
-      "resolved": 4,
+      "resolved": 5,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 60,
     "ai": {
-      "asked": 15,
+      "asked": 14,
       "failed": 0,
       "models": {
-        "gemini-2.5-flash": 15
+        "gemini-2.5-flash": 12,
+        "gemini-3.1-flash-lite": 2
       }
     }
   },
   "signals": [
+    {
+      "id": "news:warren-buffett:ed3fe7de8de3",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "워런 버핏의 엔비디아 매수 가능성에 대한 분석",
+      "summaryKr": "워런 버핏이 현재 엔비디아 주식을 매수할지에 대한 시장의 관심과 분석이 제기됐습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/warren-buffett-buy-nvidia-now-232002448.html",
+      "publishedAt": "2026-12-28T23:20:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:paul-singer:80a6d0aa8c99",
       "guruId": "paul-singer",
@@ -57,6 +75,23 @@
       "tickersVerified": true
     },
     {
+      "id": "news:cathie-wood:207c92f67586",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드의 ARK 펀드, 대만반도체 지분 확대",
+      "summaryKr": "캐시 우드의 플래그십 ARK 펀드가 2주 만에 대만반도체 지분을 29% 늘렸습니다.",
+      "tickers": [
+        "TSM"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/28/cathie-woods-flagship-ark-fund-boosted-its-taiwan-semiconductor-stake-29-in-two-weeks-the-stock-is-up-15-this-year/",
+      "publishedAt": "2026-12-28T17:52:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:michael-burry:d0b76b5792ee",
       "guruId": "michael-burry",
       "guruNameKr": "마이클 버리",
@@ -68,6 +103,23 @@
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/28/right-it-would-be-a-short-and-it-is-getting-close-says-michael-burry-about-anthropic-the-stock-has-soared-89-in-a-month/",
       "publishedAt": "2026-12-28T16:48:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:citadel:12e69a299ea3",
+      "guruId": "citadel",
+      "guruNameKr": "시타델",
+      "type": "interview",
+      "stance": "neutral",
+      "titleKr": "켄 그리핀, AI 거품론 제기하면서도 과거 아마존 매도 아쉬움 표명",
+      "summaryKr": "시타델의 켄 그리핀은 AI 시장을 거품으로 평가하면서도, 과거 닷컴 버블 당시 아마존 주식을 너무 일찍 매도했던 실수를 후회한다고 언급했습니다.",
+      "tickers": [
+        "AMZN"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/technology/ai/articles/citadel-ceo-ken-griffin-says-214727457.html",
+      "publishedAt": "2026-12-28T13:48:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -219,6 +271,40 @@
       "tickersVerified": true
     },
     {
+      "id": "news:cathie-wood:2cee8903e087",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "캐시 우드의 엔비디아 매각 및 아처 에비에이션 매수",
+      "summaryKr": "캐시 우드가 엔비디아 주식을 매도하고 아처 에비에이션 지분을 새롭게 매수했습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-just-sold-nvidia-025201983.html",
+      "publishedAt": "2026-12-27T02:52:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:dacfbc1a1428",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "마이클 버리의 엔비디아 지분 매각과 새 AI 칩주 매수",
+      "summaryKr": "마이클 버리가 엔비디아 지분을 빠르게 매각한 후 새로운 AI 반도체 종목에 투자하고 있습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "Nasdaq",
+      "url": "https://www.nasdaq.com/articles/michael-burry-sold-his-nvidia-stake-within-week-and-hes-building-new-position-ai-chip",
+      "publishedAt": "2026-12-26T20:50:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:stanley-druckenmiller:708c55da2579",
       "guruId": "stanley-druckenmiller",
       "guruNameKr": "스탠리 드러켄밀러",
@@ -247,6 +333,23 @@
       "sourceName": "The Motley Fool on MSN",
       "url": "https://www.msn.com/en-us/news/other/michael-burry-sold-his-nvidia-stake-within-a-week-and-he-s-building-a-new-position-in-this-ai-chip-stock-instead/ar-AA2ko0p8",
       "publishedAt": "2026-12-26T13:30:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:stanley-druckenmiller:bf13b79c6354",
+      "guruId": "stanley-druckenmiller",
+      "guruNameKr": "스탠리 드러켄밀러",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "스탠리 드러켄밀러의 팔란티어 재매수 배경",
+      "summaryKr": "스탠리 드러켄밀러가 과거 매도했던 팔란티어 주식을 다시 매수한 이유에 대해 관심이 모아지고 있습니다.",
+      "tickers": [
+        "PLTR"
+      ],
+      "sourceName": "Webull",
+      "url": "https://www.webull.com/news/16150009034490880",
+      "publishedAt": "2026-12-25T16:45:08.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -899,104 +1002,6 @@
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/22/billionaire-david-tepper-now-has-438-million-riding-on-these-3-companies-behind-the-ai-chip-boom/",
       "publishedAt": "2026-12-22T18:33:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:ray-dalio:e342ffcb9d58",
-      "guruId": "ray-dalio",
-      "guruNameKr": "레이 달리오",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "웨스턴디지털 지분 확대에 나선 레이 달리오의 옛 펀드",
-      "summaryKr": "레이 달리오의 과거 관련 펀드가 웨스턴디지털 주식을 추가로 매입한 것으로 나타났습니다.",
-      "tickers": [
-        "WDC"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/22/ray-dalios-old-fund-added-24-more-western-digital-the-stock-has-doubled-this-year-and-the-bull-case-says-625/",
-      "publishedAt": "2026-12-22T17:33:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:ray-dalio:bb28b66805de",
-      "guruId": "ray-dalio",
-      "guruNameKr": "레이 달리오",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "레이 달리오 관련 펀드, 웨스턴 디지털 지분 확대",
-      "summaryKr": "레이 달리오의 과거 관련 펀드가 웨스턴 디지털 주식을 추가로 매입하며 지분을 늘렸습니다.",
-      "tickers": [
-        "WDC"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/ray-dalio-old-fund-added-173300072.html",
-      "publishedAt": "2026-12-22T17:33:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:michael-burry:61746adefbbe",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "마이클 버리, 엔비디아 콜옵션 단기 청산",
-      "summaryKr": "마이클 버리가 엔비디아 콜옵션을 일주일도 안 되어 처분한 가운데, 대중국 반도체 규제 영향으로 주가가 하락세를 보였습니다.",
-      "tickers": [
-        "NVDA"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/michael-burry-ditched-nvidia-calls-165445461.html",
-      "publishedAt": "2026-12-22T16:54:45.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:daniel-loeb:2bef219e5796",
-      "guruId": "daniel-loeb",
-      "guruNameKr": "대니얼 로브",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "대니얼 로브, 워너 브로스 전량 매각 및 메타 신규 투자",
-      "summaryKr": "대니얼 로브의 서드포인트가 워너 브로스 디스커버리 주식을 전량 매각하고 4억 7,500만 달러 규모의 메타 지분을 신규 취득했습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/22/billionaire-daniel-loebs-third-point-sold-all-20-million-warner-bros-discovery-shares-and-opened-a-475-million-meta-stake/",
-      "publishedAt": "2026-12-22T16:26:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:1cec48edc644",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드가 매수한 단 하나의 종목",
-      "summaryKr": "캐시 우드의 아크 인베스트먼트가 특정 종목을 추가 매수하며 포트폴리오를 조정했습니다.",
-      "tickers": [],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/22/this-is-the-only-stock-that-cathie-wood-bought-on-monday/",
-      "publishedAt": "2026-12-22T16:12:01.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:6a28a860f066",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "버크셔 해서웨이, 대형주 중 높은 이자보상배율 기록",
-      "summaryKr": "버크셔 해서웨이 주식이 우수한 이자보상배율을 바탕으로 대형주 중에서 주목받고 있습니다.",
-      "tickers": [
-        "BRK.B"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/berkshire-hathaway-stock-leads-large-161101340.html",
-      "publishedAt": "2026-12-22T16:11:01.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
