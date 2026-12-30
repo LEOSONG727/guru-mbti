@@ -1,30 +1,91 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T19:51:45.308Z",
+  "updatedAt": "2026-12-30T03:27:06.672Z",
   "stats": {
     "secFetched": 14,
     "newsFetched": 32,
-    "processed": 20,
+    "processed": 12,
     "newsSources": {
       "google": 28,
       "bing": 4
     },
     "googleLinks": {
-      "resolved": 11,
+      "resolved": 5,
       "left": 0
     },
     "total": 60,
-    "aiSummarized": 60,
+    "aiSummarized": 58,
     "ai": {
-      "asked": 21,
+      "asked": 13,
       "failed": 0,
       "models": {
-        "gemini-3.1-flash-lite": 12,
-        "gemini-3.5-flash-lite": 9
+        "gemini-3.1-flash-lite": 13
       }
     }
   },
   "signals": [
+    {
+      "id": "news:cathie-wood:3c2689352c4a",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드, 자사주에 500만 달러 투자",
+      "summaryKr": "캐시 우드가 노후 대비를 고려할 시기에 자신의 회사에 500만 달러를 추가 투자했습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-bet-5-million-220716447.html",
+      "publishedAt": "2026-12-29T22:07:16.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:david-tepper:3207d7d5b6f5",
+      "guruId": "david-tepper",
+      "guruNameKr": "데이비드 테퍼",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "데이비드 테퍼, 캘리포니아 유틸리티주 250만 주 매수",
+      "summaryKr": "데이비드 테퍼가 포트폴리오 조정을 통해 캘리포니아 유틸리티 기업 지분을 늘리고 기존 에너지 거물들의 지분을 줄였습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/29/billionaire-david-tepper-bought-2-5-million-shares-of-one-california-utility-while-cutting-his-stakes-in-2-power-giants/",
+      "publishedAt": "2026-12-29T21:12:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:daniel-loeb:14f64ef6ab81",
+      "guruId": "daniel-loeb",
+      "guruNameKr": "대니얼 로브",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "대니얼 로브, 가스 스테이션 체인에 1억 1200만 달러 투자",
+      "summaryKr": "대니얼 로브가 피자 판매로 높은 수익을 올리는 가스 스테이션 체인에 신규 지분을 확보했습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-daniel-loeb-opened-112-203102489.html",
+      "publishedAt": "2026-12-29T20:31:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:michael-burry:77bf19b2ee06",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "마이클 버리의 새로운 브로드컴 투자, 시기적절했나",
+      "summaryKr": "마이클 버리가 브로드컴 주식을 새롭게 매수한 가운데, 투자 적절성에 대한 분석이 나오고 있습니다.",
+      "tickers": [
+        "AVGO"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/technology/ai/articles/michael-burry-broadcom-avgo-bet-194725387.html",
+      "publishedAt": "2026-12-29T19:47:25.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:warren-buffett:a5a2ed6df6f6",
       "guruId": "warren-buffett",
@@ -91,6 +152,23 @@
       "tickersVerified": true
     },
     {
+      "id": "news:warren-buffett:2951a00a7e09",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "워런 버핏의 버크셔 해서웨이, 9거래일 연속 상승세",
+      "summaryKr": "버크셔 해서웨이가 최근 9거래일 동안 상승세를 보이며 매수 지점에 근접했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "Investor's Business Daily",
+      "url": "https://www.investors.com/news/berkshire-hathaway-warren-buffett-greg-abel-stock-repurchase-apple-alphabet/",
+      "publishedAt": "2026-12-29T15:34:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:cathie-wood:a3436dac97c9",
       "guruId": "cathie-wood",
       "guruNameKr": "캐시 우드",
@@ -137,6 +215,39 @@
       "url": "https://www.benzinga.com/markets/tech/26/12/64473471/ray-dalio-says-humans-have-invented-a-new-species-with-ai-warns-it-will-probably-be-more-intelligent-and-more-powerful-than-man",
       "publishedAt": "2026-12-29T13:06:01.000Z",
       "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "sec:0000921669:0001539497-26-003432",
+      "guruId": "carl-icahn",
+      "guruNameKr": "칼 아이칸",
+      "type": "sec_13d",
+      "stance": "neutral",
+      "titleKr": "칼 아이칸 · Icahn Enterprises L.P. 13D 5% 이상 지분 정정…",
+      "summaryKr": "칼 아이칸(Icahn Capital)이 2026-12-29 Icahn Enterprises L.P. 지분 5% 이상 보유 공시(SCHEDULE 13D/A)를 SEC에 제출했습니다.",
+      "tickers": [],
+      "issuerName": "Icahn Enterprises L.P.",
+      "sourceName": "SEC EDGAR (SCHEDULE 13D/A)",
+      "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003432/xslSCHEDULE_13D_X02/primary_doc.xml",
+      "publishedAt": "2026-12-29T12:00:00.000Z",
+      "aiSummarized": false,
+      "tickersVerified": true
+    },
+    {
+      "id": "sec:0000921669:0001539497-26-003431",
+      "guruId": "carl-icahn",
+      "guruNameKr": "칼 아이칸",
+      "type": "sec_form4",
+      "stance": "neutral",
+      "titleKr": "칼 아이칸 · 아이칸 엔터프라이즈 Form 4 내부자 거래 공시",
+      "summaryKr": "칼 아이칸(Icahn Capital)이 2026-12-29 아이칸 엔터프라이즈 주식 거래를 SEC에 신고(Form 4)했습니다.",
+      "tickers": [],
+      "issuerName": "아이칸 엔터프라이즈",
+      "issuerTicker": "IEP",
+      "sourceName": "SEC EDGAR (4)",
+      "url": "https://www.sec.gov/Archives/edgar/data/921669/000153949726003431/xslF345X06/ownership.xml",
+      "publishedAt": "2026-12-29T12:00:00.000Z",
+      "aiSummarized": false,
       "tickersVerified": true
     },
     {
@@ -890,118 +1001,6 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/altimeter-brad-gerstner-scoops-nvidia-000319079.html",
       "publishedAt": "2026-12-24T00:03:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:ray-dalio:73dcf92ba645",
-      "guruId": "ray-dalio",
-      "guruNameKr": "레이 달리오",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "레이 달리오의 브리지워터, 핵심 금속 지분 확대",
-      "summaryKr": "중국의 희토류 규제 검토 속에서 브리지워터가 핵심 금속 관련 투자 지분을 늘렸습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/23/bridgewater-added-to-its-critical-metals-stake-in-the-third-quarter-today-crml-is-soaring-37-as-china-weighs-broader-rare-earth-curbs/",
-      "publishedAt": "2026-12-23T20:02:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:li-lu:0eedd30cb4b0",
-      "guruId": "li-lu",
-      "guruNameKr": "리 루",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "리 루의 히말라야 캐피탈, 2026년 3분기 13F 포트폴리오 공개",
-      "summaryKr": "리 루의 히말라야 캐피탈은 3분기 13F 포트폴리오 자산 규모가 약 37억 달러로 증가했으며, 텐센트 뮤직 지분을 확대했다.",
-      "tickers": [],
-      "sourceName": "Seeking Alpha",
-      "url": "https://seekingalpha.com/article/4980074-tracking-li-lus-himalaya-capital-management-13f-portfolio-q3-2026-update",
-      "publishedAt": "2026-12-23T18:59:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:brad-gerstner:7c98672c8935",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "interview",
-      "stance": "neutral",
-      "titleKr": "브래드 거스트너 알티메터 캐피탈 CEO CNBC 인터뷰",
-      "summaryKr": "브래드 거스트너가 CNBC 방송에 출연하여 투자 관련 견해를 밝혔다.",
-      "tickers": [],
-      "sourceName": "CNBC",
-      "url": "https://www.cnbc.com/video/2026/12/23/watch-cnbcs-full-interview-with-altimeter-capital-ceo-brad-gerstner.html",
-      "publishedAt": "2026-12-23T18:36:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:42f20d931eac",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드, TSMC 주식 추가 매수 및 앤스로픽 축소",
-      "summaryKr": "캐시 우드의 ARK 인베스트먼트가 트럼프의 반도체 규제 검토 속에서 TSMC 주식을 추가 매수하고 앤스로픽 비중을 조절했다.",
-      "tickers": [
-        "TSM"
-      ],
-      "sourceName": "Benzinga on MSN",
-      "url": "https://www.msn.com/en-us/money/top-stocks/cathie-wood-buys-more-tsmc-stock-as-trump-questions-chip-curbs-ark-trims-anthropic/ar-AA2kexg2",
-      "publishedAt": "2026-12-23T18:00:28.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:brad-gerstner:ea2832d801eb",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "interview",
-      "stance": "neutral",
-      "titleKr": "브래드 거스트너 CNBC 방송 인터뷰 진행",
-      "summaryKr": "알티메터 캐피탈의 브래드 거스트너가 CNBC에 출연해 시장 현황에 대해 언급했다.",
-      "tickers": [],
-      "sourceName": "CNBC",
-      "url": "https://www.cnbc.com/video/2026/12/23/brad-gerstner-there-is-a-very-robust-regulatory-environment-in-washington.html",
-      "publishedAt": "2026-12-23T17:57:01.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:michael-burry:28c8c2818f45",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "마이클 버리, 오라클 주가 하락세 속 경고 메시지",
-      "summaryKr": "마이클 버리가 오라클의 실패 가능성을 언급하며 올해 주가 급락과 관련된 중대한 우려를 제기했다.",
-      "tickers": [
-        "ORCL"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-could-fail-yes-says-175154082.html",
-      "publishedAt": "2026-12-23T17:51:54.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:fe2ff8af6b80",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드 ARK 펀드, 주요 기술주 매수 확대",
-      "summaryKr": "캐시 우드의 ARK 펀드가 엔비디아와 TSMC 등 주요 기술 관련 주식의 보유 물량을 늘렸다.",
-      "tickers": [
-        "NVDA",
-        "TSM"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/23/cathie-woods-ark-boosted-its-taiwan-semiconductor-stake-20-in-a-week-while-nearly-halving-nvidia-tsm-has-climbed-8-over-that-stretch/",
-      "publishedAt": "2026-12-23T16:03:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
