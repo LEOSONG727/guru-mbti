@@ -1,29 +1,162 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T03:27:06.672Z",
+  "updatedAt": "2026-12-30T19:24:00.060Z",
   "stats": {
     "secFetched": 14,
     "newsFetched": 32,
-    "processed": 12,
+    "processed": 15,
     "newsSources": {
       "google": 28,
       "bing": 4
     },
     "googleLinks": {
-      "resolved": 5,
+      "resolved": 9,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 58,
     "ai": {
-      "asked": 13,
+      "asked": 20,
       "failed": 0,
       "models": {
-        "gemini-3.1-flash-lite": 13
+        "gemini-2.5-flash": 20
       }
     }
   },
   "signals": [
+    {
+      "id": "news:bill-ackman:f1466d2ecb71",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "빌 애크먼의 사이버보안 경고와 주가 동향",
+      "summaryKr": "빌 애크먼의 사이버보안 관련 발언 속에서 관련 기업의 주가가 큰 폭으로 움직였습니다.",
+      "tickers": [],
+      "sourceName": "Benzinga",
+      "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64514695/sailpoint-stock-surges-amid-bill-ackmans-stark-cybersecurity-warning",
+      "publishedAt": "2026-12-30T18:56:14.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:bill-ackman:31cf172c799b",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "빌 애크먼의 퍼싱스퀘어 투자 지분 축소",
+      "summaryKr": "빌 애크먼의 펀드가 주요 투자 기업의 주식을 대거 매각했음에도 여전히 상당한 규모의 지분을 유지하고 있습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-bill-ackman-firm-unloaded-182002017.html",
+      "publishedAt": "2026-12-30T18:20:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:howard-marks:47f364589f47",
+      "guruId": "howard-marks",
+      "guruNameKr": "하워드 막스",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "하워드 막스의 사이클 이론과 마이크론 투자 전략",
+      "summaryKr": "하워드 막스의 시장 사이클 법칙에 기반해 특정 가격대에서의 부분 차익 실현 전략이 언급되었습니다.",
+      "tickers": [
+        "MU"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/30/sell-micron-above-850-howard-marks-cycle-rule-reveals-the-one-clue-telling-income-minded-readers-to-lock-in-partial-gains/",
+      "publishedAt": "2026-12-30T17:45:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:stanley-druckenmiller:9eb8a19ed67d",
+      "guruId": "stanley-druckenmiller",
+      "guruNameKr": "스탠리 드러켄밀러",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "스탠리 드러켄밀러의 알파벳 매각 및 신규 투자",
+      "summaryKr": "스탠리 드러켄밀러의 듀케인 패밀리 오피스가 알파벳 지분을 전량 매각하고 비디오게임 분야 기업에 신규 투자했습니다.",
+      "tickers": [
+        "GOOGL",
+        "SHOP"
+      ],
+      "sourceName": "Nasdaq",
+      "url": "https://www.nasdaq.com/articles/billionaire-investor-stanley-druckenmiller-eliminated-his-funds-position-alphabet-and",
+      "publishedAt": "2026-12-30T17:05:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:116921b25a65",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드의 테슬라 투자 비중 유지",
+      "summaryKr": "캐시 우드의 플래그십 펀드가 테슬라를 여전히 최대 투자처로 유지하고 있는 가운데 향후 촉매제에 주목하고 있습니다.",
+      "tickers": [
+        "TSLA"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-flagship-fund-still-142029080.html",
+      "publishedAt": "2026-12-30T14:20:29.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:d224a2e55e3b",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "버크셔 해서웨이 포트폴리오와 배당금 현황",
+      "summaryKr": "워런 버핏의 버크셔 해서웨이가 보유한 상위 종목들이 2026년 한 해 동안 막대한 배당금을 기록했습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "The Motley Fool",
+      "url": "https://www.fool.com/investing/2026/12/30/46-3-berkshire-hathaway-s-portfolio-parked-3-stocks-paid-conglomerate-usd1-6-billion-dividends-2026/",
+      "publishedAt": "2026-12-30T13:15:01.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:david-tepper:f3fceb2fd11b",
+      "guruId": "david-tepper",
+      "guruNameKr": "데이비드 테퍼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "데이비드 테퍼 등의 반도체 주식 집중 매수",
+      "summaryKr": "데이비드 테퍼를 비롯한 대형 펀드들이 반도체 관련주에 대거 투자한 가운데 주가 하락에 따른 매수 기회 여부가 거론되었습니다.",
+      "tickers": [
+        "CRDO"
+      ],
+      "sourceName": "TIKR.com",
+      "url": "https://www.tikr.com/blog/david-tepper-and-other-big-funds-piled-into-chip-stocks-credo-is-down-52-since-time-to-buy?ref=yahoofinance&tlnk=yf-261230-7qv3gw6w",
+      "publishedAt": "2026-12-30T12:00:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:074d87b3664f",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "버크셔 해서웨이 주가 상승세 지속 여부",
+      "summaryKr": "워런 버핏의 버크셔 해서웨이가 수년간의 상승세를 이어가며 내년 전망에 관심이 집중되고 있습니다.",
+      "tickers": [
+        "BRK.B"
+      ],
+      "sourceName": "Nasdaq",
+      "url": "https://www.nasdaq.com/articles/berkshire-hathaway-stock-pace-its-11th-straight-winning-year-can-it-win-again-2027",
+      "publishedAt": "2026-12-30T09:22:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:cathie-wood:3c2689352c4a",
       "guruId": "cathie-wood",
@@ -66,6 +199,21 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-daniel-loeb-opened-112-203102489.html",
       "publishedAt": "2026-12-29T20:31:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:daniel-loeb:248d8b5073c6",
+      "guruId": "daniel-loeb",
+      "guruNameKr": "대니얼 로브",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "대니얼 로브, 피자 판매 호조 주유소 체인 지분 1.1억 달러 취득",
+      "summaryKr": "대니얼 로브의 서드포인트가 피자 판매로 수익을 내는 주유소 체인 지분을 신규 취득했습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/29/billionaire-daniel-loeb-opened-a-112-million-position-in-a-gas-station-chain-thats-making-big-money-selling-pizza/",
+      "publishedAt": "2026-12-29T20:31:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -852,155 +1000,6 @@
       "sourceName": "The Motley Fool",
       "url": "https://www.fool.com/investing/2026/12/24/billionaire-bill-ackman-has-usd4-2-billion-invested-in-these-2-dirt-cheap-artificial-intelligence-ai-stocks/",
       "publishedAt": "2026-12-24T14:00:02.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:daniel-loeb:068abe73eea2",
-      "guruId": "daniel-loeb",
-      "guruNameKr": "대니얼 로브",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "대니얼 로브의 써드포인트, 메타 주식 포트폴리오 10% 이상 보유",
-      "summaryKr": "대니얼 로브가 이끄는 써드포인트가 전체 주식 포트폴리오의 10% 이상을 메타 주식에 투자하고 있는 것으로 나타났다.",
-      "tickers": [
-        "META"
-      ],
-      "sourceName": "TIKR.com",
-      "url": "https://www.tikr.com/blog/brad-gerstner-and-dan-loeb-each-have-10-or-more-of-their-stock-portfolios-in-meta?",
-      "publishedAt": "2026-12-24T13:20:47.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:chase-coleman:57fc33b8305d",
-      "guruId": "chase-coleman",
-      "guruNameKr": "체이스 콜먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "체이스 콜먼, 이탈리아 슈퍼카 제조사 지분 매입",
-      "summaryKr": "타이거 글로벌 매니지먼트가 럭셔리 자동차 제조사인 페라리 주식을 대량 매입했습니다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-chase-coleman-bought-602-203629619.html",
-      "publishedAt": "2026-12-24T12:36:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:michael-burry:cb170c654ef7",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "마이클 버리, 영국 주택 시장에 베팅",
-      "summaryKr": "빅 쇼트의 주인공 마이클 버리가 영국 주택 시장을 대상으로 새로운 투자 포지션을 구축했습니다.",
-      "tickers": [],
-      "sourceName": "Bloomberg.com",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-24/big-short-s-michael-burry-places-a-bet-on-british-housing-market",
-      "publishedAt": "2026-12-24T12:19:24.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:09f9300ae2fb",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "워런 버핏, 금리 인하가 버크셔 실적에 미치는 영향 분석",
-      "summaryKr": "트럼프 미국 대통령의 저금리 기조 발언에 따라, 금리 변동이 버크셔 해서웨이의 영업이익에 미칠 영향이 주목받고 있습니다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/economy/policy/articles/trump-wants-lowest-interest-rates-171347722.html",
-      "publishedAt": "2026-12-24T09:12:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:446136c2d7d3",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "퍼싱 스퀘어 주가 25% 상승세 기록",
-      "summaryKr": "빌 애크먼의 퍼싱 스퀘어 주식이 연속 상승세를 보이며 25% 올랐습니다.",
-      "tickers": [
-        "PS"
-      ],
-      "sourceName": "Trefis",
-      "url": "https://www.trefis.com/stock/ps/articles/638226/5-green-days-in-a-row-pershing-square-stock-is-up-25/2026-12-24",
-      "publishedAt": "2026-12-24T09:02:17.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:8ff4f4264918",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "letter",
-      "stance": "bullish",
-      "titleKr": "워런 버핏, 시장 하락은 특별한 투자 기회",
-      "summaryKr": "워런 버핏은 과거 서한을 통해 시장의 큰 폭 하락이 장기 투자자들에게는 이례적인 투자 기회를 제공한다고 강조했습니다.",
-      "tickers": [
-        "BRK.B"
-      ],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/24/warren-buffett-said-big-market-declines-offer-extraordinary-opportunities-berkshire-hathaway-stock-has-recovered-from-all-5-of-its-30-drops-since-1980/",
-      "publishedAt": "2026-12-24T06:45:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:f6bd5be4261b",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "워런 버핏, 포트폴리오의 60%를 4개 종목에 집중",
-      "summaryKr": "버크셔 해서웨이의 주식 포트폴리오 중 60% 이상이 단 4개 기업에 집중되어 있는 것으로 나타났습니다.",
-      "tickers": [
-        "BRK.B"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/24/berkshire-hathaway-puts-60-of-its-stock-portfolio-in-just-4-companies-heres-what-100000-in-each-did-over-10-years/",
-      "publishedAt": "2026-12-24T05:33:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:brad-gerstner:4804c70e3bf1",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "브래드 거스트너, 엔비디아와 코어위브 주식 매수 재개",
-      "summaryKr": "브래드 거스트너는 인공지능 관련 두 종목의 주가가 지나치게 저렴해졌다고 판단해 매수를 재개했다.",
-      "tickers": [
-        "NVDA",
-        "CRWV"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/brad-gerstner-buying-nvidia-coreweave-125223032.html",
-      "publishedAt": "2026-12-24T04:52:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:brad-gerstner:c26840d13f89",
-      "guruId": "brad-gerstner",
-      "guruNameKr": "브래드 거스트너",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "브래드 거스트너, 엔비디아와 코어위브 지분 매입",
-      "summaryKr": "알티미터 캐피털의 브래드 거스트너가 급락세 이후 엔비디아와 코어위브 주식을 매입하며 저가 매력에 대해 언급했습니다.",
-      "tickers": [
-        "NVDA",
-        "CRWV"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/altimeter-brad-gerstner-scoops-nvidia-000319079.html",
-      "publishedAt": "2026-12-24T00:03:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
