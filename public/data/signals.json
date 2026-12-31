@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-30T19:24:00.060Z",
+  "updatedAt": "2026-12-31T03:37:16.593Z",
   "stats": {
     "secFetched": 14,
     "newsFetched": 32,
@@ -10,20 +10,116 @@
       "bing": 4
     },
     "googleLinks": {
-      "resolved": 9,
+      "resolved": 7,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 58,
     "ai": {
-      "asked": 20,
+      "asked": 19,
       "failed": 0,
       "models": {
-        "gemini-2.5-flash": 20
+        "gemini-2.5-flash": 19
       }
     }
   },
   "signals": [
+    {
+      "id": "news:michael-burry:4aa3e7f5445d",
+      "guruId": "michael-burry",
+      "guruNameKr": "마이클 버리",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "마이클 버리가 엔비디아 투자자들에게 보낸 강력한 신호",
+      "summaryKr": "마이클 버리가 엔비디아 주주들을 향해 중요한 시장 신호를 보냈습니다.",
+      "tickers": [
+        "NVDA"
+      ],
+      "sourceName": "TheStreet",
+      "url": "https://www.thestreet.com/investing/stocks/michael-burry-nvidia-stock-investors-message",
+      "publishedAt": "2026-12-31T03:07:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:ray-dalio:c2f2900f9dfb",
+      "guruId": "ray-dalio",
+      "guruNameKr": "레이 달리오",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "레이 달리오의 과거 투자 실패와 교훈 회고",
+      "summaryKr": "레이 달리오는 과거 한 번의 잘못된 베팅으로 브리지워터의 유일한 직원이 되었던 일화를 회고했습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/ray-dalio-only-employee-left-023723775.html",
+      "publishedAt": "2026-12-31T02:37:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:19128ffb5194",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "캐시 우드의 테슬라 주식 매도 이면에 숨겨진 반전",
+      "summaryKr": "캐시 우드가 테슬라 주식을 330만 달러어치 매각한 거래 배경에 관심이 집중되었습니다.",
+      "tickers": [
+        "TSLA"
+      ],
+      "sourceName": "TradingView",
+      "url": "https://www.tradingview.com/news/gurufocus:adfaeb6eb094b:0-cathie-wood-s-3-3-million-tesla-stock-sale-hides-a-big-twist/",
+      "publishedAt": "2026-12-30T23:12:49.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:philippe-laffont:5ce39146045c",
+      "guruId": "philippe-laffont",
+      "guruNameKr": "필리프 라퐁",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "필리프 라퐁, AI 인프라 기업에 15억 달러 투자",
+      "summaryKr": "필리프 라퐁의 코투 마이닝이 AI 관련 기업에 15억 달러를 투자하여 상당한 배당 수익을 거둘 것으로 예상됩니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/30/billionaire-philippe-laffonts-1-5-billion-bet-on-this-ai-landlord-could-generate-30-million-in-annual-dividends/",
+      "publishedAt": "2026-12-30T21:27:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:bill-ackman:1a60813093ad",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼 \"현재 주식 시장은 터무니없이 저렴하다\"",
+      "summaryKr": "빌 애크먼이 현재 주식 시장의 밸류에이션이 매우 낮다고 진단했습니다.",
+      "tickers": [],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/bill-ackman-says-stocks-stupid-202828213.html",
+      "publishedAt": "2026-12-30T20:28:28.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:warren-buffett:293f25572d08",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "워런 버핏의 포트폴리오 속 배당 성장의 코카콜라 능가한 종목들",
+      "summaryKr": "워런 버핏의 은퇴 전 마지막 포트폴리오에서 코카콜라보다 배당 성장이 뛰어났던 5개 종목이 조명받았습니다.",
+      "tickers": [
+        "KO"
+      ],
+      "sourceName": "Yahoo Finance",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/5-stocks-warren-buffett-final-193812791.html",
+      "publishedAt": "2026-12-30T19:38:12.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:bill-ackman:f1466d2ecb71",
       "guruId": "bill-ackman",
@@ -51,6 +147,21 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-bill-ackman-firm-unloaded-182002017.html",
       "publishedAt": "2026-12-30T18:20:02.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:bill-ackman:4f5e3b11601f",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "빌 애크먼의 퍼싱스퀘어, 투자사 지분 600만 주 매각",
+      "summaryKr": "빌 애크먼의 퍼싱스퀘어가 특정 투자사 지분을 대거 매각했음에도 여전히 19억 달러 규모를 보유하고 있습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/30/billionaire-bill-ackmans-firm-unloaded-6-million-shares-of-this-investment-giant-and-still-had-nearly-1-9-billion-left/",
+      "publishedAt": "2026-12-30T18:20:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -884,122 +995,6 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/amazon-seth-klarman-biggest-position-120752031.html",
       "publishedAt": "2026-12-25T04:06:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:749fb8f294ac",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "interview",
-      "stance": "neutral",
-      "titleKr": "영국 자본의 버크셔 해서웨이 지분 보유가 주는 의미",
-      "summaryKr": "영국 자본이 보유한 버크셔 해서웨이 클래스 B 지분의 의미를 조명했습니다.",
-      "tickers": [
-        "BRK.B"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/why-english-capital-682-689-034309476.html",
-      "publishedAt": "2026-12-25T03:43:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:bf79af40b247",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "캐시 우드, TSMC 매수하고 앤트로픽 지분 축소",
-      "summaryKr": "캐시 우드가 운용하는 아크 인베스트먼트가 TSMC 주식을 대거 매입하고 앤트로픽 지분을 줄였습니다.",
-      "tickers": [
-        "TSM"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-loads-tsmc-stock-221006381.html",
-      "publishedAt": "2026-12-24T22:10:06.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:b5820c8cbc3b",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "캐시 우드, TSMC 주식 900만 달러 규모 매입",
-      "summaryKr": "캐시 우드의 ARK 인베스트먼트가 12월을 앞두고 TSMC 주식을 900만 달러어치 매입했습니다.",
-      "tickers": [
-        "TSM"
-      ],
-      "sourceName": "TradingView",
-      "url": "https://www.tradingview.com/news/gurufocus:73db86ac8094b:0-cathie-wood-buys-9-million-of-tsmc-stock-ahead-of-a-big-december/",
-      "publishedAt": "2026-12-24T19:18:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:stanley-druckenmiller:730454397fbe",
-      "guruId": "stanley-druckenmiller",
-      "guruNameKr": "스탠리 드러켄밀러",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "스탠리 드러켄밀러, 팔란티어 주식 재매수",
-      "summaryKr": "과거 팔란티어 주식을 매도했던 스탠리 드러켄밀러가 AI 혁명 국면에서 해당 종목을 다시 매수했습니다.",
-      "tickers": [
-        "PLTR"
-      ],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/24/stanley-druckenmiller-dumped-palantir-stock-earlier-in-the-artificial-intelligence-ai-revolution-here-s-why-he-just-bought-it-back/",
-      "publishedAt": "2026-12-24T18:00:02.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:philippe-laffont:7893948278de",
-      "guruId": "philippe-laffont",
-      "guruNameKr": "필리프 라퐁",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "필리프 라퐁의 코투, 홀리데이 시즌 앞두고 대규모 전자상거래 지분 취득",
-      "summaryKr": "필리프 라퐁이 이끄는 코투 매니지먼트가 연말 쇼핑 시즌을 앞두고 11.5억 달러 규모의 전자상거래 주식 포지션을 신규 구축했다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/24/billionaire-philippe-laffont-opened-a-1-15-billion-position-in-this-e-commerce-stock-ahead-of-the-holiday-shopping-season/",
-      "publishedAt": "2026-12-24T15:33:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:michael-burry:36ff365900f6",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "interview",
-      "stance": "bullish",
-      "titleKr": "마이클 버리, 브로드컴 매수하며 엔비디아 대항마로 지목",
-      "summaryKr": "마이클 버리가 브로드컴 주식을 매수하며 엔비디아의 시대가 저물고 자연스러운 승자가 될 것이라고 전망했습니다.",
-      "tickers": [
-        "NVDA",
-        "AVGO"
-      ],
-      "sourceName": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/24/michael-burry-buys-broadcom-says-it-is-natural-winner-as-nvidias-reign-fades.html",
-      "publishedAt": "2026-12-24T14:19:17.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:be492af9c199",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "빌 애크먼, AI 관련 주식에 대규모 투자",
-      "summaryKr": "억만장자 투자자 빌 애크먼이 인공지능 관련 핵심 주식들에 수십억 달러 규모의 자금을 투자했습니다.",
-      "tickers": [],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/24/billionaire-bill-ackman-has-usd4-2-billion-invested-in-these-2-dirt-cheap-artificial-intelligence-ai-stocks/",
-      "publishedAt": "2026-12-24T14:00:02.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
