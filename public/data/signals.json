@@ -1,29 +1,76 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T19:45:23.788Z",
+  "updatedAt": "2027-01-01T03:44:09.781Z",
   "stats": {
     "secFetched": 8,
-    "newsFetched": 30,
-    "processed": 17,
+    "newsFetched": 34,
+    "processed": 12,
     "newsSources": {
-      "google": 24,
+      "google": 28,
       "bing": 6
     },
     "googleLinks": {
-      "resolved": 7,
+      "resolved": 3,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 58,
     "ai": {
-      "asked": 19,
+      "asked": 14,
       "failed": 0,
       "models": {
-        "gemini-2.5-flash": 19
+        "gemini-2.5-flash": 14
       }
     }
   },
   "signals": [
+    {
+      "id": "news:warren-buffett:a9521cc152e8",
+      "guruId": "warren-buffett",
+      "guruNameKr": "워런 버핏",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "워런 버핏의 과거 골드만삭스 투자 성과 재조명",
+      "summaryKr": "과거 워런 버핏이 집행한 50억 달러 규모의 골드만삭스 투자 거래가 매년 막대한 수익을 안겨준 것으로 나타났습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/31/goldman-sachs-stock-plunged-about-62-in-2-months-warren-buffetts-5-billion-deal-kept-paying-berkshire-500-million-a-year/",
+      "publishedAt": "2027-01-01T00:37:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:chase-coleman:70cd07684793",
+      "guruId": "chase-coleman",
+      "guruNameKr": "체이스 콜먼",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "체이스 콜먼의 타이거글로벌, 아마존 경쟁사 지분 조정",
+      "summaryKr": "타이거글로벌이 아마존 경쟁사 중 한 곳의 지분을 크게 축소하고 다른 경쟁사 지분은 확대했습니다.",
+      "tickers": [
+        "AMZN"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2026/12/31/billionaire-chase-colemans-fund-cut-its-stake-in-one-amazon-rival-by-43-and-increased-another-by-nearly-60/",
+      "publishedAt": "2026-12-31T21:24:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:brad-gerstner:230bfc2c0b8a",
+      "guruId": "brad-gerstner",
+      "guruNameKr": "브래드 거스트너",
+      "type": "interview",
+      "stance": "bullish",
+      "titleKr": "브래드 거스트너 \"버핏의 스노우볼 투자에서 영감\"",
+      "summaryKr": "브래드 거스트너 알티메터 캐피털 CEO가 버핏의 투자 철학에 대해 언급했습니다.",
+      "tickers": [],
+      "sourceName": "CNBC",
+      "url": "https://www.cnbc.com/video/2026/12/31/altimeter-capital-ceo-brad-gerstner-trump-accounts-inspired-by-buffetts-snowball-investing.html",
+      "publishedAt": "2026-12-31T19:21:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:warren-buffett:a26517c62278",
       "guruId": "warren-buffett",
@@ -941,53 +988,6 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-just-sold-nvidia-025201983.html",
       "publishedAt": "2026-12-27T02:52:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:michael-burry:dacfbc1a1428",
-      "guruId": "michael-burry",
-      "guruNameKr": "마이클 버리",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "마이클 버리의 엔비디아 지분 매각과 새 AI 칩주 매수",
-      "summaryKr": "마이클 버리가 엔비디아 지분을 빠르게 매각한 후 새로운 AI 반도체 종목에 투자하고 있습니다.",
-      "tickers": [
-        "NVDA"
-      ],
-      "sourceName": "Nasdaq",
-      "url": "https://www.nasdaq.com/articles/michael-burry-sold-his-nvidia-stake-within-week-and-hes-building-new-position-ai-chip",
-      "publishedAt": "2026-12-26T20:50:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:stanley-druckenmiller:f9c5ff540c6a",
-      "guruId": "stanley-druckenmiller",
-      "guruNameKr": "스탠리 드러켄밀러",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "스탠리 드러켄밀러, 항공주 전량 매도",
-      "summaryKr": "스탠리 드러켄밀러의 운용사가 보유하던 주요 미국 항공사 주식 140만 주를 전량 매도하며 비중을 축소했습니다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-stanley-druckenmiller-fund-dumped-193412686.html",
-      "publishedAt": "2026-12-26T19:34:12.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:stanley-druckenmiller:708c55da2579",
-      "guruId": "stanley-druckenmiller",
-      "guruNameKr": "스탠리 드러켄밀러",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "스탠리 드러켄밀러의 포트폴리오와 성장주 비중",
-      "summaryKr": "스탠리 드러켄밀러는 손실 회피를 강조하면서도 포트폴리오의 상당 부분을 단일 성장주에 투자하고 있습니다.",
-      "tickers": [],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/26/billionaire-stanley-druckenmiller-trying-not-lose-money-portfolio-growth-stock-natera/",
-      "publishedAt": "2026-12-26T15:15:02.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
