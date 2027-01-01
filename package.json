@@ -21,7 +21,7 @@
     "sync:sec:dry": "node scripts/sync_sec_13f.js --dry-run"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.1",
+    "@supabase/supabase-js": "^2.121.0",
     "@vercel/analytics": "^1.6.1",
     "html2canvas": "^1.4.1",
     "lucide-react": "^0.577.0",
@@ -29,7 +29,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^9.39.5",
     "@resvg/resvg-js": "^2.6.2",
     "@testing-library/react": "^16.3.3",
@@ -42,12 +42,12 @@
     "eslint": "^9.15.0",
     "eslint-plugin-react-hooks": "^5.0.0",
     "eslint-plugin-react-refresh": "^0.5.8",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "globals": "^15.12.0",
     "js-yaml": "^4.3.3",
     "jsdom": "^25.0.1",
     "postcss": "^8.4.49",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.17",
     "vite": "^6.0.3",
     "vitest": "^3.2.7"
