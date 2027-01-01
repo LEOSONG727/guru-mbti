@@ -1,29 +1,111 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T03:44:09.781Z",
+  "updatedAt": "2027-01-01T19:44:07.644Z",
   "stats": {
     "secFetched": 8,
     "newsFetched": 34,
-    "processed": 12,
+    "processed": 13,
     "newsSources": {
-      "google": 28,
-      "bing": 6
+      "google": 30,
+      "bing": 4
     },
     "googleLinks": {
-      "resolved": 3,
+      "resolved": 7,
       "left": 0
     },
     "total": 60,
     "aiSummarized": 58,
     "ai": {
-      "asked": 14,
+      "asked": 16,
       "failed": 0,
       "models": {
-        "gemini-2.5-flash": 14
+        "gemini-2.5-flash": 16
       }
     }
   },
   "signals": [
+    {
+      "id": "news:bill-ackman:9abcf0585ca4",
+      "guruId": "bill-ackman",
+      "guruNameKr": "빌 애크먼",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "빌 애크먼, 사이버보안 위협 경고",
+      "summaryKr": "빌 애크먼은 대규모 사이버보안 위협을 경고하며 수혜가 예상되는 두 종목을 언급했습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2027/01/01/billionaire-bill-ackman-warns-of-a-massive-cybersecurity-threat-and-these-2-stocks-could-benefit/",
+      "publishedAt": "2027-01-01T17:07:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:stanley-druckenmiller:5042fb181fbd",
+      "guruId": "stanley-druckenmiller",
+      "guruNameKr": "스탠리 드러켄밀러",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "스탠리 드러켄밀러, 주택 관련주 40% 이상 확대",
+      "summaryKr": "스탠리 드러켄밀러는 저렴한 주택 관련 주식 두 종목의 지분을 각각 40% 이상 늘렸습니다.",
+      "tickers": [],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2027/01/01/billionaire-stanley-druckenmiller-increased-his-stakes-in-these-2-affordable-housing-stocks-by-more-than-40-each/",
+      "publishedAt": "2027-01-01T16:25:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:brad-gerstner:dca8b032935d",
+      "guruId": "brad-gerstner",
+      "guruNameKr": "브래드 거스트너",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "브래드 거스트너, 코어위브 주식 매력적 평가",
+      "summaryKr": "브래드 거스트너가 파산 우려가 제기된 코어위브를 무시하기엔 너무 저렴하다고 평가했습니다.",
+      "tickers": [
+        "CRWV"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2027/01/01/big-short-steve-eisman-warned-coreweave-could-go-bankrupt-brad-gerstner-just-called-it-too-cheap-to-ignore/",
+      "publishedAt": "2027-01-01T15:28:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:f4beb7d966a0",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "캐시 우드, 대만반도체 주식 지속 매수",
+      "summaryKr": "캐시 우드의 ARK 펀드는 2026년 말 대만반도체 주식을 지속적으로 매입했습니다.",
+      "tickers": [
+        "TSM"
+      ],
+      "sourceName": "24/7 Wall St.",
+      "url": "https://247wallst.com/investing/2027/01/01/cathie-woods-ark-kept-adding-taiwan-semiconductor-shares-in-late-2026-tsm-stock-jumped-13-for-the-year-then-slid-7-in-december/",
+      "publishedAt": "2027-01-01T15:05:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:cathie-wood:9e4683538c41",
+      "guruId": "cathie-wood",
+      "guruNameKr": "캐시 우드",
+      "type": "news",
+      "stance": "neutral",
+      "titleKr": "ARK, 연말 포트폴리오 리밸런싱 단행",
+      "summaryKr": "캐시 우드의 ARK는 암호화폐 관련주를 늘리고 아마존과 팔란티어 지분을 축소했습니다.",
+      "tickers": [
+        "AMZN",
+        "PLTR"
+      ],
+      "sourceName": "Moomoo",
+      "url": "https://www.moomoo.com/news/post/1008997102/ark-invest-s-year-end-2026-portfolio-rebalancing-significant-increase",
+      "publishedAt": "2027-01-01T09:43:55.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
     {
       "id": "news:warren-buffett:a9521cc152e8",
       "guruId": "warren-buffett",
@@ -36,6 +118,21 @@
       "sourceName": "24/7 Wall St.",
       "url": "https://247wallst.com/investing/2026/12/31/goldman-sachs-stock-plunged-about-62-in-2-months-warren-buffetts-5-billion-deal-kept-paying-berkshire-500-million-a-year/",
       "publishedAt": "2027-01-01T00:37:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
+      "id": "news:daniel-loeb:85d6d8b1df95",
+      "guruId": "daniel-loeb",
+      "guruNameKr": "대니얼 로브",
+      "type": "news",
+      "stance": "bullish",
+      "titleKr": "대니얼 로브, 렉스 지분 두 배 확대",
+      "summaryKr": "써드포인트는 AI 스핀오프를 앞두고 렉스 지분을 두 배로 확대했습니다.",
+      "tickers": [],
+      "sourceName": "scanx.trade",
+      "url": "https://scanx.trade/stock-market-news/companies/flex-board-approves-spin-off-axiom-cloud-power-unit/58543852",
+      "publishedAt": "2026-12-31T23:18:01.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     },
@@ -764,6 +861,21 @@
       "tickersVerified": true
     },
     {
+      "id": "news:carl-icahn:91f7471e6900",
+      "guruId": "carl-icahn",
+      "guruNameKr": "칼 아이칸",
+      "type": "news",
+      "stance": "bearish",
+      "titleKr": "칼 아이칸, 채권자 압박 직면",
+      "summaryKr": "칼 아이칸이 대규모 손실을 겪은 가운데 채권자들의 압박이 거세지고 있습니다.",
+      "tickers": [],
+      "sourceName": "Los Angeles Times",
+      "url": "https://www.latimes.com/business/story/2026-12-28/carl-icahn-is-down-25-billion-now-creditors-are-closing-in",
+      "publishedAt": "2026-12-28T18:06:00.000Z",
+      "aiSummarized": true,
+      "tickersVerified": true
+    },
+    {
       "id": "news:cathie-wood:207c92f67586",
       "guruId": "cathie-wood",
       "guruNameKr": "캐시 우드",
@@ -873,121 +985,6 @@
       "sourceName": "Yahoo Finance",
       "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-flagship-ark-fund-175221184.html",
       "publishedAt": "2026-12-28T09:52:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:25c3433733f4",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "캐시 우드, 엔비디아 수출 우려 속 지분 절반 매각",
-      "summaryKr": "캐시 우드의 대표 펀드가 칩 수출 제한 우려로 엔비디아 지분의 절반 가량을 매각했습니다.",
-      "tickers": [
-        "NVDA"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/28/cathie-woods-flagship-ark-fund-sold-about-half-its-nvidia-stake-in-two-weeks-the-stock-is-down-25-this-year-as-chip-export-fears-mount/",
-      "publishedAt": "2026-12-28T08:03:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:118ab26be471",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "워런 버핏의 후계자 그렉 아벨과 소비재 주식 분석",
-      "summaryKr": "워런 버핏의 후계자 그렉 아벨이 보유한 코카콜라와 크래프트 하인즈 외에 주목할 만한 소비재 주식을 조명했습니다.",
-      "tickers": [
-        "KO"
-      ],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/27/warren-buffetts-successor-greg-abel-is-holding-coca-cola-and-kraft-heinz-heres-a-consumer-stock-that-could-be-an-even-better-buy-in-2027/",
-      "publishedAt": "2026-12-28T00:00:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:warren-buffett:74fa22cc1a56",
-      "guruId": "warren-buffett",
-      "guruNameKr": "워런 버핏",
-      "type": "news",
-      "stance": "neutral",
-      "titleKr": "버크셔 해서웨이, 유통주 매각 및 신규 매수 단행",
-      "summaryKr": "워런 버핏의 버크셔 해서웨이가 한 대형 유통주의 주식 400만 주를 매각하는 한편 다른 주식은 추가로 매입했습니다.",
-      "tickers": [],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/billionaire-warren-buffett-berkshire-sold-194756593.html",
-      "publishedAt": "2026-12-27T19:47:56.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:seth-klarman:ee08d342dfb4",
-      "guruId": "seth-klarman",
-      "guruNameKr": "세스 클라만",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "세스 클라만, 대형 합병 앞두고 특정 주식 지분 대폭 확대",
-      "summaryKr": "세스 클라만이 이끄는 바우포스트 그룹이 대규모 합병을 앞두고 무명 종목의 지분을 거의 두 배로 늘렸습니다.",
-      "tickers": [],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/27/billionaire-seth-klarman-nearly-doubled-his-stake-in-a-little-known-stock-ahead-of-a-major-merger/",
-      "publishedAt": "2026-12-27T15:33:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:bill-ackman:1efb0f116a14",
-      "guruId": "bill-ackman",
-      "guruNameKr": "빌 애크먼",
-      "type": "news",
-      "stance": "bullish",
-      "titleKr": "빌 애크먼의 최대 외부 보유 종목 우버",
-      "summaryKr": "억만장자 빌 애크먼이 이끄는 퍼싱스퀘어의 최대 외부 투자 종목인 우버의 투자 배경을 다뤘습니다.",
-      "tickers": [
-        "UBER"
-      ],
-      "sourceName": "The Motley Fool",
-      "url": "https://www.fool.com/investing/2026/12/27/billionaire-bill-ackman-s-largest-outside-holding-is-uber-stock-here-s-why/",
-      "publishedAt": "2026-12-27T13:30:02.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:carl-icahn:d6d8872479f9",
-      "guruId": "carl-icahn",
-      "guruNameKr": "칼 아이칸",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "칼 아이칸, 스페이스X 연관 기업 지분 64% 축소",
-      "summaryKr": "칼 아이칸이 대규모 스페이스X 계약과 연관된 기업의 지분을 64% 대폭 축소했습니다.",
-      "tickers": [
-        "SPCX"
-      ],
-      "sourceName": "24/7 Wall St.",
-      "url": "https://247wallst.com/investing/2026/12/27/billionaire-carl-icahn-slashed-his-stake-in-a-company-with-a-20-billion-spacex-deal-by-64/",
-      "publishedAt": "2026-12-27T12:55:00.000Z",
-      "aiSummarized": true,
-      "tickersVerified": true
-    },
-    {
-      "id": "news:cathie-wood:2cee8903e087",
-      "guruId": "cathie-wood",
-      "guruNameKr": "캐시 우드",
-      "type": "news",
-      "stance": "bearish",
-      "titleKr": "캐시 우드의 엔비디아 매각 및 아처 에비에이션 매수",
-      "summaryKr": "캐시 우드가 엔비디아 주식을 매도하고 아처 에비에이션 지분을 새롭게 매수했습니다.",
-      "tickers": [
-        "NVDA"
-      ],
-      "sourceName": "Yahoo Finance",
-      "url": "https://finance.yahoo.com/markets/stocks/articles/cathie-wood-just-sold-nvidia-025201983.html",
-      "publishedAt": "2026-12-27T02:52:00.000Z",
       "aiSummarized": true,
       "tickersVerified": true
     }
