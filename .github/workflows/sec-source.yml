@@ -33,7 +33,7 @@ jobs:
       - name: 오늘 날짜
         id: day
         run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         id: cache
         with:
           path: sec-source.json.gz
