@@ -30,7 +30,7 @@ export function urlWords(url) {
 
 /**
  * v34: 요약 규칙의 판. 규칙을 고쳐 올리면 다음 동기화 때 저장된 소식도 새 규칙으로 한 번 다시 묻는다.
- * 2: 지난 13F 를 다시 쓴 기사 표시, 겹친 소식·종목 이름 없는 낚시 기사 빼기, 이름 표기
+ * 2: 지난 13F 를 다시 쓴 기사 표시(basis), 겹친 소식·종목 이름 없는 낚시 기사 빼기, 이름 표기
  */
 export const REVIEW_VERSION = 2;
 
@@ -64,6 +64,19 @@ export function buildFallbackSignal(raw) {
   };
 }
 
+/** 매매를 13F 말고도 스스로 알리는 구루: ARK 는 날마다 공개하고, 버리는 블로그, 애크먼은 X 와 방송으로 말한다 */
+const SELF_PUBLISHERS = new Set(['cathie-wood', 'michael-burry', 'bill-ackman']);
+const TRADE_WORDS = /매수|매입|매도|매각|편입|취득|처분|지분[^.]{0,12}(확대|축소|늘|줄)|신규 투자/;
+
+/** v34: 이미 공시된 13F 매매를 다시 쓴 기사인가. AI 가 근거를 못 고르면, 13F 로만 매매를 밝히는 구루의 매매 기사를 지난 공시로 본다 */
+function isRecap(raw, ai, titleKr) {
+  if (/\b13F\b/i.test(raw.rawTitle || '')) return true;
+  if (raw.guruId === 'cathie-wood') return false;
+  if (ai.basis === 'quarterly_13f') return raw.guruId !== 'michael-burry';
+  const noSource = !['own_words', 'sec_event', 'daily'].includes(ai.basis);
+  return noSource && !SELF_PUBLISHERS.has(raw.guruId) && TRADE_WORDS.test(titleKr);
+}
+
 /** 힌트 티커의 사이트 표기 { PLTR: '팔란티어' } */
 function siteNames(tickers = []) {
   const out = {};
@@ -95,8 +108,9 @@ export function buildGeminiPrompt(batch, { recent = {} } = {}) {
     'Rules:',
     '- Return JSON array only, same indices `idx` as input.',
     '- `relevant`: true ONLY if genuinely about stock positions, short bets, portfolio moves, macro market outlook, shareholder letters/memos, SEC 13D/13G/Form 4 filings, or investing interviews/X posts. Set false for unrelated politics, celebrity gossip, sports, or generic clickbait listicles. Also false when the story depends on a stock that the title/snippet never names ("these 2 stocks", "this AI landlord", "one Amazon rival").',
-    '- `from13F`: true when the item reports that the investor or their fund bought, sold, holds, added to or cut a position and gives no newer source. These investors disclose trades only once a quarter in a 13F, so such a story repeats the last filing even if the article is new. Set false for SEC 13D/13G/Form 4, for interviews, letters and X posts with new statements, for Cathie Wood/ARK (daily disclosure), and for trades the title says were announced by the investor just now.',
-    '- `dupOf`: if an earlier item in this list (same investor) tells the same story, its idx; if a title in Already published tells the same story, "published"; otherwise null. A different trade or a different day of trading is not the same story.',
+    '- `relevant` is also false when the investor is only a hook: an article about a stock that borrows their quote or rule, a look back at a trade from years ago, or a list of dividends their holdings pay.',
+    '- `basis`: how the trade or position in the story became public. "quarterly_13f" = known from the quarterly 13F filing. This is the normal case for "bought / opened / doubled / trimmed / sold / eliminated / piled into / portfolio" stories, even when the article is new and does not mention the 13F. "own_words" = the investor said it now in an interview, letter, blog, or X post. "sec_event" = Form 4 or 13D/13G. "daily" = Cathie Wood / ARK daily trades. "none" = the story is not about a trade or position of theirs. Michael Burry closed his fund and files no 13F, so his new positions are "own_words".',
+    '- `dupOf`: if an earlier item in this list (same investor) tells the same story, its idx; if a title in Already published tells the same story, "published"; otherwise null. Same story = same investor and same subject, even if the numbers or the angle differ (two articles on the gas station stake, two on the Palantir short). A different stock or a different day of ARK trading is not the same story.',
     '- `titleKr`: concise original Korean headline (<= 42 chars). Do NOT copy English sentences verbatim.',
     '- `summaryKr`: 1-2 factual original Korean sentences (<= 130 chars). Polite formal endings (~습니다/~했습니다). Neutral tone, NO investment advice, NO fabricated numbers not present in the input.',
     '- Money: convert units correctly ($5 billion = 50억 달러, $300 million = 3억 달러, $1.2 trillion = 1.2조 달러). If unsure, omit the amount.',
@@ -105,7 +119,7 @@ export function buildGeminiPrompt(batch, { recent = {} } = {}) {
     '- `tickers`: up to 4 uppercase US stock tickers of companies NAMED in the title/snippet (e.g. ["NVDA","TSLA"]). Do not guess unnamed companies. Return [] if none.',
     '- `stance`: the investor\'s own view of the named stock or the market: "bullish" | "bearish" | "neutral". Warnings are never bullish. Use neutral for stories about the past, the fund\'s own results, or when unclear.',
     '- `type`: "sec_13d" | "sec_form4" | "x_post" | "interview" | "letter" | "news". (Preserve sec_13d / sec_form4 for SEC filings.)',
-    'Schema: [{"idx":0,"relevant":true,"titleKr":"...","summaryKr":"...","tickers":["NVDA"],"stance":"bullish","type":"interview","from13F":false,"dupOf":null}]',
+    'Schema: [{"idx":0,"relevant":true,"titleKr":"...","summaryKr":"...","tickers":["NVDA"],"stance":"bullish","type":"interview","basis":"own_words","dupOf":null}]',
     ...(Object.keys(known).length ? [`Already published:\n${JSON.stringify(known)}`] : []),
     `Items:\n${JSON.stringify(payload)}`,
   ].join('\n');
@@ -245,8 +259,7 @@ export async function summarizeSignalsWithGemini(
       // 단위가 빠진 금액("5달러 규모")은 원문 billion/million 을 잘못 옮긴 것이라 지운다
       const aiSummary = hasImplausibleAmount(ai.summaryKr) ? stripImplausibleAmount(ai.summaryKr) : ai.summaryKr;
       const summaryKr = clipText(fixNames(aiSummary || buildFallbackSignal(raw).summaryKr), 150);
-      // ARK 는 매매를 날마다 공개하므로 캐시 우드의 매매 기사는 지난 공시가 아니다
-      const from13F = type === 'news' && raw.guruId !== 'cathie-wood' && (ai.from13F === true || /\b13F\b/.test(raw.rawTitle || ''));
+      const from13F = type === 'news' && isRecap(raw, ai, titleKr);
       (published[raw.guruId] ||= []).push(titleKr);
 
       out.push({

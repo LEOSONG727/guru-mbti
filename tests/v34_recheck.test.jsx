@@ -15,17 +15,24 @@ afterEach(cleanup);
 const quiet = { log() {}, warn() {}, error() {}, info() {} };
 const reply = (rows) => ({ ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(rows) }] } }] }) });
 const raw = (id, guruId, rawTitle, extra = {}) => ({ id, guruId, guruNameKr: guruId, guruNameEn: guruId, firm: 'F', rawType: 'news', sourceName: 'News', rawTitle, url: `https://a.test/${id}`, publishedAt: '2027-01-01T00:00:00Z', tickers: [], ...extra });
-const row = (idx, more = {}) => ({ idx, relevant: true, titleKr: `제목 ${idx}`, summaryKr: '요약입니다.', tickers: [], stance: 'neutral', type: 'news', from13F: false, dupOf: null, ...more });
+const row = (idx, more = {}) => ({ idx, relevant: true, titleKr: `제목 ${idx}`, summaryKr: '요약입니다.', tickers: [], stance: 'neutral', type: 'news', basis: 'none', dupOf: null, ...more });
 const ask = (items, rows, more = {}) => summarizeSignalsWithGemini(items, { apiKey: 'k', logger: quiet, fetchImpl: async () => reply(rows), ...more });
 
 describe('v34 지난 13F 를 다시 쓴 기사', () => {
   it('뉴스에만 표시하고, 날마다 매매를 공개하는 ARK 와 인터뷰에는 표시하지 않는다', async () => {
     const out = await ask(
       [raw('a', 'stanley-druckenmiller', 'Druckenmiller increased his stakes'), raw('b', 'cathie-wood', 'ARK bought TSMC'), raw('c', 'bill-ackman', 'Ackman says stocks are cheap'), raw('d', 'li-lu', 'Himalaya Capital 13F Portfolio')],
-      [row(0, { from13F: true }), row(1, { from13F: true }), row(2, { from13F: true, type: 'interview' }), row(3)],
+      [row(0, { basis: 'quarterly_13f' }), row(1, { basis: 'quarterly_13f' }), row(2, { basis: 'quarterly_13f', type: 'interview' }), row(3)],
     );
     expect(out.map((s) => Boolean(s.from13F))).toEqual([true, false, false, true]); // 제목에 13F 가 있으면 AI 가 놓쳐도 잡는다
     expect(out.every((s) => s.reviewed === REVIEW_VERSION)).toBe(true);
+  });
+
+  it('AI 가 근거를 고르지 못한 매매 기사는 13F 로만 매매를 밝히는 구루일 때 지난 공시로 본다', async () => {
+    const t = (idx, titleKr, more) => row(idx, { titleKr, ...more });
+    const items = [raw('a', 'david-tepper', 'x'), raw('b', 'michael-burry', 'x'), raw('c', 'david-tepper', 'x'), raw('d', 'brad-gerstner', 'x'), raw('e', 'michael-burry', 'x')];
+    const out = await ask(items, [t(0, '테퍼, 유틸리티주 250만 주 매수'), t(1, '버리, 브로드컴 신규 투자'), t(2, '테퍼, AI 지출 경고'), t(3, '거스트너, 코어위브 매수 재개', { basis: 'own_words' }), t(4, '버리, 팔란티어 공매도', { basis: 'quarterly_13f' })]);
+    expect(out.map((s) => Boolean(s.from13F))).toEqual([true, false, false, false, false]);
   });
 
   it('홈·구루 상세에서는 빼고, 홈은 구루마다 최신 한 건만 고른다', () => {
@@ -83,7 +90,7 @@ describe('v34 겹친 소식', () => {
     const prompts = [];
     const first = await sync(old, (init) => {
       prompts.push(JSON.parse(init.body).contents[0].parts[0].text);
-      return reply([row(0, { from13F: true }), row(1, { dupOf: 0 })]);
+      return reply([row(0, { basis: 'quarterly_13f' }), row(1, { dupOf: 0 })]);
     });
     expect(prompts[0].indexOf('"title":"old loeb buys gas station chain"')).toBeGreaterThan(-1);
     expect(first.signals).toHaveLength(1);
