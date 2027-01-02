@@ -12,7 +12,7 @@ import { sanitizeSignal } from '../../src/lib/signalTickers.js';
 import { SIGNAL_GURUS, SEC_BY_ID } from './signals/common.js';
 import { fetchSecRealTimeSignals, buildSecSignal } from './signals/sec.js';
 import { fetchGuruNewsSignals } from './signals/news.js';
-import { originalTitle, summarizeSignalsWithGemini, urlWords } from './signals/ai.js';
+import { REVIEW_VERSION, originalTitle, summarizeSignalsWithGemini, urlWords } from './signals/ai.js';
 import { resolveGoogleNewsLinks } from './signals/googleNews.js';
 
 export {
@@ -86,7 +86,9 @@ export async function syncSignals({
 } = {}) {
   const hasApiKey = Boolean(String(apiKey || '').trim());
   const existing = Array.isArray(existingData?.signals) ? existingData.signals : [];
-  const existingAiIds = new Set(existing.filter((s) => s && s.aiSummarized).map((s) => s.id));
+  // v34: 예전 규칙으로 요약한 소식은 한 번 다시 묻는다 (키가 없으면 그대로 둔다)
+  const isDone = (s) => Boolean(s.aiSummarized) && (!hasApiKey || s.reviewed === REVIEW_VERSION);
+  const existingAiIds = new Set(existing.filter((s) => s && isDone(s)).map((s) => s.id));
   const guruById = new Map(gurus.map((g) => [g.id, g]));
 
   const secClient = createSecClient({ fetchImpl, userAgent: secUserAgent, logger });
@@ -105,10 +107,10 @@ export async function syncSignals({
   // 이미 AI 요약된 id 는 재호출 생략 (Gemini 할당량 절약)
   const needsProcess = newsRaw.filter((r) => !existingAiIds.has(r.id));
 
-  // API 키가 있을 때는 기존 aiSummarized=false 항목도 백필 큐에 넣어 AI 요약/노이즈 필터 적용
+  // API 키가 있을 때는 기존 aiSummarized=false 항목과 예전 규칙으로 요약한 항목도 백필 큐에 넣어 AI 요약/노이즈 필터 적용
   if (hasApiKey) {
     for (const s of existing) {
-      if (!s || !s.id || s.aiSummarized || combinedIds.has(s.id) || isSecType(s)) continue;
+      if (!s || !s.id || isDone(s) || combinedIds.has(s.id) || isSecType(s)) continue;
       const g = guruById.get(s.guruId) || SEC_BY_ID.get(s.guruId);
       needsProcess.push({
         id: s.id,
@@ -118,14 +120,19 @@ export async function syncSignals({
         firm: g?.firm || '',
         rawType: s.type || 'news',
         sourceName: s.sourceName || 'News',
-        rawTitle: originalTitle(s),
-        rawSummary: s.rawTitle ? '' : urlWords(s.url), // 저장된 요약은 우리가 만든 문구라 원문 정보가 아니다. 제목이 잘렸을 수 있으면 주소로 보충한다
+        rawTitle: s.aiSummarized ? urlWords(s.url) || s.titleKr : originalTitle(s), // 요약이 끝난 소식은 영어 제목을 남기지 않으므로 주소에서 되살린다
+        rawSummary: s.aiSummarized ? s.summaryKr : s.rawTitle ? '' : urlWords(s.url), // 저장된 요약은 우리가 만든 문구라 원문 정보가 아니다. 제목이 잘렸을 수 있으면 주소로 보충한다
         url: s.url || '',
         publishedAt: s.publishedAt || now.toISOString(),
         tickers: Array.isArray(s.tickers) ? s.tickers : [],
       });
     }
   }
+
+  // 같은 구루의 소식을 한 묶음에 모으고, 먼저 나온 것을 앞에 둔다 (겹친 소식은 뒤의 것이 빠진다)
+  needsProcess.sort((a, b) => a.guruId.localeCompare(b.guruId) || String(a.publishedAt).localeCompare(String(b.publishedAt)));
+  const recent = {};
+  for (const s of existing) if (s && isDone(s) && !isSecType(s) && now - Date.parse(s.publishedAt) < 10 * 86400 * 1000) (recent[s.guruId] ||= []).unshift(s.titleKr);
 
   const aiReport = {};
   const processed = await summarizeSignalsWithGemini(needsProcess, {
@@ -134,10 +141,13 @@ export async function syncSignals({
     logger,
     retryDelayMs: delayMs > 0 ? 4000 : 0,
     report: aiReport,
+    recent,
   });
+  const dropped = new Set(aiReport.dropped || []);
+  delete aiReport.dropped;
 
   // API 키가 있을 때는 백필에서 relevant:false 로 탈락한 기존 non-AI 항목이 남지 않도록 AI 완료분만 유지
-  let baseExisting = hasApiKey ? existing.filter((s) => s && (s.aiSummarized || isSecType(s))) : existing;
+  let baseExisting = hasApiKey ? existing.filter((s) => s && !dropped.has(s.id) && (s.aiSummarized || isSecType(s))) : existing;
   // SEC 를 이번에 읽어 왔으면 예전 SEC 항목(대상 회사 없는 문구)은 새 것으로 바꾼다. 못 읽었으면 그대로 둔다
   if (secSignals.length) baseExisting = baseExisting.filter((s) => !isSecType(s));
   // 예전에 저장된 뉴스 항목도 근거 없는 종목 태그·단위 빠진 금액을 정리한다
@@ -162,7 +172,8 @@ export async function syncSignals({
       googleLinks: { resolved: linkStats.resolved, left: linkStats.left },
       total: merged.length,
       aiSummarized: aiCount,
-      ai: aiReport,
+      ai: { ...aiReport, dropped: dropped.size },
+      from13F: merged.filter((s) => s.from13F).length,
     },
     signals: merged,
   };

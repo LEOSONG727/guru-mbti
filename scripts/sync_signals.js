@@ -78,7 +78,9 @@ export async function main(argv = process.argv.slice(2)) {
 
   const problem = signalSyncProblem(payload.stats);
   if (problem) throw new Error(`${problem} — 기존 파일을 그대로 둡니다`);
-  if (!dryRun) {
+  if (dryRun) {
+    for (const s of payload.signals) console.log(`  ${String(s.publishedAt).slice(0, 10)} | ${s.guruNameKr} | ${s.from13F ? '지난 13F' : s.type} | ${s.stance} | ${s.titleKr} | ${(s.tickers || []).join(',')}`);
+  } else {
     await mkdir(path.dirname(OUT_FILE), { recursive: true });
     await writeFile(OUT_FILE, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
   }

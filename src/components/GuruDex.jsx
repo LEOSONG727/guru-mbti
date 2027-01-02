@@ -23,6 +23,7 @@ import { NewYearBanner } from './NewYearBanner.jsx';
 import { AlertSignup } from './AlertSignup.jsx';
 import { AlertStickyBar } from './AlertCta.jsx';
 import { SignalCard } from './SignalCard.jsx';
+import { freshSignals } from '../lib/signalSource.js';
 
 const nameOf = (h) => getStockMeta(h.ticker)?.nameKr || h.companyName || h.ticker;
 const tickerText = (t) => (isUnmappedCusip(t) ? 'N/A' : t);
@@ -612,7 +613,7 @@ function TodayArcadeRadar({ data, prices }) {
 }
 
 function LiveSignalStrip({ data, signals }) {
-  const list = Array.isArray(signals?.signals) ? signals.signals.slice(0, 3) : [];
+  const list = freshSignals(signals?.signals, 3, { onePerGuru: true }); // v34: 지난 13F 를 다시 쓴 기사와 같은 구루의 겹친 소식은 홈에서 뺀다
   if (!list.length) return null;
   return (
     <section className="arcade-card overflow-hidden" data-testid="home-live-signals">

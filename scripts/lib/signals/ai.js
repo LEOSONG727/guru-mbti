@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 // Track C: Gemini 한국어 요약 · 노이즈 필터 (키가 없거나 실패하면 규칙 기반 문구)
 // ─────────────────────────────────────────────────────────────
-import { normalizeTicker } from '../../../src/data/koreanStockMeta.js';
-import { tickerHasEvidence, hasImplausibleAmount, stripImplausibleAmount } from '../../../src/lib/signalTickers.js';
+import { getStockMeta, normalizeTicker } from '../../../src/data/koreanStockMeta.js';
+import { tickerHasEvidence, fixNames, hasImplausibleAmount, stripImplausibleAmount } from '../../../src/lib/signalTickers.js';
 import { SIGNAL_TYPES, SIGNAL_STANCES, isValidSignalTicker, extractTickersFromText, inferNewsType, inferStance, clipText } from './common.js';
 import { buildSecSignal } from './sec.js';
 
@@ -27,6 +27,12 @@ export function urlWords(url) {
     return '';
   }
 }
+
+/**
+ * v34: 요약 규칙의 판. 규칙을 고쳐 올리면 다음 동기화 때 저장된 소식도 새 규칙으로 한 번 다시 묻는다.
+ * 2: 지난 13F 를 다시 쓴 기사 표시, 겹친 소식·종목 이름 없는 낚시 기사 빼기, 이름 표기
+ */
+export const REVIEW_VERSION = 2;
 
 /** Gemini 키 미설정·실패 시 규칙 기반 한국어 fallback */
 export function buildFallbackSignal(raw) {
@@ -58,7 +64,20 @@ export function buildFallbackSignal(raw) {
   };
 }
 
-export function buildGeminiPrompt(batch) {
+/** 힌트 티커의 사이트 표기 { PLTR: '팔란티어' } */
+function siteNames(tickers = []) {
+  const out = {};
+  for (const t of tickers) {
+    const nameKr = getStockMeta(t)?.nameKr;
+    if (nameKr) out[t] = nameKr;
+  }
+  return out;
+}
+
+/** @param recent 이미 실은 소식의 한국어 제목 { guruId: [제목] } (겹친 소식을 가려낸다) */
+export function buildGeminiPrompt(batch, { recent = {} } = {}) {
+  const known = {};
+  for (const it of batch) if (recent[it.guruId]?.length) known[it.guruNameKr] = recent[it.guruId].slice(-10);
   const payload = batch.map((it, idx) => ({
     idx,
     guru: `${it.guruNameKr} (${it.guruNameEn}, ${it.firm})`,
@@ -68,21 +87,26 @@ export function buildGeminiPrompt(batch) {
     title: it.rawTitle,
     ...(it.rawSummary ? { snippet: clipText(it.rawSummary, 220) } : {}),
     hintTickers: it.tickers || [],
+    names: siteNames(it.tickers),
   }));
   return [
     'You are a Korean financial editor for 13F ARCADE.',
     'Analyze each item about a famous Wall Street investor and output a strict JSON array.',
     'Rules:',
     '- Return JSON array only, same indices `idx` as input.',
-    '- `relevant`: true ONLY if genuinely about stock positions, short bets, portfolio moves, macro market outlook, shareholder letters/memos, SEC 13D/13G/Form 4 filings, or investing interviews/X posts. Set false for unrelated politics, celebrity gossip, sports, or generic clickbait listicles.',
+    '- `relevant`: true ONLY if genuinely about stock positions, short bets, portfolio moves, macro market outlook, shareholder letters/memos, SEC 13D/13G/Form 4 filings, or investing interviews/X posts. Set false for unrelated politics, celebrity gossip, sports, or generic clickbait listicles. Also false when the story depends on a stock that the title/snippet never names ("these 2 stocks", "this AI landlord", "one Amazon rival").',
+    '- `from13F`: true when the item reports that the investor or their fund bought, sold, holds, added to or cut a position and gives no newer source. These investors disclose trades only once a quarter in a 13F, so such a story repeats the last filing even if the article is new. Set false for SEC 13D/13G/Form 4, for interviews, letters and X posts with new statements, for Cathie Wood/ARK (daily disclosure), and for trades the title says were announced by the investor just now.',
+    '- `dupOf`: if an earlier item in this list (same investor) tells the same story, its idx; if a title in Already published tells the same story, "published"; otherwise null. A different trade or a different day of trading is not the same story.',
     '- `titleKr`: concise original Korean headline (<= 42 chars). Do NOT copy English sentences verbatim.',
     '- `summaryKr`: 1-2 factual original Korean sentences (<= 130 chars). Polite formal endings (~습니다/~했습니다). Neutral tone, NO investment advice, NO fabricated numbers not present in the input.',
     '- Money: convert units correctly ($5 billion = 50억 달러, $300 million = 3억 달러, $1.2 trillion = 1.2조 달러). If unsure, omit the amount.',
     '- Use the investor name exactly as given in `guru` (Korean part).',
+    '- Company names: use `names` when given. If you are not sure of the common Korean name, keep the English name as written (Flex, not 렉스). Firm names: Coatue = 코투, Third Point = 서드포인트, Pershing Square = 퍼싱스퀘어, Tiger Global = 타이거글로벌, Altimeter = 알티미터. Translate ordinary words (gas station = 주유소).',
     '- `tickers`: up to 4 uppercase US stock tickers of companies NAMED in the title/snippet (e.g. ["NVDA","TSLA"]). Do not guess unnamed companies. Return [] if none.',
-    '- `stance`: "bullish" | "bearish" | "neutral".',
+    '- `stance`: the investor\'s own view of the named stock or the market: "bullish" | "bearish" | "neutral". Warnings are never bullish. Use neutral for stories about the past, the fund\'s own results, or when unclear.',
     '- `type`: "sec_13d" | "sec_form4" | "x_post" | "interview" | "letter" | "news". (Preserve sec_13d / sec_form4 for SEC filings.)',
-    'Schema: [{"idx":0,"relevant":true,"titleKr":"...","summaryKr":"...","tickers":["NVDA"],"stance":"bullish","type":"interview"}]',
+    'Schema: [{"idx":0,"relevant":true,"titleKr":"...","summaryKr":"...","tickers":["NVDA"],"stance":"bullish","type":"interview","from13F":false,"dupOf":null}]',
+    ...(Object.keys(known).length ? [`Already published:\n${JSON.stringify(known)}`] : []),
     `Items:\n${JSON.stringify(payload)}`,
   ].join('\n');
 }
@@ -139,6 +163,7 @@ export async function summarizeSignalsWithGemini(
     retryDelayMs = 0,
     logger = console,
     report = {},
+    recent = {},
   } = {},
 ) {
   Object.assign(report, { asked: 0, failed: 0, models: {} });
@@ -147,11 +172,13 @@ export async function summarizeSignalsWithGemini(
   if (!key) return rawItems.map(buildFallbackSignal);
 
   const out = [];
+  const published = Object.fromEntries(Object.entries(recent).map(([id, titles]) => [id, [...titles]]));
+  const drop = (id) => (report.dropped ||= []).push(id); // 이미 실린 소식을 다시 물었을 때 목록에서도 뺀다
   let first = 0; // 마지막으로 성공한 모델부터 시작한다 (막힌 모델을 묶음마다 다시 기다리지 않게)
 
   for (let start = 0; start < rawItems.length; start += batchSize) {
     const batch = rawItems.slice(start, start + batchSize);
-    const prompt = buildGeminiPrompt(batch);
+    const prompt = buildGeminiPrompt(batch, { recent: published });
     let parsed = null;
     report.asked += batch.length;
 
@@ -181,6 +208,8 @@ export async function summarizeSignalsWithGemini(
       if (row && typeof row.idx === 'number') byIdx.set(row.idx, row);
     }
 
+    const kept = new Set();
+    const hadPublished = new Set(Object.keys(published).filter((id) => published[id].length));
     for (let i = 0; i < batch.length; i += 1) {
       const raw = batch[i];
       const ai = byIdx.get(i);
@@ -188,10 +217,14 @@ export async function summarizeSignalsWithGemini(
         out.push(buildFallbackSignal(raw));
         continue;
       }
-      if (ai.relevant === false && raw.rawType !== 'sec_13d' && raw.rawType !== 'sec_form4') {
+      const isSec = raw.rawType === 'sec_13d' || raw.rawType === 'sec_form4';
+      // 겹쳤다는 말은 앞의 소식이 정말로 실렸을 때만 믿는다 (둘 다 사라지지 않게)
+      const dup = ai.dupOf === 'published' ? hadPublished.has(raw.guruId) : Number.isInteger(ai.dupOf) && ai.dupOf < i && kept.has(ai.dupOf) && batch[ai.dupOf].guruId === raw.guruId;
+      if (!isSec && (ai.relevant === false || dup)) {
+        drop(raw.id);
         continue;
       }
-      const isSec = raw.rawType === 'sec_13d' || raw.rawType === 'sec_form4';
+      kept.add(i);
       // v18.2: AI 가 붙인 티커는 원문 제목·스니펫·한국어 요약에 이름이 실제로 나올 때만 남긴다
       const evidence = [raw.rawTitle, raw.rawSummary, ai.titleKr, ai.summaryKr];
       const tickers = [
@@ -208,10 +241,13 @@ export async function summarizeSignalsWithGemini(
           ? ai.type
           : raw.rawType;
       const stance = SIGNAL_STANCES.includes(ai.stance) ? ai.stance : 'neutral';
-      const titleKr = clipText(ai.titleKr || buildFallbackSignal(raw).titleKr, 48);
+      const titleKr = clipText(fixNames(ai.titleKr || buildFallbackSignal(raw).titleKr), 48);
       // 단위가 빠진 금액("5달러 규모")은 원문 billion/million 을 잘못 옮긴 것이라 지운다
       const aiSummary = hasImplausibleAmount(ai.summaryKr) ? stripImplausibleAmount(ai.summaryKr) : ai.summaryKr;
-      const summaryKr = clipText(aiSummary || buildFallbackSignal(raw).summaryKr, 150);
+      const summaryKr = clipText(fixNames(aiSummary || buildFallbackSignal(raw).summaryKr), 150);
+      // ARK 는 매매를 날마다 공개하므로 캐시 우드의 매매 기사는 지난 공시가 아니다
+      const from13F = type === 'news' && raw.guruId !== 'cathie-wood' && (ai.from13F === true || /\b13F\b/.test(raw.rawTitle || ''));
+      (published[raw.guruId] ||= []).push(titleKr);
 
       out.push({
         id: raw.id,
@@ -227,6 +263,8 @@ export async function summarizeSignalsWithGemini(
         publishedAt: raw.publishedAt,
         aiSummarized: true,
         tickersVerified: true,
+        reviewed: REVIEW_VERSION,
+        ...(from13F ? { from13F: true } : {}),
       });
     }
   }

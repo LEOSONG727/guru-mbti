@@ -1,5 +1,6 @@
 // 구루 도감 카드용 순수 함수 (Top 3 매수·매도, 한 줄 요약, 포트폴리오 증감)
 import { periodQuarter } from './consensus.js';
+import { reportedCount } from './krFormat.js';
 const isStock = (h) => (h.positionType || 'STOCK') === 'STOCK';
 const isBuyKind = (k) => k === 'new' || k === 'add';
 
@@ -50,13 +51,15 @@ export function holdingCounts(holdings) {
 }
 
 /** 도감 카드 한 줄 요약: "이번 분기 7종목 사고 4종목 팔았어요 · 상위5 71.2%" */
-/** 카드 한 줄 요약 (현물 기준 — TOP 3 매수/매도 버튼 숫자와 같다). 집중도는 바로 위 게이지가 보여주므로 넣지 않는다. */
+/** 카드 한 줄 요약 (현물 기준 — TOP 3 매수/매도 버튼 숫자와 같다). 집중도는 바로 위 게이지가 보여주므로 넣지 않는다.
+ *  v34: 평가액 상위 종목만 저장하는 초대형 기관(시타델 6,416종목 중 13종목)은 무엇을 센 것인지 앞에 밝힌다. */
 export function dexOneLiner(guru, holdings) {
   const { buy, sell, held } = holdingCounts(holdings);
-  if (!buy && !sell) return `${held}종목 그대로 보유했어요`;
+  const scope = reportedCount(guru, held).partial ? `상위 ${held}종목 기준 ` : '';
+  if (!buy && !sell) return `${scope}${held}종목 그대로 보유했어요`;
   const parts = [buy ? `${buy}종목 사고` : null, sell ? `${sell}종목 팔았어요` : null].filter(Boolean);
   if (buy && !sell) parts[0] = `${buy}종목 샀어요`;
-  return parts.join(' ');
+  return scope + parts.join(' ');
 }
 
 /** 히어로 통합 검색: 구루(이름·영문·운용사) + 종목 */
