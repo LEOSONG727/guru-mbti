@@ -55,7 +55,7 @@ function LiveSignalTab({ data, signals }) {
         <div>
           <h2 className="text-[16px] font-black text-zinc-900 break-keep">13F 이후 구루 실시간 발언 · SEC 속보</h2>
           <p className="text-[12px] text-zinc-600 break-keep">
-            SEC 13D/13G · Form 4 공시와 주요 구루의 X·방송·인터뷰 발언을 최신 13F 보유 비중과 나란히 비교합니다.
+            SEC 13D/13G · Form 4 공시와 주요 구루의 X·방송·인터뷰 발언을 최신 13F 보유 비중과 나란히 비교합니다. '13F 기사'는 이미 공시된 매매를 다시 다룬 보도입니다.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 shrink-0">

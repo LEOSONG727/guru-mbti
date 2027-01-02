@@ -167,6 +167,22 @@ export function stripImplausibleAmount(text) {
     .trim();
 }
 
+/** v34: AI 요약이 자주 틀리는 이름 → 사이트에서 쓰는 이름 (뜻이 하나뿐인 것만) */
+const NAME_FIXES = [
+  [/팰런티어|팰런티르|팔란티르/g, '팔란티어'],
+  [/써드\s?포인트/g, '서드포인트'],
+  [/코투 마이닝이(?=\s)/g, '코투 매니지먼트가'],
+  [/코투 마이닝은(?=\s)/g, '코투 매니지먼트는'],
+  [/코투 마이닝/g, '코투 매니지먼트'],
+  [/대만반도체/g, 'TSMC'], // 붙여 쓴 것만: '대만 반도체 업계'는 회사 이름이 아니다
+  [/가스 스테이션 체인/g, '주유소 체인'],
+];
+
+export function fixNames(text) {
+  if (typeof text !== 'string') return text;
+  return NAME_FIXES.reduce((s, [re, to]) => s.replace(re, to), text);
+}
+
 /**
  * 저장된 시그널 한 건을 화면에 내기 전에 정리한다.
  * - 티커: 제목·요약(·원문 제목)에 근거가 있는 것만 남기고, 하나도 없으면 한국어 제목·요약에서 다시 찾는다
@@ -174,9 +190,10 @@ export function stripImplausibleAmount(text) {
  */
 export function sanitizeSignal(sig, { extraTexts = [], max = 4 } = {}) {
   if (!sig || typeof sig !== 'object') return sig;
-  const summaryFixed = hasImplausibleAmount(sig.summaryKr) ? stripImplausibleAmount(sig.summaryKr) : sig.summaryKr;
+  const titleFixed = fixNames(sig.titleKr);
+  const summaryFixed = fixNames(hasImplausibleAmount(sig.summaryKr) ? stripImplausibleAmount(sig.summaryKr) : sig.summaryKr);
   // 수집 때 원문으로 이미 확인한 티커(v18.2 이후)는 그대로 둔다
-  if (sig.tickersVerified) return summaryFixed === sig.summaryKr ? sig : { ...sig, summaryKr: summaryFixed };
+  if (sig.tickersVerified) return summaryFixed === sig.summaryKr && titleFixed === sig.titleKr ? sig : { ...sig, titleKr: titleFixed, summaryKr: summaryFixed };
   const texts = [sig.titleKr, sig.summaryKr, sig.issuerName, ...extraTexts].filter(Boolean);
   const given = Array.isArray(sig.tickers) ? sig.tickers.map(normalizeTicker).filter(isPlausibleTicker) : [];
   const kept = given.filter((t, i, arr) => arr.indexOf(t) === i && tickerHasEvidence(t, texts));
@@ -188,7 +205,7 @@ export function sanitizeSignal(sig, { extraTexts = [], max = 4 } = {}) {
   let tickers = [...kept, ...found].filter((t, i, arr) => arr.indexOf(t) === i);
   if (tickers.includes('BRK.B')) tickers = tickers.filter((t) => t !== 'BRK.A');
   if (tickers.includes('GOOGL')) tickers = tickers.filter((t) => t !== 'GOOG');
-  return { ...sig, tickers: tickers.slice(0, max), summaryKr: summaryFixed };
+  return { ...sig, tickers: tickers.slice(0, max), titleKr: titleFixed, summaryKr: summaryFixed };
 }
 
 /** 구루가 이끄는 상장사 (이름이 기사에 나와도 '그 종목을 사고판' 신호가 아님) */

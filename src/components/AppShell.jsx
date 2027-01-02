@@ -181,7 +181,7 @@ export function AppShell({ theme, route = { name: 'home' }, user, onLogOut, save
             </nav>
           </div>
           <div className="pt-4 border-t border-zinc-300 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-zinc-500">
-            <span className="font-arcade text-[10px] text-zinc-700">© 2026 13F ARCADE</span>
+            <span className="font-arcade text-[10px] text-zinc-700">© {new Date().getFullYear()} 13F ARCADE</span>
             <span>SEC EDGAR 13F-HR · MARKET DATA FOR INFORMATION ONLY</span>
           </div>
         </div>

@@ -18,6 +18,7 @@ import { PREDICT_PAGE_META, TIMEMACHINE_PAGE_META } from './gamesMeta.js';
 import { READ_PATH, articlePath, articlesForStock, findArticle } from '../data/articles/index.js';
 import { STOCK_INDEX_HOLDERS } from './indexing.js';
 import { GURU_NAMES_KR } from './guruNames.js';
+import { feedDescription } from './feed.js';
 
 export const SITE_NAME = '13F ARCADE';
 export const DEFAULT_TITLE = '13F ARCADE · 버핏·국민연금 등 월가 거장 13F 포트폴리오 한눈에';
@@ -134,7 +135,7 @@ export const STATIC_PAGES = {
   feed: {
     path: '/feed',
     title: '13F 피드 · 월가 거장들의 최신 미국주식 매수·매도 공시 | 13F ARCADE',
-    description: '거장·기관이 최근 제출한 SEC 13F 공시의 신규 매수, 비중 확대, 축소, 전량 매도 내역을 시간순으로 모아 봅니다.',
+    description: '월가 거장·기관이 SEC 13F 공시에서 새로 담고, 늘리고, 줄이고, 모두 판 미국주식을 거장별로 모아 봅니다.', // v32: 데이터가 있으면 feed.js feedDescription
     index: true,
   },
   search: {
@@ -241,7 +242,8 @@ export function staticPageMeta(key, data = null) {
   if (!p) return null;
   if (!QUARTER_STATIC_PAGES.includes(key) || !data?.quarter) return { ...p };
   const main = p.title.replace(new RegExp(` \\| ${SITE_NAME}$`), '');
-  return { ...p, title: seoTitle(main, quarterLabelKr(data.quarter)) };
+  const description = (key === 'feed' && feedDescription(data)) || p.description; // v32: 피드 설명문에 이번 분기 매매
+  return { ...p, title: seoTitle(main, quarterLabelKr(data.quarter)), description };
 }
 
 export const clip = (s, n) => {

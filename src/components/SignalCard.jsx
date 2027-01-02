@@ -4,7 +4,7 @@
 import React from 'react';
 import { Icon } from './ui.jsx';
 import { buildPath } from '../lib/router.js';
-import { SIGNAL_TYPE_META, STANCE_META, formatSignalDate, matchSignalTo13F } from '../lib/signalSource.js';
+import { SIGNAL_TYPE_META, STANCE_META, formatSignalDate, matchSignalTo13F, recapLabel } from '../lib/signalSource.js';
 
 const MATCH_BADGE_CLS = {
   new: 'bg-arcade-rose-soft text-rose-700 border-arcade-rose/50',
@@ -20,6 +20,7 @@ export function SignalCard({ signal, data = null, compact = false, showGuruLink 
   const typeMeta = SIGNAL_TYPE_META[signal.type] || SIGNAL_TYPE_META.news;
   const stanceMeta = STANCE_META[signal.stance] || STANCE_META.neutral;
   const matches = matchSignalTo13F(signal, data);
+  const typeLabel = signal.from13F ? recapLabel(signal, data?.gurusById?.[signal.guruId]) : typeMeta.label;
   const guruName = data?.gurusById?.[signal.guruId]?.nameKr || signal.guruNameKr || signal.guruId;
 
   return (
@@ -30,7 +31,7 @@ export function SignalCard({ signal, data = null, compact = false, showGuruLink 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           <span className={`font-arcade text-[10px] px-2 py-0.5 rounded border whitespace-nowrap ${typeMeta.cls}`}>
-            {typeMeta.label}
+            {typeLabel}
           </span>
           {signal.stance && signal.stance !== 'neutral' && (
             <span className={`text-[11px] font-extrabold px-2 py-0.5 rounded border whitespace-nowrap ${stanceMeta.cls}`}>
