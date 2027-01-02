@@ -3,7 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import { useEffect, useState } from 'react';
 import { getStockMeta, normalizeTicker } from '../data/koreanStockMeta.js';
-import { sanitizeSignal } from './signalTickers.js';
+import { OWN_FIRM_TICKERS, sanitizeSignal } from './signalTickers.js';
 
 const UNAVAILABLE = Object.freeze({
   status: 'unavailable',
@@ -107,9 +107,33 @@ export function useGuruSignals() {
   return state;
 }
 
+/**
+ * v34: 새 소식만 고른다. 이미 공시된 13F 매매를 다시 쓴 기사(from13F)는 뺀다.
+ * onePerGuru 면 한 사람의 같은 이야기가 나란히 서지 않게 구루마다 최신 한 건만 쓴다.
+ */
+export function freshSignals(signals, limit = 5, { onePerGuru = false } = {}) {
+  if (!Array.isArray(signals)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const s of signals) {
+    if (!s || s.from13F || (onePerGuru && seen.has(s.guruId))) continue;
+    seen.add(s.guruId);
+    out.push(s);
+    if (out.length === limit) break;
+  }
+  return out;
+}
+
+/** v34: 지난 공시를 다시 쓴 기사의 이름표. 그 구루의 공시가 기사보다 먼저 나왔을 때만 분기를 적는다 */
+export function recapLabel(signal, guru) {
+  const quarter = String(guru?.periodOfReport || '').match(/^\d{4}-(03|06|09|12)/)?.[1];
+  const known = quarter && !guru.isStale && guru.filingDate && String(guru.filingDate).slice(0, 10) <= String(signal?.publishedAt || '').slice(0, 10);
+  return known ? `${Number(quarter) / 3}분기 13F 기사` : '지난 13F 기사';
+}
+
 export function signalsForGuru(signals, guruId, limit = 5) {
   if (!Array.isArray(signals) || !guruId) return [];
-  return signals.filter((s) => s && s.guruId === guruId).slice(0, limit);
+  return freshSignals(signals.filter((s) => s && s.guruId === guruId), limit);
 }
 
 export function signalsForTicker(signals, ticker, limit = 5) {
@@ -133,7 +157,8 @@ export function matchSignalTo13F(signal, data) {
   const holdings = data?.holdingsByGuru?.[signal.guruId] || [];
   const hasHoldingsData = holdings.length > 0;
 
-  return tickers.map((rawTicker) => {
+  const own = OWN_FIRM_TICKERS[signal.guruId] || [];
+  const matches = tickers.map((rawTicker) => {
     const ticker = normalizeTicker(rawTicker);
     const meta = getStockMeta(ticker);
     const nameKr = meta?.nameKr || ticker;
@@ -165,6 +190,8 @@ export function matchSignalTo13F(signal, data) {
     }
     return { ticker, nameKr, holdingStatus: 'none', label: '최신 13F 미보유', weight: 0, kind: null };
   });
+  // v34: 버핏 소식의 버크셔처럼 자기 회사는 13F 에 없는 것이 당연하다 → '미보유'라고 적지 않는다
+  return matches.filter((m) => m.holdingStatus !== 'none' || !own.includes(m.ticker));
 }
 
 export function formatSignalDate(iso) {
